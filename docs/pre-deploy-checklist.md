@@ -1,0 +1,164 @@
+# Pre-deploy checklist (first production deploy)
+
+The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supabase project. This file says
+**what to do and in which order**; the exact values and the reasons are in `docs/environment.md`. Where the two
+disagree, `docs/environment.md` wins: fix this file.
+
+Written 2026-11-28. Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, which was
+not yet in `main` on that date; their details reach `docs/environment.md` when it is merged.
+
+## Never do this
+
+- `npx supabase config push` against a hosted project: it would switch the captcha off and set localhost
+  addresses.
+- Load the seed into a hosted database: no `db push --include-seed`, no `supabase bootstrap`, no
+  `supabase db reset --linked` or with a hosted `--db-url` (it wipes the database).
+- Put Cloudflare's test keys on the hosting platform.
+- Create a secret or service-role key for the app: it uses the publishable key only.
+
+## 0. Finish the code
+
+- [ ] **[hardening]** Finish the change: security event logs and the error tracker (group 7), the hosted
+      configuration check (group 8), static analysis (group 9).
+- [ ] **[hardening]** Merge the change into `main`.
+- [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
+
+## 1. Accounts and services to create
+
+- [ ] A hosted Supabase project.
+- [ ] A Vercel project for this repository. Note its production address. A connected repository deploys `main`
+      to production by itself, so a build can go out before steps 2 to 5 are done: connect it late, or keep the
+      address private until step 6 and redeploy then. Check the Deployments tab right after the import.
+- [ ] A Contentful space and a Content Delivery API token.
+- [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
+      `https://<project-ref>.supabase.co/auth/v1/callback`.
+- [ ] A Telegram bot and the chat id for the contact form.
+- [ ] A Resend account with a **verified sender domain** and an API key (sending access).
+- [ ] An SMTP sender for Supabase Auth's letters (the built-in one allows only a few per hour).
+- [ ] **[hardening]** A Cloudflare Turnstile widget for the site's host.
+- [ ] **[hardening]** A Sentry project, with "prevent storing IP addresses" switched on.
+
+## 2. Contentful content
+
+- [ ] Content type `tag` (`name`, `slug`) and one published entry per genre.
+- [ ] One published Home banner entry (`homeBanner`) and the Greeting entries `about_project_home` and
+      `call_to_action_signup`.
+- [ ] Published `greeting` entries (`key`, `title`, `message`) with the keys `about_page` and
+      `privacy_policy`. Without them `/about` and `/privacy` show the error screen.
+- [ ] The About page's text: add the wording from `docs/about-rules-proposal.md`.
+- [ ] The privacy policy's text: cover the use of an account's address for moderation email. **[hardening]** Also
+      name Sentry and Cloudflare and the transfer of data abroad.
+
+## 3. Database
+
+Push every migration **before** the app ships. On an empty project one command applies them all in order.
+
+- [ ] Link the CLI to the hosted project, then `npx supabase db push`.
+- [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
+- [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
+  - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
+  - [ ] trigger `cap_author_folder_objects` on `storage.objects`;
+  - [ ] policy `image buckets take the plain upload only` on `storage.objects`.
+
+## 4. Supabase dashboard
+
+- [ ] URL Configuration: Site URL is the production address.
+- [ ] Redirect URLs, exact, no `**`: `<site>/auth/callback?from=sign-in` and
+      `<site>/auth/callback?from=sign-up`.
+- [ ] Email template "Confirm sign up": link `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
+- [ ] Email template "Reset password": subject and body of `supabase/templates/recovery.html`, once the wording
+      is confirmed.
+- [ ] Providers → Email: "Confirm email" on; email OTP expiry 3600 s.
+- [ ] Providers → Google: enabled, with the client id and secret.
+- [ ] SMTP Settings: the custom sender. Rate Limits: raise the email limit.
+- [ ] The pause between letters to one address (`max_frequency`, 60 s by default) is what you want.
+- [ ] Hooks → Before User Created: Postgres function `public.reject_banned_signup`.
+- [ ] **[hardening]** Password: minimum length 12; lowercase, uppercase, digits and symbols; "Secure password
+      change" on; "Require current password" on if offered.
+- [ ] **[hardening]** Multi-Factor: app authenticator (TOTP) enabled.
+- [ ] **[hardening]** Attack Protection: captcha on, provider Turnstile, the secret key. Turn it on together
+      with the deploy of the app that sends tokens.
+- [ ] **[hardening]** Storage settings: S3 protocol connection off, no S3 access keys.
+- [ ] JWT Keys: note the signing mode. **[hardening]** The plan expects asymmetric signing keys.
+
+## 5. Environment variables on Vercel
+
+Set them in the Production environment. "Build" ones must exist when the app is built, not only at runtime.
+
+| Variable | Needed at | Note |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | build and runtime | |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | build and runtime | `sb_publishable_…`, never a secret key |
+| `CONTENTFUL_SPACE_ID` | build and runtime | |
+| `CONTENTFUL_ACCESS_TOKEN` | runtime | |
+| `CONTENTFUL_ENVIRONMENT` | runtime | optional, defaults to `master` |
+| `CONTENTFUL_REVALIDATE_SECRET` | runtime | `openssl rand -hex 32` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | runtime | |
+| `RESEND_API_KEY`, `EMAIL_FROM` | runtime | |
+| `SITE_URL` | build and runtime | only if the address differs from Vercel's production URL |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | build and runtime | **[hardening]** |
+| `TURNSTILE_SECRET_KEY` | runtime | **[hardening]** |
+| `NEXT_PUBLIC_SENTRY_DSN` | build and runtime | **[hardening]**, planned in group 7; unset means off |
+
+## 6. Deploy and the first hour
+
+In this order:
+
+1. [ ] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
+2. [ ] Contentful → Settings → Webhooks: `POST https://<site>/api/revalidate`, header
+       `x-contentful-webhook-secret`, triggers Entry and Asset → Publish and Unpublish.
+3. [ ] Sign up with the owner's account and confirm the email.
+4. [ ] Make it the admin in the SQL editor, and check that one row was inserted:
+       `insert into public.admins (user_id) select id from auth.users where email = '<owner email>';`
+5. [ ] **[hardening]** At once, open `/admin/verify` and enrol the authenticator app. Until then anyone with the
+       owner's password could enrol theirs.
+6. [ ] **[hardening]** Vercel Firewall, per IP, counting Server Action POSTs only: 10 per minute on `/login`
+       and `/signup`, 60 per minute on all paths.
+7. [ ] **[hardening]** Check that the captcha works, and only then raise Supabase's Rate Limits, per 5 minutes:
+       sign-ups and sign-ins 300, token verifications 300, token refreshes 1800.
+8. [ ] On `/admin/home`, choose the poems and authors for the home page.
+9. [ ] **[hardening]** Run the hosted configuration check script (group 8) and fix every mismatch.
+
+## 7. Checks on the live site
+
+- [ ] **[hardening]** On the same day, run section 1 of `docs/security-post-deploy.md`: it confirms the
+      protections on the hosted stack.
+- [ ] `/about` and `/privacy` open.
+- [ ] Publish an edited home title in Contentful: the next load of `/` shows it. This proves the webhook and its
+      secret (`docs/deferred.md`, `add-contentful-home-greeting` 9.5).
+- [ ] **[hardening]** Sign in with Google, return after more than an hour, and you are still signed in
+      (`docs/deferred.md`, `pre-deploy-security-hardening` 4.5).
+- [ ] Sign up, sign in, sign in with Google, and one full password recovery.
+- [ ] One contact form message arrives in Telegram.
+- [ ] Upload one author photo and one poem illustration; both show.
+- [ ] Create, edit and delete a poem.
+- [ ] One warning and one block notice to an address you control (`docs/deferred.md`,
+      `admin-violations-feedback` 6.4).
+- [ ] A blocked account: the in-app run and the direct call (`docs/environment.md`, Password recovery, step 4).
+- [ ] The hosted half of the admin check (`docs/deferred.md`, `admin-moderation` 2.8).
+- [ ] `/` signed out in both themes at 360, 768 and 1280 px: the hero text reads over the photo.
+- [ ] `/robots.txt`, `/sitemap.xml` and one poem page's `<head>` use the production address, not `localhost`.
+- [ ] Submit the sitemap in Google Search Console and Yandex Webmaster.
+- [ ] Share a poem link in Telegram, VK and WhatsApp and check the card (`docs/deferred.md`, `seo-metadata` 6.5).
+- [ ] **[hardening]** Scan the `/admin/verify` QR code with a phone app, if not done during enrolment.
+- [ ] **[hardening]** One server and one browser error reach Sentry without personal data.
+
+## Owner decisions still open
+
+The code carries an assumed answer for each; confirm or change it. Where the named change's `proposal.md` has an
+"Open Questions" entry, it holds the full text (archived changes are in `openspec/changes/archive/`).
+
+- [ ] The Russian wording of the recovery letter and of the recovery notices (`password-recovery`).
+- [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
+      `home-contentful-content`).
+- [ ] The production address: custom domain or `*.vercel.app` (`seo-metadata`).
+- [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
+      `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
+      `action-notice-copy.ts` and `admin-messages.ts`.
+- [ ] **[hardening]** Whether Russian law on cross-border data transfer (152-FZ) needs more than the privacy
+      policy for Sentry and Turnstile.
+
+## Recommended, not blocking
+
+- [ ] GitHub → Settings → Security: turn on Dependabot alerts. The audit in CI runs only when code is pushed.
+- [ ] In the weeks after the deploy, work through the rest of `docs/security-post-deploy.md` (section 2 onwards).
