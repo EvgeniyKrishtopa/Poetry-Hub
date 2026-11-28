@@ -207,6 +207,18 @@ describe("poem writes", () => {
       expect(supabase.rpc).not.toHaveBeenCalled();
     });
 
+    // implements FR-11 of pre-deploy-security-hardening
+    it("shows a full folder's refusal as the save failure and stores no poem", async () => {
+      // The shape Storage answers when the cap trigger raises (local stack).
+      const refusal = { name: "StorageApiError", status: 400, statusCode: "403", code: "AccessDenied" };
+      supabase.bucket.upload.mockResolvedValue({ data: null, error: refusal });
+
+      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+
+      expect(result).toEqual({ ok: false, failure: "unknown" });
+      expect(supabase.rpc).not.toHaveBeenCalled();
+    });
+
     // implements FR-5, NFR-10 of add-poem-creation
     it("removes the upload when the RPC fails, and logs no poem content", async () => {
       supabase.onRpc("create_my_poem", rpcError("23514", HTTP_UNAVAILABLE));

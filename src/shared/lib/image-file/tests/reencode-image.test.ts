@@ -11,14 +11,23 @@ const WIDTH = 40;
 const HEIGHT = 20;
 const ROTATED_90_CLOCKWISE = 6;
 const PAYLOAD = "TRAILING-PAYLOAD";
+const RED = "#ff0000";
+const BLUE = "#0000ff";
 const NOISE_SIDE = 1500;
 const CHANNELS = 3;
 const OVER_LIMIT_WIDTH = 10_000;
 const OVER_LIMIT_HEIGHT = 5001;
 const GPS_EXIF = { IFD3: { GPSLatitudeRef: "N", GPSLatitude: "50/1 27/1 0/1" } };
 
-function blankImage(width = WIDTH, height = HEIGHT) {
-  return sharp({ create: { width, height, channels: CHANNELS, background: "#336699" } });
+function blankImage(width = WIDTH, height = HEIGHT, background = "#336699") {
+  return sharp({ create: { width, height, channels: CHANNELS, background } });
+}
+
+/** Which of red and blue wins in the first pixel of a row. */
+async function dominantChannel(image: Buffer, row: number): Promise<"red" | "blue"> {
+  const { data, info } = await sharp(image).raw().toBuffer({ resolveWithObject: true });
+  const offset = row * info.width * info.channels;
+  return data[offset] > data[offset + 2] ? "red" : "blue";
 }
 
 function toFile(bytes: Buffer): File {
@@ -46,7 +55,13 @@ describe("reencodeImage", () => {
   });
 
   it("stores a rotated photo upright with no orientation tag", async () => {
-    const original = await blankImage().withMetadata({ orientation: ROTATED_90_CLOCKWISE }).jpeg().toBuffer();
+    // Stored lying on its side: red left half, blue right half. A quarter turn clockwise puts red on top.
+    const rightHalf = { create: { width: WIDTH / 2, height: HEIGHT, channels: CHANNELS, background: BLUE } } as const;
+    const original = await blankImage(WIDTH, HEIGHT, RED)
+      .composite([{ input: rightHalf, left: WIDTH / 2, top: 0 }])
+      .withMetadata({ orientation: ROTATED_90_CLOCKWISE })
+      .jpeg()
+      .toBuffer();
 
     const body = await reencodedBody(original, "jpeg");
 
@@ -54,6 +69,20 @@ describe("reencodeImage", () => {
     expect(metadata.width).toBe(HEIGHT);
     expect(metadata.height).toBe(WIDTH);
     expect(metadata.orientation).toBeUndefined();
+    const top = await dominantChannel(body, 0);
+    const bottom = await dominantChannel(body, WIDTH - 1);
+    expect(top).toBe("red");
+    expect(bottom).toBe("blue");
+  });
+
+  it("does not turn an image that has no orientation tag", async () => {
+    const original = await blankImage().jpeg().toBuffer();
+
+    const body = await reencodedBody(original, "jpeg");
+
+    const metadata = await sharp(body).metadata();
+    expect(metadata.width).toBe(WIDTH);
+    expect(metadata.height).toBe(HEIGHT);
   });
 
   it("drops bytes appended after a PNG and keeps it a PNG", async () => {

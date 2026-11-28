@@ -7,7 +7,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(15);
 
 delete from public.author_profiles;
 
@@ -65,6 +65,17 @@ select lives_ok(
   $$insert into storage.objects (bucket_id, name) values
     ('author-photos', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/00000000-0000-4000-8000-000000000001.png')$$,
   'the third photo is accepted'
+);
+
+-- One session cannot race itself, so the lock that makes the cap strict is looked up instead. A bigint advisory
+-- key is split across classid (high half) and objid (low half).
+select ok(
+  exists (
+    select 1 from pg_locks l, hashtextextended('upload-cap:author-photos/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 0) k
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.granted
+      and l.classid::bigint = (k >> 32) & 4294967295 and l.objid::bigint = k & 4294967295
+  ),
+  'the writing transaction holds the folder''s advisory lock'
 );
 
 select throws_ok(

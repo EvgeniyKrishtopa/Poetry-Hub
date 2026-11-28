@@ -227,6 +227,17 @@ describe("updateOwnPoem", () => {
     expectNoPoemContentLogged();
   });
 
+  // implements FR-11 of pre-deploy-security-hardening
+  it("shows a full folder's refusal as the save failure, leaving the poem as it was", async () => {
+    // The shape Storage answers when the cap trigger raises (local stack).
+    const refusal = { name: "StorageApiError", status: 400, statusCode: "403", code: "AccessDenied" };
+    supabase.bucket.upload.mockResolvedValue({ data: null, error: refusal });
+
+    await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    expect(supabase.bucket.remove).not.toHaveBeenCalled();
+  });
+
   // implements FR-9, NFR-5 of edit-poem
   it.each([
     ["a rejected JWT", rpcError("PGRST301", HTTP_UNAUTHORIZED), "unauthenticated"],

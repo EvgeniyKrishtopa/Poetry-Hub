@@ -242,6 +242,18 @@ describe("author profile writes", () => {
       expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError");
     });
 
+    // implements FR-11 of pre-deploy-security-hardening
+    it("shows a full folder's refusal as the save failure, keeping the row and the old photo", async () => {
+      givenOwnRow(OLD_PATH);
+      // The shape Storage answers when the cap trigger raises (local stack).
+      const refusal = { name: "StorageApiError", status: 400, statusCode: "403", code: "AccessDenied" };
+      supabase.bucket.upload.mockResolvedValue({ data: null, error: Object.assign(new Error("refused"), refusal) });
+
+      await expect(replacePhoto(photoBytes(), "png")).resolves.toEqual({ ok: false, failure: "unknown" });
+      expect(supabase.queries).toHaveLength(1);
+      expect(supabase.bucket.remove).not.toHaveBeenCalled();
+    });
+
     it("removes the just-uploaded file when the row update fails, and keeps the old one", async () => {
       givenOwnRow(OLD_PATH);
       supabase.queueQuery(errorResponse("23514", 400));
