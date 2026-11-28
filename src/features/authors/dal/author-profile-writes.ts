@@ -95,8 +95,8 @@ export async function clearProfileField(field: NameField | "about"): Promise<Pro
 
 const REPLACE_PHOTO_OPERATION = "replace photo";
 
-/** Uploads the new photo, points the row at it, then removes the old file (design D4). */
-export async function replacePhoto(file: File, type: ImageType): Promise<ProfileWriteResult> {
+/** Uploads the new, re-encoded photo, points the row at it, then removes the old file (design D4). */
+export async function replacePhoto(image: Buffer, type: ImageType): Promise<ProfileWriteResult> {
   return withServerClient(REPLACE_PHOTO_OPERATION, async (supabase) => {
     // 1. The folder is the profile id, so the row must exist first.
     const own = await ensureOwnProfileId(supabase, REPLACE_PHOTO_OPERATION);
@@ -114,7 +114,8 @@ export async function replacePhoto(file: File, type: ImageType): Promise<Profile
     const { extension, contentType } = IMAGE_FORMATS[type];
     const path = `${own.id}/${crypto.randomUUID()}.${extension}`;
     // Re-wrapped: for a File/Blob body Storage stores the body's own type and ignores `contentType`.
-    const body = new Blob([file], { type: contentType });
+    const bytes = new Uint8Array(image);
+    const body = new Blob([bytes], { type: contentType });
     const upload = await supabase.storage.from(AUTHOR_PHOTOS_BUCKET).upload(path, body, { contentType, upsert: false });
     if (upload.error) return { ok: false, failure: toProfileFailure(REPLACE_PHOTO_OPERATION, upload.error) };
 

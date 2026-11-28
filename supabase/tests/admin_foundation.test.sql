@@ -9,6 +9,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(79);
 
+-- Storage names the operation of each request; only a plain upload may add to the image buckets.
+select set_config('storage.operation', 'storage.object.upload', true);
+
 -- Start from empty tables, so the checks below see only these fixtures and not the local seed. The whole file
 -- runs in one transaction that is rolled back, so the seed survives.
 delete from public.poems;

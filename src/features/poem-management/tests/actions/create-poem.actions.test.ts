@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSessionState } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
 import { listPoemGenres } from "@/features/poems";
+import { reencodeImage } from "@/shared/lib/image-file/reencode-image";
 
 import { createPoemAction } from "../../actions/create-poem.actions";
 import { checkCanCreatePoem, createOwnPoem } from "../../dal/poem-writes";
@@ -18,6 +19,11 @@ vi.mock("@/features/poems", () => ({
   listPoemGenres: vi.fn(),
 }));
 vi.mock("../../dal/poem-writes", () => ({ checkCanCreatePoem: vi.fn(), createOwnPoem: vi.fn() }));
+// The re-encode itself is tested on real images in shared/lib/image-file; here only what the action does with it.
+vi.mock("@/shared/lib/image-file/reencode-image", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/image-file/reencode-image")>()),
+  reencodeImage: vi.fn(),
+}));
 
 const USER_ID = "2b3c4d5e-6f70-4a1b-9c2d-3e4f5a6b7c8d";
 const AUTHOR_ID = "8f14e45f-ceea-4e67-a1b2-3c4d5e6f7a8b";
@@ -29,6 +35,7 @@ const TEXT = "строка один\nстрока два";
 const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_BYTES = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0];
 const OVERSIZED_BYTES = 6 * 1024 * 1024;
+const CLEAN_BYTES = Buffer.from("re-encoded");
 
 function file(bytes: readonly number[] | Uint8Array, name: string, type: string): File {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -49,6 +56,7 @@ describe("createPoemAction", () => {
     vi.mocked(getOwnPublicAuthor).mockResolvedValue({ ok: true, status: "public", authorId: AUTHOR_ID });
     vi.mocked(listPoemGenres).mockResolvedValue({ ok: true, genres: [{ id: GENRE_ID, name: "Лирика" }] });
     vi.mocked(createOwnPoem).mockResolvedValue({ ok: true, poemId: POEM_ID });
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -83,14 +91,30 @@ describe("createPoemAction", () => {
   });
 
   // implements FR-5 of add-poem-creation
-  it("passes a checked illustration with its sniffed type", async () => {
+  // implements FR-10 of pre-deploy-security-hardening
+  it("passes the re-encoded illustration with its sniffed type", async () => {
     const illustration = file(PNG_BYTES, "picture.jpg", "image/jpeg");
 
     await createPoemAction({ ...VALID, illustration });
 
+    expect(reencodeImage).toHaveBeenCalledExactlyOnceWith(expect.any(File), "png");
     expect(createOwnPoem).toHaveBeenCalledWith(
-      expect.objectContaining({ illustration: { file: illustration, type: "png" } }),
+      expect.objectContaining({ illustration: { body: CLEAN_BYTES, type: "png" } }),
     );
+  });
+
+  // implements FR-10 of pre-deploy-security-hardening
+  it.each([
+    ["undecodable", POEM_FIELD_ERRORS.illustrationUnsupportedType],
+    ["too-many-pixels", POEM_FIELD_ERRORS.illustrationUnsupportedType],
+    ["output-too-large", POEM_FIELD_ERRORS.illustrationTooLarge],
+  ] as const)("stores nothing when the re-encode answers %s", async (reason, message) => {
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: false, reason });
+
+    const result = await createPoemAction({ ...VALID, illustration: file(PNG_BYTES, "a.png", "image/png") });
+
+    expect(result.data).toEqual({ status: "invalid", fieldErrors: { illustration: message } });
+    expectNothingWritten();
   });
 
   it("treats an empty file as no illustration", async () => {

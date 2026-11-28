@@ -263,5 +263,20 @@ git-ignored `PROGRESS.md`, so every clone sees them.
         Without it any account can enrol a factor and then block its own password recovery.
   - [ ] Right after the owner is added to `public.admins` (a factor is refused before that), sign in as the owner, open `/admin/verify` and enrol.
         Until a factor is verified, whoever holds the owner's password can enrol their own.
+- **Safe image uploads** (`pre-deploy-security-hardening`; ADR 0026): one migration, no app variable. The app
+  re-encodes images with `sharp`, which installs a prebuilt binary for the build platform.
+  - [ ] `npx supabase db push` applies `20261128180000_upload_caps.sql` (a trigger that caps the objects of an
+        author's folder: 3 photos, illustrations up to the poem count plus 2). It does not depend on the app.
+        Rollback: the down migration in the file's header.
+  - [ ] Check that the push created the trigger `cap_author_folder_objects` on `storage.objects` (SQL editor:
+        `select tgname from pg_trigger where tgrelid = 'storage.objects'::regclass and not tgisinternal;`).
+        Without it a folder has no bound.
+  - [ ] The same push creates the policy `image buckets take the plain upload only` on `storage.objects` (SQL
+        editor: `select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects';`).
+  - [ ] In Supabase, Storage settings: turn the S3 protocol connection off, and create no S3 access keys. Its
+        unfinished multipart uploads hold space the cap does not count.
+  - [ ] After the deploy, upload one author photo and one poem illustration and check both show.
+  - An author whose uploads always fail may hold leftover files (a removal that failed twice): delete the files
+    no profile or poem uses in Storage.
 - Also before a first deploy: the Supabase dashboard setup and the Contentful webhook above, and the
   hosting-layer per-IP rate rules (the Bot protection item above).

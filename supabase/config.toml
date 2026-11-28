@@ -137,9 +137,10 @@ public = true
 file_size_limit = "5MiB"
 allowed_mime_types = ["image/png", "image/jpeg"]
 
-# Allow connections via S3 compatible clients
+# Connections via S3 compatible clients. Off: the app never uses the protocol, and its multipart uploads hold bytes
+# before any object row exists, which the per-folder object cap would not count (ADR 0026).
 [storage.s3_protocol]
-enabled = true
+enabled = false
 
 # Image transformation API is available to Supabase Pro plan.
 # [storage.image_transformation]

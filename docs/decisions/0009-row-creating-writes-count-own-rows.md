@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (2026-10-29); Amended by 0010 (counts creations, not live rows)
+Accepted (2026-10-29); Amended by 0010 (counts creations, not live rows) and 0026 (uploads are capped, replacing
+Decision 6's "not counted")
 
 Later row-creating features (Decision 7's last sentence): `add-poem-collections` (2026-11-06) follows
 this record with 0010's amendment. `create_my_collection` counts the `collection_creations` log under a

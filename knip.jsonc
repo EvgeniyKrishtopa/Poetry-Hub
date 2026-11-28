@@ -12,15 +12,9 @@
     "src/features/work-ordering/**",
     // Temporary, pre-deploy-security-hardening scaffold: the new stubs have no importer until their tasks wire or test
     // them. The group that wires or tests a path removes its entry; task 8.4 checks none is left.
-    "src/shared/lib/image-file/reencode-image.ts",
     "src/shared/lib/security-log/**",
     "src/shared/lib/error-reporting/**"
   ],
-  // Temporary, pre-deploy-security-hardening scaffold: this type is used only by the ignored stubs above.
-  // The group of task 6.2 removes its entry.
-  "ignoreIssues": {
-    "src/shared/lib/image-file/image-file.types.ts": ["types"]
-  },
   "ignoreDependencies": [
     // OpenSpec CLI, invoked only as `npx openspec` by the spec workflow, never imported or referenced in a script.
     "@fission-ai/openspec",
