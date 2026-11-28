@@ -74,7 +74,8 @@ export async function uploadIllustration(
   const { extension, contentType } = IMAGE_FORMATS[illustration.type];
   const path = `${authorId}/${crypto.randomUUID()}.${extension}`;
   // Re-wrapped: for a File/Blob body Storage stores the body's own type and ignores `contentType`.
-  const body = new Blob([illustration.file], { type: contentType });
+  const bytes = new Uint8Array(illustration.body);
+  const body = new Blob([bytes], { type: contentType });
   try {
     const { error } = await supabase.storage.from(POEM_ILLUSTRATIONS_BUCKET).upload(path, body, {
       contentType,

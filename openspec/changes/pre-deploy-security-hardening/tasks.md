@@ -52,12 +52,14 @@ Groups 4 and 5 have user-facing screens: they start only with an approved Claude
 
 ## 6. Safe image uploads <!-- judgement-heavy -->
 
-- [ ] 6.1 (FR-10) Owner installs `sharp` as a direct dependency with the version already in the lockfile through `next`.
-- [ ] 6.2 (FR-10, design D7) The server-only re-encode module. Tests with real fixtures: GPS EXIF gone, orientation applied, trailing bytes gone, type kept, undecodable, too many pixels, output too large.
-- [ ] 6.3 (FR-10) Use it in `replacePhoto` and `uploadIllustration` (create and edit). Tests: the uploaded body is the re-encoded one; a failure stores nothing and shows the existing message.
-- [ ] 6.4 (FR-11, NFR-4, design D8) First check whether Storage evaluates the insert policy in the transaction that writes the object row, and record it here. Migration: the helper (answers only for the caller's own folder; with the advisory lock if the check allows it) and both insert policies; down migration in the header. pgTAP: at and below each cap, another author's folder answers false, restricted account still refused. Verify the helper counts past RLS.
-- [ ] 6.5 (FR-10, FR-11) On the local stack upload a GPS JPEG through the app and check the stored object; push a direct upload past a cap and see it refused; send a parallel burst and record how many objects land. If the cap leaks, ask the owner before the group ends.
-- [ ] 6.6 (NFR-5) ADR `0026`: uploads are capped, amending ADR 0009 Decision 6 and ADR 0010's closing line, with the concurrency result.
+- [x] 6.1 (FR-10) Owner installs `sharp` as a direct dependency with the version already in the lockfile through `next`.
+- [x] 6.2 (FR-10, design D7) The server-only re-encode module. Tests with real fixtures: GPS EXIF gone, orientation applied, trailing bytes gone, type kept, undecodable, too many pixels, output too large.
+- [x] 6.3 (FR-10) Use it in `replacePhoto` and `uploadIllustration` (create and edit). Tests: the uploaded body is the re-encoded one; a failure stores nothing and shows the existing message.
+- [x] 6.4 (FR-11, NFR-4, design D8) First check whether Storage evaluates the insert policy in the transaction that writes the object row, and record it here. Migration: the trigger on `storage.objects` and its function with the per-folder advisory lock; down migration in the header. pgTAP: at and below each cap, the cap also binds `service_role`, another author's folder is refused by the policy whether full or not, restricted account still refused. Verify the function counts past RLS.
+  - Result (2026-11-28, local stack): not the same transaction. The policy runs in a trial insert as `authenticated`, rolled back; the row is then written as `service_role` in the next transaction; a signed-URL upload checks no policy. With a policy-based cap of 5 a burst of 100 stored 46 and 20 pre-issued signed URLs stored 20. The owner chose the trigger and the caps 3 and poems + 2 (2026-11-28).
+- [x] 6.5 (FR-10, FR-11) On the local stack upload a GPS JPEG through the app and check the stored object; push a direct upload past a cap and see it refused; send a parallel burst and record how many objects land. If the cap leaks, ask the owner before the group ends.
+  - Result (2026-11-28, dev server, local stack): a rotated JPEG with GPS EXIF, an ICC profile and trailing bytes, uploaded as `author1`'s photo, was stored as an upright 200×400 JPEG with no EXIF, orientation, ICC or trailing bytes; the photo was then removed. With the trigger (cap 3): one by one 3 stored, then refused; bursts of 10, 30 and 100 stored 3; 20 pre-issued signed URLs stored 3; no refused file stayed on disk. The illustration cap is covered by pgTAP only.
+- [x] 6.6 (NFR-5) ADR `0026`: uploads are capped, amending ADR 0009 Decision 6 and ADR 0010's closing line, with the concurrency result.
 
 ## 7. Observability <!-- judgement-heavy -->
 

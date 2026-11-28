@@ -66,8 +66,9 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-10 rotated photo | pixels upright, no orientation tag | unit |
 | FR-10 trailing payload | bytes gone, type kept | unit |
 | FR-10 broken file, too many pixels, output too large | failure value, nothing uploaded | unit |
-| FR-11 direct upload past the cap | policy refuses at each bucket's cap | integration |
-| FR-11 another author's folder | helper answers false | integration |
+| FR-11 direct upload past the cap | the trigger refuses at each bucket's cap | integration |
+| FR-11 parallel uploads and signed URLs | the folder holds at most the cap | integration |
+| FR-11 another author's folder | the policy refuses, full or not | integration |
 | FR-11 below the cap | replacement succeeds | integration |
 | FR-11 refusal in the app | upload refusal maps to the save failure | unit |
 | FR-11 parallel burst | measured count on the local stack | integration |

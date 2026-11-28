@@ -103,7 +103,7 @@ The owner delegated the technical forks on 2026-11-27: the safest option is take
 - The plan is Free, so no leaked-password protection and no plan is bought for it. Owner, 2026-11-28: a 12-character minimum plus composition rules (lowercase, uppercase, digit, symbol; Latin letters, as Supabase counts them).
 - No client IP in security event logs.
 - Firewall, per IP, Server Action POSTs only: 10 per minute on `/login` and `/signup`, 60 per minute overall.
-- Object cap: author photos 5 per folder; illustrations the author's poem count plus 20.
+- Object cap (owner, 2026-11-28, replacing 5 and "poem count plus 20"): one image for the profile and one per poem, plus two spare places for a replacement in flight and a failed cleanup, so author photos 3 per folder and illustrations the author's poem count plus 2. The cap is strict: a database trigger checks it when the object row is written, because an upload policy does not see parallel uploads or signed upload URLs (design D8).
 - Recovery window 15 minutes. Any `otp` or `recovery` entry inside it counts, so a session that just confirmed a new account can also set a password.
 - The admin cannot use the recovery flow once enrolled: the path is to delete the factor in the dashboard, recover and enrol again.
 - Every sign-in path needs JavaScript, Google included: the forms are submitted by client functions, so they already did before this change (found in task 2.3, 2026-11-27; owner chose to correct the plan, not to rebuild the Google button). The captcha adds no new requirement.

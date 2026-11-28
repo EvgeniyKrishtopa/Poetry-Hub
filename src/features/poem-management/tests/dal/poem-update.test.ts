@@ -22,13 +22,11 @@ const OTHER_AUTHOR_ID = "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
 const POEM_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const TITLE = "Секрет";
 const TEXT = "тайна";
-const FILE_NAME = "my-private-name.png";
+const IMAGE_CONTENT = "private-pixels";
 const OLD_PATH = `${AUTHOR_ID}/0f1e2d3c-4b5a-4968-8776-5a4b3c2d1e0f.png`;
 
 const BUCKET = "poem-illustrations";
 const NEW_PATH = new RegExp(`^${AUTHOR_ID}/[0-9a-f-]{36}\\.png$`);
-
-const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 interface RpcResponse {
   readonly data: unknown;
@@ -68,8 +66,8 @@ function createFakeSupabase() {
 }
 
 function replace(): UpdateOwnPoemInput["illustration"] {
-  const file = new File([new Uint8Array(PNG_BYTES)], FILE_NAME, { type: "image/png" });
-  return { kind: "replace", file: { file, type: "png" } };
+  const body = Buffer.from(IMAGE_CONTENT);
+  return { kind: "replace", file: { body, type: "png" } };
 }
 
 function input(overrides: Partial<UpdateOwnPoemInput> = {}): UpdateOwnPoemInput {
@@ -93,7 +91,7 @@ function loggedText(): string {
 // implements NFR-5 of edit-poem
 function expectNoPoemContentLogged(): void {
   const logged = loggedText();
-  for (const secret of [TITLE, TEXT, FILE_NAME, USER_ID, AUTHOR_ID, POEM_ID, OLD_PATH]) {
+  for (const secret of [TITLE, TEXT, IMAGE_CONTENT, USER_ID, AUTHOR_ID, POEM_ID, OLD_PATH]) {
     expect(logged).not.toContain(secret);
   }
 }

@@ -6,6 +6,8 @@ Accepted (2026-10-29)
 
 Amends: 0009 (its Decision 1 on what is counted, and Decision 2's counted source)
 
+Amended by 0026: uploads are now capped (this record's text says they stay uncapped).
+
 ## Context
 
 ADR 0009 limits poem creation by counting the author's own rows in `poems` with `created_at` inside

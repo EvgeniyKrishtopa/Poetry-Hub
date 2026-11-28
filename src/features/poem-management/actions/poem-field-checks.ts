@@ -1,6 +1,8 @@
 import "server-only";
 
 import { listPoemGenres } from "@/features/poems";
+import type { ImageFileError } from "@/shared/lib/image-file/image-file.types";
+import { REENCODE_ERRORS, reencodeImage } from "@/shared/lib/image-file/reencode-image";
 import { validateImageFile } from "@/shared/lib/image-file/validate-image-file";
 
 import { ILLUSTRATION_ERROR_MESSAGES, POEM_FIELD_ERRORS } from "../model/poem-management-messages";
@@ -36,13 +38,19 @@ type IllustrationFileCheck =
   | { readonly ok: true; readonly illustration: PoemIllustration }
   | { readonly ok: false; readonly result: FieldCheckFailure };
 
-/** A non-empty file, checked by size and content. */
+function refusedIllustration(error: ImageFileError): IllustrationFileCheck {
+  const message = ILLUSTRATION_ERROR_MESSAGES[error];
+  return { ok: false, result: { status: "invalid", fieldErrors: { illustration: message } } };
+}
+
+/** A non-empty file, checked by size and content, then re-encoded: only the result may be stored. */
 export async function checkIllustrationFile(file: File): Promise<IllustrationFileCheck> {
   const check = await validateImageFile(file);
-  if (!check.ok) {
-    return { ok: false, result: { status: "invalid", fieldErrors: { illustration: ILLUSTRATION_ERROR_MESSAGES[check.error] } } };
-  }
-  return { ok: true, illustration: { file, type: check.type } };
+  if (!check.ok) return refusedIllustration(check.error);
+
+  const encoded = await reencodeImage(file, check.type);
+  if (!encoded.ok) return refusedIllustration(REENCODE_ERRORS[encoded.reason]);
+  return { ok: true, illustration: { body: encoded.body, type: check.type } };
 }
 
 /** No file, or an empty one, is no illustration; any other is checked by size and content. */

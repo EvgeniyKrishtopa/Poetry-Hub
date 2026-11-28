@@ -24,17 +24,22 @@ Every author photo and poem illustration the app stores SHALL be re-encoded on t
 - **THEN** the invalid-file failure shows and Storage holds nothing new
 
 ### Requirement: Bounded objects per author folder (pre-deploy-security-hardening FR-11)
-The database SHALL refuse an upload into an author's folder that would exceed the cap: 5 objects in `author-photos`; in `poem-illustrations`, the author's poem count plus 20. The cap SHALL apply to direct Storage API calls; under parallel uploads it holds as strictly as design D8's check shows Storage allows. The cap check SHALL answer nothing about another author's folder. The app's normal create, edit and replace flows SHALL stay within it.
+The database SHALL refuse an upload into an author's folder that would exceed the cap: 3 objects in `author-photos`; in `poem-illustrations`, the author's poem count plus 2. That is one image for the profile and one per poem, plus two spare places: one for the incoming file of a replacement, one for an old file whose removal failed. The cap SHALL apply to direct Storage API calls, to uploads through signed upload URLs and to parallel uploads. A refusal SHALL tell nothing about another author's folder. The app's normal create, edit and replace flows SHALL stay within it.
 
 #### Scenario: Direct upload past the cap
-- **GIVEN** an author photo folder holding 5 objects
+- **GIVEN** an author photo folder holding 3 objects
 - **WHEN** its owner uploads another with the Storage API
 - **THEN** the upload is refused
 
+#### Scenario: Parallel uploads and signed upload URLs
+- **GIVEN** an empty author photo folder
+- **WHEN** its owner sends many uploads at once, or uploads through many signed URLs issued beforehand
+- **THEN** the folder holds at most 3 objects
+
 #### Scenario: Another author's folder
-- **GIVEN** a signed-in user
-- **WHEN** they call the cap check for another author's folder
-- **THEN** it answers false whatever that folder holds
+- **GIVEN** a signed-in user and another author's folder at its cap
+- **WHEN** they try to upload into it
+- **THEN** the refusal is the same as for a folder with room
 
 #### Scenario: Below the cap
 - **GIVEN** a folder with one photo

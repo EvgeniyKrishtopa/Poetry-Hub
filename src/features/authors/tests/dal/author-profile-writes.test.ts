@@ -28,8 +28,9 @@ const ROW = {
 
 const PROFILE = { id: PROFILE_ID, firstName: NAME, lastName: null, about: null, photoUrl: null };
 
-function photoFile(): File {
-  return new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], "secret-name.gif", { type: "image/gif" });
+/** Stands for the re-encoded bytes the action hands over. */
+function photoBytes(): Buffer {
+  return Buffer.from("secret-pixels");
 }
 
 let supabase: FakeSupabase;
@@ -158,15 +159,15 @@ describe("author profile writes", () => {
     it("uploads to a fresh path in the profile's folder, points the row at it, then removes the old file", async () => {
       givenOwnRow(OLD_PATH);
       supabase.queueQuery(okResponse({ ...ROW, photo_path: "new" }));
-      const file = photoFile();
+      const image = photoBytes();
 
-      const result = await replacePhoto(file, "png");
+      const result = await replacePhoto(image, "png");
 
       expect(result.ok).toBe(true);
       const [path, body, options] = supabase.bucket.upload.mock.calls[0] as unknown as [string, Blob, object];
       expect(path).toMatch(NEW_PATH_PATTERN);
       expect(path.endsWith(".png")).toBe(true);
-      expect(new Uint8Array(await body.arrayBuffer())).toEqual(new Uint8Array(await file.arrayBuffer()));
+      expect(new Uint8Array(await body.arrayBuffer())).toEqual(new Uint8Array(image));
       expect(options).toEqual({ contentType: "image/png", upsert: false });
       expect(supabase.queries[0]).toContainEqual(["select", ["photo_path"]]);
       expect(supabase.queries[1]).toContainEqual(["update", [{ photo_path: path }]]);
@@ -175,19 +176,17 @@ describe("author profile writes", () => {
     });
 
     // implements FR-8 of add-author-profiles
-    it("stores a JPEG as .jpg with image/jpeg, whatever the file's own type says", async () => {
+    it("stores a JPEG as .jpg with image/jpeg", async () => {
       givenOwnRow(null);
       supabase.queueQuery(okResponse(ROW));
 
-      const file = photoFile();
-      await replacePhoto(file, "jpeg");
+      await replacePhoto(photoBytes(), "jpeg");
 
       const [path, body, options] = supabase.bucket.upload.mock.calls[0] as unknown as [string, Blob, object];
       expect(path).toMatch(NEW_PATH_PATTERN);
       expect(path.endsWith(".jpg")).toBe(true);
       expect(options).toEqual({ contentType: "image/jpeg", upsert: false });
-      // Storage stores a File/Blob body's own type, so the client's File must not be the body.
-      expect(body).not.toBe(file);
+      // Storage stores a Blob body's own type, so the body must carry it.
       expect(body.type).toBe("image/jpeg");
     });
 
@@ -195,14 +194,14 @@ describe("author profile writes", () => {
       givenOwnRow(null);
       supabase.queueQuery(okResponse(ROW));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toMatchObject({ ok: true });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toMatchObject({ ok: true });
       expect(supabase.bucket.remove).not.toHaveBeenCalled();
     });
 
     it("returns the failure and uploads nothing when the row can't be ensured", async () => {
       supabase.onRpc("ensure_my_author_profile", errorResponse("", 503));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unavailable" });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unavailable" });
       expect(supabase.bucket.upload).not.toHaveBeenCalled();
     });
 
@@ -210,7 +209,7 @@ describe("author profile writes", () => {
       supabase.onRpc("ensure_my_author_profile", okResponse(PROFILE_ID));
       supabase.queueQuery(errorResponse("", 503));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unavailable" });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unavailable" });
       expect(supabase.bucket.upload).not.toHaveBeenCalled();
     });
 
@@ -218,7 +217,7 @@ describe("author profile writes", () => {
       supabase.onRpc("ensure_my_author_profile", okResponse(PROFILE_ID));
       supabase.queueQuery(okResponse(null));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unknown" });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unknown" });
       expect(supabase.queries[0]).toContainEqual(["maybeSingle", []]);
       expect(supabase.bucket.upload).not.toHaveBeenCalled();
     });
@@ -227,7 +226,7 @@ describe("author profile writes", () => {
       supabase.onRpc("ensure_my_author_profile", okResponse(PROFILE_ID));
       supabase.queueQuery(okResponse({ photo_path: 7 }));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unknown" });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unknown" });
     });
 
     it("returns the upload's failure without touching the row", async () => {
@@ -237,7 +236,7 @@ describe("author profile writes", () => {
         error: Object.assign(new Error("upstream"), { name: "StorageApiError", status: 502 }),
       });
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unavailable" });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unavailable" });
       expect(supabase.queries).toHaveLength(1);
       expect(supabase.bucket.remove).not.toHaveBeenCalled();
       expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError");
@@ -247,7 +246,7 @@ describe("author profile writes", () => {
       givenOwnRow(OLD_PATH);
       supabase.queueQuery(errorResponse("23514", 400));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unknown" });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unknown" });
       const [uploaded] = supabase.bucket.upload.mock.calls[0] as unknown as [string];
       expect(supabase.bucket.remove).toHaveBeenCalledExactlyOnceWith([uploaded]);
     });
@@ -260,7 +259,7 @@ describe("author profile writes", () => {
         error: Object.assign(new Error(OLD_PATH), { name: "StorageApiError", status: 500 }),
       });
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toMatchObject({ ok: true });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toMatchObject({ ok: true });
       expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError");
       expect(loggedText()).not.toContain(OLD_PATH);
     });
@@ -270,17 +269,17 @@ describe("author profile writes", () => {
       supabase.queueQuery(okResponse(ROW));
       supabase.bucket.remove.mockRejectedValue(new TypeError("fetch failed"));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toMatchObject({ ok: true });
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toMatchObject({ ok: true });
       expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: TypeError");
     });
 
     // implements NFR-3 of add-author-profiles
-    it("never logs the file's name or bytes", async () => {
+    it("never logs the image's bytes", async () => {
       givenOwnRow(OLD_PATH);
       supabase.bucket.upload.mockRejectedValue(new TypeError("fetch failed"));
 
-      await expect(replacePhoto(photoFile(), "png")).resolves.toEqual({ ok: false, failure: "unavailable" });
-      expect(loggedText()).not.toContain("secret-name");
+      await expect(replacePhoto(photoBytes(),"png")).resolves.toEqual({ ok: false, failure: "unavailable" });
+      expect(loggedText()).not.toContain("secret-pixels");
     });
   });
 

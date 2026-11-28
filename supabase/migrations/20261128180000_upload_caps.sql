@@ -1,0 +1,53 @@
+-- pre-deploy-security-hardening, design D8 (FR-11): an author's Storage folder holds a bounded number of objects.
+--
+-- One image for the profile and one per poem, plus two spares: the incoming file of a replacement (the app
+-- uploads before it removes the old one) and a file whose removal failed. So at most 3 author photos, and
+-- illustrations up to the author's poem count plus 2.
+--
+-- A trigger, not the insert policy: Storage evaluates the policy in a trial insert it rolls back, writes the row
+-- as `service_role` in another transaction, and checks no policy for a signed-URL upload. A trigger runs in the
+-- writing transaction whatever the role. `after insert`: the row has passed RLS by then, so an upload into
+-- another author's folder is refused by the policy and learns nothing about how full it is.
+--
+-- DOWN (forward-only in prod; to roll back, revert the app, then run):
+--   drop trigger if exists cap_author_folder_objects on storage.objects;
+--   drop function if exists public.cap_author_folder_objects();
+
+create function public.cap_author_folder_objects()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  folder text := split_part(new.name, '/', 1);
+  cap bigint;
+  held bigint;
+begin
+  -- Uploads into one folder wait for each other, so each counts the ones committed before it.
+  perform pg_advisory_xact_lock(hashtextextended('upload-cap:' || new.bucket_id || '/' || folder, 0));
+
+  cap := case new.bucket_id
+    when 'author-photos' then 3
+    else 2 + (select count(*) from public.poems p where p.author_id::text = folder)
+  end;
+
+  -- A `like` wildcard in a folder written by hand could only over-count; the upload policies allow a uuid only.
+  select count(*) into held from storage.objects o
+    where o.bucket_id = new.bucket_id and o.name like folder || '/%';
+
+  -- The new row is already counted.
+  if held > cap then
+    raise exception 'author folder is full' using errcode = '42501';
+  end if;
+  return null;
+end;
+$$;
+
+revoke execute on function public.cap_author_folder_objects() from public, anon, authenticated;
+
+create trigger cap_author_folder_objects
+  after insert on storage.objects
+  for each row
+  when (new.bucket_id in ('author-photos', 'poem-illustrations'))
+  execute function public.cap_author_folder_objects();

@@ -172,11 +172,13 @@ Alternative, MFA in `features/auth`, rejected: only the admin is offered it.
 
 A server-only module in `shared/lib/image-file/` takes the file and its sniffed type and returns `{ ok: true, body } | { ok: false, reason }`: apply EXIF orientation, encode PNG as PNG and JPEG as JPEG, keep no metadata, cap input at 50 million pixels, a named constant (decompression bombs). `replacePhoto` and `uploadIllustration` upload its output. A file `sharp` cannot decode answers the existing invalid-file failure; an output above the bucket's size limit answers the existing too-large failure; nothing is stored in either case. Alternative, stripping EXIF segments by hand, rejected: it keeps polyglot tails.
 
-### D8. Cap objects in the insert policies
+### D8. Cap objects with a trigger on the object row
 
-A `security definer` helper answers whether the caller's folder has room, and both insert policies add it. It answers false unless `owns_author_profile(folder)` holds, so as an RPC it tells nothing about another author (ADR 0005). Author photos: at most 5 (current, incoming, and room for failed cleanups). Illustrations: at most the author's poem count plus 20 (an insert is allowed while the folder holds fewer than that), so it grows with real use and bounds unreferenced files. It is a function because a policy on `storage.objects` cannot query that table itself without recursion; the task verifies that its owner reads past RLS.
+An `after insert` trigger on `storage.objects`, for the two upload buckets, calls a `public` `security definer` function that takes a per-folder `pg_advisory_xact_lock` (ADR 0009, 0014), counts the folder's objects and raises `42501` above the cap. Author photos: at most 3. Illustrations: at most the author's poem count plus 2. One image per place, and two spares: the incoming file of a replacement (the app uploads before it removes the old one) and a file whose removal failed. The insert policies do not change.
 
-Concurrency: direct uploads go to the Supabase host, so the Vercel Firewall never sees them. The task first checks whether Storage evaluates the insert policy in the same transaction that writes the object row. If it does, the helper takes the per-author `pg_advisory_xact_lock` of ADR 0009 and 0014 (the helper is then `volatile` and joins the function allowlist of ADR 0015). If it does not, no lock can make the cap strict: the task measures the overshoot of a parallel burst, and the owner accepts it or not before the group ends.
+Why not the policy, as first designed: checked in task 6.4, Storage evaluates the insert policy in a trial insert as the user and rolls it back, then writes the row as `service_role` in another transaction, and it checks no policy at all for an upload through a signed URL. Measured at a cap of 5: a burst of 100 stored 46, and 20 signed URLs issued beforehand stored 20. A trigger runs in the writing transaction whatever the role, and held 5 in every case.
+
+`after`, not `before`: the row has passed RLS by then, so an upload into another author's folder is refused by the policy and learns nothing about how full it is (ADR 0005). The function is executable by no client role. The count cannot be reached as an RPC.
 
 This reverses ADR 0009 Decision 6 (and 0010's closing line) that uploads are not counted, so group 6 writes ADR `0026` amending both, and recording the concurrency result. Alternative, a scheduled cleanup, rejected: needs a scheduler and a privileged key. Alternative, a server-only upload path (ADR 0009's suggestion), rejected: needs a secret key.
 
@@ -191,7 +193,7 @@ sequenceDiagram
     else re-encoded
         A->>S: upload
         alt folder at its cap
-            S-->>A: policy refusal
+            S-->>A: refusal from the cap trigger
             A-->>B: save failure, nothing changed
         else stored
             S-->>A: path
@@ -257,7 +259,8 @@ sequenceDiagram
 - [Admin locked out by a lost device] → dashboard path in `docs/environment.md`.
 - [Recorded admin scenarios fail at `aal1`] → seeded local factor and a helper that enters the code.
 - [A signed-in, non-recovery user redirected to `/login`] → the task checks what that page shows a signed-in reader.
-- [Object cap may leak under parallel direct uploads] → D8: strict with a lock if Storage allows it; otherwise measured and put to the owner. The Firewall does not cover Storage.
+- [A trigger on a Supabase-managed table] → a supported customisation (the function lives in `public`), verified on the local stack; the hosted project confirms it at the first `supabase db push`. The Firewall does not cover Storage, so the trigger is the only bound.
+- [Two failed cleanups fill an author's spare places and stop their uploads] → accepted (owner, 2026-11-28): removal failures are logged, and the owner deletes the leftover files in the dashboard.
 - [Direct Storage API uploads skip re-encoding: an author can store unprocessed bytes and point their own photo or illustration at them] → only their own file is exposed; FR-10 covers the app's path; signed upload URLs are out of scope.
 - [Re-encoding costs CPU and memory in the action] → one image per call, input capped at 5 MiB and by pixels.
 - [Seed guard passes on an empty hosted database, which would get an admin with a public password and TOTP secret] → the rule "never seed a hosted project" stays, and the check script (D10) fails on any `example.test` account.
