@@ -26,7 +26,9 @@ not yet in `main` on that date; their details reach `docs/environment.md` when i
 ## 1. Accounts and services to create
 
 - [ ] A hosted Supabase project.
-- [ ] A Vercel project for this repository. Note its production address.
+- [ ] A Vercel project for this repository. Note its production address. A connected repository deploys `main`
+      to production by itself, so a build can go out before steps 2 to 5 are done: connect it late, or keep the
+      address private until step 6 and redeploy then. Check the Deployments tab right after the import.
 - [ ] A Contentful space and a Content Delivery API token.
 - [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
       `https://<project-ref>.supabase.co/auth/v1/callback`.
@@ -41,9 +43,11 @@ not yet in `main` on that date; their details reach `docs/environment.md` when i
 - [ ] Content type `tag` (`name`, `slug`) and one published entry per genre.
 - [ ] One published Home banner entry (`homeBanner`) and the Greeting entries `about_project_home` and
       `call_to_action_signup`.
-- [ ] The About page: paste the wording from `docs/about-rules-proposal.md`.
-- [ ] The privacy policy: the use of an account's address for moderation email. **[hardening]** Also name Sentry
-      and Cloudflare and the transfer of data abroad.
+- [ ] Published `greeting` entries (`key`, `title`, `message`) with the keys `about_page` and
+      `privacy_policy`. Without them `/about` and `/privacy` show the error screen.
+- [ ] The About page's text: add the wording from `docs/about-rules-proposal.md`.
+- [ ] The privacy policy's text: cover the use of an account's address for moderation email. **[hardening]** Also
+      name Sentry and Cloudflare and the transfer of data abroad.
 
 ## 3. Database
 
@@ -67,6 +71,7 @@ Push every migration **before** the app ships. On an empty project one command a
 - [ ] Providers → Email: "Confirm email" on; email OTP expiry 3600 s.
 - [ ] Providers → Google: enabled, with the client id and secret.
 - [ ] SMTP Settings: the custom sender. Rate Limits: raise the email limit.
+- [ ] The pause between letters to one address (`max_frequency`, 60 s by default) is what you want.
 - [ ] Hooks → Before User Created: Postgres function `public.reject_banned_signup`.
 - [ ] **[hardening]** Password: minimum length 12; lowercase, uppercase, digits and symbols; "Secure password
       change" on; "Require current password" on if offered.
@@ -99,7 +104,7 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 
 In this order:
 
-1. [ ] Deploy.
+1. [ ] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
 2. [ ] Contentful → Settings → Webhooks: `POST https://<site>/api/revalidate`, header
        `x-contentful-webhook-secret`, triggers Entry and Asset → Publish and Unpublish.
 3. [ ] Sign up with the owner's account and confirm the email.
@@ -116,6 +121,13 @@ In this order:
 
 ## 7. Checks on the live site
 
+- [ ] **[hardening]** On the same day, run section 1 of `docs/security-post-deploy.md`: it confirms the
+      protections on the hosted stack.
+- [ ] `/about` and `/privacy` open.
+- [ ] Publish an edited home title in Contentful: the next load of `/` shows it. This proves the webhook and its
+      secret (`docs/deferred.md`, `add-contentful-home-greeting` 9.5).
+- [ ] **[hardening]** Sign in with Google, return after more than an hour, and you are still signed in
+      (`docs/deferred.md`, `pre-deploy-security-hardening` 4.5).
 - [ ] Sign up, sign in, sign in with Google, and one full password recovery.
 - [ ] One contact form message arrives in Telegram.
 - [ ] Upload one author photo and one poem illustration; both show.
@@ -133,18 +145,20 @@ In this order:
 
 ## Owner decisions still open
 
-The code carries an assumed answer for each; confirm or change it. The full text is under "Open Questions" in the
-named change's `proposal.md` (archived ones are in `openspec/changes/archive/`).
+The code carries an assumed answer for each; confirm or change it. Where the named change's `proposal.md` has an
+"Open Questions" entry, it holds the full text (archived changes are in `openspec/changes/archive/`).
 
 - [ ] The Russian wording of the recovery letter and of the recovery notices (`password-recovery`).
 - [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
       `home-contentful-content`).
 - [ ] The production address: custom domain or `*.vercel.app` (`seo-metadata`).
-- [ ] The admin's message texts in `admin-messages.ts` (`admin-moderation`, `admin-violations-feedback`).
+- [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
+      `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
+      `action-notice-copy.ts` and `admin-messages.ts`.
 - [ ] **[hardening]** Whether Russian law on cross-border data transfer (152-FZ) needs more than the privacy
       policy for Sentry and Turnstile.
 
 ## Recommended, not blocking
 
 - [ ] GitHub → Settings → Security: turn on Dependabot alerts. The audit in CI runs only when code is pushed.
-- [ ] After the deploy, work through `docs/security-post-deploy.md`.
+- [ ] In the weeks after the deploy, work through the rest of `docs/security-post-deploy.md` (section 2 onwards).
