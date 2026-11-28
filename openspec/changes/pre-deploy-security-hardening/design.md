@@ -180,6 +180,8 @@ Why not the policy, as first designed: checked in task 6.4, Storage evaluates th
 
 `after`, not `before`: the row has passed RLS by then, so an upload into another author's folder is refused by the policy and learns nothing about how full it is (ADR 0005). The function is executable by no client role. The count cannot be reached as an RPC.
 
+Unfinished uploads (found in group 6's review): a resumable upload holds bytes before any object row exists; 10 half-sent ones put about 10 MB on disk with no object listed. The trigger cannot see them. A restrictive insert policy therefore lets only `storage.allow_only_operation('object.upload')`, the plain upload the app uses, add to the two buckets: resumable uploads and signed upload URLs are refused at their start. The S3 protocol, whose multipart uploads are the same case, is turned off (`config.toml`, Deploy checklist).
+
 This reverses ADR 0009 Decision 6 (and 0010's closing line) that uploads are not counted, so group 6 writes ADR `0026` amending both, and recording the concurrency result. Alternative, a scheduled cleanup, rejected: needs a scheduler and a privileged key. Alternative, a server-only upload path (ADR 0009's suggestion), rejected: needs a secret key.
 
 ```mermaid

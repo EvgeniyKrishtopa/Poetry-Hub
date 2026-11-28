@@ -26,15 +26,22 @@ Every author photo and poem illustration the app stores SHALL be re-encoded on t
 ### Requirement: Bounded objects per author folder (pre-deploy-security-hardening FR-11)
 The database SHALL refuse an upload into an author's folder that would exceed the cap: 3 objects in `author-photos`; in `poem-illustrations`, the author's poem count plus 2. That is one image for the profile and one per poem, plus two spare places: one for the incoming file of a replacement, one for an old file whose removal failed. The cap SHALL apply to direct Storage API calls, to uploads through signed upload URLs and to parallel uploads. A refusal SHALL tell nothing about another author's folder. The app's normal create, edit and replace flows SHALL stay within it.
 
+Only the plain single-request upload SHALL add an object to these two buckets: a resumable upload and a signed upload URL SHALL be refused at their start, and the S3 protocol SHALL be off, since an unfinished upload of those kinds holds bytes that no object row counts.
+
 #### Scenario: Direct upload past the cap
 - **GIVEN** an author photo folder holding 3 objects
 - **WHEN** its owner uploads another with the Storage API
 - **THEN** the upload is refused
 
-#### Scenario: Parallel uploads and signed upload URLs
+#### Scenario: Parallel uploads
 - **GIVEN** an empty author photo folder
-- **WHEN** its owner sends many uploads at once, or uploads through many signed URLs issued beforehand
+- **WHEN** its owner sends many uploads at once
 - **THEN** the folder holds at most 3 objects
+
+#### Scenario: Resumable upload or signed upload URL
+- **GIVEN** an author with room in their folder
+- **WHEN** they start a resumable upload, or ask for a signed upload URL, into it
+- **THEN** it is refused and nothing is stored
 
 #### Scenario: Another author's folder
 - **GIVEN** a signed-in user and another author's folder at its cap

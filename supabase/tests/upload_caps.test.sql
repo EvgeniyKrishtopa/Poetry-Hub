@@ -7,7 +7,10 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(15);
+select plan(19);
+
+-- Storage names the operation of each request; the upload policies take only the plain one.
+select set_config('storage.operation', 'storage.object.upload', true);
 
 delete from public.author_profiles;
 
@@ -112,6 +115,41 @@ select throws_ok(
   'another author''s folder with room is refused the same way'
 );
 
+-- ---------- every other way of adding an object ----------
+-- B has no illustrations, so room is not what refuses these.
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
+
+select set_config('storage.operation', 'storage.tus.upload.create', true);
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/00000000-0000-4000-8000-000000000003.png')$$,
+  '42501', null,
+  'a resumable upload is refused at its start'
+);
+
+select set_config('storage.operation', 'storage.object.sign_upload_url', true);
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/00000000-0000-4000-8000-000000000003.png')$$,
+  '42501', null,
+  'a signed upload URL is not issued'
+);
+
+select set_config('storage.operation', '', true);
+select throws_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/00000000-0000-4000-8000-000000000003.png')$$,
+  '42501', null,
+  'a request that names no operation is refused'
+);
+
+select set_config('storage.operation', 'storage.object.upload', true);
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/00000000-0000-4000-8000-000000000003.png')$$,
+  'the same author''s plain upload is accepted'
+);
+
 -- ---------- signed in as D, restricted, with an empty folder ----------
 select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-8444-444444444444","role":"authenticated"}', true);
 
@@ -139,10 +177,11 @@ select throws_ok(
   'the cap binds service_role, which no policy does'
 );
 
+-- B has no poems and holds one illustration.
 select throws_ok(
   $$insert into storage.objects (bucket_id, name)
     select 'poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/' || gen_random_uuid() || '.png'
-    from generate_series(1, 3)$$,
+    from generate_series(1, 2)$$,
   '42501', 'author folder is full',
   'an author with no poems holds at most two illustrations, in one statement too'
 );
@@ -150,7 +189,7 @@ select throws_ok(
 select lives_ok(
   $$insert into storage.objects (bucket_id, name)
     select 'poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/' || gen_random_uuid() || '.png'
-    from generate_series(1, 2)$$,
+    from generate_series(1, 1)$$,
   'and may hold two'
 );
 

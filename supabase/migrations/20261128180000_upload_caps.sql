@@ -9,7 +9,13 @@
 -- writing transaction whatever the role. `after insert`: the row has passed RLS by then, so an upload into
 -- another author's folder is refused by the policy and learns nothing about how full it is.
 --
+-- The trigger counts object rows, and an unfinished upload has none yet while its bytes are already held (a
+-- resumable upload; an S3 multipart one, which is why the S3 protocol is off). So only the plain upload, the one
+-- the app uses, may add to the two buckets: resumable uploads and signed upload URLs are refused at their start.
+-- `restrictive`: it narrows the owner policies and grants nothing.
+--
 -- DOWN (forward-only in prod; to roll back, revert the app, then run):
+--   drop policy if exists "image buckets take the plain upload only" on storage.objects;
 --   drop trigger if exists cap_author_folder_objects on storage.objects;
 --   drop function if exists public.cap_author_folder_objects();
 
@@ -51,3 +57,11 @@ create trigger cap_author_folder_objects
   for each row
   when (new.bucket_id in ('author-photos', 'poem-illustrations'))
   execute function public.cap_author_folder_objects();
+
+create policy "image buckets take the plain upload only" on storage.objects
+  as restrictive
+  for insert to authenticated
+  with check (
+    bucket_id not in ('author-photos', 'poem-illustrations')
+    or storage.allow_only_operation('object.upload')
+  );

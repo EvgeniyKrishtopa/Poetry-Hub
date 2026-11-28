@@ -271,6 +271,10 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] Check that the push created the trigger `cap_author_folder_objects` on `storage.objects` (SQL editor:
         `select tgname from pg_trigger where tgrelid = 'storage.objects'::regclass and not tgisinternal;`).
         Without it a folder has no bound.
+  - [ ] The same push creates the policy `image buckets take the plain upload only` on `storage.objects` (SQL
+        editor: `select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects';`).
+  - [ ] In Supabase, Storage settings: turn the S3 protocol connection off, and create no S3 access keys. Its
+        unfinished multipart uploads hold space the cap does not count.
   - [ ] After the deploy, upload one author photo and one poem illustration and check both show.
   - An author whose uploads always fail may hold leftover files (a removal that failed twice): delete the files
     no profile or poem uses in Storage.
