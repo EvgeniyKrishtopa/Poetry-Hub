@@ -7,7 +7,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(20);
 
 -- Storage names the operation of each request; the upload policies take only the plain one.
 select set_config('storage.operation', 'storage.object.upload', true);
@@ -191,6 +191,12 @@ select lives_ok(
     select 'poem-illustrations', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/' || gen_random_uuid() || '.png'
     from generate_series(1, 1)$$,
   'and may hold two'
+);
+
+select lives_ok(
+  $$insert into storage.objects (bucket_id, name) values
+    ('poem-illustrations', 'not-a-uuid/00000000-0000-4000-8000-000000000001.png')$$,
+  'a folder that is no author''s is counted as having no poems, not refused with a cast error'
 );
 
 reset role;

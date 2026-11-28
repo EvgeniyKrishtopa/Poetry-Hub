@@ -35,7 +35,14 @@ begin
 
   cap := case new.bucket_id
     when 'author-photos' then 3
-    else 2 + (select count(*) from public.poems p where p.author_id::text = folder)
+    -- The folder is cast, not the column, so the poems index on `author_id` serves the count. A folder that is
+    -- not a uuid (written by hand) owns no poem.
+    else 2 + (
+      select count(*) from public.poems p
+      where p.author_id = case
+        when folder ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then folder::uuid
+      end
+    )
   end;
 
   -- A `like` wildcard in a folder written by hand could only over-count; the upload policies allow a uuid only.
