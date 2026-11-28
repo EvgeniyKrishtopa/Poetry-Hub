@@ -15,8 +15,9 @@ const RED = "#ff0000";
 const BLUE = "#0000ff";
 const NOISE_SIDE = 1500;
 const CHANNELS = 3;
-const OVER_LIMIT_WIDTH = 10_000;
-const OVER_LIMIT_HEIGHT = 5001;
+const LIMIT_WIDTH = 10_000;
+const LIMIT_HEIGHT = 5000;
+const XMP = '<?xpacket begin=""?><x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta><?xpacket end="w"?>';
 const DEEP_WIDTH = 6000;
 const DEEP_HEIGHT = 4200;
 const GPS_EXIF = { IFD3: { GPSLatitudeRef: "N", GPSLatitude: "50/1 27/1 0/1" } };
@@ -66,16 +67,27 @@ describe("reencodeImage", () => {
     expect(line).not.toContain("private-name");
   });
 
-  it("drops GPS EXIF from a JPEG and keeps it a JPEG", async () => {
-    const original = await blankImage().withExif(GPS_EXIF).jpeg().toBuffer();
+  it("drops GPS EXIF, the ICC profile and XMP from a JPEG and keeps it a JPEG", async () => {
+    const original = await blankImage().withExif(GPS_EXIF).withIccProfile("p3").withXmp(XMP).jpeg().toBuffer();
     const originalMetadata = await sharp(original).metadata();
     expect(originalMetadata.exif).toBeDefined();
+    expect(originalMetadata.icc).toBeDefined();
+    expect(originalMetadata.xmp).toBeDefined();
 
     const body = await reencodedBody(original, "jpeg");
 
     const metadata = await sharp(body).metadata();
     expect(metadata.format).toBe("jpeg");
     expect(metadata.exif).toBeUndefined();
+    expect(metadata.icc).toBeUndefined();
+    expect(metadata.xmp).toBeUndefined();
+  });
+
+  it("accepts an image of exactly 50 million pixels", async () => {
+    const original = await blankImage(LIMIT_WIDTH, LIMIT_HEIGHT).png().toBuffer();
+    const file = toFile(original);
+
+    await expect(reencodeImage(file, "png")).resolves.toMatchObject({ ok: true });
   });
 
   it("stores a rotated photo upright with no orientation tag", async () => {
@@ -136,7 +148,7 @@ describe("reencodeImage", () => {
   });
 
   it("refuses an image over 50 million pixels", async () => {
-    const original = await blankImage(OVER_LIMIT_WIDTH, OVER_LIMIT_HEIGHT).png().toBuffer();
+    const original = await blankImage(LIMIT_WIDTH, LIMIT_HEIGHT + 1).png().toBuffer();
     const file = toFile(original);
 
     await expect(reencodeImage(file, "png")).resolves.toEqual({ ok: false, reason: "too-many-pixels" });
