@@ -170,7 +170,7 @@ Alternative, MFA in `features/auth`, rejected: only the admin is offered it.
 
 ### D7. Re-encode on the server with `sharp`
 
-A server-only module in `shared/lib/image-file/` takes the file and its sniffed type and returns `{ ok: true, body } | { ok: false, reason }`: apply EXIF orientation, encode PNG as PNG and JPEG as JPEG, keep no metadata, cap input at 50 million pixels, a named constant (decompression bombs). `replacePhoto` and `uploadIllustration` upload its output. A file `sharp` cannot decode answers the existing invalid-file failure; an output above the bucket's size limit answers the existing too-large failure; nothing is stored in either case. Alternative, stripping EXIF segments by hand, rejected: it keeps polyglot tails.
+A server-only module in `shared/lib/image-file/` takes the file and its sniffed type and returns `{ ok: true, body } | { ok: false, reason }`: apply EXIF orientation, encode PNG as PNG and JPEG as JPEG, keep no metadata, cap input at 50 million pixels and at 200 million decoded bytes, named constants (decompression bombs: in group 6's review a 582 KB 16-bit PNG of 49 million pixels took about 415 MB of memory; every 8-bit image within the pixel cap fits the byte cap). `replacePhoto` and `uploadIllustration` upload its output. A file `sharp` cannot decode answers the existing invalid-file failure; an output above the bucket's size limit answers the existing too-large failure; nothing is stored in either case. Alternative, stripping EXIF segments by hand, rejected: it keeps polyglot tails.
 
 ### D8. Cap objects with a trigger on the object row
 
@@ -264,7 +264,7 @@ sequenceDiagram
 - [A trigger on a Supabase-managed table] → a supported customisation (the function lives in `public`), verified on the local stack; the hosted project confirms it at the first `supabase db push`. The Firewall does not cover Storage, so the trigger is the only bound.
 - [Two failed cleanups fill an author's spare places and stop their uploads] → accepted (owner, 2026-11-28): removal failures are logged, and the owner deletes the leftover files in the dashboard.
 - [Direct Storage API uploads skip re-encoding: an author can store unprocessed bytes and point their own photo or illustration at them] → only their own file is exposed; FR-10 covers the app's path; signed upload URLs are out of scope.
-- [Re-encoding costs CPU and memory in the action] → one image per call, input capped at 5 MiB and by pixels.
+- [Re-encoding costs CPU and memory in the action] → one image per call, input capped at 5 MiB, by pixels and by decoded bytes. Several calls at once still add up.
 - [Seed guard passes on an empty hosted database, which would get an admin with a public password and TOTP secret] → the rule "never seed a hosted project" stays, and the check script (D10) fails on any `example.test` account.
 - [The widget sends visitors' data to Cloudflare] → it mounts only on the auth pages and the open contact dialog; the privacy policy update names Cloudflare.
 

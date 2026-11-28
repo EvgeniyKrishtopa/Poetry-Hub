@@ -17,6 +17,8 @@ const NOISE_SIDE = 1500;
 const CHANNELS = 3;
 const OVER_LIMIT_WIDTH = 10_000;
 const OVER_LIMIT_HEIGHT = 5001;
+const DEEP_WIDTH = 6000;
+const DEEP_HEIGHT = 4200;
 const GPS_EXIF = { IFD3: { GPSLatitudeRef: "N", GPSLatitude: "50/1 27/1 0/1" } };
 
 function blankImage(width = WIDTH, height = HEIGHT, background = "#336699") {
@@ -116,6 +118,26 @@ describe("reencodeImage", () => {
     const file = toFile(original);
 
     await expect(reencodeImage(file, "png")).resolves.toEqual({ ok: false, reason: "too-many-pixels" });
+  });
+
+  // 25.2 million pixels, within the pixel cap, but four 16-bit channels: 201.6 million bytes decoded.
+  it("refuses a 16-bit image that would take over 200 million bytes decoded", async () => {
+    const original = await blankImage(DEEP_WIDTH, DEEP_HEIGHT).ensureAlpha().toColourspace("rgb16").png().toBuffer();
+    const metadata = await sharp(original).metadata();
+    expect(metadata.depth).toBe("ushort");
+    expect(metadata.channels).toBe(4);
+    const file = toFile(original);
+
+    await expect(reencodeImage(file, "png")).resolves.toEqual({ ok: false, reason: "too-many-pixels" });
+  });
+
+  it("re-encodes a small 16-bit image", async () => {
+    const original = await blankImage().toColourspace("rgb16").png().toBuffer();
+
+    const body = await reencodedBody(original, "png");
+
+    const metadata = await sharp(body).metadata();
+    expect(metadata.width).toBe(WIDTH);
   });
 
   it("refuses a result above the bucket's size limit", async () => {

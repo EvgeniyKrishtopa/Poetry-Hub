@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Stored images are re-encoded (pre-deploy-security-hardening FR-10)
-Every author photo and poem illustration the app stores SHALL be re-encoded on the server first: EXIF orientation applied, then no EXIF or other embedded metadata, no bytes after the image, PNG kept PNG and JPEG kept JPEG. A file that cannot be decoded or exceeds 50 million pixels SHALL be refused with the existing invalid-file failure, and a result above the bucket's size limit with the existing too-large failure; nothing is stored then.
+Every author photo and poem illustration the app stores SHALL be re-encoded on the server first: EXIF orientation applied, then no EXIF or other embedded metadata, no bytes after the image, PNG kept PNG and JPEG kept JPEG. A file that cannot be decoded, exceeds 50 million pixels, or would take more than 200 million bytes once decoded (width × height × channels × bytes per sample) SHALL be refused with the existing invalid-file failure, and a result above the bucket's size limit with the existing too-large failure; nothing is stored then.
 
 #### Scenario: JPEG with GPS
 - **GIVEN** a JPEG with GPS EXIF
@@ -17,6 +17,11 @@ Every author photo and poem illustration the app stores SHALL be re-encoded on t
 - **GIVEN** a PNG with extra bytes after its end
 - **WHEN** it is uploaded
 - **THEN** the stored PNG does not contain them
+
+#### Scenario: Small file, huge in memory
+- **GIVEN** a 16-bit image within 50 million pixels that would take more than 200 million bytes decoded
+- **WHEN** it is uploaded
+- **THEN** the invalid-file failure shows and Storage holds nothing new
 
 #### Scenario: Broken file
 - **GIVEN** a file with a PNG signature and no decodable image

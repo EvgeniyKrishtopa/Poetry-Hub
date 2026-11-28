@@ -66,6 +66,7 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-10 rotated photo | pixels upright, no orientation tag | unit |
 | FR-10 trailing payload | bytes gone, type kept | unit |
 | FR-10 broken file, too many pixels, output too large | failure value, nothing uploaded | unit |
+| FR-10 small file, huge in memory | a 16-bit image over the decoded-bytes cap is refused | unit |
 | FR-11 direct upload past the cap | the trigger refuses at each bucket's cap | integration |
 | FR-11 parallel uploads | the folder holds at most the cap | integration |
 | FR-11 resumable upload or signed URL | any operation but the plain upload is refused | integration |

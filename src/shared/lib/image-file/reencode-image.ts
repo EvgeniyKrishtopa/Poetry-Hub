@@ -8,6 +8,12 @@ import type { ImageFileError, ImageType, ReencodeResult } from "./image-file.typ
 /** Caps the memory a small file with huge dimensions can make the server allocate. */
 const MAX_INPUT_PIXELS = 50_000_000;
 
+/**
+ * The same bound in memory, for deep samples a pixel count misses. Every 8-bit image within the pixel cap fits:
+ * four channels of 50 million pixels are exactly this.
+ */
+const MAX_DECODED_BYTES = 200_000_000;
+
 /** Above sharp's default of 80, so a photo does not visibly degrade on upload. */
 const JPEG_QUALITY = 90;
 
@@ -26,8 +32,12 @@ export async function reencodeImage(file: File, type: ImageType): Promise<Reenco
   const input = Buffer.from(bytes);
   try {
     // The header only: no pixel is decoded before the size is known.
-    const { width, height } = await sharp(input, { limitInputPixels: false }).metadata();
-    if (width * height > MAX_INPUT_PIXELS) return { ok: false, reason: "too-many-pixels" };
+    const { width, height, channels, depth } = await sharp(input, { limitInputPixels: false }).metadata();
+    const pixels = width * height;
+    // PNG and JPEG samples are one byte or two.
+    const bytesPerSample = depth === "uchar" ? 1 : 2;
+    const decodedBytes = pixels * channels * bytesPerSample;
+    if (pixels > MAX_INPUT_PIXELS || decodedBytes > MAX_DECODED_BYTES) return { ok: false, reason: "too-many-pixels" };
 
     // sharp writes no metadata unless asked to, and its default `failOn` refuses damaged pixel data.
     const upright = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).autoOrient();
