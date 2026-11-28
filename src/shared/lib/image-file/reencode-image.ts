@@ -26,6 +26,15 @@ export const REENCODE_ERRORS: Readonly<Record<RefusalReason, ImageFileError>> = 
   "output-too-large": "too-large",
 };
 
+/**
+ * A failure may be the server's (memory, a broken library) and not the file's, which the user's message cannot
+ * tell apart. The line holds the decoder's own words, the type and the size: never the bytes or a file name.
+ */
+function logFailure(error: unknown, type: ImageType, size: number): void {
+  const reason = error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
+  console.error(`[image-file] re-encode failed (${type}, ${size} bytes): ${reason}`);
+}
+
 /** Applies the EXIF orientation and re-encodes in the same format, keeping no metadata. */
 export async function reencodeImage(file: File, type: ImageType): Promise<ReencodeResult> {
   const bytes = await file.arrayBuffer();
@@ -46,7 +55,8 @@ export async function reencodeImage(file: File, type: ImageType): Promise<Reenco
 
     if (body.byteLength > IMAGE_MAX_BYTES) return { ok: false, reason: "output-too-large" };
     return { ok: true, body };
-  } catch {
+  } catch (error) {
+    logFailure(error, type, input.byteLength);
     return { ok: false, reason: "undecodable" };
   }
 }

@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reencodeImage } from "../reencode-image";
 
@@ -44,6 +44,28 @@ async function reencodedBody(bytes: Buffer, type: "png" | "jpeg"): Promise<Buffe
 }
 
 describe("reencodeImage", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("logs a failure with the type and size, and nothing of the file itself", async () => {
+    const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const bytes = Buffer.concat([signature, Buffer.from(PAYLOAD)]);
+    const file = new File([new Uint8Array(bytes)], "private-name.png");
+
+    await reencodeImage(file, "png");
+
+    expect(console.error).toHaveBeenCalledOnce();
+    const line = vi.mocked(console.error).mock.calls[0].join(" ");
+    expect(line).toContain(`[image-file] re-encode failed (png, ${bytes.length} bytes): Error`);
+    expect(line).not.toContain(PAYLOAD);
+    expect(line).not.toContain("private-name");
+  });
+
   it("drops GPS EXIF from a JPEG and keeps it a JPEG", async () => {
     const original = await blankImage().withExif(GPS_EXIF).jpeg().toBuffer();
     const originalMetadata = await sharp(original).metadata();
