@@ -19,10 +19,11 @@ by anyone. The full catalogue of built behaviour and its rules is in
 - **Editorial pages** — `/about` and `/privacy` from Contentful; `POST /api/revalidate` is the Contentful publish webhook that expires cached content immediately (shared secret, fails closed when unset).
 - **Navigation** — header, breadcrumbs on every page but home, footer, and branded not-found, error and loading screens.
 - **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter cards, `robots.txt` and `sitemap.xml`. Signed-in and auth pages are `noindex`.
-- **Security** — `src/proxy.ts` refreshes the Supabase session and redirects guests away from account routes, then adds `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`. Row-level security on every table; admin power lives in guarded SQL functions, and the app never uses a service-role key.
+- **Security** — `src/proxy.ts` refreshes the Supabase session and redirects guests away from account routes, then adds a baseline Content-Security-Policy, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`. Session cookies are HttpOnly. Cloudflare Turnstile guards sign-in, sign-up, the recovery request and the contact form. Passwords need 12 characters with mixed kinds, and a password changes only from a recovery link. The admin tools need a TOTP second factor. Uploaded images are re-encoded and capped per author. Row-level security on every table; admin power lives in guarded SQL functions, and the app never uses a service-role key.
+- **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of messages, cookies, headers and query strings ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)).
 - **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request.
 
-Not yet built: a deployed production environment (see the Deploy checklist in [`docs/environment.md`](docs/environment.md)) and `/admin` numbered pagination.
+Not yet built: a deployed production environment (the order of work is in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md)), the hosted configuration check, static analysis, and `/admin` numbered pagination.
 
 ## Stack
 
@@ -32,6 +33,7 @@ Not yet built: a deployed production environment (see the Deploy checklist in [`
 - **Contentful** (Content Delivery API) for editorial content, **Zod** for validating it
 - **Supabase** (`@supabase/ssr`, `@supabase/supabase-js`) for auth, author profiles, poems, collections and moderation data (Postgres with RLS, Storage for photos and illustrations); **next-safe-action** for validated Server Actions; **react-markdown** for safe Markdown; **@dnd-kit** for drag and drop; **lucide-react** for icons
 - **Resend** for moderation emails and the **Telegram Bot API** for the contact form (both plain HTTP calls, no SDK)
+- **Cloudflare Turnstile** for bot protection, **sharp** for re-encoding uploads, **Sentry** (`@sentry/nextjs`) for error reports
 - **Vitest** + Testing Library for unit/component tests, **pgTAP** (`supabase/tests/`) for database rules, **Playwright** for recorded browser scenarios
 
 ## Getting started
@@ -58,8 +60,13 @@ npm run dev                  # http://localhost:3000
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | for the contact form | Bot and chat that receive contact messages |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for moderation emails | Resend key and sender address |
 | `SITE_URL` | no | Public address for canonical URLs and the sitemap; defaults to Vercel's production URL |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | for sign-in, sign-up, recovery and contact (read at build time) | Turnstile widget site key |
+| `TURNSTILE_SECRET_KEY` | for the contact form | Turnstile secret key, server-only |
+| `NEXT_PUBLIC_SENTRY_DSN` | no (read at build time) | Sentry project address; unset means error reporting is off |
 
-The Contentful, Telegram and Resend variables are server-only — never prefix them with `NEXT_PUBLIC_`. The two Supabase values are public by design (the publishable key is meant to be exposed). Without Contentful credentials the home page still renders its static fallbacks; without valid Supabase values the header shows "Sign in" and the auth forms report that sign-in is unavailable. Webhook setup, secret rotation, the Supabase dashboard setup (email templates, URL configuration, rate limits, the Google provider, the Before User Created hook), the Contentful content model, and the Deploy checklist are described in [`docs/environment.md`](docs/environment.md).
+For local development use Cloudflare's published Turnstile test keys (see [`docs/environment.md`](docs/environment.md)).
+
+The Contentful, Telegram and Resend variables and `TURNSTILE_SECRET_KEY` are server-only — never prefix them with `NEXT_PUBLIC_`. The two Supabase values are public by design (the publishable key is meant to be exposed). Without Contentful credentials the home page still renders its static fallbacks; without valid Supabase values the header shows "Sign in" and the auth forms report that sign-in is unavailable. Webhook setup, secret rotation, the Supabase dashboard setup (email templates, URL configuration, rate limits, the Google provider, the Before User Created hook), the Contentful content model, and the Deploy checklist are described in [`docs/environment.md`](docs/environment.md).
 
 ### Local database
 
@@ -147,6 +154,8 @@ Changes are spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 | [`docs/design-system.md`](docs/design-system.md) | design tokens, primitives and states |
 | [`docs/testing.md`](docs/testing.md) | test layout and coverage |
 | [`docs/environment.md`](docs/environment.md) | environment variables, the Contentful webhook, the Supabase dashboard setup and the Deploy checklist |
+| [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md) | the order of work before, during and after the first deploy |
+| [`docs/security-post-deploy.md`](docs/security-post-deploy.md) | security checks and follow-ups after the deploy |
 | [`docs/deferred.md`](docs/deferred.md) | work left blocked, skipped or obsolete by a change |
 | [`docs/decisions/`](docs/decisions) | architecture decision records |
 | [`.claude/docs/`](.claude/docs) | git conventions and review gates for the AI-assisted workflow |
