@@ -1,8 +1,8 @@
 // @vitest-environment node
-import { init } from "@sentry/nextjs";
+import { captureRequestError, init } from "@sentry/nextjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { register } from "../instrumentation";
+import { onRequestError, register } from "../instrumentation";
 
 vi.mock("@sentry/nextjs", () => ({
   init: vi.fn(),
@@ -37,6 +37,11 @@ afterEach(() => {
 
 // implements FR-12 of pre-deploy-security-hardening: not configured, and errors only
 describe("the server's tracker", () => {
+  // First, before `resetModules` runs, so the mock compared with is the one `instrumentation.ts` imported.
+  it("receives the errors Next's request hook sees", () => {
+    expect(onRequestError).toBe(captureRequestError);
+  });
+
   it("does not start without a DSN", async () => {
     vi.stubEnv("NEXT_RUNTIME", "nodejs");
     vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "");
