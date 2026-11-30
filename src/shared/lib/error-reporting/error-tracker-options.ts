@@ -25,6 +25,8 @@ export function getErrorTrackerOptions(): InitOptions | null {
       databaseQueryData: false,
       stackFrameVariables: false,
       genAI: { inputs: false, outputs: false },
+      queues: false,
+      graphQL: { document: false, variables: false },
     },
     maxBreadcrumbs: 0,
     sendClientReports: false,

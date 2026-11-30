@@ -66,6 +66,8 @@ describe("with a DSN", () => {
       databaseQueryData: false,
       stackFrameVariables: false,
       genAI: { inputs: false, outputs: false },
+      queues: false,
+      graphQL: { document: false, variables: false },
     });
     expect(options).not.toHaveProperty("tracesSampleRate");
     expect(options).not.toHaveProperty("replaysOnErrorSampleRate");
