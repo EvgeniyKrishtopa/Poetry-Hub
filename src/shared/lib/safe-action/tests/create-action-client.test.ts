@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { reportServerError } from "@/shared/lib/error-reporting";
+
 import { createActionClient } from "../create-action-client";
+
+vi.mock("@/shared/lib/error-reporting", () => ({ reportServerError: vi.fn() }));
 
 const LOG_PREFIX = "probe";
 const GENERIC_MESSAGE = "Something went wrong.";
@@ -27,6 +31,14 @@ describe("createActionClient", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.clearAllMocks();
+  });
+
+  // implements FR-12 of pre-deploy-security-hardening: reported once, given the error and never the input
+  it("reports an unexpected throw to the error tracker once", async () => {
+    await throwingAction({ password: SECRET_INPUT });
+
+    expect(reportServerError).toHaveBeenCalledExactlyOnceWith(expect.any(TypeError));
   });
 
   // implements FR-9, NFR-3 of add-author-profiles

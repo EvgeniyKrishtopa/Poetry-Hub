@@ -75,10 +75,14 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-11 refusal in the app | upload refusal maps to the save failure | unit |
 | FR-11 parallel burst | measured count on the local stack | integration |
 | FR-12 server error | real event from a test DSN, checked for cookies and addresses | end-to-end |
-| FR-12 action throw | reported once, no message or input | unit |
-| FR-12 browser URL query | scrubbing removes queries, headers, user, bodies, messages | unit |
+| FR-12 action throw | reported once, no input | unit |
+| FR-12 browser URL query | scrubbing removes queries, headers, user, bodies | unit |
+| FR-12 message holding reader data | each kind of data masked, programmer text kept, length cut | unit |
 | FR-12 not configured | no DSN, nothing sent, build passes | unit |
 | FR-13 wrong password | one exact line, no address | unit |
+| FR-18 error with message and digest | neither shown, no «Код ошибки», icon hidden from screen readers | unit |
+| FR-18 root layout error with a digest | the same screen without a code | unit |
+| FR-18 production build | a page that throws shows the message and no code | end-to-end |
 | FR-13 captcha and rate-limit refusals | one line each for auth, contact, admin code | unit |
 | FR-13 admin refusal | one line on 42501 | unit |
 | FR-14 missing or extra migration | comparison fails naming it | unit |

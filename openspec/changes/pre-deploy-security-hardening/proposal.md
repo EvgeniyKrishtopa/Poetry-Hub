@@ -39,13 +39,14 @@ Groups 4 and 5 have user-facing screens and wait for an approved Claude Design l
 | FR-11 | An author folder holds a bounded number of objects | 6 |
 | FR-12 | Server and browser errors reach the error tracker | 7 |
 | FR-13 | Security events are logged as structured lines | 7 |
-| FR-14 | A script checks the hosted project against the expected setup | 8 |
+| FR-14 | A script checks the hosted project against the expected setup | 9 |
 | FR-15 | Responses do not name the framework | 1 |
 | FR-16 | The seed refuses a database with real accounts | 1 |
-| FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 9 |
+| FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 10 |
+| FR-18 | Error screens show a reader no error code or other technical detail | 8 |
 | NFR-1 | The dependency audit passes with no unneeded allowlist entry | 1 |
-| NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 8 |
-| NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 8 |
+| NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 9 |
+| NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 9 |
 | NFR-4 | Every new `security definer` function has an empty `search_path` and no execute for `public`, `anon`; each migration documents its down migration | 5, 6 |
 | NFR-5 | Every manual dashboard step is in the Deploy checklist; lasting decisions are ADRs | all |
 | NFR-6 | New UI is Russian, accessible and built from design tokens | 4, 5 |
@@ -112,8 +113,10 @@ The owner delegated the technical forks on 2026-11-27: the safest option is take
 - The local seed gives the seeded admin a verified factor with a throwaway secret, so recorded scenarios can run; enrolment is checked by hand after deleting it.
 - Errors go to Sentry (owner, 2026-11-27), not a log drain. The privacy policy names Sentry and Cloudflare (Turnstile) and the transfer of data abroad; the owner writes it in Contentful before the deploy (task 7.6).
 - SonarQube Cloud reports only and blocks no merge (assumed until the owner answers).
+- Error screens show no error code (owner, 2026-11-30, FR-18): a text message with an icon only. A reader's report can then be matched to a log or a Sentry issue by time and page alone.
+- Error messages are sent to Sentry, masked (owner, 2026-11-30): without them a report was too poor to act on.
+- 152-FZ (owner, 2026-11-30): not treated as applicable; the owner is not a Russian citizen and takes no step for Roskomnadzor. No lawyer was consulted.
 
 ## Open Questions
 
 - A wrong password on a banned account shows that the account is blocked (task 1.4, confirmed on the local stack 2026-11-27): whether to show the generic wrong-credentials message instead. Owner, with item 9 of `docs/security-post-deploy.md`; no wording change in this change.
-- Whether the audience in Russia makes the 152-FZ cross-border transfer rules apply to Sentry and Turnstile, and what they require beyond the privacy policy. Owner, due 2026-12-04.

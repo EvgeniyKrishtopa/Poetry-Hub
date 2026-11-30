@@ -98,6 +98,8 @@ src/
     │   ├── contentful/       # Server-only Contentful GraphQL client, cached with "use cache" (every module: import "server-only")
     │   ├── telegram/         # Server-only Telegram Bot API client (every module: import "server-only"): reads TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID, sendTelegramMessage returns ok or a failure reason (config, http, timeout, network) and never the token
     │   ├── turnstile/        # Server-only captcha verifier (every module: import "server-only"; ADR 0024): reads TURNSTILE_SECRET_KEY, verifyTurnstileToken returns ok or a failure reason and never the token or the secret
+    │   ├── security-log/     # Server-only logSecurityEvent: one JSON line per refusal from a closed list of events and sources, so no input can reach it
+    │   ├── error-reporting/  # The Sentry setup (ADR 0029): the options the browser and server start with (off without NEXT_PUBLIC_SENTRY_DSN), the allow-list scrubbing of every event, and the server-only reportServerError that safe-action calls. `src/instrumentation*.ts` start it
     │   ├── email/            # Server-only Resend client (every module: import "server-only"; ADR 0016): reads RESEND_API_KEY / EMAIL_FROM lazily, sendEmail sends one plain-text message with an idempotency key and returns ok or a failure reason (config, timeout, network, conflict, http), never the key, an address or a body. Only `admin` uses it
     │   ├── safe-action/      # Server-only next-safe-action client factory (name-only logging, generic message); each feature builds its action client on it
     │   ├── markdown/         # Pure Markdown editing formats (bold, italic, headings, lists, quote, and the poem's epigraph, separator, indent) and their labels

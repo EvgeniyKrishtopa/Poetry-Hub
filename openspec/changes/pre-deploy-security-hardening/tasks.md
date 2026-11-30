@@ -1,6 +1,6 @@
 # Tasks
 
-Groups 4 and 5 have user-facing screens: they start only with an approved Claude Design link (`docs/claude-design.md`). Groups 6 and 7 do not depend on them and may run while they wait. Group 8 is the last deploy step. Group 9 is independent and may run at any time.
+Groups 4 and 5 have user-facing screens: they start only with an approved Claude Design link (`docs/claude-design.md`). Groups 6 and 7 do not depend on them and may run while they wait. Group 9 is the last deploy step. Group 10 is independent and may run at any time.
 
 ## 1. Quick fixes <!-- judgement-heavy -->
 
@@ -64,23 +64,35 @@ Groups 4 and 5 have user-facing screens: they start only with an approved Claude
 
 ## 7. Observability <!-- judgement-heavy -->
 
-- [ ] 7.1 (FR-13, NFR-2, design D9) `shared/lib/security-log/` with the closed event union. Tests: the exact line shape.
-- [ ] 7.2 (FR-13) Call it for failed sign-ins, captcha and rate-limit refusals (auth and contact), admin `42501`, and a password change refused for a session that is not a recovery session (`password-change-refused`). Tests per event, each asserting no address or input. If group 4 has not run, add the captcha events there. Group 5 ran first, so the admin-code events are added here: `sign-in-failed` on a wrong TOTP code and `rate-limited` on a `totp_verify` refusal, both in `verify-totp-code.actions.ts`. A recovery refused for an enrolled admin (`insufficient_aal`) shows the generic failure.
-- [ ] 7.3 (FR-12, NFR-3) Owner creates the Sentry project and installs `@sentry/nextjs`; `src/instrumentation.ts`, `src/instrumentation-client.ts`, the scrubbing function. Tests of the scrubbing: cookies, headers, body, user, query strings, exception messages.
-- [ ] 7.4 (FR-12, design D9) The server reporter in `shared/lib/error-reporting/` called from `createActionClient`'s `handleServerError`; reporting from `app/error.tsx` and a new `app/global-error.tsx`, which reuses the existing root error screen's look and copy. Tests: an action throw is reported once without message or input; no DSN means no call.
-- [ ] 7.5 (FR-12, NFR-2) With a test DSN from the owner, trigger a server and a browser error and check both events.
-- [ ] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
+- [x] 7.1 (FR-13, NFR-2, design D9) `shared/lib/security-log/` with the closed event union. Tests: the exact line shape.
+- [x] 7.2 (FR-13) Call it for failed sign-ins, captcha and rate-limit refusals (auth and contact), admin `42501`, and a password change refused for a session that is not a recovery session (`password-change-refused`). Tests per event, each asserting no address or input. If group 4 has not run, add the captcha events there. Group 5 ran first, so the admin-code events are added here: `sign-in-failed` on a wrong TOTP code and `rate-limited` on a `totp_verify` refusal, both in `verify-totp-code.actions.ts`. A recovery refused for an enrolled admin (`insufficient_aal`) shows the generic failure.
+- [x] 7.3 (FR-12, NFR-3) Owner creates the Sentry project and installs `@sentry/nextjs`; `src/instrumentation.ts`, `src/instrumentation-client.ts`, the scrubbing function. Tests of the scrubbing: cookies, headers, body, user, query strings, exception messages.
+- [x] 7.4 (FR-12, design D9) The server reporter in `shared/lib/error-reporting/` called from `createActionClient`'s `handleServerError`; reporting from `app/error.tsx` and a new `app/global-error.tsx`, which reuses the existing root error screen's look and copy. Tests: an action throw is reported once without message or input; no DSN means no call.
+- [x] 7.5 (FR-12, NFR-2) With a test DSN from the owner, trigger a server and a browser error and check both events.
+  - Later (owner, 2026-11-30): exception messages are sent masked instead of dropped (FR-12 updated); the checks below ran before that change.
+  - Result (2026-11-30, production build on `localhost:3100`): against a local fake tracker only `event` envelope items arrived (no transaction or session), with none of the planted address, cookie, IP or query values, and a Server Action reporter call arrived once. Then one server and one browser error were sent to the owner's Sentry project; the owner saw both, clean.
+- [x] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
 
-## 8. Hosted config check <!-- judgement-heavy -->
+## 8. Error screens without technical detail <!-- judgement-heavy -->
 
-- [ ] 8.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
-- [ ] 8.2 (FR-14, NFR-3) `scripts/check-hosted-config.mjs` and its npm script. Verify it fails without a token and prints no response body; keep `knip` and lint green.
-- [ ] 8.3 (FR-14, NFR-5) Deploy checklist boxes for what no API covers: bucket limits, asymmetric JWT signing keys, Firewall rules; how to run the script. The owner runs it against the hosted project.
-- [ ] 8.4 (NFR-2, NFR-5) Check the whole change: every manual step is in the Deploy checklist, the ADRs exist, no log or output carries personal data, and `knip.jsonc` holds no entry of this change (the scaffold added temporary ones; each group removes those of the files it wires).
+Added 2026-11-30 (owner) as the next group; the hosted config check and static analysis moved from 8 and 9 to 9 and 10. It changes a screen, so `docs/claude-design.md` applies unless the owner waives it (task 8.1).
 
-## 9. Static analysis <!-- judgement-heavy -->
+- [x] 8.1 (FR-18) The owner approves the look: a Claude Design link, or a waiver recorded here. Proposed: the existing heading and explanation, a decorative warning icon (`lucide-react`) above them, and the «Повторить» button.
+  - Result (2026-11-30): the owner approved that look in chat and waived a Claude Design mockup.
+- [ ] 8.2 (FR-18) `shared/ui/ErrorScreen`: remove the «Код ошибки: …» line and the `digest` prop; add the icon, hidden from screen readers. `error.tsx` and `global-error.tsx` still use the digest to skip a second report. Tests: an error with a message and a digest shows neither, on both screens.
+- [ ] 8.3 (FR-18) Check every other screen and message a reader can see for a code or other technical detail, and record the result here (checked on 2026-11-30: only `ErrorScreen` showed a code). Verify on a production build with a page that throws.
+- [ ] 8.4 (FR-18, NFR-5) Update the error state row of `docs/design-system.md` (the owner confirms: it holds the owner's own edits) and any mention of the code in the docs.
 
-- [ ] 9.1 (FR-17) Owner signs in to SonarQube Cloud with GitHub, imports the repository on the free plan and enables automatic analysis. Record the project key under this task.
-- [ ] 9.2 (FR-17) The repository's settings file for automatic analysis: sources, and the exclusions (tests, generated files, recorded scenarios). Confirm the file name and keys in the SonarQube Cloud docs first. Verify no workflow gains a secret and the ruleset does not require the check.
-- [ ] 9.3 (FR-17, NFR-5) Open a pull request into `main` and check the analysis shows on it; record whether a pull request between two other branches (a group branch into its parent) is analysed too. Record the first report's findings by severity under this task and ask the owner what to do with the high ones. Document the setup in `docs/environment.md` and ADR `0027`: report-only static analysis.
+## 9. Hosted config check <!-- judgement-heavy -->
+
+- [ ] 9.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
+- [ ] 9.2 (FR-14, NFR-3) `scripts/check-hosted-config.mjs` and its npm script. Verify it fails without a token and prints no response body; keep `knip` and lint green.
+- [ ] 9.3 (FR-14, NFR-5) Deploy checklist boxes for what no API covers: bucket limits, asymmetric JWT signing keys, Firewall rules; how to run the script. The owner runs it against the hosted project.
+- [ ] 9.4 (NFR-2, NFR-5) Check the whole change: every manual step is in the Deploy checklist, the ADRs exist, no log or output carries personal data, and `knip.jsonc` holds no entry of this change (the scaffold added temporary ones; each group removes those of the files it wires).
+
+## 10. Static analysis <!-- judgement-heavy -->
+
+- [ ] 10.1 (FR-17) Owner signs in to SonarQube Cloud with GitHub, imports the repository on the free plan and enables automatic analysis. Record the project key under this task.
+- [ ] 10.2 (FR-17) The repository's settings file for automatic analysis: sources, and the exclusions (tests, generated files, recorded scenarios). Confirm the file name and keys in the SonarQube Cloud docs first. Verify no workflow gains a secret and the ruleset does not require the check.
+- [ ] 10.3 (FR-17, NFR-5) Open a pull request into `main` and check the analysis shows on it; record whether a pull request between two other branches (a group branch into its parent) is analysed too. Record the first report's findings by severity under this task and ask the owner what to do with the high ones. Document the setup in `docs/environment.md` and ADR `0027`: report-only static analysis.
 

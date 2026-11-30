@@ -105,6 +105,20 @@ describe("finishGoogleSignIn", () => {
     expect(loggedText()).not.toContain("signup not allowed");
   });
 
+  // implements FR-13, NFR-2 of pre-deploy-security-hardening: only a restricted account is a failed sign-in
+  it.each([
+    ["a blocked account", { error: "access_denied", errorCode: "user_banned" }, 1],
+    ["a cancel", { error: "access_denied", errorCode: null }, 0],
+    ["any other failure", { error: "access_denied", errorCode: "provider_disabled" }, 0],
+  ])("writes the sign-in-failed line only for %s", async (_label, refusal, lines) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await finishGoogleSignIn({ ...NO_PARAMS, ...refusal, errorDescription: "" });
+
+    const line = '{"kind":"security","event":"sign-in-failed","source":"auth"}';
+    expect(warn.mock.calls).toEqual(Array.from({ length: lines }, () => [line]));
+  });
+
   // implements FR-G4 of google-sign-in
   it("ignores a code that comes with an error", async () => {
     const params = { ...WITH_CODE, error: "access_denied", errorCode: "provider_disabled", errorDescription: "" };

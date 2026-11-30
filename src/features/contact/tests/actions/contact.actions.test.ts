@@ -84,13 +84,26 @@ describe("sendContactMessageAction", () => {
     expect(verifyTurnstileToken).toHaveBeenCalledBefore(vi.mocked(sendTelegramMessage));
   });
 
-  // implements FR-6, NFR-2 of pre-deploy-security-hardening
+  // implements FR-13, NFR-2 of pre-deploy-security-hardening
+  it("sends nothing for a rejected token, writing only the captcha-refused line", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(verifyTurnstileToken).mockResolvedValue({ ok: false, reason: "rejected" });
+
+    const result = await sendContactMessageAction({ ...INPUT, captchaToken: "captcha-token" });
+
+    expect(result.data).toEqual({ status: "failed" });
+    expect(sendTelegramMessage).not.toHaveBeenCalled();
+    expect(warn.mock.calls).toEqual([['{"kind":"security","event":"captcha-refused","source":"contact"}']]);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+
+  // implements FR-6, FR-13, NFR-2 of pre-deploy-security-hardening: an outage writes no security line
   it.each<[string, TurnstileVerifyResult]>([
-    ["a rejected token", { ok: false, reason: "rejected" }],
     ["a missing secret", { ok: false, reason: "config" }],
     ["an unreachable verifier", { ok: false, reason: "network" }],
     ["a slow verifier", { ok: false, reason: "timeout" }],
   ])("sends nothing for %s, answering failed with one line naming the reason only", async (_case, verdict) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.mocked(verifyTurnstileToken).mockResolvedValue(verdict);
 
     const result = await sendContactMessageAction({ ...INPUT, captchaToken: "captcha-token" });
@@ -98,7 +111,8 @@ describe("sendContactMessageAction", () => {
     expect(result.data).toEqual({ status: "failed" });
     expect(sendTelegramMessage).not.toHaveBeenCalled();
     const reason = verdict.ok ? undefined : verdict.reason;
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[contact] captcha refused", { reason });
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[contact] captcha not checked", { reason });
+    expect(warn).not.toHaveBeenCalled();
     expect(loggedText()).not.toContain("captcha-token");
     expectNoSubmittedValueLogged();
   });

@@ -181,7 +181,8 @@ export async function logNotice(userId: string, kind: ActionNoticeKind, outcome:
       notice_kind: kind,
       outcome,
     });
-    if (response.error) logFailure(VIOLATION_OPERATION.logNotice, withStatus(response.error, response.status));
+    // `toAdminFailure`, not `logFailure`: a refused admin check also writes its security line. The kind is not needed.
+    if (response.error) toAdminFailure(VIOLATION_OPERATION.logNotice, withStatus(response.error, response.status));
   } catch (error) {
     logFailure(VIOLATION_OPERATION.logNotice, error);
   }

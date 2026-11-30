@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { RESET_PASSWORD_PATH } from "@/shared/config/account-paths";
+import { logSecurityEvent } from "@/shared/lib/security-log";
 import { getSiteUrl } from "@/shared/lib/seo";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { describeAuthError } from "@/shared/lib/supabase/claims";
@@ -30,6 +31,7 @@ import { classifyUpdatePasswordError } from "../model/classify-update-password-e
 import { newPasswordSchema, recoveryRequestSchema, signInSchema, signUpSchema } from "../model/credentials.schema";
 import { getGoogleLogLine } from "../model/google-log-line";
 import { startGoogleSignInSchema } from "../model/google-sign-in.schema";
+import { toRefusalEvent, toSignInEvent } from "../model/refusal-event";
 
 import { authActionClient } from "./action-client";
 
@@ -49,6 +51,11 @@ const GOOGLE_QUERY_PARAMS = { prompt: "select_account" } as const;
 
 function failed(failure: AuthFailure): AuthFailedResult {
   return { status: "failed", failure };
+}
+
+/** Writes the security line of a refused auth form, when the refusal has one. */
+function logAuthEvent(event: ReturnType<typeof toSignInEvent>): void {
+  if (event !== null) logSecurityEvent(event, "auth");
 }
 
 /** One log line with the reason and the error code only, never the address or the authorize URL (NFR-G1). */
@@ -81,7 +88,12 @@ export const signInAction = authActionClient
 
     const { captchaToken, ...credentials } = parsedInput;
     const { error } = await client.supabase.auth.signInWithPassword({ ...credentials, options: { captchaToken } });
-    if (error) return failed(classifyAuthError(error));
+    if (error) {
+      const failure = classifyAuthError(error);
+      const event = toSignInEvent(failure);
+      logAuthEvent(event);
+      return failed(failure);
+    }
 
     // Outside every try: `redirect` throws NEXT_REDIRECT, which a catch would swallow (Gate 1 P1).
     // The server client's setAll has already written the session cookies.
@@ -99,7 +111,12 @@ export const signUpAction = authActionClient
     // A banned address gets the same answer as any other, so a ban isn't revealed (FR-17). The refusal leaves
     // one trace for the operator: the action name only, never the address.
     if (error && isBannedSignUpRejection(error)) console.warn("[auth] sign-up refused for a banned address");
-    else if (error) return failed(classifyAuthError(error));
+    else if (error) {
+      const failure = classifyAuthError(error);
+      const event = toRefusalEvent(failure);
+      logAuthEvent(event);
+      return failed(failure);
+    }
 
     // The same answer whatever `data.user.identities` holds, so an existing address isn't revealed.
     return { status: "check-email", email: parsedInput.email };
@@ -137,10 +154,14 @@ export const requestRecoveryAction = authActionClient
     if (!error) return RECOVERY_SENT;
 
     const answer = classifyRecoveryRequestError(error);
-    if (answer !== "sent") return { status: "failed", failure: answer };
+    if (answer !== "sent") {
+      const event = toRefusalEvent(answer);
+      logAuthEvent(event);
+      return { status: "failed", failure: answer };
+    }
 
-    // Answered `sent` so the answer never depends on the address; the operator still sees one line, no address.
-    console.warn("[auth] recovery letter refused: email send limit");
+    // The email send limit, answered `sent` so the answer never depends on the address; the operator still sees it.
+    logSecurityEvent("rate-limited", "auth");
     return RECOVERY_SENT;
   });
 
@@ -178,11 +199,17 @@ export const updatePasswordAction = authActionClient
   .action(async ({ parsedInput }): Promise<UpdatePasswordResult> => {
     // Before the allowance: a session that may not change the password spends none of it.
     const recovery = await checkRecoverySession();
-    if (recovery === "not-recovery") return updatePasswordFailed("link-expired");
+    if (recovery === "not-recovery") {
+      logSecurityEvent("password-change-refused", "auth");
+      return updatePasswordFailed("link-expired");
+    }
     if (recovery === "unknown") return updatePasswordFailed("unavailable");
 
     const allowance = await consumePasswordResetAllowance();
-    if (allowance === "refused") return updatePasswordFailed("rate-limited");
+    if (allowance === "refused") {
+      logSecurityEvent("rate-limited", "auth");
+      return updatePasswordFailed("rate-limited");
+    }
     // Fails closed: a check that could not tell never lets the update through.
     if (allowance === "failed") return updatePasswordFailed("unknown");
 
@@ -190,7 +217,11 @@ export const updatePasswordAction = authActionClient
     if ("failure" in client) return updatePasswordFailed("unavailable");
 
     const { error } = await client.supabase.auth.updateUser({ password: parsedInput.password });
-    if (error) return updatePasswordFailed(classifyUpdatePasswordError(error));
+    if (error) {
+      const failure = classifyUpdatePasswordError(error);
+      if (failure === "rate-limited") logSecurityEvent("rate-limited", "auth");
+      return updatePasswordFailed(failure);
+    }
 
     const signOut = await endAllSessions(client.supabase);
     const target = signOut.ok ? RESET_UPDATED_TARGET : RESET_SIGN_OUT_FAILED_TARGET;
