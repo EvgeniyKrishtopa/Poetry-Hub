@@ -8,6 +8,15 @@ Written 2026-11-28, updated 2026-11-30 (error tracker, group 7). Items marked **
 `pre-deploy-security-hardening`, which is not yet in `main`; their details reach `docs/environment.md` when it is
 merged.
 
+| When | Sections |
+| --- | --- |
+| Before the production build | 0 to 5 (captcha protection in 4 is switched on with the deploy itself), and "Owner decisions still open" |
+| Deploy and the first hour, in order | 6 |
+| After the deploy | 7, then "Recommended, not blocking" |
+
+`NEXT_PUBLIC_…` variables, `SITE_URL` and the Contentful space id, token and environment are read **during the
+build**: set them before it. Any variable change on Vercel takes effect only after a redeploy.
+
 ## Never do this
 
 - `npx supabase config push` against a hosted project: it would switch the captcha off and set localhost
@@ -21,9 +30,12 @@ merged.
 
 ## 0. Finish the code
 
-- [x] **[hardening]** Security event logs and the error tracker (group 7, PR #302).
-- [ ] **[hardening]** Finish the change: the hosted configuration check (group 8), static analysis (group 9).
-- [ ] **[hardening]** Confirm ADR 0029 (what the error tracker may receive); it is still "Proposed".
+- [x] **[hardening]** Security event logs and the error tracker written (group 7).
+- [ ] **[hardening]** Merge group 7 (PR #302).
+- [x] **[hardening]** ADR 0029 (what the error tracker may receive) accepted by the owner: the error message is
+      sent, masked.
+- [ ] **[hardening]** Finish the change: error screens without a code (group 8), the hosted configuration check
+      (group 9), static analysis (group 10).
 - [ ] **[hardening]** Merge the change into `main`.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
@@ -41,9 +53,9 @@ merged.
 - [ ] An SMTP sender for Supabase Auth's letters (the built-in one allows only a few per hour).
 - [ ] **[hardening]** A Cloudflare Turnstile widget for the site's host.
 - [x] **[hardening]** A Sentry project with the Next.js platform (created 2026-11-30).
-- [ ] **[hardening]** In that project's settings, Security & Privacy: "Prevent Storing of IP Addresses" on. The
-      app cannot strip what Sentry adds on receipt.
-- [ ] **[hardening]** Delete the two test issues sent on 2026-11-30.
+- [x] **[hardening]** In that project's settings, Security & Privacy: "Prevent Storing of IP Addresses" on. The
+      app cannot strip what Sentry adds on receipt (done by the owner, 2026-11-30).
+- [x] **[hardening]** Delete the two test issues sent on 2026-11-30 (done by the owner).
 
 ## 2. Contentful content
 
@@ -98,8 +110,8 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 | `NEXT_PUBLIC_SUPABASE_URL` | build and runtime | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | build and runtime | `sb_publishable_…`, never a secret key |
 | `CONTENTFUL_SPACE_ID` | build and runtime | |
-| `CONTENTFUL_ACCESS_TOKEN` | runtime | |
-| `CONTENTFUL_ENVIRONMENT` | runtime | optional, defaults to `master` |
+| `CONTENTFUL_ACCESS_TOKEN` | build and runtime | the cached public pages are prerendered with it |
+| `CONTENTFUL_ENVIRONMENT` | build and runtime | optional, defaults to `master` |
 | `CONTENTFUL_REVALIDATE_SECRET` | runtime | `openssl rand -hex 32` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | runtime | |
 | `RESEND_API_KEY`, `EMAIL_FROM` | runtime | |
@@ -109,6 +121,10 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 | `NEXT_PUBLIC_SENTRY_DSN` | build and runtime | **[hardening]**, the Sentry project's DSN; unset means off |
 
 No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
+
+- [ ] Every required variable above, and each optional one you need, is set in Vercel's Production environment
+      before the build, with no quotes around the value.
+- [ ] `.env.example` names each variable the app reads, without values.
 
 ## 6. Deploy and the first hour
 
@@ -127,7 +143,7 @@ In this order:
 7. [ ] **[hardening]** Check that the captcha works, and only then raise Supabase's Rate Limits, per 5 minutes:
        sign-ups and sign-ins 300, token verifications 300, token refreshes 1800.
 8. [ ] On `/admin/home`, choose the poems and authors for the home page.
-9. [ ] **[hardening]** Run the hosted configuration check script (group 8) and fix every mismatch.
+9. [ ] **[hardening]** Run the hosted configuration check script (group 9) and fix every mismatch.
 
 ## 7. Checks on the live site
 
@@ -152,7 +168,8 @@ In this order:
 - [ ] Share a poem link in Telegram, VK and WhatsApp and check the card (`docs/deferred.md`, `seo-metadata` 6.5).
 - [ ] **[hardening]** Scan the `/admin/verify` QR code with a phone app, if not done during enrolment.
 - [ ] **[hardening]** Sentry's Issues list receives errors from the live site, and an event shows no address, cookie,
-      query string or error message. No alert rules are set up, so look there yourself. Rollback: remove
+      query string; the error message arrives with such values masked. No alert rules are set up, so look there
+      yourself. Rollback: remove
       `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
 - [ ] **[hardening]** The hosting logs show a security line after a wrong password:
       `{"kind":"security","event":"sign-in-failed","source":"auth"}`.
@@ -169,8 +186,8 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
       `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
       `action-notice-copy.ts` and `admin-messages.ts`.
-- [ ] **[hardening]** Whether Russian law on cross-border data transfer (152-FZ) needs more than the privacy
-      policy for Sentry and Turnstile.
+- [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
+      2026-11-30; no lawyer consulted).
 
 ## Recommended, not blocking
 
@@ -178,3 +195,5 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [ ] In the weeks after the deploy, work through the rest of `docs/security-post-deploy.md` (section 2 onwards).
 - [ ] **[hardening]** Sentry's "Allowed Domains": limit browser events to the production address. The DSN is public,
       so anyone can otherwise post events to the project.
+- [ ] Readable stack traces in Sentry: upload source maps at build time. A separate small change (it adds a secret
+      token to the build and gives Sentry the source); not decided yet.
