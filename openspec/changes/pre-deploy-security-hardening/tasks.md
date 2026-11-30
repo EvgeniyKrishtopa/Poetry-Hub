@@ -1,6 +1,6 @@
 # Tasks
 
-Groups 4 and 5 have user-facing screens: they start only with an approved Claude Design link (`docs/claude-design.md`). Groups 6 and 7 do not depend on them and may run while they wait. Group 8 is the last deploy step. Group 9 is independent and may run at any time.
+Groups 4 and 5 have user-facing screens: they start only with an approved Claude Design link (`docs/claude-design.md`). Groups 6 and 7 do not depend on them and may run while they wait. Group 9 is the last deploy step. Group 10 is independent and may run at any time.
 
 ## 1. Quick fixes <!-- judgement-heavy -->
 
@@ -73,26 +73,26 @@ Groups 4 and 5 have user-facing screens: they start only with an approved Claude
   - Result (2026-11-30, production build on `localhost:3100`): against a local fake tracker only `event` envelope items arrived (no transaction or session), with none of the planted address, cookie, IP or query values, and a Server Action reporter call arrived once. Then one server and one browser error were sent to the owner's Sentry project; the owner saw both, clean.
 - [x] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
 
-## 10. Error screens without technical detail <!-- judgement-heavy -->
+## 8. Error screens without technical detail <!-- judgement-heavy -->
 
-Added 2026-11-30 (owner). Next to be implemented: it stands before groups 8 and 9 on purpose, and keeps the number 10 so their references stay valid. It changes a screen, so `docs/claude-design.md` applies unless the owner waives it (task 10.1).
+Added 2026-11-30 (owner) as the next group; the hosted config check and static analysis moved from 8 and 9 to 9 and 10. It changes a screen, so `docs/claude-design.md` applies unless the owner waives it (task 8.1).
 
-- [x] 10.1 (FR-18) The owner approves the look: a Claude Design link, or a waiver recorded here. Proposed: the existing heading and explanation, a decorative warning icon (`lucide-react`) above them, and the «Повторить» button.
+- [x] 8.1 (FR-18) The owner approves the look: a Claude Design link, or a waiver recorded here. Proposed: the existing heading and explanation, a decorative warning icon (`lucide-react`) above them, and the «Повторить» button.
   - Result (2026-11-30): the owner approved that look in chat and waived a Claude Design mockup.
-- [ ] 10.2 (FR-18) `shared/ui/ErrorScreen`: remove the «Код ошибки: …» line and the `digest` prop; add the icon, hidden from screen readers. `error.tsx` and `global-error.tsx` still use the digest to skip a second report. Tests: an error with a message and a digest shows neither, on both screens.
-- [ ] 10.3 (FR-18) Check every other screen and message a reader can see for a code or other technical detail, and record the result here (checked on 2026-11-30: only `ErrorScreen` showed a code). Verify on a production build with a page that throws.
-- [ ] 10.4 (FR-18, NFR-5) Update the error state row of `docs/design-system.md` (the owner confirms: it holds the owner's own edits) and any mention of the code in the docs.
+- [ ] 8.2 (FR-18) `shared/ui/ErrorScreen`: remove the «Код ошибки: …» line and the `digest` prop; add the icon, hidden from screen readers. `error.tsx` and `global-error.tsx` still use the digest to skip a second report. Tests: an error with a message and a digest shows neither, on both screens.
+- [ ] 8.3 (FR-18) Check every other screen and message a reader can see for a code or other technical detail, and record the result here (checked on 2026-11-30: only `ErrorScreen` showed a code). Verify on a production build with a page that throws.
+- [ ] 8.4 (FR-18, NFR-5) Update the error state row of `docs/design-system.md` (the owner confirms: it holds the owner's own edits) and any mention of the code in the docs.
 
-## 8. Hosted config check <!-- judgement-heavy -->
+## 9. Hosted config check <!-- judgement-heavy -->
 
-- [ ] 8.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
-- [ ] 8.2 (FR-14, NFR-3) `scripts/check-hosted-config.mjs` and its npm script. Verify it fails without a token and prints no response body; keep `knip` and lint green.
-- [ ] 8.3 (FR-14, NFR-5) Deploy checklist boxes for what no API covers: bucket limits, asymmetric JWT signing keys, Firewall rules; how to run the script. The owner runs it against the hosted project.
-- [ ] 8.4 (NFR-2, NFR-5) Check the whole change: every manual step is in the Deploy checklist, the ADRs exist, no log or output carries personal data, and `knip.jsonc` holds no entry of this change (the scaffold added temporary ones; each group removes those of the files it wires).
+- [ ] 9.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
+- [ ] 9.2 (FR-14, NFR-3) `scripts/check-hosted-config.mjs` and its npm script. Verify it fails without a token and prints no response body; keep `knip` and lint green.
+- [ ] 9.3 (FR-14, NFR-5) Deploy checklist boxes for what no API covers: bucket limits, asymmetric JWT signing keys, Firewall rules; how to run the script. The owner runs it against the hosted project.
+- [ ] 9.4 (NFR-2, NFR-5) Check the whole change: every manual step is in the Deploy checklist, the ADRs exist, no log or output carries personal data, and `knip.jsonc` holds no entry of this change (the scaffold added temporary ones; each group removes those of the files it wires).
 
-## 9. Static analysis <!-- judgement-heavy -->
+## 10. Static analysis <!-- judgement-heavy -->
 
-- [ ] 9.1 (FR-17) Owner signs in to SonarQube Cloud with GitHub, imports the repository on the free plan and enables automatic analysis. Record the project key under this task.
-- [ ] 9.2 (FR-17) The repository's settings file for automatic analysis: sources, and the exclusions (tests, generated files, recorded scenarios). Confirm the file name and keys in the SonarQube Cloud docs first. Verify no workflow gains a secret and the ruleset does not require the check.
-- [ ] 9.3 (FR-17, NFR-5) Open a pull request into `main` and check the analysis shows on it; record whether a pull request between two other branches (a group branch into its parent) is analysed too. Record the first report's findings by severity under this task and ask the owner what to do with the high ones. Document the setup in `docs/environment.md` and ADR `0027`: report-only static analysis.
+- [ ] 10.1 (FR-17) Owner signs in to SonarQube Cloud with GitHub, imports the repository on the free plan and enables automatic analysis. Record the project key under this task.
+- [ ] 10.2 (FR-17) The repository's settings file for automatic analysis: sources, and the exclusions (tests, generated files, recorded scenarios). Confirm the file name and keys in the SonarQube Cloud docs first. Verify no workflow gains a secret and the ruleset does not require the check.
+- [ ] 10.3 (FR-17, NFR-5) Open a pull request into `main` and check the analysis shows on it; record whether a pull request between two other branches (a group branch into its parent) is analysed too. Record the first report's findings by severity under this task and ask the owner what to do with the high ones. Document the setup in `docs/environment.md` and ADR `0027`: report-only static analysis.
 

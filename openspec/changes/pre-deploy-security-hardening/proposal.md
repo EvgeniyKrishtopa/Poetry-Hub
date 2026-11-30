@@ -39,14 +39,14 @@ Groups 4 and 5 have user-facing screens and wait for an approved Claude Design l
 | FR-11 | An author folder holds a bounded number of objects | 6 |
 | FR-12 | Server and browser errors reach the error tracker | 7 |
 | FR-13 | Security events are logged as structured lines | 7 |
-| FR-14 | A script checks the hosted project against the expected setup | 8 |
+| FR-14 | A script checks the hosted project against the expected setup | 9 |
 | FR-15 | Responses do not name the framework | 1 |
 | FR-16 | The seed refuses a database with real accounts | 1 |
-| FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 9 |
-| FR-18 | Error screens show a reader no error code or other technical detail | 10 |
+| FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 10 |
+| FR-18 | Error screens show a reader no error code or other technical detail | 8 |
 | NFR-1 | The dependency audit passes with no unneeded allowlist entry | 1 |
-| NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 8 |
-| NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 8 |
+| NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 9 |
+| NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 9 |
 | NFR-4 | Every new `security definer` function has an empty `search_path` and no execute for `public`, `anon`; each migration documents its down migration | 5, 6 |
 | NFR-5 | Every manual dashboard step is in the Deploy checklist; lasting decisions are ADRs | all |
 | NFR-6 | New UI is Russian, accessible and built from design tokens | 4, 5 |
