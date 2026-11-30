@@ -11,6 +11,7 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), flush: vi.fn() }))
 vi.mock("next/server", () => ({ after: vi.fn((task: () => unknown) => task()) }));
 
 const DSN = "https://public@o0.ingest.example/1";
+const FLUSH_TIMEOUT_MS = 2000;
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -40,7 +41,7 @@ describe("with a DSN", () => {
 
     expect(captureException).toHaveBeenCalledExactlyOnceWith(error);
     expect(after).toHaveBeenCalledOnce();
-    expect(flush).toHaveBeenCalledOnce();
+    expect(flush).toHaveBeenCalledExactlyOnceWith(FLUSH_TIMEOUT_MS);
   });
 
   // implements FR-12, NFR-2 of pre-deploy-security-hardening: errors only, nothing about the reader
@@ -54,7 +55,17 @@ describe("with a DSN", () => {
       beforeSend: scrubErrorEvent,
       maxBreadcrumbs: 0,
       sendClientReports: false,
-      dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false },
+    });
+    // The whole object: a category dropped from it would be collected again.
+    expect(options?.dataCollection).toEqual({
+      userInfo: false,
+      cookies: false,
+      httpHeaders: false,
+      httpBodies: [],
+      urlQueryParams: false,
+      databaseQueryData: false,
+      stackFrameVariables: false,
+      genAI: { inputs: false, outputs: false },
     });
     expect(options).not.toHaveProperty("tracesSampleRate");
     expect(options).not.toHaveProperty("replaysOnErrorSampleRate");
