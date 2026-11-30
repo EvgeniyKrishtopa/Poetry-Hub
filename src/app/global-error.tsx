@@ -15,7 +15,8 @@ import "./globals.css";
 export default function GlobalError({ error }: GlobalErrorProps) {
   useEffect(() => {
     console.error(error);
-    captureException(error);
+    // A digest marks an error thrown on the server, which `onRequestError` has already reported.
+    if (!error.digest) captureException(error);
   }, [error]);
 
   // A full reload, not the router: the layout that failed has to be requested again.

@@ -16,7 +16,8 @@ export default function RootError({ error, reset }: RootErrorProps) {
   // Full detail goes to the console, never to the screen. The tracker does nothing while it is not started.
   useEffect(() => {
     console.error(error);
-    captureException(error);
+    // A digest marks an error thrown on the server, which `onRequestError` has already reported.
+    if (!error.digest) captureException(error);
   }, [error]);
 
   // Not retry(): it re-fetches only the boundary's children, so the @breadcrumbs slot (a sibling)

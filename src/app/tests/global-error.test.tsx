@@ -40,10 +40,13 @@ it("reports the error, shows the root error screen without its message, and relo
   expect(reload).toHaveBeenCalledTimes(1);
 });
 
-it("shows the digest as a reference", () => {
+// implements FR-12 of pre-deploy-security-hardening: a server error is reported once, by the server
+it("shows a server error's digest and does not report it again", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(captureException).mockClear();
 
   render(<GlobalError error={Object.assign(new Error("boom"), { digest: DIGEST })} />, { container: document });
 
   expect(screen.getByText(`Код ошибки: ${DIGEST}`)).toBeInTheDocument();
+  expect(captureException).not.toHaveBeenCalled();
 });

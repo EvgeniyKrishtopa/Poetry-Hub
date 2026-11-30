@@ -164,6 +164,15 @@ describe("RootError", () => {
     expect(captureException).toHaveBeenCalledExactlyOnceWith(error);
   });
 
+  // implements FR-12 of pre-deploy-security-hardening: a server error is reported once, by the server
+  it("does not report an error that carries a server digest", () => {
+    vi.mocked(captureException).mockClear();
+
+    render(<RootError error={errorWith("boom", DIGEST)} reset={vi.fn()} retry={vi.fn()} />);
+
+    expect(captureException).not.toHaveBeenCalled();
+  });
+
   // implements FR-5 of add-route-states
   it("logs each new error to the console once", () => {
     const first = errorWith("first");
