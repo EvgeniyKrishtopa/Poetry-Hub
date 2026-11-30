@@ -112,8 +112,9 @@ The owner delegated the technical forks on 2026-11-27: the safest option is take
 - The local seed gives the seeded admin a verified factor with a throwaway secret, so recorded scenarios can run; enrolment is checked by hand after deleting it.
 - Errors go to Sentry (owner, 2026-11-27), not a log drain. The privacy policy names Sentry and Cloudflare (Turnstile) and the transfer of data abroad; the owner writes it in Contentful before the deploy (task 7.6).
 - SonarQube Cloud reports only and blocks no merge (assumed until the owner answers).
+- Error messages are sent to Sentry, masked (owner, 2026-11-30): without them a report was too poor to act on.
+- 152-FZ (owner, 2026-11-30): not treated as applicable; the owner is not a Russian citizen and takes no step for Roskomnadzor. No lawyer was consulted.
 
 ## Open Questions
 
 - A wrong password on a banned account shows that the account is blocked (task 1.4, confirmed on the local stack 2026-11-27): whether to show the generic wrong-credentials message instead. Owner, with item 9 of `docs/security-post-deploy.md`; no wording change in this change.
-- Whether the audience in Russia makes the 152-FZ cross-border transfer rules apply to Sentry and Turnstile, and what they require beyond the privacy policy. Owner, due 2026-12-04.

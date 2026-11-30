@@ -69,6 +69,7 @@ Groups 4 and 5 have user-facing screens: they start only with an approved Claude
 - [x] 7.3 (FR-12, NFR-3) Owner creates the Sentry project and installs `@sentry/nextjs`; `src/instrumentation.ts`, `src/instrumentation-client.ts`, the scrubbing function. Tests of the scrubbing: cookies, headers, body, user, query strings, exception messages.
 - [x] 7.4 (FR-12, design D9) The server reporter in `shared/lib/error-reporting/` called from `createActionClient`'s `handleServerError`; reporting from `app/error.tsx` and a new `app/global-error.tsx`, which reuses the existing root error screen's look and copy. Tests: an action throw is reported once without message or input; no DSN means no call.
 - [x] 7.5 (FR-12, NFR-2) With a test DSN from the owner, trigger a server and a browser error and check both events.
+  - Later (owner, 2026-11-30): exception messages are sent masked instead of dropped (FR-12 updated); the checks below ran before that change.
   - Result (2026-11-30, production build on `localhost:3100`): against a local fake tracker only `event` envelope items arrived (no transaction or session), with none of the planted address, cookie, IP or query values, and a Server Action reporter call arrived once. Then one server and one browser error were sent to the owner's Sentry project; the owner saw both, clean.
 - [x] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
 

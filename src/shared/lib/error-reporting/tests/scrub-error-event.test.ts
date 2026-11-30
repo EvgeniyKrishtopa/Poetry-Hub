@@ -61,11 +61,18 @@ const EVENT: ErrorEvent = {
 
 describe("scrubErrorEvent", () => {
   // implements FR-12, NFR-2 of pre-deploy-security-hardening: browser error with a token in the URL
-  it("leaves no cookie, header, body, user, query string or message in the event", () => {
+  it("leaves no cookie, header, body, user or query string in the event", () => {
     const sent = JSON.stringify(scrubErrorEvent(EVENT));
 
     for (const value of SENSITIVE_VALUES) expect(sent).not.toContain(value);
-    expect(sent).not.toContain("upstream rejected");
+  });
+
+  // implements FR-12, NFR-2 of pre-deploy-security-hardening: Server Action throw, the message arrives masked
+  it("sends the exception message with the address masked, and no other message", () => {
+    const scrubbed = scrubErrorEvent(EVENT);
+
+    expect(scrubbed.exception?.values?.[0]?.value).toBe("upstream rejected [email]");
+    expect(scrubbed.message).toBeUndefined();
   });
 
   // implements FR-12 of pre-deploy-security-hardening: the error's name and stack stay

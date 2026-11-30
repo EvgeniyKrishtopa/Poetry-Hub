@@ -1,8 +1,10 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
+import { maskErrorMessage } from "./mask-error-message";
+
 // Runs in the browser and on the server, so it has no `server-only`. An allow list: a field the SDK adds later stays
-// out until someone adds it here. Cookies, headers, bodies, the user, extra data, tags, breadcrumbs and every message
-// can carry reader data, so none of them is copied.
+// out until someone adds it here. Cookies, headers, bodies, the user, extra data, tags and breadcrumbs can carry reader
+// data, so none of them is copied; an exception's message is copied only masked.
 
 type ExceptionValue = NonNullable<NonNullable<ErrorEvent["exception"]>["values"]>[number];
 type StackFrame = NonNullable<NonNullable<ExceptionValue["stacktrace"]>["frames"]>[number];
@@ -34,12 +36,14 @@ function scrubFrame(frame: StackFrame): StackFrame {
   };
 }
 
-/** The error's name and stack; its message (`value`) is dropped. */
+/** The error's name, stack and masked message (`value`). */
 function scrubException(exception: ExceptionValue): ExceptionValue {
+  const value = exception.value === undefined ? undefined : maskErrorMessage(exception.value);
   const frames = exception.stacktrace?.frames?.map(scrubFrame);
   const mechanism = exception.mechanism;
   return {
     type: exception.type,
+    value,
     stacktrace: frames === undefined ? undefined : { frames },
     mechanism: mechanism === undefined ? undefined : { type: mechanism.type, handled: mechanism.handled },
   };

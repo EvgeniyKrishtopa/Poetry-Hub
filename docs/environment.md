@@ -289,8 +289,8 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] On the hosting platform set `NEXT_PUBLIC_SENTRY_DSN` (build and runtime).
   - [ ] Update the privacy policy page in Contentful (owner): name Sentry (error reports) and Cloudflare Turnstile
         (bot check), and say that data is processed abroad.
-  - [ ] After the deploy, check that the Issues list receives errors and that an event shows no address, cookie,
-        query string or error message. No alert rules are set up.
+  - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
+        address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
   - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
 - Also before a first deploy: the Supabase dashboard setup and the Contentful webhook above, and the
   hosting-layer per-IP rate rules (the Bot protection item above).

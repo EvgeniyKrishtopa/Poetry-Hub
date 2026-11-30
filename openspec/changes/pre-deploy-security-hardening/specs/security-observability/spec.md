@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Errors reach the error tracker (pre-deploy-security-hardening FR-12)
-An unexpected server error and an unexpected browser error SHALL reach the configured error tracker. An event SHALL carry no cookie, request header, request body, user identity, email address, token, URL query string or exception message. Unexpected throws inside Server Actions, which never reach Next's error hook, SHALL be reported too. Only errors SHALL be sent: no performance traces and no session replay. Without a configured tracker the app SHALL run unchanged.
+An unexpected server error and an unexpected browser error SHALL reach the configured error tracker. An event SHALL carry no cookie, request header, request body, user identity, email address, token or URL query string. It SHALL carry the exception message with these masked: email addresses, query and fragment parameters, long identifiers and tokens, IP addresses, text in double quotes or «», and Cyrillic text; and cut to 500 characters. Unexpected throws inside Server Actions, which never reach Next's error hook, SHALL be reported too. Only errors SHALL be sent: no performance traces and no session replay. Without a configured tracker the app SHALL run unchanged.
 
 #### Scenario: Server error
 - **GIVEN** a configured tracker
@@ -11,7 +11,12 @@ An unexpected server error and an unexpected browser error SHALL reach the confi
 #### Scenario: Server Action throw
 - **GIVEN** a configured tracker
 - **WHEN** an action throws unexpectedly and answers its generic message
-- **THEN** one event arrives, without the exception message or the input
+- **THEN** one event arrives, with the masked exception message and without the input
+
+#### Scenario: Message holding reader data
+- **GIVEN** an error message quoting an email address, a token and Russian text
+- **WHEN** the event is sent
+- **THEN** the message arrives with each of them replaced by a placeholder
 
 #### Scenario: Browser error with a token in the URL
 - **GIVEN** a page URL with a query string
