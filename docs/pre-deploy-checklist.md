@@ -4,8 +4,9 @@ The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supab
 **what to do and in which order**; the exact values and the reasons are in `docs/environment.md`. Where the two
 disagree, `docs/environment.md` wins: fix this file.
 
-Written 2026-11-28. Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, which was
-not yet in `main` on that date; their details reach `docs/environment.md` when it is merged.
+Written 2026-11-28, updated 2026-11-30 (error tracker, group 7). Items marked **[hardening]** belong to the change
+`pre-deploy-security-hardening`, which is not yet in `main`; their details reach `docs/environment.md` when it is
+merged.
 
 ## Never do this
 
@@ -15,11 +16,14 @@ not yet in `main` on that date; their details reach `docs/environment.md` when i
   `supabase db reset --linked` or with a hosted `--db-url` (it wipes the database).
 - Put Cloudflare's test keys on the hosting platform.
 - Create a secret or service-role key for the app: it uses the publishable key only.
+- Run Sentry's setup wizard (`@sentry/wizard`, `sentry init`): it adds its own config files with performance
+  tracing on and no scrubbing (ADR 0029).
 
 ## 0. Finish the code
 
-- [ ] **[hardening]** Finish the change: security event logs and the error tracker (group 7), the hosted
-      configuration check (group 8), static analysis (group 9).
+- [x] **[hardening]** Security event logs and the error tracker (group 7, PR #302).
+- [ ] **[hardening]** Finish the change: the hosted configuration check (group 8), static analysis (group 9).
+- [ ] **[hardening]** Confirm ADR 0029 (what the error tracker may receive); it is still "Proposed".
 - [ ] **[hardening]** Merge the change into `main`.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
@@ -36,7 +40,10 @@ not yet in `main` on that date; their details reach `docs/environment.md` when i
 - [ ] A Resend account with a **verified sender domain** and an API key (sending access).
 - [ ] An SMTP sender for Supabase Auth's letters (the built-in one allows only a few per hour).
 - [ ] **[hardening]** A Cloudflare Turnstile widget for the site's host.
-- [ ] **[hardening]** A Sentry project, with "prevent storing IP addresses" switched on.
+- [x] **[hardening]** A Sentry project with the Next.js platform (created 2026-11-30).
+- [ ] **[hardening]** In that project's settings, Security & Privacy: "Prevent Storing of IP Addresses" on. The
+      app cannot strip what Sentry adds on receipt.
+- [ ] **[hardening]** Delete the two test issues sent on 2026-11-30.
 
 ## 2. Contentful content
 
@@ -46,8 +53,9 @@ not yet in `main` on that date; their details reach `docs/environment.md` when i
 - [ ] Published `greeting` entries (`key`, `title`, `message`) with the keys `about_page` and
       `privacy_policy`. Without them `/about` and `/privacy` show the error screen.
 - [ ] The About page's text: add the wording from `docs/about-rules-proposal.md`.
-- [ ] The privacy policy's text: cover the use of an account's address for moderation email. **[hardening]** Also
-      name Sentry and Cloudflare and the transfer of data abroad.
+- [ ] The privacy policy's text (the `privacy_policy` entry): cover the use of an account's address for moderation
+      email. **[hardening]** Also name Sentry (receives error reports) and Cloudflare Turnstile (the bot check on
+      the sign-in, sign-up, recovery and contact forms), and say that data is processed abroad.
 
 ## 3. Database
 
@@ -98,7 +106,9 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 | `SITE_URL` | build and runtime | only if the address differs from Vercel's production URL |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | build and runtime | **[hardening]** |
 | `TURNSTILE_SECRET_KEY` | runtime | **[hardening]** |
-| `NEXT_PUBLIC_SENTRY_DSN` | build and runtime | **[hardening]**, planned in group 7; unset means off |
+| `NEXT_PUBLIC_SENTRY_DSN` | build and runtime | **[hardening]**, the Sentry project's DSN; unset means off |
+
+No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
 
 ## 6. Deploy and the first hour
 
@@ -141,7 +151,11 @@ In this order:
 - [ ] Submit the sitemap in Google Search Console and Yandex Webmaster.
 - [ ] Share a poem link in Telegram, VK and WhatsApp and check the card (`docs/deferred.md`, `seo-metadata` 6.5).
 - [ ] **[hardening]** Scan the `/admin/verify` QR code with a phone app, if not done during enrolment.
-- [ ] **[hardening]** One server and one browser error reach Sentry without personal data.
+- [ ] **[hardening]** Sentry's Issues list receives errors from the live site, and an event shows no address, cookie,
+      query string or error message. No alert rules are set up, so look there yourself. Rollback: remove
+      `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
+- [ ] **[hardening]** The hosting logs show a security line after a wrong password:
+      `{"kind":"security","event":"sign-in-failed","source":"auth"}`.
 
 ## Owner decisions still open
 
@@ -162,3 +176,5 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 
 - [ ] GitHub → Settings → Security: turn on Dependabot alerts. The audit in CI runs only when code is pushed.
 - [ ] In the weeks after the deploy, work through the rest of `docs/security-post-deploy.md` (section 2 onwards).
+- [ ] **[hardening]** Sentry's "Allowed Domains": limit browser events to the production address. The DSN is public,
+      so anyone can otherwise post events to the project.
