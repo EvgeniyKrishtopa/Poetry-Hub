@@ -12,6 +12,7 @@ Source: Claude Design canvas `GCN2BZQF5eG454fA1PZG8z`, approved 2026-11-27 (link
 | `/admin/verify`: breadcrumb trail (FR-8) | «Главная › Второй код» before enrolment, «Главная › Подтверждение входа» after | existing: `BreadcrumbsView` | Claude Design `AdminVerifySetup`, `AdminCode` |
 | `/reset-password` refused session (FR-3, FR-4) | the existing link-expired state; no new screen | existing: `ResetPasswordForm`, `Alert` | described |
 | Root layout error (FR-12) | `error`: the look and copy of `RootError` | existing: `RootError` markup | described |
+| Error screens (FR-18, replaces the code line) | `error`: decorative warning icon, the existing heading and explanation, «Повторить»; no error code or other detail | existing: `ErrorScreen`, `Button`; a `lucide-react` icon | described, awaiting task 10.1 |
 | Public pages for an admin below `aal2` (FR-8) | controls absent, header link present | existing | described |
 
 One difference from the mockup: it draws «Повторить» as `ghost`; the existing `SessionUnavailableAlert` draws it as `primary`, and the existing component is used as it is.

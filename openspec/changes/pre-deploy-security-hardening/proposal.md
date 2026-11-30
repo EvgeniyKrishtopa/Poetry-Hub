@@ -43,6 +43,7 @@ Groups 4 and 5 have user-facing screens and wait for an approved Claude Design l
 | FR-15 | Responses do not name the framework | 1 |
 | FR-16 | The seed refuses a database with real accounts | 1 |
 | FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 9 |
+| FR-18 | Error screens show a reader no error code or other technical detail | 10 |
 | NFR-1 | The dependency audit passes with no unneeded allowlist entry | 1 |
 | NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 8 |
 | NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 8 |
@@ -112,6 +113,7 @@ The owner delegated the technical forks on 2026-11-27: the safest option is take
 - The local seed gives the seeded admin a verified factor with a throwaway secret, so recorded scenarios can run; enrolment is checked by hand after deleting it.
 - Errors go to Sentry (owner, 2026-11-27), not a log drain. The privacy policy names Sentry and Cloudflare (Turnstile) and the transfer of data abroad; the owner writes it in Contentful before the deploy (task 7.6).
 - SonarQube Cloud reports only and blocks no merge (assumed until the owner answers).
+- Error screens show no error code (owner, 2026-11-30, FR-18): a text message with an icon only. A reader's report can then be matched to a log or a Sentry issue by time and page alone.
 - Error messages are sent to Sentry, masked (owner, 2026-11-30): without them a report was too poor to act on.
 - 152-FZ (owner, 2026-11-30): not treated as applicable; the owner is not a Russian citizen and takes no step for Roskomnadzor. No lawyer was consulted.
 

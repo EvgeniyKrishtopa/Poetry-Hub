@@ -80,6 +80,9 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-12 message holding reader data | each kind of data masked, programmer text kept, length cut | unit |
 | FR-12 not configured | no DSN, nothing sent, build passes | unit |
 | FR-13 wrong password | one exact line, no address | unit |
+| FR-18 error with message and digest | neither shown, no «Код ошибки», icon hidden from screen readers | unit |
+| FR-18 root layout error with a digest | the same screen without a code | unit |
+| FR-18 production build | a page that throws shows the message and no code | end-to-end |
 | FR-13 captcha and rate-limit refusals | one line each for auth, contact, admin code | unit |
 | FR-13 admin refusal | one line on 42501 | unit |
 | FR-14 missing or extra migration | comparison fails naming it | unit |

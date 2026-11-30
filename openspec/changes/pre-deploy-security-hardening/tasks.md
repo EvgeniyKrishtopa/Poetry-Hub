@@ -73,6 +73,15 @@ Groups 4 and 5 have user-facing screens: they start only with an approved Claude
   - Result (2026-11-30, production build on `localhost:3100`): against a local fake tracker only `event` envelope items arrived (no transaction or session), with none of the planted address, cookie, IP or query values, and a Server Action reporter call arrived once. Then one server and one browser error were sent to the owner's Sentry project; the owner saw both, clean.
 - [x] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
 
+## 10. Error screens without technical detail <!-- judgement-heavy -->
+
+Added 2026-11-30 (owner). Next to be implemented: it stands before groups 8 and 9 on purpose, and keeps the number 10 so their references stay valid. It changes a screen, so `docs/claude-design.md` applies unless the owner waives it (task 10.1).
+
+- [ ] 10.1 (FR-18) The owner approves the look: a Claude Design link, or a waiver recorded here. Proposed: the existing heading and explanation, a decorative warning icon (`lucide-react`) above them, and the «Повторить» button.
+- [ ] 10.2 (FR-18) `shared/ui/ErrorScreen`: remove the «Код ошибки: …» line and the `digest` prop; add the icon, hidden from screen readers. `error.tsx` and `global-error.tsx` still use the digest to skip a second report. Tests: an error with a message and a digest shows neither, on both screens.
+- [ ] 10.3 (FR-18) Check every other screen and message a reader can see for a code or other technical detail, and record the result here (checked on 2026-11-30: only `ErrorScreen` showed a code). Verify on a production build with a page that throws.
+- [ ] 10.4 (FR-18, NFR-5) Update the error state row of `docs/design-system.md` (the owner confirms: it holds the owner's own edits) and any mention of the code in the docs.
+
 ## 8. Hosted config check <!-- judgement-heavy -->
 
 - [ ] 8.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
