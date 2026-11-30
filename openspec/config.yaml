@@ -47,7 +47,9 @@ context: |
   own named group of their poems; see CONTEXT.md), Reader.
   Learning/portfolio project. Auth and session use Supabase (@supabase/ssr:
   login, signup, auth/confirm routes); editorial content comes from
-  Contentful; user-owned content (poems, collections) in Supabase.
+  Contentful; user-owned content (poems, collections) in Supabase. Errors go
+  to Sentry (@sentry/nextjs), off unless NEXT_PUBLIC_SENTRY_DSN is set; see
+  docs/architecture.md (error-reporting).
 
 rules:
   proposal:

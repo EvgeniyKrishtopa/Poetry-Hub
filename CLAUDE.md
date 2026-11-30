@@ -9,6 +9,7 @@ Web app for discovering, reading, and collecting poems.
 - **Next.js 16** (App Router, Turbopack, `src/` dir, Cache Components, React Compiler) + **React 19** + **TypeScript** (strict)
 - **TanStack Query v5** (server state), **Zustand v5** (client UI state)
 - **Supabase** (`@supabase/supabase-js`, `@supabase/ssr`): auth and session; user-owned content (poems, collections) in Supabase. Contentful holds editorial content.
+- **Sentry** (`@sentry/nextjs`): scrubbed error reports only; off unless `NEXT_PUBLIC_SENTRY_DSN` is set (ADR 0029). Never run its setup wizard.
 - **Tailwind CSS v4** (layout, basic styling) + **CSS Modules** (custom element styles)
 - npm as package manager
 
@@ -64,6 +65,7 @@ Not auto-loaded — open the file before doing the matching kind of work.
 | `docs/testing.md` | writing or moving tests, coverage questions |
 | `docs/environment.md` | adding or reading an environment variable |
 | `docs/deferred.md` | finishing a task group, proposing a new change, preparing a deploy |
+| `docs/security-post-deploy.md` | preparing a deploy, or changing Sentry, CSP, cookie or captcha settings |
 
 ## Harness (sdd-harness-web-ykryshtopa)
 
