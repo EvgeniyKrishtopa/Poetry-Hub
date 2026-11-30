@@ -336,7 +336,8 @@ describe("auth actions", () => {
       const result = await requestRecoveryAction(RECOVERY_INPUT);
 
       expect(result.data).toEqual(SENT);
-      expect(warn).toHaveBeenCalledExactlyOnceWith("[auth] recovery letter refused: email send limit");
+      // implements FR-13 of pre-deploy-security-hardening
+      expect(warn).toHaveBeenCalledExactlyOnceWith('{"kind":"security","event":"rate-limited","source":"auth"}');
     });
 
     // implements FR-2 of password-recovery
@@ -537,6 +538,8 @@ describe("auth actions", () => {
       ["unexpected_failure", 500, "unknown"],
       // implements FR-10 of password-recovery
       ["user_banned", 403, "unknown"],
+      // implements FR-3 of pre-deploy-security-hardening: an enrolled admin's recovery session is refused by Auth
+      ["insufficient_aal", 401, "unknown"],
     ])("returns data.failure for the updateUser error %s", async (code, status, failure) => {
       auth.updateUser.mockResolvedValue({ data: { user: null }, error: authError(code, status) });
 
@@ -584,6 +587,109 @@ describe("auth actions", () => {
 
       const logged = JSON.stringify([...vi.mocked(console.error).mock.calls, ...warn.mock.calls]);
       expect(logged).not.toContain(NEW_PASSWORD);
+    });
+  });
+
+  // implements FR-13, NFR-2 of pre-deploy-security-hardening: one exact line per event, holding no address or input
+  describe("security events", () => {
+    const securityLine = (event: string) => `{"kind":"security","event":"${event}","source":"auth"}`;
+    const NEW_PASSWORD = "Correct-horse-battery-1";
+
+    function spyOnWarn() {
+      return vi.spyOn(console, "warn").mockImplementation(() => {});
+    }
+
+    it.each([
+      ["invalid_credentials", 400, "sign-in-failed"],
+      ["user_banned", 400, "sign-in-failed"],
+      ["email_not_confirmed", 400, "sign-in-failed"],
+      ["captcha_failed", 400, "captcha-refused"],
+      ["over_request_rate_limit", 429, "rate-limited"],
+    ])("writes one line for the sign-in error %s", async (code, status, event) => {
+      const warn = spyOnWarn();
+      auth.signInWithPassword.mockResolvedValue({ data: {}, error: authError(code, status, `${EMAIL} refused`) });
+
+      await signInAction(CREDENTIALS);
+
+      expect(warn.mock.calls).toEqual([[securityLine(event)]]);
+      expect(console.error).not.toHaveBeenCalled();
+    });
+
+    it("writes nothing for a sign-in outage", async () => {
+      const warn = spyOnWarn();
+      auth.signInWithPassword.mockResolvedValue({ data: {}, error: authError("unexpected_failure", 500) });
+
+      await signInAction(CREDENTIALS);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["captcha_failed", 400, "captcha-refused"],
+      ["over_email_send_rate_limit", 429, "rate-limited"],
+    ])("writes one line for the sign-up error %s", async (code, status, event) => {
+      const warn = spyOnWarn();
+      auth.signUp.mockResolvedValue({ data: { user: null }, error: authError(code, status) });
+
+      await signUpAction(CREDENTIALS);
+
+      expect(warn.mock.calls).toEqual([[securityLine(event)]]);
+    });
+
+    it("writes no line for a refused sign-up that is no captcha or limit refusal", async () => {
+      const warn = spyOnWarn();
+      auth.signUp.mockResolvedValue({ data: { user: null }, error: authError("weak_password", 422) });
+
+      await signUpAction(CREDENTIALS);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["captcha_failed", 400, "captcha-refused"],
+      ["over_request_rate_limit", 429, "rate-limited"],
+    ])("writes one line for the recovery request error %s", async (code, status, event) => {
+      const warn = spyOnWarn();
+      auth.resetPasswordForEmail.mockResolvedValue({ data: null, error: authError(code, status) });
+
+      await requestRecoveryAction(RECOVERY_INPUT);
+
+      expect(warn.mock.calls).toEqual([[securityLine(event)]]);
+    });
+
+    it("writes password-change-refused for a session that is not a recovery session", async () => {
+      const warn = spyOnWarn();
+      vi.mocked(checkRecoverySession).mockResolvedValue("not-recovery");
+
+      await updatePasswordAction({ password: NEW_PASSWORD });
+
+      expect(warn.mock.calls).toEqual([[securityLine("password-change-refused")]]);
+    });
+
+    it("writes nothing when the recovery check cannot tell", async () => {
+      const warn = spyOnWarn();
+      vi.mocked(checkRecoverySession).mockResolvedValue("unknown");
+
+      await updatePasswordAction({ password: NEW_PASSWORD });
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["a refused allowance", () => vi.mocked(consumePasswordResetAllowance).mockResolvedValue("refused")],
+      [
+        "Auth's own limit",
+        () => auth.updateUser.mockResolvedValue({ data: null, error: authError("over_request_rate_limit", 429) }),
+      ],
+    ])("writes rate-limited for a password change stopped by %s", async (_label, arrange) => {
+      const warn = spyOnWarn();
+      vi.mocked(checkRecoverySession).mockResolvedValue("recovery");
+      vi.mocked(consumePasswordResetAllowance).mockResolvedValue("allowed");
+      arrange();
+
+      await updatePasswordAction({ password: NEW_PASSWORD });
+
+      expect(warn.mock.calls).toEqual([[securityLine("rate-limited")]]);
     });
   });
 

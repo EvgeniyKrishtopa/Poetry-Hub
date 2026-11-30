@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Literata } from "next/font/google";
+import { Literata } from "next/font/google";
 import Link from "next/link";
 
 import { AdminNavLink } from "@/features/admin";
@@ -11,18 +11,9 @@ import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE, getSiteUrl } from "@/shared/lib/seo";
 import { HydrationMarker } from "@/shared/ui";
 
+import { geistMono, geistSans } from "./fonts";
 import { Providers } from "./providers";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin", "cyrillic"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 // The home sections' heading face: only the two weights the headings use, with Georgia as the fallback in `--font-serif`.
 const literata = Literata({

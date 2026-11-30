@@ -79,6 +79,41 @@ describe("verifyTotpCodeAction", () => {
     expect(verifyTotpCode).not.toHaveBeenCalled();
   });
 
+  // implements FR-13, NFR-2 of pre-deploy-security-hardening: no code and no secret in the line
+  it.each([
+    [
+      "a wrong code",
+      () => vi.mocked(verifyTotpCode).mockResolvedValue({ ok: false, failure: "wrong-code" }),
+      "sign-in-failed",
+    ],
+    ["the code limit", () => vi.mocked(consumeTotpVerifyAllowance).mockResolvedValue("refused"), "rate-limited"],
+  ] as const)("writes one security line for %s", async (_case, arrange, event) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    arrange();
+
+    await verifyTotpCodeAction(INPUT);
+
+    expect(warn.mock.calls).toEqual([[`{"kind":"security","event":"${event}","source":"admin"}`]]);
+    warn.mockRestore();
+  });
+
+  // implements FR-13 of pre-deploy-security-hardening: an outage writes none
+  it.each([
+    ["an unreadable limit", () => vi.mocked(consumeTotpVerifyAllowance).mockResolvedValue("failed")],
+    [
+      "an unavailable check",
+      () => vi.mocked(verifyTotpCode).mockResolvedValue({ ok: false, failure: "unavailable" }),
+    ],
+  ] as const)("writes no security line for %s", async (_case, arrange) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    arrange();
+
+    await verifyTotpCodeAction(INPUT);
+
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it.each([
     ["too short a code", { ...INPUT, code: "12345" }],
     ["letters", { ...INPUT, code: "abcdef" }],

@@ -1,12 +1,19 @@
+import { captureException } from "@sentry/nextjs";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense, use, useEffect, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
 import RootError from "../error";
+import GlobalError from "../global-error";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("next/font/google", () => ({
+  Geist: () => ({ variable: "font-sans" }),
+  Geist_Mono: () => ({ variable: "font-mono" }),
+}));
 
 const SECRET_MESSAGE = "secret internal detail";
 const DIGEST = "abc123";
@@ -152,6 +159,16 @@ describe("RootError", () => {
     expect(reset).toHaveBeenCalledTimes(2);
   });
 
+  // implements FR-12 of pre-deploy-security-hardening: a render error reaches the tracker
+  it("reports the error to the tracker once", () => {
+    vi.mocked(captureException).mockClear();
+    const error = errorWith("boom");
+
+    render(<RootError error={error} reset={vi.fn()} retry={vi.fn()} />);
+
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error);
+  });
+
   // implements FR-5 of add-route-states
   it("logs each new error to the console once", () => {
     const first = errorWith("first");
@@ -165,5 +182,30 @@ describe("RootError", () => {
 
     expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
     expect(consoleErrorSpy).toHaveBeenLastCalledWith(second);
+  });
+});
+
+describe("GlobalError", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(captureException).mockClear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // implements FR-12 of pre-deploy-security-hardening: the root layout's own error, with RootError's look and copy
+  it("reports the error and shows the same screen, without its message", () => {
+    const error = errorWith(SECRET_MESSAGE, DIGEST);
+
+    // It renders its own <html>, so it is rendered into the document itself.
+    render(<GlobalError error={error} />, { container: document });
+
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error);
+    expect(screen.getByRole("heading", { level: 1, name: "Что-то пошло не так" })).toBeInTheDocument();
+    expect(screen.getByText(`Код ошибки: ${DIGEST}`)).toBeInTheDocument();
+    expect(retryButton()).toBeEnabled();
+    expect(document.body.innerHTML).not.toContain(SECRET_MESSAGE);
   });
 });

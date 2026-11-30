@@ -27,10 +27,15 @@ Read before adding, renaming, or reading an environment variable.
   4. Authentication → Rate Limits: raise "sign-ups and sign-ins" above the default 30 per 5 minutes, and only after the captcha works (the Bot protection item of the Deploy checklist has the values). Every sign-in and sign-up runs in a Server Action, so they all reach Supabase from the server's IP and share one per-IP budget; forwarding each reader's IP would need a secret key, which this project does not use.
 - Bot protection (`pre-deploy-security-hardening`; ADR 0024): Cloudflare Turnstile on sign-in, sign-up, the recovery request and the contact form. **All of these need JavaScript**, and they stay disabled when Cloudflare's script cannot load.
   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the widget's public site key, read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build environment. Unset → every guarded form shows «Для отправки формы нужна проверка…» and cannot be sent.
-  - `TURNSTILE_SECRET_KEY`: server-only, never prefixed with `NEXT_PUBLIC_`. Only `src/shared/lib/turnstile/` reads it, for the contact form. Unset or malformed → every contact submit shows the failure alert and the server logs `[contact] captcha refused` with reason `config` (never the value).
+  - `TURNSTILE_SECRET_KEY`: server-only, never prefixed with `NEXT_PUBLIC_`. Only `src/shared/lib/turnstile/` reads it, for the contact form. Unset or malformed → every contact submit shows the failure alert and the server logs `[contact] captcha not checked` with reason `config` (never the value).
   - The auth forms' tokens are verified by Supabase Auth, which holds its own copy of the secret (dashboard; `[auth.captcha]` in `supabase/config.toml` for the local stack).
   - **Never run `npx supabase config push`** against a hosted project: `supabase/config.toml` configures the local stack, and pushing it would carry the always-pass test captcha secret (switching the hosted captcha off without any sign) and the localhost addresses. Schema changes go through `db push` only. Before turning on Supabase Branching, add a `[remotes.<branch>.auth.captcha]` override.
   - Local development uses Cloudflare's published test keys, which always pass: site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`. Put both into `.env.local`. They are public test values; the real keys never go into the repository. After changing `[auth.captcha]`, restart the stack (`npx supabase stop && npx supabase start`).
+- Error tracker (`pre-deploy-security-hardening`; ADR 0029): Sentry receives unexpected server and browser errors, and nothing else.
+  - `NEXT_PUBLIC_SENTRY_DSN`: the Sentry project's DSN, a public write-only address. Read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build and runtime environment. Unset → the tracker is off and the app behaves the same. Leave it unset locally unless you are checking the tracker.
+  - No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
+  - Do not run Sentry's setup wizard (`@sentry/wizard`, `sentry init`): it adds its own config files with performance tracing on and no scrubbing.
+- Security log: refusals are one JSON line each, `{"kind":"security","event":…,"source":…}`, written with `console.warn`. Events: `sign-in-failed`, `captcha-refused`, `rate-limited`, `admin-refused`, `password-change-refused`. Read them in the hosting platform's logs; there are no alert rules. No variable.
 - Admin second factor (`pre-deploy-security-hardening`; ADR 0025): the admin tools need a TOTP code from an authenticator app after sign-in. The admin enrols and enters codes on `/admin/verify`; regular users are offered nothing. No new variable.
   - Lost device, in the dashboard's SQL editor: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<admin email>');` (check that it deleted one row), then end every session of the account, since one already open on the lost device may keep its `aal2`: `delete from auth.sessions where user_id = (select id from auth.users where email = '<admin email>');`. Sign in and enrol again at once. If someone else may know the password, change it first (the recovery path below).
   - Password recovery for an enrolled admin does not work: Supabase refuses a password change at `aal1` when a factor is verified. Delete the factor and the sessions as above, recover the password, sign in with the new one and enrol again at once.
@@ -278,5 +283,14 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] After the deploy, upload one author photo and one poem illustration and check both show.
   - An author whose uploads always fail may hold leftover files (a removal that failed twice): delete the files
     no profile or poem uses in Storage.
+- **Error tracker** (`pre-deploy-security-hardening`; ADR 0029):
+  - [ ] In Sentry, use a project with the Next.js platform. In its settings, Security & Privacy: switch on
+        "Prevent Storing of IP Addresses". The app cannot strip what Sentry adds on receipt.
+  - [ ] On the hosting platform set `NEXT_PUBLIC_SENTRY_DSN` (build and runtime).
+  - [ ] Update the privacy policy page in Contentful (owner): name Sentry (error reports) and Cloudflare Turnstile
+        (bot check), and say that data is processed abroad.
+  - [ ] After the deploy, check that the Issues list receives errors and that an event shows no address, cookie,
+        query string or error message. No alert rules are set up.
+  - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
 - Also before a first deploy: the Supabase dashboard setup and the Contentful webhook above, and the
   hosting-layer per-IP rate rules (the Bot protection item above).

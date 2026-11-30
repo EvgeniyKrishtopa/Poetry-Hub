@@ -1,5 +1,6 @@
 import "server-only";
 
+import { logSecurityEvent } from "@/shared/lib/security-log";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
 
@@ -48,7 +49,10 @@ function readStatus(error: unknown): unknown {
  */
 export function toAdminFailure(operation: string, error: unknown): AdminFailure {
   logFailure(operation, error);
-  if (readCode(error) === INSUFFICIENT_PRIVILEGE && readStatus(error) !== HTTP_UNAUTHORIZED) return "forbidden";
+  if (readCode(error) === INSUFFICIENT_PRIVILEGE && readStatus(error) !== HTTP_UNAUTHORIZED) {
+    logSecurityEvent("admin-refused", "admin");
+    return "forbidden";
+  }
   return classifySupabaseError(error);
 }
 

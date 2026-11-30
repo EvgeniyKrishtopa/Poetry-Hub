@@ -31,10 +31,8 @@ export async function consumeTotpVerifyAllowance(): Promise<TotpVerifyAllowance>
       logFailure(CHECK_OPERATION, allowed.error);
       return "failed";
     }
-    if (allowed.data) return "allowed";
-
-    console.warn("[admin] second factor limit reached");
-    return "refused";
+    // A refusal is not logged here: the action writes its security line.
+    return allowed.data ? "allowed" : "refused";
   } catch (error) {
     logFailure(CHECK_OPERATION, error);
     return "failed";

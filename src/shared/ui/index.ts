@@ -3,6 +3,7 @@ export { Button } from "./Button/Button";
 export { ButtonLink } from "./ButtonLink/ButtonLink";
 export { ConnectionNotice } from "./ConnectionNotice/ConnectionNotice";
 export { Dialog } from "./Dialog/Dialog";
+export { ErrorScreen } from "./ErrorScreen/ErrorScreen";
 export { HydrationMarker } from "./HydrationMarker/HydrationMarker";
 export { ImagePicker } from "./ImagePicker/ImagePicker";
 export { MarkdownEditor } from "./MarkdownEditor/MarkdownEditor";

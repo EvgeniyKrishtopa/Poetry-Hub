@@ -1,6 +1,7 @@
 "use server";
 
 import { siteConfig } from "@/shared/config/site";
+import { logSecurityEvent } from "@/shared/lib/security-log";
 import { sendTelegramMessage } from "@/shared/lib/telegram";
 import { verifyTurnstileToken } from "@/shared/lib/turnstile";
 
@@ -21,8 +22,10 @@ export const sendContactMessageAction = contactActionClient
     // Nothing is sent without an accepted check: a missing secret or an unreachable verifier refuses too.
     const captcha = await verifyTurnstileToken(parsedInput.captchaToken ?? "");
     if (!captcha.ok) {
-      // The reason only: the token and the submitted values never reach a log.
-      console.error("[contact] captcha refused", { reason: captcha.reason });
+      // A rejected token is a refusal; anything else is an outage of ours, logged with the reason only. The token and
+      // the submitted values never reach a log.
+      if (captcha.reason === "rejected") logSecurityEvent("captcha-refused", "contact");
+      else console.error("[contact] captcha not checked", { reason: captcha.reason });
       return { status: CONTACT_STATUS.failed };
     }
 

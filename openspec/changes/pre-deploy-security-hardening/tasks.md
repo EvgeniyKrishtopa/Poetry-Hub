@@ -64,12 +64,13 @@ Groups 4 and 5 have user-facing screens: they start only with an approved Claude
 
 ## 7. Observability <!-- judgement-heavy -->
 
-- [ ] 7.1 (FR-13, NFR-2, design D9) `shared/lib/security-log/` with the closed event union. Tests: the exact line shape.
-- [ ] 7.2 (FR-13) Call it for failed sign-ins, captcha and rate-limit refusals (auth and contact), admin `42501`, and a password change refused for a session that is not a recovery session (`password-change-refused`). Tests per event, each asserting no address or input. If group 4 has not run, add the captcha events there. Group 5 ran first, so the admin-code events are added here: `sign-in-failed` on a wrong TOTP code and `rate-limited` on a `totp_verify` refusal, both in `verify-totp-code.actions.ts`. A recovery refused for an enrolled admin (`insufficient_aal`) shows the generic failure.
-- [ ] 7.3 (FR-12, NFR-3) Owner creates the Sentry project and installs `@sentry/nextjs`; `src/instrumentation.ts`, `src/instrumentation-client.ts`, the scrubbing function. Tests of the scrubbing: cookies, headers, body, user, query strings, exception messages.
-- [ ] 7.4 (FR-12, design D9) The server reporter in `shared/lib/error-reporting/` called from `createActionClient`'s `handleServerError`; reporting from `app/error.tsx` and a new `app/global-error.tsx`, which reuses the existing root error screen's look and copy. Tests: an action throw is reported once without message or input; no DSN means no call.
-- [ ] 7.5 (FR-12, NFR-2) With a test DSN from the owner, trigger a server and a browser error and check both events.
-- [ ] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
+- [x] 7.1 (FR-13, NFR-2, design D9) `shared/lib/security-log/` with the closed event union. Tests: the exact line shape.
+- [x] 7.2 (FR-13) Call it for failed sign-ins, captcha and rate-limit refusals (auth and contact), admin `42501`, and a password change refused for a session that is not a recovery session (`password-change-refused`). Tests per event, each asserting no address or input. If group 4 has not run, add the captcha events there. Group 5 ran first, so the admin-code events are added here: `sign-in-failed` on a wrong TOTP code and `rate-limited` on a `totp_verify` refusal, both in `verify-totp-code.actions.ts`. A recovery refused for an enrolled admin (`insufficient_aal`) shows the generic failure.
+- [x] 7.3 (FR-12, NFR-3) Owner creates the Sentry project and installs `@sentry/nextjs`; `src/instrumentation.ts`, `src/instrumentation-client.ts`, the scrubbing function. Tests of the scrubbing: cookies, headers, body, user, query strings, exception messages.
+- [x] 7.4 (FR-12, design D9) The server reporter in `shared/lib/error-reporting/` called from `createActionClient`'s `handleServerError`; reporting from `app/error.tsx` and a new `app/global-error.tsx`, which reuses the existing root error screen's look and copy. Tests: an action throw is reported once without message or input; no DSN means no call.
+- [x] 7.5 (FR-12, NFR-2) With a test DSN from the owner, trigger a server and a browser error and check both events.
+  - Result (2026-11-30, production build on `localhost:3100`): against a local fake tracker only `event` envelope items arrived (no transaction or session), with none of the planted address, cookie, IP or query values, and a Server Action reporter call arrived once. Then one server and one browser error were sent to the owner's Sentry project; the owner saw both, clean.
+- [x] 7.6 (NFR-5) `docs/environment.md`: the variable, the Deploy checklist steps (including Sentry's "prevent storing IP addresses"), the privacy policy update naming the tracker and Cloudflare (owner, Contentful). No alert rules.
 
 ## 8. Hosted config check <!-- judgement-heavy -->
 

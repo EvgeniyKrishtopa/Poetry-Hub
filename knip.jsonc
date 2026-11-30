@@ -9,11 +9,7 @@
     "src/features/collections/**",
     // Temporary, drag-and-drop-ordering scaffold: the new stubs have no importer until their tasks wire or test them.
     // Only the new feature's files. The last group that wires the board into the route removes this entry.
-    "src/features/work-ordering/**",
-    // Temporary, pre-deploy-security-hardening scaffold: the new stubs have no importer until their tasks wire or test
-    // them. The group that wires or tests a path removes its entry; task 8.4 checks none is left.
-    "src/shared/lib/security-log/**",
-    "src/shared/lib/error-reporting/**"
+    "src/features/work-ordering/**"
   ],
   "ignoreDependencies": [
     // OpenSpec CLI, invoked only as `npx openspec` by the spec workflow, never imported or referenced in a script.
