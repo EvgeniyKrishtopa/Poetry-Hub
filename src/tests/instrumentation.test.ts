@@ -12,6 +12,14 @@ vi.mock("@sentry/nextjs", () => ({
 
 const DSN = "https://public@o0.ingest.example/1";
 const DEFAULT_INTEGRATIONS = [{ name: "ProcessSession" }, { name: "Http" }, { name: "OnUncaughtException" }];
+/** What must reach `init`, or events leave unscrubbed. `beforeSend` is any function: each test loads its own copy. */
+const SCRUBBING_OPTIONS = {
+  dsn: DSN,
+  beforeSend: expect.any(Function),
+  maxBreadcrumbs: 0,
+  sendClientReports: false,
+  dataCollection: expect.objectContaining({ userInfo: false, cookies: false }),
+};
 
 type Integration = { readonly name: string };
 
@@ -55,7 +63,7 @@ describe("the server's tracker", () => {
 
     // `resetModules` gives each test its own copy of the SDK mock, so take the one `register` used.
     const sentry = await import("@sentry/nextjs");
-    expect(sentry.init).toHaveBeenCalledOnce();
+    expect(sentry.init).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(SCRUBBING_OPTIONS));
     expect(keptNames(vi.mocked(sentry.init))).toEqual(["OnUncaughtException", "Http"]);
   });
 });
@@ -80,6 +88,7 @@ describe("the browser's tracker", () => {
 
     const started = await loadClient();
 
+    expect(started).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(SCRUBBING_OPTIONS));
     const filter = started.mock.calls[0]?.[0]?.integrations as (defaults: Integration[]) => Integration[];
     expect(filter([{ name: "BrowserSession" }, { name: "GlobalHandlers" }])).toEqual([{ name: "GlobalHandlers" }]);
   });
