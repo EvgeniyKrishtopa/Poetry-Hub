@@ -32,8 +32,10 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 
 - [x] **[hardening]** Security event logs and the error tracker written (group 7).
 - [ ] **[hardening]** Merge group 7 (PR #302).
-- [ ] **[hardening]** Finish the change: the hosted configuration check (group 8), static analysis (group 9).
-- [ ] **[hardening]** Confirm ADR 0029 (what the error tracker may receive); it is still "Proposed".
+- [x] **[hardening]** ADR 0029 (what the error tracker may receive) accepted by the owner: the error message is
+      sent, masked.
+- [ ] **[hardening]** Finish the change: error screens without a code (group 8), the hosted configuration check
+      (group 9), static analysis (group 10).
 - [ ] **[hardening]** Merge the change into `main`.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
@@ -141,7 +143,7 @@ In this order:
 7. [ ] **[hardening]** Check that the captcha works, and only then raise Supabase's Rate Limits, per 5 minutes:
        sign-ups and sign-ins 300, token verifications 300, token refreshes 1800.
 8. [ ] On `/admin/home`, choose the poems and authors for the home page.
-9. [ ] **[hardening]** Run the hosted configuration check script (group 8) and fix every mismatch.
+9. [ ] **[hardening]** Run the hosted configuration check script (group 9) and fix every mismatch.
 
 ## 7. Checks on the live site
 
@@ -166,7 +168,8 @@ In this order:
 - [ ] Share a poem link in Telegram, VK and WhatsApp and check the card (`docs/deferred.md`, `seo-metadata` 6.5).
 - [ ] **[hardening]** Scan the `/admin/verify` QR code with a phone app, if not done during enrolment.
 - [ ] **[hardening]** Sentry's Issues list receives errors from the live site, and an event shows no address, cookie,
-      query string or error message. No alert rules are set up, so look there yourself. Rollback: remove
+      query string; the error message arrives with such values masked. No alert rules are set up, so look there
+      yourself. Rollback: remove
       `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
 - [ ] **[hardening]** The hosting logs show a security line after a wrong password:
       `{"kind":"security","event":"sign-in-failed","source":"auth"}`.
@@ -183,8 +186,8 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
       `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
       `action-notice-copy.ts` and `admin-messages.ts`.
-- [ ] **[hardening]** Whether Russian law on cross-border data transfer (152-FZ) needs more than the privacy
-      policy for Sentry and Turnstile.
+- [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
+      2026-11-30; no lawyer consulted).
 
 ## Recommended, not blocking
 
