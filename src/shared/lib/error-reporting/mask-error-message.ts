@@ -14,13 +14,16 @@ const CUT_WORD_PATTERN = /\S*$/;
 const MASKS: readonly (readonly [RegExp, string])[] = [
   // `?a=b` or `#a=b`: a query or fragment with parameters.
   [/[?#][^\s"'«»)]*=[^\s"'«»)]*/g, "[params]"],
-  [/[^\s@"'<>()«»]+@[^\s@"'<>()«»]+\.[A-Za-z]{2,}/g, "[email]"],
+  // The lengths are the email standard's limits; without them a long word makes the search slow.
+  [/[^\s@"'<>()«»]{1,64}@[^\s@"'<>()«»]{1,255}\.[A-Za-z]{2,}/g, "[email]"],
   // Ids, hashes, tokens and JWT parts: 16 or more such characters with at least one digit.
   [/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{16,}/g, "[id]"],
   [/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, "[ip]"],
-  [/\b(?:[0-9a-fA-F]{1,4}:){3,}[0-9a-fA-F:]*[0-9a-fA-F]/g, "[ip]"],
-  [/"[^"]*"/g, '"[text]"'],
-  [/«[^»]*»/g, "«[text]»"],
+  // IPv6, the compressed form included. A clock time such as 12:00:00 is masked too.
+  [/\b[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{0,4}){2,7}(?![0-9a-fA-F:])/g, "[ip]"],
+  // A backslashed quote stays inside its quotation, and one that never closes runs to the end.
+  [/"(?:[^"\\]|\\.)*(?:"|\\?$)/g, '"[text]"'],
+  [/«[^»]*(?:»|$)/g, "«[text]»"],
   // A run of Cyrillic words with the spaces and punctuation between them.
   [/[А-Яа-яЁёІіЇїЄєҐґ]+(?:[\s,.!?;:—-]+[А-Яа-яЁёІіЇїЄєҐґ]+)*/g, "[text]"],
 ];

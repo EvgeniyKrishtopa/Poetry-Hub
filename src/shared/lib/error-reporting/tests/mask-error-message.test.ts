@@ -18,6 +18,11 @@ describe("maskErrorMessage", () => {
     ["double-quoted input", `Unexpected token in "my secret poem" at 3`, `Unexpected token in "[text]" at 3`],
     ["a «» quotation", "title «Моё» is taken", "title «[text]» is taken"],
     ["Russian text", "cannot save Я помню чудное мгновенье, ok", "cannot save [text], ok"],
+    ["a quotation with an escaped quote", `{"message":"A 5\\" frame of mine"}`, `{"[text]":"[text]"}`],
+    ["an unclosed double quote", `end of input: "I wandered lonely`, `end of input: "[text]"`],
+    ["an unclosed «» quotation", "title «My secret", "title «[text]»"],
+    ["a compressed IPv6 address", "refused 2001:db8::1", "refused [ip]"],
+    ["a compressed link-local address", "refused fe80::1ff:fe23:4567:890a", "refused [ip]"],
   ])("masks %s", (_case, message, masked) => {
     expect(maskErrorMessage(message)).toBe(masked);
   });
@@ -37,6 +42,14 @@ describe("maskErrorMessage", () => {
     const long = "word ".repeat(MAX_LENGTH);
 
     expect(maskErrorMessage(long)).toHaveLength(MAX_LENGTH);
+  });
+
+  // implements NFR-2 of pre-deploy-security-hardening: a quotation split by the first cut is not sent in part
+  it("masks quoted text the 5000-character cut lands inside", () => {
+    const longId = "a1".repeat(2490);
+    const message = `${longId} "I wandered lonely as a cloud" tail`;
+
+    expect(maskErrorMessage(message)).toBe(`[id] "[text]"`);
   });
 
   // implements NFR-2 of pre-deploy-security-hardening: a value split by the first cut is not sent in part
