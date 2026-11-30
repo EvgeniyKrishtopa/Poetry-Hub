@@ -10,12 +10,12 @@ merged.
 
 | When | Sections |
 | --- | --- |
-| Before the production build | 0 to 5 |
+| Before the production build | 0 to 5 (captcha protection in 4 is switched on with the deploy itself), and "Owner decisions still open" |
 | Deploy and the first hour, in order | 6 |
 | After the deploy | 7, then "Recommended, not blocking" |
 
-`NEXT_PUBLIC_…` variables, `SITE_URL`, `CONTENTFUL_SPACE_ID` and the two Supabase values are read **during the
-build**: set them before it, and redeploy after changing one.
+`NEXT_PUBLIC_…` variables, `SITE_URL` and the Contentful space id, token and environment are read **during the
+build**: set them before it. Any variable change on Vercel takes effect only after a redeploy.
 
 ## Never do this
 
@@ -108,8 +108,8 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 | `NEXT_PUBLIC_SUPABASE_URL` | build and runtime | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | build and runtime | `sb_publishable_…`, never a secret key |
 | `CONTENTFUL_SPACE_ID` | build and runtime | |
-| `CONTENTFUL_ACCESS_TOKEN` | runtime | |
-| `CONTENTFUL_ENVIRONMENT` | runtime | optional, defaults to `master` |
+| `CONTENTFUL_ACCESS_TOKEN` | build and runtime | the cached public pages are prerendered with it |
+| `CONTENTFUL_ENVIRONMENT` | build and runtime | optional, defaults to `master` |
 | `CONTENTFUL_REVALIDATE_SECRET` | runtime | `openssl rand -hex 32` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | runtime | |
 | `RESEND_API_KEY`, `EMAIL_FROM` | runtime | |
@@ -120,8 +120,8 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 
 No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
 
-- [ ] Every variable above is set in Vercel's Production environment before the build, with no quotes around the
-      value.
+- [ ] Every required variable above, and each optional one you need, is set in Vercel's Production environment
+      before the build, with no quotes around the value.
 - [ ] `.env.example` names each variable the app reads, without values.
 
 ## 6. Deploy and the first hour

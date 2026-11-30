@@ -55,16 +55,16 @@ npm run dev                  # http://localhost:3000
 | `CONTENTFUL_ACCESS_TOKEN` | yes | Content Delivery API token |
 | `CONTENTFUL_ENVIRONMENT` | no | Contentful environment, defaults to `master` |
 | `CONTENTFUL_REVALIDATE_SECRET` | for the webhook | Shared secret for `POST /api/revalidate` (generate with `openssl rand -hex 32`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | for auth and author photos (also read at build time; see `docs/environment.md`) | Project URL, exactly `https://<project-ref>.supabase.co` (plain `http://` only for `localhost`/`127.0.0.1`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | for auth and author photos | Project URL, exactly `https://<project-ref>.supabase.co` (plain `http://` only for `localhost`/`127.0.0.1`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | for auth | The `sb_publishable_…` key. Never a secret or service-role key |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | for the contact form | Bot and chat that receive contact messages |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for moderation emails | Resend key and sender address |
 | `SITE_URL` | no | Public address for canonical URLs and the sitemap; defaults to Vercel's production URL |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | for sign-in, sign-up, recovery and contact (read at build time) | Turnstile widget site key |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | for sign-in, sign-up, recovery and contact | Turnstile widget site key |
 | `TURNSTILE_SECRET_KEY` | for the contact form | Turnstile secret key, server-only |
-| `NEXT_PUBLIC_SENTRY_DSN` | no (read at build time) | Sentry project address; unset means error reporting is off |
+| `NEXT_PUBLIC_SENTRY_DSN` | no | Sentry project address; unset means error reporting is off |
 
-For local development use Cloudflare's published Turnstile test keys (see [`docs/environment.md`](docs/environment.md)).
+For local development use Cloudflare's published Turnstile test keys (see [`docs/environment.md`](docs/environment.md)). Which variables a production build reads is listed in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md).
 
 The Contentful, Telegram and Resend variables and `TURNSTILE_SECRET_KEY` are server-only — never prefix them with `NEXT_PUBLIC_`. The two Supabase values are public by design (the publishable key is meant to be exposed). Without Contentful credentials the home page still renders its static fallbacks; without valid Supabase values the header shows "Sign in" and the auth forms report that sign-in is unavailable. Webhook setup, secret rotation, the Supabase dashboard setup (email templates, URL configuration, rate limits, the Google provider, the Before User Created hook), the Contentful content model, and the Deploy checklist are described in [`docs/environment.md`](docs/environment.md).
 
