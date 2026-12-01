@@ -33,6 +33,11 @@ An npm script SHALL compare the linked hosted project with the expected setup an
 - **WHEN** the script runs
 - **THEN** it exits non-zero without comparing anything
 
+#### Scenario: An env file names another project (added by defect fix)
+- **GIVEN** an env file in the repository sets `SUPABASE_PROJECT_ID` to a project other than the named one
+- **WHEN** the script runs
+- **THEN** the migration list is still read from the named project
+
 #### Scenario: No token
 - **GIVEN** the token variable is unset, or the API answers an error
 - **WHEN** the script runs
