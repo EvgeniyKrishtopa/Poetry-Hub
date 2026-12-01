@@ -65,7 +65,7 @@ describe("SignOutButton", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Выйти" }));
 
     await screen.findByRole("alert");
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] sign out call rejected: TypeError", lost);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] sign out call rejected", lost);
   });
 
   it("disables Sign out while the sign-out is pending", async () => {

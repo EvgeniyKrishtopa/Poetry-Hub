@@ -38,7 +38,7 @@ describe("rejected admin action calls", () => {
         vi.mocked(deleteCollectionAction).mockRejectedValue(LOST);
         return callDelete("collection", ID);
       },
-      "[admin] delete call rejected: TypeError",
+      "[admin] delete call rejected",
     ],
     [
       "moderation",
@@ -46,7 +46,7 @@ describe("rejected admin action calls", () => {
         vi.mocked(blockUserAction).mockRejectedValue(LOST);
         return callModeration("block", ID);
       },
-      "[admin] moderation call rejected: TypeError",
+      "[admin] moderation call rejected",
     ],
     [
       "second factor code",
@@ -54,7 +54,7 @@ describe("rejected admin action calls", () => {
         vi.mocked(verifyTotpCodeAction).mockRejectedValue(LOST);
         return submitTotpCode(TOTP_INPUT);
       },
-      "[admin] totp code call rejected: TypeError",
+      "[admin] totp code call rejected",
     ],
     [
       "second factor enrolment",
@@ -62,17 +62,17 @@ describe("rejected admin action calls", () => {
         vi.mocked(startTotpEnrolmentAction).mockRejectedValue(LOST);
         return startEnrolment();
       },
-      "[admin] totp enrolment call rejected: TypeError",
+      "[admin] totp enrolment call rejected",
     ],
     [
       "violation case",
       () => callCaseAction(() => Promise.reject(LOST)),
-      "[admin] case action failed: TypeError",
+      "[admin] case action failed",
     ],
-  ])("reports a rejected %s call once", async (_case, call, line) => {
+  ])("reports a rejected %s call once", async (_case, call, operation) => {
     await call();
 
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(line, LOST);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(operation, LOST);
   });
 
   // What these two rethrow reaches the error screen, which reports it (FR-12).

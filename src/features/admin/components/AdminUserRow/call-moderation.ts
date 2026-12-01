@@ -24,8 +24,7 @@ export async function callModeration(kind: ModerationActionKind, userId: string)
   try {
     return (await ACTIONS[kind]({ userId })).data ?? NO_ANSWER;
   } catch (error) {
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[admin] moderation call rejected: ${errorType}`, error);
+    reportRejectedCall("[admin] moderation call rejected", error);
     return NO_ANSWER;
   }
 }

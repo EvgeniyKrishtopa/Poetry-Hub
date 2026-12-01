@@ -17,7 +17,7 @@ export async function submitRecoveryRequest(email: string, captchaToken: string)
     return toRecoveryRequestResult(result);
   } catch (error) {
     if (error instanceof TypeError) {
-      reportRejectedCall("[auth] recovery request call rejected: TypeError", error);
+      reportRejectedCall("[auth] recovery request call rejected", error);
       return NETWORK_FAILURE;
     }
     throw error;

@@ -30,8 +30,7 @@ export function SignOutButton() {
         ok = (await signOutAction()).data?.ok === true;
       } catch (error) {
         // A failed call means the cookies may still exist: stay signed in and say so.
-        const errorType = error instanceof Error ? error.name : typeof error;
-        reportRejectedCall(`[auth] sign out call rejected: ${errorType}`, error);
+        reportRejectedCall("[auth] sign out call rejected", error);
       }
       if (!ok) setSignOutFailed(true);
     });

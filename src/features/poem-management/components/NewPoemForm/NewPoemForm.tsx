@@ -74,8 +74,7 @@ export function NewPoemForm({ genres }: NewPoemFormProps) {
       result = (await createPoemAction({ title, text, genreId, illustration: file })).data;
     } catch (error) {
       // The line holds the error's type only: never the poem's content (edit-poem NFR-10).
-      const errorType = error instanceof Error ? error.name : typeof error;
-      reportRejectedCall(`[poem-management] create call rejected: ${errorType}`, error);
+      reportRejectedCall("[poem-management] create call rejected", error);
       // Offline: the live notice already says why, so no alert is kept (edit-poem FR-11).
       if (connectionRef.current !== CONNECTION_STATUS.offline) showFailure("unknown");
       return;

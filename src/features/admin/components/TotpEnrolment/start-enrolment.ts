@@ -12,7 +12,7 @@ export async function startEnrolment(): Promise<TotpEnrolmentResult> {
     return result.data ?? UNAVAILABLE;
   } catch (error) {
     if (error instanceof TypeError) {
-      reportRejectedCall("[admin] totp enrolment call rejected: TypeError", error);
+      reportRejectedCall("[admin] totp enrolment call rejected", error);
       return UNAVAILABLE;
     }
     throw error;

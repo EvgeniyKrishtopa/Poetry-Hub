@@ -376,7 +376,7 @@ describe("SortableWorkBoard answers", () => {
     expect(console.error).toHaveBeenCalledWith("[work-ordering] move call rejected: TypeError");
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[work-ordering] move call rejected: TypeError",
+      "[work-ordering] move call rejected",
       expect.any(TypeError),
     );
   });

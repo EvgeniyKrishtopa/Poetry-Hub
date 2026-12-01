@@ -137,8 +137,7 @@ export function useEditPoemForm({ poemId, stored, genres }: EditPoemFormProps): 
         .data;
     } catch (error) {
       // The line holds the error's type only: never the poem's content (NFR-10).
-      const errorType = error instanceof Error ? error.name : typeof error;
-      reportRejectedCall(`[poem-management] save call rejected: ${errorType}`, error);
+      reportRejectedCall("[poem-management] save call rejected", error);
       outcome = REJECTED;
     }
     handleOutcome(outcome);

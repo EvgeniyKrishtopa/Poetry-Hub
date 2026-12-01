@@ -230,7 +230,7 @@ describe("DeletePoemButton", () => {
     await user.click(confirmButton());
 
     await screen.findByRole("alert");
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[poem-management] delete call rejected: TypeError", lost);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[poem-management] delete call rejected", lost);
   });
 
   // implements FR-14 of admin-moderation

@@ -289,7 +289,7 @@ describe("NewCollectionForm", () => {
     expect(log).toHaveBeenCalledExactlyOnceWith("[collection-management] create call rejected: TypeError");
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[collection-management] create call rejected: TypeError",
+      "[collection-management] create call rejected",
       expect.any(TypeError),
     );
   });

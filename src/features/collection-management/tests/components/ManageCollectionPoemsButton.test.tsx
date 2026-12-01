@@ -99,7 +99,7 @@ describe("ManageCollectionPoemsButton", () => {
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[collection-management] poems check rejected: TypeError");
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[collection-management] poems check rejected: TypeError",
+      "[collection-management] poems check rejected",
       expect.any(TypeError),
     );
   });

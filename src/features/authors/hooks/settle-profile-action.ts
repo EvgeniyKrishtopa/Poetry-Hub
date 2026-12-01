@@ -14,8 +14,7 @@ export async function settleProfileAction(call: () => Promise<ProfileActionRespo
     return await call();
   } catch (error) {
     // The line holds the error's type only: its message could echo what was submitted (NFR-3).
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[authors] action call rejected: ${errorType}`, error);
+    reportRejectedCall("[authors] action call rejected", error);
     return REJECTED_CALL;
   }
 }

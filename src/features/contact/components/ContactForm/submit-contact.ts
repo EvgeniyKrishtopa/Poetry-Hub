@@ -30,8 +30,7 @@ export async function submitContact(
     // Without this, useActionState rethrows during render and the global error screen loses the
     // typed text. The line holds the error's type only: its message could echo what was submitted (NFR-2). The
     // online flag tells a visitor's dropped connection from a refusal on the way to the server.
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[contact] action call rejected: ${errorType} (online: ${isBrowserOnline()})`, error);
+    reportRejectedCall("[contact] action call rejected", error, `(online: ${isBrowserOnline()})`);
     return { status: CONTACT_STATUS.failed, values };
   }
 }

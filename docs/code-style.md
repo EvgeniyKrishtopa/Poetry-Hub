@@ -83,8 +83,8 @@ Read before writing or changing a component, a helper, a type, a constant, or a 
 
 ## Rejected Server Action calls in the browser
 
-- A rejected Server Action call that client code catches goes through `reportRejectedCall(line, error)` (`@/shared/lib/error-reporting/report-rejected-call`), not `console.error`. It logs the line and, while the browser is online, sends the error itself.
-- The line holds the area, the operation and the error's type, never what was submitted. The error's message reaches the tracker masked.
+- A rejected Server Action call that client code catches goes through `reportRejectedCall(operation, error, detail?)` (`@/shared/lib/error-reporting/report-rejected-call`), not `console.error`. It logs the line and, while the browser is online, sends the error itself.
+- Pass the area and the operation (`[contact] action call rejected`); the reporter appends the error's type. Neither it nor `detail` holds what was submitted. The error's message reaches the tracker masked.
 - A catch that handles only some errors and rethrows the rest reports only in the handling branch: what it rethrows reaches the error screen, which reports it. Next's redirect is let through first (`unstable_rethrow`).
 - No lint rule enforces this, so reviews do.
 

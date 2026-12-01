@@ -300,7 +300,7 @@ describe("DeleteCollectionButton: sending and outcomes", () => {
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[collection-management] delete call rejected: TypeError");
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[collection-management] delete call rejected: TypeError",
+      "[collection-management] delete call rejected",
       expect.any(TypeError),
     );
   });

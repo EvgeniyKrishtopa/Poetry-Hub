@@ -16,6 +16,6 @@ describe("settleProfileAction", () => {
   it("reports a rejected call once", async () => {
     await settleProfileAction(() => Promise.reject(LOST));
 
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[authors] action call rejected: TypeError", LOST);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[authors] action call rejected", LOST);
   });
 });

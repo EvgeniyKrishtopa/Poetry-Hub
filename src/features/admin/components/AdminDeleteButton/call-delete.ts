@@ -17,8 +17,7 @@ export async function callDelete(kind: AdminDeleteKind, id: string): Promise<Del
   try {
     return (await ACTIONS[kind]({ id })).data ?? NO_ANSWER;
   } catch (error) {
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[admin] delete call rejected: ${errorType}`, error);
+    reportRejectedCall("[admin] delete call rejected", error);
     return NO_ANSWER;
   }
 }

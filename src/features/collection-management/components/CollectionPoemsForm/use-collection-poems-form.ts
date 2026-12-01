@@ -94,8 +94,7 @@ async function sendSave(collectionId: string, diff: SelectionDiff): Promise<Save
     return response.data ?? UNKNOWN_FAILURE;
   } catch (error) {
     // The line holds the error's type only: never an id or a title (NFR-5).
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[collection-management] save collection poems call rejected: ${errorType}`, error);
+    reportRejectedCall("[collection-management] save collection poems call rejected", error);
     return REJECTED;
   }
 }

@@ -18,8 +18,7 @@ export async function submitGoogleSignIn(from: GoogleFlow): Promise<GoogleSignIn
     await startGoogleSignInAction({ from });
   } catch (error) {
     unstable_rethrow(error);
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[auth] google sign-in call rejected: ${errorType}`, error);
+    reportRejectedCall("[auth] google sign-in call rejected", error);
   }
   return FAILED_START;
 }

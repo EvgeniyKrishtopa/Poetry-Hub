@@ -33,8 +33,9 @@ describe("submitContact", () => {
 
     expect(state.status).toBe(CONTACT_STATUS.failed);
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[contact] action call rejected: TypeError (online: true)",
+      "[contact] action call rejected",
       LOST,
+      "(online: true)",
     );
   });
 });

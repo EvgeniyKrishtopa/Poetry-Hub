@@ -98,8 +98,7 @@ export function DeletePoemButton({ poemId, title }: DeletePoemButtonProps) {
       try {
         result = (await deletePoemAction({ poemId })).data;
       } catch (error) {
-        const errorType = error instanceof Error ? error.name : typeof error;
-        reportRejectedCall(`[poem-management] delete call rejected: ${errorType}`, error);
+        reportRejectedCall("[poem-management] delete call rejected", error);
         result = undefined;
       } finally {
         sendingRef.current = false;

@@ -109,8 +109,7 @@ export function DeleteCollectionButton({ collectionId, title }: DeleteCollection
       result = (await deleteCollectionAction({ collectionId })).data;
     } catch (error) {
       // The line holds the error's type only: never the collection's content (NFR-5).
-      const errorType = error instanceof Error ? error.name : typeof error;
-      reportRejectedCall(`[collection-management] delete call rejected: ${errorType}`, error);
+      reportRejectedCall("[collection-management] delete call rejected", error);
       // Offline: the live notice in the dialog already says why, so no failure text (FR-14).
       if (connectionRef.current !== CONNECTION_STATUS.offline) setFailure("unknown");
       return;

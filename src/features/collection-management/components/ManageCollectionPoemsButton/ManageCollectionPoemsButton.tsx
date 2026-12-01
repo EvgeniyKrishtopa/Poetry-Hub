@@ -62,8 +62,7 @@ export function ManageCollectionPoemsButton({ collectionId, onError }: ManageCol
       result = (await checkCollectionPoemsAction({ collectionId })).data;
     } catch (error) {
       // The line holds the error's type only: never the collection's content (NFR-5).
-      const errorType = error instanceof Error ? error.name : typeof error;
-      reportRejectedCall(`[collection-management] poems check rejected: ${errorType}`, error);
+      reportRejectedCall("[collection-management] poems check rejected", error);
       // Offline: the live notice above the row already says why, so no failure text (FR-14).
       if (connectionRef.current !== CONNECTION_STATUS.offline) onError("unavailable");
       return;

@@ -476,7 +476,7 @@ describe("NewPoemForm: connection", () => {
     expect(log).toHaveBeenCalledExactlyOnceWith("[poem-management] create call rejected: TypeError");
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[poem-management] create call rejected: TypeError",
+      "[poem-management] create call rejected",
       expect.any(TypeError),
     );
   });

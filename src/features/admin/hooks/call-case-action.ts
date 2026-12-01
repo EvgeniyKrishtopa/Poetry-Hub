@@ -19,10 +19,9 @@ export async function callCaseAction<Result extends { readonly ok: boolean }>(
     const answer = await run();
     return answer ?? NO_ANSWER;
   } catch (error) {
-    // The line holds the error's name only: its message can carry what the call was sent, an address or a message
+    // The line holds the error's type only: its message can carry what the call was sent, an address or a message
     // text (NFR-1). The tracker gets the message masked.
-    const name = error instanceof Error ? error.name : "unknown";
-    reportRejectedCall(`[admin] case action failed: ${name}`, error);
+    reportRejectedCall("[admin] case action failed", error);
     return NO_ANSWER;
   }
 }

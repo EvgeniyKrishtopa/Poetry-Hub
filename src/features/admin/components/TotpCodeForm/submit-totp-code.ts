@@ -19,7 +19,7 @@ export async function submitTotpCode(input: TotpCodeInput): Promise<TotpCodeForm
     return { status: "failed", failure: result.data.failure };
   } catch (error) {
     if (error instanceof TypeError) {
-      reportRejectedCall("[admin] totp code call rejected: TypeError", error);
+      reportRejectedCall("[admin] totp code call rejected", error);
       return UNAVAILABLE;
     }
     throw error;

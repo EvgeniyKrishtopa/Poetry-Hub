@@ -149,8 +149,7 @@ export function useEditCollectionForm({ collectionId, stored }: EditCollectionFo
       outcome = (await updateCollectionAction({ collectionId, ...values })).data;
     } catch (error) {
       // The line holds the error's type only: never the collection's content (NFR-5).
-      const errorType = error instanceof Error ? error.name : typeof error;
-      reportRejectedCall(`[collection-management] save call rejected: ${errorType}`, error);
+      reportRejectedCall("[collection-management] save call rejected", error);
       outcome = REJECTED;
     }
     handleOutcome(outcome);

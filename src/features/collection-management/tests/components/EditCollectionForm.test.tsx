@@ -422,7 +422,7 @@ describe("EditCollectionForm: connection", () => {
     expect(log).toHaveBeenCalledExactlyOnceWith("[collection-management] save call rejected: TypeError");
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[collection-management] save call rejected: TypeError",
+      "[collection-management] save call rejected",
       expect.any(TypeError),
     );
   });

@@ -42,7 +42,7 @@ describe("rejected auth action calls", () => {
 
     await submitGoogleSignIn("sign-in");
 
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in call rejected: TypeError", LOST);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in call rejected", LOST);
   });
 
   it("reports nothing for Next's redirect to Google", async () => {
@@ -59,7 +59,7 @@ describe("rejected auth action calls", () => {
 
     await submitRecoveryRequest("reader@example.com", "token");
 
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] recovery request call rejected: TypeError", LOST);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] recovery request call rejected", LOST);
   });
 
   it("reports a new password over a dropped connection", async () => {
@@ -67,7 +67,7 @@ describe("rejected auth action calls", () => {
 
     await submitNewPassword({ status: "idle" }, passwordForm());
 
-    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] new password call rejected: TypeError", LOST);
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] new password call rejected", LOST);
   });
 
   // What these two rethrow reaches the error screen, which reports it (FR-12).

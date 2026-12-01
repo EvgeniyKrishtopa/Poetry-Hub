@@ -353,7 +353,7 @@ describe("CollectionPoemsForm: saving", () => {
     expect(box("Осенний сад")).toBeChecked();
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
-      "[collection-management] save collection poems call rejected: TypeError",
+      "[collection-management] save collection poems call rejected",
       expect.any(TypeError),
     );
 

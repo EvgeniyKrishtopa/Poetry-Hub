@@ -21,7 +21,7 @@ export async function submitNewPassword(
     return toResetPasswordFormState(result);
   } catch (error) {
     if (error instanceof TypeError) {
-      reportRejectedCall("[auth] new password call rejected: TypeError", error);
+      reportRejectedCall("[auth] new password call rejected", error);
       return NETWORK_FAILURE;
     }
     throw error;

@@ -42,8 +42,7 @@ async function send(drop: Drop): Promise<MoveResult> {
   } catch (error) {
     // A thrown call (network drop) is a failed move, never the page's error screen. The line holds the error's type
     // only (NFR-7).
-    const errorType = error instanceof Error ? error.name : typeof error;
-    reportRejectedCall(`[work-ordering] move call rejected: ${errorType}`, error);
+    reportRejectedCall("[work-ordering] move call rejected", error);
     return FAILED;
   }
 }

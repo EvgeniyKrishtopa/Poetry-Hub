@@ -96,8 +96,7 @@ export function NewCollectionForm() {
       result = (await createCollectionAction(values)).data;
     } catch (error) {
       // The line holds the error's type only: never the collection's content (NFR-5).
-      const errorType = error instanceof Error ? error.name : typeof error;
-      reportRejectedCall(`[collection-management] create call rejected: ${errorType}`, error);
+      reportRejectedCall("[collection-management] create call rejected", error);
       // Offline: the live notice already says why, so no alert is shown (FR-14).
       if (connectionRef.current !== CONNECTION_STATUS.offline) showFailure("unknown");
       return;
