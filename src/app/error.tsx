@@ -30,5 +30,5 @@ export default function RootError({ error, reset }: RootErrorProps) {
     });
   }
 
-  return <ErrorScreen digest={error.digest} isPending={isPending} onRetry={retryRoute} />;
+  return <ErrorScreen isPending={isPending} onRetry={retryRoute} />;
 }

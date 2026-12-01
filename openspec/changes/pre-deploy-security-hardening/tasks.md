@@ -79,9 +79,11 @@ Added 2026-11-30 (owner) as the next group; the hosted config check and static a
 
 - [x] 8.1 (FR-18) The owner approves the look: a Claude Design link, or a waiver recorded here. Proposed: the existing heading and explanation, a decorative warning icon (`lucide-react`) above them, and the «Повторить» button.
   - Result (2026-11-30): the owner approved that look in chat and waived a Claude Design mockup.
-- [ ] 8.2 (FR-18) `shared/ui/ErrorScreen`: remove the «Код ошибки: …» line and the `digest` prop; add the icon, hidden from screen readers. `error.tsx` and `global-error.tsx` still use the digest to skip a second report. Tests: an error with a message and a digest shows neither, on both screens.
-- [ ] 8.3 (FR-18) Check every other screen and message a reader can see for a code or other technical detail, and record the result here (checked on 2026-11-30: only `ErrorScreen` showed a code). Verify on a production build with a page that throws.
-- [ ] 8.4 (FR-18, NFR-5) Update the error state row of `docs/design-system.md` (the owner confirms: it holds the owner's own edits) and any mention of the code in the docs.
+- [x] 8.2 (FR-18) `shared/ui/ErrorScreen`: remove the «Код ошибки: …» line and the `digest` prop; add the icon, hidden from screen readers. `error.tsx` and `global-error.tsx` still use the digest to skip a second report. Tests: an error with a message and a digest shows neither, on both screens.
+- [x] 8.3 (FR-18) Check every other screen and message a reader can see for a code or other technical detail, and record the result here (checked on 2026-11-30: only `ErrorScreen` showed a code). Verify on a production build with a page that throws.
+  - Result (2026-12-01): no other screen or message shows a code, status or error text: Server Action throws answer a fixed generic message, failures are mapped to fixed copy, and codes and statuses go to logs only. On a production build (`localhost:3100`) a temporary page that threw showed the icon (`aria-hidden`), heading, explanation and «Повторить», with no code and no error message; the page was deleted afterwards. The root layout's screen is covered by its unit test only.
+- [x] 8.4 (FR-18, NFR-5) Update the error state row of `docs/design-system.md` (the owner confirms: it holds the owner's own edits) and any mention of the code in the docs.
+  - Result (2026-12-01): the owner confirmed the row edit; `docs/architecture.md` was the only other mention (ADRs left as history).
 
 ## 9. Handled failures reach the error tracker: the server <!-- judgement-heavy -->
 

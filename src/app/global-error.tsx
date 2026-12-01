@@ -28,7 +28,7 @@ export default function GlobalError({ error }: GlobalErrorProps) {
     <html lang={CONTENT_LANG} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <title>{siteConfig.name}</title>
-        <ErrorScreen digest={error.digest} isPending={false} onRetry={reloadPage} />
+        <ErrorScreen isPending={false} onRetry={reloadPage} />
       </body>
     </html>
   );
