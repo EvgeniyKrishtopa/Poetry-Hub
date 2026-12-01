@@ -17,6 +17,8 @@ they reached only a log line, and nobody reads the logs of a quiet site.
   Expected outcomes stay log lines (the list is FR-19 of `pre-deploy-security-hardening`).
 - Which Supabase failure kinds are sent is one exhaustive record beside `classifySupabaseError`.
 - The proxy sends nothing: its session check runs on every request and repeats a page's own.
+- What a stranger can trigger at will is not sent: what the Google callback address says, and rejected board or form
+  input from a caller who is not signed in.
 - The server drops the SDK's `Dedupe` integration, so a failure that repeats is sent each time.
 - The browser sends a rejected Server Action call only when it reports itself online.
 - Delivery inside a cache scope or during a build is best effort. The probe saw `after()` work inside `"use cache"`;

@@ -103,6 +103,7 @@ Added 2026-11-30 (owner) after group 7 was merged: failures the app catches and 
     - Refused key: one `... failed: unauthenticated`. Telegram refusal: one `[contact] send failed: reason=http status=401`.
     - Restricted write: the block message and the log line `... AM001 (restricted)`, no event.
     - Signed-in page render with Auth answering 503: no event from the proxy, one `[auth] session check unavailable: AuthRetryableFetchError 503`.
+  - Changed after the code review (owner, 2026-12-01; unit tests only, not re-run on a production build): what a stranger can trigger is not sent (Google callback address, input without a session), and Auth outages on the five auth forms are logged and sent. See design D11.
 - [x] 9.6 (NFR-5) Docs: a new ADR 0030 that amends ADR 0029 (handled failures are sent, the proxy's are not, the browser's rejected calls only online, delivery inside a cache scope best effort), with 0029's Status naming the amendment, as 0009's names 0026; `docs/environment.md` (what the tracker receives, and a Deploy checklist step to check that Sentry's spike protection is on); `docs/architecture.md` (the `error-reporting` and `supabase` lines); `docs/code-style.md` (an unexpected failure on the server goes through `reportServerFailure`, an expected one stays a log line, and a line holds its reason and status in the line itself with no double quotes or JSON, a new one as `key=value` text); the README's observability line.
 
 ## 10. Handled failures reach the error tracker: the browser <!-- judgement-heavy -->
