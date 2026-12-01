@@ -1,15 +1,16 @@
 // The comparison of the hosted Supabase project with the expected setup. Pure: it reads nothing and prints nothing.
 // A problem line names a field and the expected value, never the value found: the auth config holds secrets.
 
-const HOOK_URI = "pg-functions://postgres/public/reject_banned_signup";
 const CAPTCHA_PROVIDER = "turnstile";
-// The app checks the same length and character sets (ADR 0028).
-const MIN_PASSWORD_LENGTH = 12;
-// The Management API's value for "lowercase, uppercase letters, digits and symbols".
-const PASSWORD_CHARACTER_SETS =
+// The exported values copy the app and `supabase/config.toml`, which plain Node cannot import.
+// `hosted-check-parity.test.ts` in the auth feature fails when a copy drifts.
+export const HOOK_URI = "pg-functions://postgres/public/reject_banned_signup";
+export const MIN_PASSWORD_LENGTH = 12;
+// The Management API's value for "lowercase, uppercase letters, digits and symbols" (ADR 0028).
+export const PASSWORD_CHARACTER_SETS =
   "abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789:!@#$%^&*()_+-=[]{};'\\\\:\"|<>?,./`~";
-// The two addresses a Google sign-in returns to (`GOOGLE_CALLBACK_PATH` and `GOOGLE_FLOW_PARAM` in the auth feature).
-const REDIRECT_PATHS = ["/auth/callback?from=sign-in", "/auth/callback?from=sign-up"];
+// The two addresses a Google sign-in returns to.
+export const REDIRECT_PATHS = ["/auth/callback?from=sign-in", "/auth/callback?from=sign-up"];
 const MIGRATION_VERSION_PATTERN = /^\d+$/;
 
 /**
