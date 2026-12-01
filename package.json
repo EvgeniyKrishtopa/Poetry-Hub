@@ -62,6 +62,7 @@
     "*.{ts,tsx,js,mjs}": "eslint --fix"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "seroval": "^1.6.8",
     "seroval-plugins": "^1.6.8"
   }
