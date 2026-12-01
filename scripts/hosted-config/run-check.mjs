@@ -45,8 +45,9 @@ async function checkPart(name, check) {
   try {
     return await check();
   } catch (error) {
-    const reason = error instanceof ReadError ? ` (${error.message})` : "";
-    return [`${name}: could not be read${reason}`];
+    // Another error gives its type only (`TimeoutError`, `SyntaxError`), never its text.
+    const reason = error instanceof ReadError ? error.message : error.name;
+    return [`${name}: could not be read (${reason})`];
   }
 }
 

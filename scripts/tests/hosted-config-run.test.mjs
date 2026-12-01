@@ -115,18 +115,21 @@ describe("runCheck", () => {
   });
 
   it.each([
-    ["an answer that is not JSON", async () => answer("body-secret")],
-    ["a request error quoting the token", async () => Promise.reject(new TypeError(`bad header "Bearer ${TOKEN}"`))],
-  ])("fails on %s without repeating its text", async (_case, fetchApi) => {
+    ["an answer that is not JSON", async () => answer("body-secret"), "SyntaxError"],
+    ["a request error quoting the token", async () => Promise.reject(new TypeError(`bad "Bearer ${TOKEN}"`)), "TypeError"],
+  ])("fails on %s with its type and without its text", async (_case, fetchApi, type) => {
     const result = await runCheck(setUp({ fetchApi }));
 
-    expect(result.lines).toEqual(["auth config: could not be read", "example.test accounts: could not be read"]);
+    expect(result.lines).toEqual([
+      `auth config: could not be read (${type})`,
+      `example.test accounts: could not be read (${type})`,
+    ]);
   });
 
   it("fails on an unparseable migration list", async () => {
     const result = await runCheck(setUp({ listMigrations: () => "password=body-secret" }));
 
-    expect(result.lines).toEqual(["migration list: could not be read"]);
+    expect(result.lines).toEqual(["migration list: could not be read (SyntaxError)"]);
   });
 
   it("passes on the reason the migration list gives itself", async () => {
