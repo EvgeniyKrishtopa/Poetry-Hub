@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (owner, 2026-11-30). The choice of Sentry is also the owner's (2026-11-27).
+Accepted (owner, 2026-11-30). The choice of Sentry is also the owner's (2026-11-27). Amended by 0030 (handled
+failures are sent too).
 
 ## Context
 

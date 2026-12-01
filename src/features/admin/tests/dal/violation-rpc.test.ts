@@ -250,7 +250,7 @@ describe("violation-rpc", () => {
       rpc.mockResolvedValue(ok(data));
 
       await expect(listViolationCases()).resolves.toEqual({ ok: false, failure: "unknown" });
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] list violation cases failed: ZodError");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] list violation cases failed: ZodError (unknown)");
       expectNothingSecretLogged();
     });
   });
@@ -359,7 +359,7 @@ describe("violation-rpc", () => {
       rpc.mockRejectedValue(new TypeError(`fetch failed for ${TARGET_EMAIL}`));
 
       await expect(call()).resolves.toEqual({ ok: false, failure: "unavailable" });
-      expect(vi.mocked(console.error).mock.calls[0]?.[0]).toMatch(/^\[admin\] .* failed: TypeError$/);
+      expect(vi.mocked(console.error).mock.calls[0]?.[0]).toMatch(/^\[admin\] .* failed: TypeError \(unavailable\)$/);
       expectNothingSecretLogged();
     });
   });
@@ -384,7 +384,7 @@ describe("violation-rpc", () => {
       rpc.mockResolvedValue(rpcError("42501", HTTP_FORBIDDEN));
 
       await expect(logNotice(TARGET_USER_ID, "block", "sent")).resolves.toBeUndefined();
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] log notice failed: PostgrestError 42501");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] log notice failed: PostgrestError 42501 (forbidden)");
       expect(warn.mock.calls).toEqual([['{"kind":"security","event":"admin-refused","source":"admin"}']]);
       expectNothingSecretLogged();
       warn.mockRestore();
@@ -395,7 +395,7 @@ describe("violation-rpc", () => {
       rpc.mockRejectedValue(new TypeError(`fetch failed for ${TARGET_EMAIL}`));
 
       await expect(logNotice(TARGET_USER_ID, "ban", "failed")).resolves.toBeUndefined();
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] log notice failed: TypeError");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] log notice failed: TypeError (unavailable)");
       expectNothingSecretLogged();
     });
   });

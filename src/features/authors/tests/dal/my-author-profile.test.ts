@@ -116,7 +116,7 @@ describe("getMyAuthorProfile", () => {
 
     await getMyAuthorProfile();
 
-    expect(console.error).toHaveBeenCalledWith("[authors] read own profile failed: PostgrestError 42501");
+    expect(console.error).toHaveBeenCalledWith("[authors] read own profile failed: PostgrestError 42501 (unknown)");
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("Anna");
   });
 
@@ -132,7 +132,7 @@ describe("getMyAuthorProfile", () => {
     supabase.queueQuery(okResponse({ ...ROW, about: 42 }));
 
     await expect(getMyAuthorProfile()).resolves.toEqual({ ok: false, failure: "unknown" });
-    expect(console.error).toHaveBeenCalledWith("[authors] read own profile failed: ZodError");
+    expect(console.error).toHaveBeenCalledWith("[authors] read own profile failed: ZodError (unknown)");
   });
 
   it("returns unknown for an id function result that is not a UUID", async () => {
@@ -145,6 +145,6 @@ describe("getMyAuthorProfile", () => {
     supabase.rpc.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(getMyAuthorProfile()).resolves.toEqual({ ok: false, failure: "unavailable" });
-    expect(console.error).toHaveBeenCalledWith("[authors] read own profile failed: TypeError");
+    expect(console.error).toHaveBeenCalledWith("[authors] read own profile failed: TypeError (unavailable)");
   });
 });

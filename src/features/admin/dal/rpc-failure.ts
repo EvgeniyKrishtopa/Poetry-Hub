@@ -1,8 +1,9 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { logSecurityEvent } from "@/shared/lib/security-log";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
-import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
+import { classifySupabaseError, isReportedSupabaseFailure } from "@/shared/lib/supabase/classify-error";
 
 import type { AdminFailure } from "../model/admin.types";
 
@@ -26,14 +27,6 @@ function describeError(error: unknown): string {
   return typeof error;
 }
 
-/** Logs `[admin] <operation> failed: <kind>`. */
-export function logFailure(operation: string, error: unknown): void {
-  // The proxy already logs a missing config on every request.
-  if (!(error instanceof SupabaseConfigError)) {
-    console.error(`[admin] ${operation} failed: ${describeError(error)}`);
-  }
-}
-
 function readCode(error: unknown): unknown {
   return typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
 }
@@ -43,17 +36,37 @@ function readStatus(error: unknown): unknown {
 }
 
 /**
- * Logs the failure and classifies it for the caller. A refused admin check (42501 with a session the database
- * recognised) is `forbidden`; the same code behind a 401 is an ended session, which Supabase's own classifier already
- * reads as `unauthenticated`, so it is left to it.
+ * A refused admin check (42501 with a session the database recognised) is `forbidden`; the same code behind a 401 is an
+ * ended session, which Supabase's own classifier already reads as `unauthenticated`, so it is left to it.
  */
+function classifyAdminError(error: unknown): AdminFailure {
+  const isRefused = readCode(error) === INSUFFICIENT_PRIVILEGE && readStatus(error) !== HTTP_UNAUTHORIZED;
+  return isRefused ? "forbidden" : classifySupabaseError(error);
+}
+
+/** A refused admin check is expected, so it is never sent. */
+function writeFailureLine(operation: string, error: unknown, failure: AdminFailure): void {
+  // The proxy already logs a missing config on every request.
+  if (error instanceof SupabaseConfigError) return;
+
+  const label = describeError(error);
+  const line = `[admin] ${operation} failed: ${label} (${failure})`;
+  if (failure !== "forbidden" && isReportedSupabaseFailure(failure, "session")) reportServerFailure(line);
+  else console.error(line);
+}
+
+/** Logs `[admin] <operation> failed: <label> (<kind>)`, and sends it to the tracker when unexpected. */
+export function logFailure(operation: string, error: unknown): void {
+  const failure = classifyAdminError(error);
+  writeFailureLine(operation, error, failure);
+}
+
+/** Logs the failure and classifies it for the caller; a refused admin check also writes its security line. */
 export function toAdminFailure(operation: string, error: unknown): AdminFailure {
-  logFailure(operation, error);
-  if (readCode(error) === INSUFFICIENT_PRIVILEGE && readStatus(error) !== HTTP_UNAUTHORIZED) {
-    logSecurityEvent("admin-refused", "admin");
-    return "forbidden";
-  }
-  return classifySupabaseError(error);
+  const failure = classifyAdminError(error);
+  writeFailureLine(operation, error, failure);
+  if (failure === "forbidden") logSecurityEvent("admin-refused", "admin");
+  return failure;
 }
 
 /**

@@ -40,7 +40,9 @@ describe.each(Object.values(CONTENT_PAGE_KEYS))("getContentPage(%s)", (key) => {
   });
 
   function expectSingleLog(expected: { reason: string; status?: number }) {
-    expect(logSpy).toHaveBeenCalledExactlyOnceWith(LOG_PREFIX, { key, ...expected });
+    const details = Object.entries({ key, ...expected }).map(([name, value]) => `${name}=${value}`);
+    const line = `${LOG_PREFIX}: ${details.join(" ")}`;
+    expect(logSpy).toHaveBeenCalledExactlyOnceWith(line);
     expect(JSON.stringify(logSpy.mock.calls)).not.toContain(SECRET);
   }
 

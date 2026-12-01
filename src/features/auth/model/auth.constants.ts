@@ -52,6 +52,7 @@ export const AUTH_ERROR_CODE = {
 export const CAPTCHA_TOKEN_MAX_LENGTH = 2048;
 
 export const HTTP_TOO_MANY_REQUESTS = 429;
+export const HTTP_SERVER_ERROR = 500;
 
 /**
  * What the Before User Created hook `reject_banned_signup` answers for a banned address. Auth reports its

@@ -374,7 +374,7 @@ describe("updatePoemAction", () => {
     const result = await updatePoemAction({ ...VALID, illustrationChange: "remove" });
 
     expect(result.data).toEqual({ status: "saved" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
     const logged = loggedText();
     for (const secret of [TITLE, TEXT, POEM_ID, AUTHOR_ID, USER_ID, OLD_PATH]) expect(logged).not.toContain(secret);
   });

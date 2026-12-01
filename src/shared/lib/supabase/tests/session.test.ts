@@ -4,9 +4,13 @@ import { AuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
+
 import { getSupabaseConfig } from "../config";
 import { getSessionCookieOptions } from "../cookie-options";
 import { refreshSession } from "../session";
+
+vi.mock("@/shared/lib/error-reporting", () => ({ reportServerFailure: vi.fn() }));
 
 vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(),
@@ -214,6 +218,8 @@ describe("refreshSession", () => {
     await refreshSession(makeRequest());
 
     expect(consoleError).toHaveBeenCalledExactlyOnceWith("[supabase] session refresh unavailable: AuthRetryableFetchError 0");
+    // implements FR-19 of pre-deploy-security-hardening: the proxy sends nothing
+    expect(reportServerFailure).not.toHaveBeenCalled();
   });
 
   // implements FR-19 of add-author-profiles

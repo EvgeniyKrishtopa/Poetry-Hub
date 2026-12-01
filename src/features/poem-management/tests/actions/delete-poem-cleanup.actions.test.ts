@@ -50,6 +50,6 @@ describe("deletePoemAction with the real file cleanup", () => {
 
     expect(result.data).toEqual({ status: "deleted" });
     expect(remove).toHaveBeenCalledExactlyOnceWith([ILLUSTRATION_PATH]);
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: TypeError (unavailable)");
   });
 });

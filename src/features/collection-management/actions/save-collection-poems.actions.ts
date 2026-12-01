@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import { getOwnPublicAuthor } from "@/features/authors";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { consumeCollectionPoemsSaveAllowance } from "../dal/collection-poems-allowance";
 import { saveOwnCollectionPoems } from "../dal/collection-poems-writes";
@@ -29,6 +30,17 @@ function failed(failure: SaveCollectionPoemsFailure): SaveCollectionPoemsResult 
   return { status: SAVE_COLLECTION_POEMS_STATUS.failed, failure };
 }
 
+/**
+ * Sent only for a signed-in caller: anyone can post such input, and an event from a stranger would only spend the
+ * tracker's quota.
+ */
+async function reportRejectedInput(): Promise<void> {
+  const line = "[collection-management] save collection poems input rejected";
+  const session = await checkSession();
+  if (session.ok) reportServerFailure(line);
+  else console.error(line);
+}
+
 /** The steps of add-poems-to-collections D6, in order; each failure stops the rest. */
 async function saveCollectionPoems(input: SaveCollectionPoemsInput): Promise<SaveCollectionPoemsResult> {
   // 1. A malformed id names no collection; any other bad input is one the form can't produce. Nothing counted.
@@ -36,7 +48,7 @@ async function saveCollectionPoems(input: SaveCollectionPoemsInput): Promise<Sav
   const change = collectionPoemsChangeSchema.safeParse(input);
   if (!change.success) {
     // The form only sends ids from its own choices, so this points at a client bug. No ids in the line (NFR-5).
-    console.error("[collection-management] save collection poems input rejected");
+    await reportRejectedInput();
     return failed("unknown");
   }
 

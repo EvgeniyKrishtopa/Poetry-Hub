@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { POEM_ILLUSTRATIONS_BUCKET } from "@/features/poems";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { IMAGE_FORMATS } from "@/shared/lib/image-file/image-file.constants";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -114,7 +115,7 @@ async function insertPoem(
       return { ok: false, failure: "too-many-poems" };
     }
     // The app checked the profile first, so the profile went non-public meanwhile.
-    console.error(`[poem-management] ${CREATE_OPERATION} failed: not-public`);
+    reportServerFailure(`[poem-management] ${CREATE_OPERATION} failed: not-public`);
     return { ok: false, failure: "unknown" };
   } catch (error) {
     return { ok: false, failure: toServiceFailure(CREATE_OPERATION, error) };

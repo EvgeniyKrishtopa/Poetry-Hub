@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 
 import { CONTENTFUL_CACHE_TAG, verifyWebhookSecret } from "@/shared/lib/contentful";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 const WEBHOOK_SECRET_HEADER = "x-contentful-webhook-secret";
 const HTTP_UNAUTHORIZED = 401;
@@ -15,7 +16,7 @@ export async function POST(request: Request): Promise<Response> {
 
   if (verification === "not-configured") {
     // No header value or secret in the log.
-    console.error("[contentful] revalidation secret is not configured");
+    reportServerFailure("[contentful] revalidation secret is not configured");
     return Response.json(
       { revalidated: false, error: verification },
       { status: HTTP_SERVICE_UNAVAILABLE },

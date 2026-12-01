@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { RESET_PASSWORD_PATH } from "@/shared/config/account-paths";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { logSecurityEvent } from "@/shared/lib/security-log";
 import { getSiteUrl } from "@/shared/lib/seo";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
@@ -13,6 +14,7 @@ import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
 import { consumePasswordResetAllowance } from "../dal/password-reset-allowance";
 import { checkRecoverySession } from "../dal/recovery-check";
+import { describeAuthOutage } from "../model/auth-outage";
 import { GOOGLE_FLOW_PARAM, RESET_STATUS, RESET_STATUS_PARAM } from "../model/auth.constants";
 import type {
   AuthFailedResult,
@@ -32,6 +34,11 @@ import { newPasswordSchema, recoveryRequestSchema, signInSchema, signUpSchema } 
 import { getGoogleLogLine } from "../model/google-log-line";
 import { startGoogleSignInSchema } from "../model/google-sign-in.schema";
 import { toRefusalEvent, toSignInEvent } from "../model/refusal-event";
+import {
+  type AuthFormOperation,
+  getSupabaseRateLimitLine,
+  type RateLimitedOperation,
+} from "../model/supabase-rate-limit-line";
 
 import { authActionClient } from "./action-client";
 
@@ -58,10 +65,28 @@ function logAuthEvent(event: ReturnType<typeof toSignInEvent>): void {
   if (event !== null) logSecurityEvent(event, "auth");
 }
 
+/** Reports a 429 from Supabase beside the form's security line: it limits the whole site, not one reader. */
+function reportSupabaseRateLimit(operation: RateLimitedOperation, error: unknown): void {
+  const line = getSupabaseRateLimitLine(operation, error);
+  reportServerFailure(line);
+}
+
+/** Reports an auth form's Supabase outage: the operation, the error's name and the status only. */
+function reportAuthOutage(operation: AuthFormOperation, error: unknown): void {
+  const outage = describeAuthOutage(error);
+  if (outage !== null) reportServerFailure(`[auth] ${operation} unavailable: ${outage}`);
+}
+
+/** A rate limit has its own line; any other error is reported only when it is an outage. */
+function reportSupabaseFailure(operation: RateLimitedOperation, failure: string, error: unknown): void {
+  if (failure === "rate-limited") reportSupabaseRateLimit(operation, error);
+  else reportAuthOutage(operation, error);
+}
+
 /** One log line with the reason and the error code only, never the address or the authorize URL (NFR-G1). */
 function failedGoogleStart(errorCode: string | null | undefined): StartGoogleSignInResult {
   const line = getGoogleLogLine("start failed", errorCode);
-  console.error(line);
+  reportServerFailure(line);
   return { status: "failed" };
 }
 
@@ -92,6 +117,7 @@ export const signInAction = authActionClient
       const failure = classifyAuthError(error);
       const event = toSignInEvent(failure);
       logAuthEvent(event);
+      reportSupabaseFailure("sign-in", failure, error);
       return failed(failure);
     }
 
@@ -115,6 +141,7 @@ export const signUpAction = authActionClient
       const failure = classifyAuthError(error);
       const event = toRefusalEvent(failure);
       logAuthEvent(event);
+      reportSupabaseFailure("sign-up", failure, error);
       return failed(failure);
     }
 
@@ -128,7 +155,10 @@ export const signOutAction = authActionClient.action(async (): Promise<SignOutRe
 
   // `local` ends this device's session only; the default `global` would sign out everywhere.
   const { error } = await client.supabase.auth.signOut({ scope: "local" });
-  if (error) return { ok: false };
+  if (error) {
+    reportAuthOutage("sign-out", error);
+    return { ok: false };
+  }
 
   // Re-renders the server tree with the cleared cookies, so the header shows "Sign in" (design D4).
   refresh();
@@ -157,11 +187,13 @@ export const requestRecoveryAction = authActionClient
     if (answer !== "sent") {
       const event = toRefusalEvent(answer);
       logAuthEvent(event);
+      reportSupabaseFailure("recovery-request", answer, error);
       return { status: "failed", failure: answer };
     }
 
     // The email send limit, answered `sent` so the answer never depends on the address; the operator still sees it.
     logSecurityEvent("rate-limited", "auth");
+    reportSupabaseRateLimit("recovery-request", error);
     return RECOVERY_SENT;
   });
 
@@ -220,6 +252,7 @@ export const updatePasswordAction = authActionClient
     if (error) {
       const failure = classifyUpdatePasswordError(error);
       if (failure === "rate-limited") logSecurityEvent("rate-limited", "auth");
+      reportSupabaseFailure("update-password", failure, error);
       return updatePasswordFailed(failure);
     }
 

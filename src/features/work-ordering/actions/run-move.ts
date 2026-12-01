@@ -2,6 +2,8 @@ import "server-only";
 
 import { refresh } from "next/cache";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
+
 import { consumeMoveAllowance } from "../dal/move-allowance";
 import { MOVE_DB_STATUS, MOVE_FAILURE_REASON } from "../model/work-ordering.constants";
 import type { MoveResult, MoveWriteResult, ServiceFailure } from "../model/work-ordering.types";
@@ -46,13 +48,24 @@ function settle(answer: MoveWriteResult): MoveResult {
 }
 
 /**
+ * Sent only for a signed-in caller: anyone can post such input, and an event from a stranger would only spend the
+ * tracker's quota.
+ */
+async function reportRejectedInput(): Promise<void> {
+  const line = "[work-ordering] move input rejected";
+  const session = await checkSession();
+  if (session.ok) reportServerFailure(line);
+  else console.error(line);
+}
+
+/**
  * Runs one move through the shared steps. `idsAreValid` is the ids guard of the action's own input; `write` is the
  * action's own database call.
  */
 export async function runMove(idsAreValid: boolean, write: () => Promise<MoveWriteResult>): Promise<MoveResult> {
   if (!idsAreValid) {
     // The board only sends ids it was given by the server, so this points at a client bug. No ids in the line (NFR-7).
-    console.error("[work-ordering] move input rejected");
+    await reportRejectedInput();
     return FAILED;
   }
 

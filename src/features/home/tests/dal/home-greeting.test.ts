@@ -33,7 +33,9 @@ describe("getGreetingByKey", () => {
 
   function expectSingleLog(expected: { key: string; reason: string; status?: number }) {
     expect(logSpy).toHaveBeenCalledTimes(1);
-    expect(logSpy).toHaveBeenCalledWith("[contentful] home greeting failed", expected);
+    const details = Object.entries(expected).map(([name, value]) => `${name}=${value}`);
+    const line = `[contentful] home greeting failed: ${details.join(" ")}`;
+    expect(logSpy).toHaveBeenCalledWith(line);
     expect(JSON.stringify(logSpy.mock.calls)).not.toContain(TOKEN);
   }
 

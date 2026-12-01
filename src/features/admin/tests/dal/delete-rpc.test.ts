@@ -159,7 +159,7 @@ describe("admin deletes", () => {
       rpc.mockResolvedValue(ok(data));
 
       await expect(deletePoemAsAdmin({ id: POEM_ID })).resolves.toEqual({ ok: false, failure: "unknown" });
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] delete poem failed: ZodError");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] delete poem failed: ZodError (unknown)");
       expectNothingSecretLogged();
     });
 
@@ -168,7 +168,7 @@ describe("admin deletes", () => {
       rpc.mockRejectedValue(new TypeError("fetch failed"));
 
       await expect(deletePoemAsAdmin({ id: POEM_ID })).resolves.toEqual({ ok: false, failure: "unavailable" });
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] delete poem failed: TypeError");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] delete poem failed: TypeError (unavailable)");
     });
   });
 
@@ -220,7 +220,7 @@ describe("admin deletes", () => {
         ok: false,
         failure: "unknown",
       });
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] delete collection failed: ZodError");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] delete collection failed: ZodError (unknown)");
     });
   });
 });

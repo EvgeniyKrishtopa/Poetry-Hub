@@ -107,7 +107,8 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-19 external service refuses the secret | a Telegram 401 on a contact send reports once; the masked message keeps `reason=` and `status=` and holds no submitted value | unit, end-to-end |
 | FR-19 recovery request over Supabase's email send limit | answers sent, writes the `rate-limited` line, reports once | unit |
 | FR-19 expected refusal | a restricted write, a reached limit of the app's own and a rejected captcha write their existing line and report nothing | unit, end-to-end |
-| FR-19 other expected outcomes | a Google cancel, a blocked account, a confirmation or recovery link refused with a 4xx other than 429, and a schema refusal of an action's input report nothing | unit |
+| FR-19 other expected outcomes | a Google cancel, a blocked account, a confirmation or recovery link refused with a 4xx other than 429, a Google callback `error`, missing code or code refused with a 4xx, rejected board or form input without a session, and a schema refusal of an action's input report nothing | unit |
+| FR-19 auth form outage | each of the five auth actions reports an Auth 503 once; wrong credentials report nothing | unit |
 | FR-19 admin call by a non-admin | `42501` for a non-admin writes the plain `[admin]` line and the `admin-refused` line and reports nothing | unit |
 | FR-19 proxy cannot check the session | the proxy's refresh logs its line and reports nothing; on a production build a signed-in render sends one session event and none from the proxy | unit, end-to-end |
 | FR-19 session check once per request | `getSessionState` wrapped in `cache()` (checked with `cache` mocked); a returned and a thrown outage each report once; a signed-in and a signed-out session report nothing | unit |

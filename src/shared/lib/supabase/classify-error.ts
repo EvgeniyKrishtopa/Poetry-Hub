@@ -56,3 +56,23 @@ export function classifySupabaseError(error: unknown): SupabaseFailure {
   // Everything else, including 42501: with a valid session that is a grant or policy bug.
   return "unknown";
 }
+
+/** Which client a read or write used: the reader's session client, or the cookie-less public one. */
+export type SupabaseClientKind = "session" | "public";
+
+/** Which failures are unexpected, so reach the error tracker. A new failure kind fails to compile until decided. */
+const IS_REPORTED_FAILURE: Record<SupabaseFailure, boolean> = {
+  unavailable: true,
+  unknown: true,
+  restricted: false,
+  unauthenticated: false,
+};
+
+/**
+ * Whether a failure is sent to the error tracker. `unauthenticated` on the public client is sent: it carries no
+ * reader session, so the answer means Supabase refused the app's own key.
+ */
+export function isReportedSupabaseFailure(failure: SupabaseFailure, client: SupabaseClientKind): boolean {
+  if (failure === "unauthenticated" && client === "public") return true;
+  return IS_REPORTED_FAILURE[failure];
+}

@@ -1,6 +1,7 @@
 "use server";
 
 import { sendEmail } from "@/shared/lib/email";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { markWarned, startWarning } from "../dal/violation-rpc";
 import { toFailureReason } from "../model/action-results";
@@ -21,8 +22,8 @@ const WARNING_KEY_PREFIX = "violation-warning-";
  * A log line holds the case id and the reason only: never the address, the message or the key (NFR-1). The
  * case id is what lets the owner find a warning that was accepted but not recorded.
  */
-function logWarning(caseId: string, what: string): void {
-  console.error(`[admin] warning ${what}: case ${caseId}`);
+function warningLine(caseId: string, what: string): string {
+  return `[admin] warning ${what}: case ${caseId}`;
 }
 
 /** The steps of design D4, in order; each failure stops the rest. */
@@ -48,7 +49,8 @@ async function sendWarning({ caseId, message }: SendWarningInput): Promise<SendW
   });
   if (!sent.ok && sent.reason !== "conflict") {
     const statusSuffix = sent.status === undefined ? "" : ` ${sent.status}`;
-    logWarning(caseId, `email not sent (${sent.reason}${statusSuffix})`);
+    const line = warningLine(caseId, `email not sent (${sent.reason}${statusSuffix})`);
+    reportServerFailure(line);
     return { ok: false, reason: "email-failed", cause: sent.reason, outcomeUnknown: isTransientEmailFailure(sent) };
   }
 
@@ -56,7 +58,11 @@ async function sendWarning({ caseId, message }: SendWarningInput): Promise<SendW
   // retried by the admin under the same key, which sends nothing twice.
   const mark = await markWarned({ caseId });
   const result = toMarkWarnedActionResult(mark);
-  if (!result.ok && result.reason !== "already-warned") logWarning(caseId, "email accepted, case not recorded");
+  if (!result.ok && result.reason !== "already-warned") {
+    // Not reported again: `markWarned` has already decided about its own failure.
+    const line = warningLine(caseId, "email accepted, case not recorded");
+    console.error(line);
+  }
   return result;
 }
 

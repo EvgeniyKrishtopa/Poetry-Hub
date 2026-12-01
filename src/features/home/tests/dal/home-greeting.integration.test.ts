@@ -22,9 +22,6 @@ describe("getGreetingByKey with the real Contentful client", () => {
 
     await expect(getGreetingByKey(ABOUT_GREETING_KEY)).resolves.toEqual({ ok: false, reason: "config" });
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalledWith("[contentful] home greeting failed", {
-      key: ABOUT_GREETING_KEY,
-      reason: "config",
-    });
+    expect(logSpy).toHaveBeenCalledWith(`[contentful] home greeting failed: key=${ABOUT_GREETING_KEY} reason=config`);
   });
 });

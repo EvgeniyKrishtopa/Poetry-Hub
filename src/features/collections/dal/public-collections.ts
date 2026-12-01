@@ -6,8 +6,9 @@ import { z } from "zod";
 
 import { listAuthorPoems, lowercaseUuidSchema } from "@/features/poems";
 import { authorWorksTag } from "@/shared/config/cache-tags";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
-import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
+import { classifySupabaseError, isReportedSupabaseFailure } from "@/shared/lib/supabase/classify-error";
 import { createSupabasePublicClient } from "@/shared/lib/supabase/public";
 
 import { hasCollectedPoems, nestPublicCollections } from "../model/nest-public-collections";
@@ -37,12 +38,16 @@ function failureKind(error: unknown): string {
   return error instanceof z.ZodError ? "invalid row" : classifySupabaseError(error);
 }
 
-/** Logs `[collections] <operation> failed: <kind>` and returns `unavailable`. */
+/** Logs `[collections] <operation> failed: <kind>`, sends it to the tracker when unexpected, and returns `unavailable`. */
 function fail(error: unknown): PublicCollectionsResult {
   // The proxy already logs a missing config on every request.
-  if (!(error instanceof SupabaseConfigError)) {
-    console.error(`[collections] ${READ_OPERATION} failed: ${failureKind(error)}`);
-  }
+  if (error instanceof SupabaseConfigError) return UNAVAILABLE;
+
+  const line = `[collections] ${READ_OPERATION} failed: ${failureKind(error)}`;
+  // An invalid row classifies as `unknown`, so it is sent.
+  const failure = classifySupabaseError(error);
+  if (isReportedSupabaseFailure(failure, "public")) reportServerFailure(line);
+  else console.error(line);
   return UNAVAILABLE;
 }
 

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { getPublicAuthorName } from "@/features/authors";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import {
   DESCRIPTION_MAX_LENGTH,
   FALLBACK_METADATA,
@@ -56,7 +57,7 @@ export async function getPoemPageMetadata(authorId: string, poemId: string): Pro
   } catch (error) {
     // The kind only, never the message: it could carry the poem's text.
     const kind = error instanceof Error ? error.name : "unknown";
-    console.error(`[poems] build poem page metadata failed: ${kind}`);
+    reportServerFailure(`[poems] build poem page metadata failed: ${kind}`);
     return FALLBACK_METADATA;
   }
 }

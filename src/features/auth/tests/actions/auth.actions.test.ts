@@ -612,7 +612,10 @@ describe("auth actions", () => {
       await signInAction(CREDENTIALS);
 
       expect(warn.mock.calls).toEqual([[securityLine(event)]]);
-      expect(console.error).not.toHaveBeenCalled();
+      // implements FR-19 of pre-deploy-security-hardening: only Supabase's own rate limit is also reported
+      const reported = `[auth] rate limited by supabase: operation=sign-in status=429 code=${code}`;
+      const reportedLines = event === "rate-limited" ? [[reported]] : [];
+      expect(vi.mocked(console.error).mock.calls).toEqual(reportedLines);
     });
 
     it("writes nothing for a sign-in outage", async () => {

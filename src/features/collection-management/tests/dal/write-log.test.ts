@@ -26,11 +26,11 @@ afterEach(() => {
 describe("logFailure", () => {
   // implements NFR-5 of add-poem-collections
   it.each([
-    ["an Error by its class name", new TypeError(SECRET), "TypeError"],
-    ["a plain object by its name", { name: "StorageUnknownError", message: SECRET }, "StorageUnknownError"],
-    ["a PostgREST error by its code", { code: "23514", message: SECRET, details: SECRET }, "PostgrestError 23514"],
-    ["a PostgREST error with an empty code", { code: "", message: SECRET }, "PostgrestError"],
-    ["anything else by its type", SECRET, "string"],
+    ["an Error by its class name", new TypeError(SECRET), "TypeError (unavailable)"],
+    ["a plain object by its name", { name: "StorageUnknownError", message: SECRET }, "StorageUnknownError (unavailable)"],
+    ["a PostgREST error by its code", { code: "23514", message: SECRET, details: SECRET }, "PostgrestError 23514 (unknown)"],
+    ["a PostgREST error with an empty code", { code: "", message: SECRET }, "PostgrestError (unknown)"],
+    ["anything else by its type", SECRET, "string (unknown)"],
   ])("logs %s, never the message", (_case, error, kind) => {
     logFailure(OPERATION, error);
 
@@ -48,7 +48,7 @@ describe("logFailure", () => {
 describe("toServiceFailure", () => {
   it("logs and classifies", () => {
     expect(toServiceFailure(OPERATION, withStatus({ code: "XX000" }, HTTP_UNAVAILABLE))).toBe("unavailable");
-    expect(loggedText()).toBe(`[collection-management] ${OPERATION} failed: PostgrestError XX000`);
+    expect(loggedText()).toBe(`[collection-management] ${OPERATION} failed: PostgrestError XX000 (unavailable)`);
   });
 });
 

@@ -1,8 +1,10 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
+import { describeAuthOutage } from "../model/auth-outage";
 import type { ConfirmOutcome } from "../model/auth.types";
 import { confirmParamsSchema } from "../model/confirm-params.schema";
 
@@ -19,12 +21,17 @@ export async function confirmSignUp(tokenHash: string | null, type: string | nul
   try {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.verifyOtp(params.data);
-    return error ? "failed" : "verified";
+    if (!error) return "verified";
+
+    // A returned outage reads the same to the reader as a bad link, so only it is reported.
+    const outage = describeAuthOutage(error);
+    if (outage !== null) reportServerFailure(`[auth] email confirmation unavailable: ${outage}`);
+    return "failed";
   } catch (error) {
     // The proxy already logs a missing config on every request. Anything else is an outage,
     // logged by name only so it stays distinguishable from a bad link without leaking the token.
     if (!(error instanceof SupabaseConfigError)) {
-      console.error(`[auth] email confirmation failed: ${error instanceof Error ? error.name : typeof error}`);
+      reportServerFailure(`[auth] email confirmation failed: ${error instanceof Error ? error.name : typeof error}`);
     }
     return "failed";
   }

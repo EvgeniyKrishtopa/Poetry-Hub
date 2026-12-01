@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -9,6 +10,11 @@ import { updateOwnPoem } from "../../dal/poem-update";
 import type { UpdateOwnPoemInput } from "../../model/poem-management.types";
 
 vi.mock("@/shared/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
+// The real reporter, watched: its line still reaches `console.error`.
+vi.mock("@/shared/lib/error-reporting", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/lib/error-reporting")>();
+  return { ...actual, reportServerFailure: vi.fn(actual.reportServerFailure) };
+});
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -197,7 +203,7 @@ describe("updateOwnPoem", () => {
     const [path] = supabase.bucket.upload.mock.calls[0];
     expect(supabase.bucket.remove).toHaveBeenCalledExactlyOnceWith([path]);
     expect(supabase.bucket.remove).not.toHaveBeenCalledWith([OLD_PATH]);
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: PostgrestError XX000");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: PostgrestError XX000 (unavailable)");
     expectNoPoemContentLogged();
   });
 
@@ -210,7 +216,7 @@ describe("updateOwnPoem", () => {
       ok: false,
       failure: "unavailable",
     });
-    expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
     expectNoPoemContentLogged();
   });
 
@@ -263,7 +269,7 @@ describe("updateOwnPoem", () => {
 
     await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
     expect(supabase.bucket.remove).toHaveBeenCalledOnce();
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: ZodError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: ZodError (unknown)");
   });
 
   it("is unknown for an RPC that throws", async () => {
@@ -280,6 +286,8 @@ describe("updateOwnPoem", () => {
     await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
     expect(supabase.bucket.remove).not.toHaveBeenCalled();
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: author mismatch");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: author mismatch");
     expect(loggedText()).not.toContain(OTHER_AUTHOR_ID);
   });
 

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { sendEmail, type EmailSendResult } from "@/shared/lib/email";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { logNotice } from "../dal/violation-rpc";
 import { buildActionNoticeEmail } from "../model/action-notice-copy";
@@ -28,11 +29,11 @@ async function sendWithOneRetry(to: string, message: NoticeEmailContent, idempot
 }
 
 /**
- * Logs that a notice was not sent, as the notice kind and the failure reason only: never the address, the text or a
+ * The line of a notice that was not sent: the notice kind and the failure reason only, never the address, the text or a
  * title (NFR-1).
  */
-function logNotSent(kind: ActionNoticeKind, cause: string): void {
-  console.error(`[admin] action notice not sent: ${kind}: ${cause}`);
+function notSentLine(kind: ActionNoticeKind, cause: string): string {
+  return `[admin] action notice not sent: ${kind}: ${cause}`;
 }
 
 /**
@@ -40,7 +41,7 @@ function logNotSent(kind: ActionNoticeKind, cause: string): void {
  * address or the text.
  */
 function logUnexpected(kind: ActionNoticeKind, error: unknown): void {
-  console.error(`[admin] action notice step threw: ${kind}: ${error instanceof Error ? error.name : typeof error}`);
+  reportServerFailure(`[admin] action notice step threw: ${kind}: ${error instanceof Error ? error.name : typeof error}`);
 }
 
 /**
@@ -49,7 +50,9 @@ function logUnexpected(kind: ActionNoticeKind, error: unknown): void {
  */
 async function deliver(input: SendActionNoticeInput): Promise<ActionNoticeResult> {
   if (input.email === null) {
-    logNotSent(input.kind, "no-address");
+    // An account with no address is not a failure of the app or of a service: the line stays in the log.
+    const line = notSentLine(input.kind, "no-address");
+    console.error(line);
     return { outcome: "failed", cause: "no-address" };
   }
 
@@ -60,7 +63,9 @@ async function deliver(input: SendActionNoticeInput): Promise<ActionNoticeResult
   );
   if (result.ok) return { outcome: "sent" };
 
-  logNotSent(input.kind, result.reason === "http" ? `http ${result.status ?? "unknown"}` : result.reason);
+  const cause = result.reason === "http" ? `http ${result.status ?? "unknown"}` : result.reason;
+  const line = notSentLine(input.kind, cause);
+  reportServerFailure(line);
   return { outcome: "failed", cause: result.reason };
 }
 

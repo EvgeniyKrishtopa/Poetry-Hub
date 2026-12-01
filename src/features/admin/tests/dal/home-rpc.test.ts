@@ -233,7 +233,7 @@ describe("home-rpc", () => {
 
       await addHomePoem({ poemId: POEM_ID });
 
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] add home poem failed: PostgrestError 42501");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] add home poem failed: PostgrestError 42501 (forbidden)");
       expectNothingSecretLogged();
     });
 
@@ -243,7 +243,7 @@ describe("home-rpc", () => {
 
       await addHomePoem({ poemId: POEM_ID });
 
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] add home poem failed: ZodError");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] add home poem failed: ZodError (unknown)");
       expectNothingSecretLogged();
     });
   });

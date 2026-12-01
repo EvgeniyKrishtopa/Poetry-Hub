@@ -71,7 +71,7 @@ describe("toAdminFailure", () => {
   it("logs the operation and the PostgREST code, never the message or details", () => {
     toAdminFailure(OPERATION, postgrestError("XX000", HTTP_UNAVAILABLE));
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: PostgrestError XX000");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: PostgrestError XX000 (unavailable)");
     expectNothingSecretLogged();
   });
 
@@ -79,7 +79,7 @@ describe("toAdminFailure", () => {
   it("logs an error's class name, not its message", () => {
     toAdminFailure(OPERATION, new TypeError(`fetch failed for ${TARGET_EMAIL}`));
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: TypeError (unavailable)");
     expectNothingSecretLogged();
   });
 
