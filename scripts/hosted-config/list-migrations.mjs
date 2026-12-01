@@ -1,7 +1,8 @@
 // The one read made through the Supabase CLI. `spawn` and `env` are passed in, so tests see how the CLI is started.
 import { ReadError } from "./run-check.mjs";
 
-const CLI_ARGUMENTS = ["supabase", "migration", "list", "--linked", "--output-format", "json"];
+// `--no`: without a local install npx would otherwise download the latest CLI and hand it the access token.
+const CLI_ARGUMENTS = ["--no", "supabase", "migration", "list", "--linked", "--output-format", "json"];
 const CLI_TIMEOUT_MS = 120_000;
 
 /**

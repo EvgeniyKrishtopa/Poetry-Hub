@@ -147,7 +147,10 @@ describe("listMigrations", () => {
     const output = run(spawn);
 
     expect(output).toBe(MIGRATION_LIST);
-    const [[, , options]] = spawn.mock.calls;
+    const [[command, cliArguments, options]] = spawn.mock.calls;
+    expect(command).toBe("npx");
+    // Never a CLI downloaded on the spot: it would receive the access token.
+    expect(cliArguments.slice(0, 2)).toEqual(["--no", "supabase"]);
     expect(options.env.SUPABASE_PROJECT_ID).toBe(REF);
     expect(options.cwd).toBe("/repository");
   });
