@@ -70,7 +70,7 @@ export async function runCheck({ env, readLinkedRefFile, readRepoVersions, listM
   const projectUrl = `${MANAGEMENT_API}/${ref}`;
 
   const migrationProblems = await checkPart("migration list", async () => {
-    const output = listMigrations();
+    const output = listMigrations(ref);
     const appliedVersions = parseAppliedVersions(output);
     const repoVersions = readRepoVersions();
     return compareMigrations(repoVersions, appliedVersions);

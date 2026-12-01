@@ -4,13 +4,13 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { ReadError, runCheck } from "./hosted-config/run-check.mjs";
+import { listMigrations } from "./hosted-config/list-migrations.mjs";
+import { runCheck } from "./hosted-config/run-check.mjs";
 
 const REPOSITORY_ROOT = new URL("../", import.meta.url);
 const MIGRATIONS_FOLDER = new URL("supabase/migrations/", REPOSITORY_ROOT);
 const LINKED_REF_FILE = new URL("supabase/.temp/project-ref", REPOSITORY_ROOT);
 const MIGRATION_FILE_PATTERN = /^(\d+)_.*\.sql$/;
-const CLI_TIMEOUT_MS = 120_000;
 
 function readLinkedRefFile() {
   try {
@@ -28,19 +28,18 @@ function readRepoVersions() {
   return migrationMatches.map((match) => match[1]);
 }
 
-// The CLI's own error text is not passed on: it can quote a connection string with the database password.
-function listMigrations() {
-  const cliArguments = ["supabase", "migration", "list", "--linked", "--output-format", "json"];
+function listLinkedMigrations(ref) {
   const cwd = fileURLToPath(REPOSITORY_ROOT);
-  const stdio = ["ignore", "pipe", "ignore"];
-  const result = spawnSync("npx", cliArguments, { cwd, stdio, encoding: "utf8", timeout: CLI_TIMEOUT_MS });
-  if (result.status !== 0) {
-    throw new ReadError("the CLI failed; run `npx supabase migration list --linked` to see why");
-  }
-  return result.stdout;
+  return listMigrations({ ref, cwd, env: process.env, spawn: spawnSync });
 }
 
-const io = { env: process.env, readLinkedRefFile, readRepoVersions, listMigrations, fetchApi: fetch };
+const io = {
+  env: process.env,
+  readLinkedRefFile,
+  readRepoVersions,
+  listMigrations: listLinkedMigrations,
+  fetchApi: fetch,
+};
 const { ok, lines } = await runCheck(io);
 const print = ok ? console.log : console.error;
 for (const line of lines) print(`check:hosted: ${line}`);

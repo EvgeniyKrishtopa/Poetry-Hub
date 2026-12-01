@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
+import { listMigrations } from "../hosted-config/list-migrations.mjs";
 import { ReadError, runCheck } from "../hosted-config/run-check.mjs";
 import { CORRECT_CONFIG, SITE_ORIGIN } from "./hosted-config-fixtures.mjs";
 
@@ -52,6 +53,7 @@ describe("runCheck", () => {
     ]);
     const [[, request]] = io.fetchApi.mock.calls;
     expect(request.headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    expect(io.listMigrations).toHaveBeenCalledWith(REF);
   });
 
   it("reports every problem of every part at once", async () => {
@@ -134,6 +136,29 @@ describe("runCheck", () => {
     const result = await runCheck(setUp({ listMigrations }));
 
     expect(result.lines).toEqual(["migration list: could not be read (the CLI failed)"]);
+  });
+});
+
+describe("listMigrations", () => {
+  const run = (spawn) => listMigrations({ ref: REF, cwd: "/repository", env: { SUPABASE_PROJECT_ID: OTHER_REF }, spawn });
+
+  it("starts the CLI with the checked ref in its environment, where an env file cannot replace it", () => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: MIGRATION_LIST }));
+    const output = run(spawn);
+
+    expect(output).toBe(MIGRATION_LIST);
+    const [[, , options]] = spawn.mock.calls;
+    expect(options.env.SUPABASE_PROJECT_ID).toBe(REF);
+    expect(options.cwd).toBe("/repository");
+  });
+
+  it("fails without the CLI's own error text, which is not even collected", () => {
+    const spawn = vi.fn(() => ({ status: 1, stdout: "", stderr: "password=body-secret" }));
+
+    expect(() => run(spawn)).toThrow(ReadError);
+    expect(() => run(spawn)).not.toThrow("body-secret");
+    const [[, , options]] = spawn.mock.calls;
+    expect(options.stdio).toEqual(["ignore", "pipe", "ignore"]);
   });
 });
 
