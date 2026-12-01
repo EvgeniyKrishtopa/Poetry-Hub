@@ -32,6 +32,20 @@ When a later change delivers the point, or the risk is formally accepted, set **
 
 ---
 
+## bump-cross-spawn
+
+A chore run with no OpenSpec change.
+
+### bump-cross-spawn — temporary `cross-spawn` override
+
+- **State:** skipped
+- **Requirement:** none (`GHSA-ghv9-86vm-4v8m`)
+- **What is missing:** a `cross-spawn` version that `@fission-ai/openspec` itself declares. The `overrides` entry in `package.json` forces `^7.1.2`.
+- **Why:** `@fission-ai/openspec` pins `cross-spawn` 7.0.6 exactly, which the advisory covers.
+- **Verified instead:** the dependency audit and all project checks pass; `openspec --version` and `openspec list` run.
+- **Decision:** owner, 2026-12-01.
+- **Status:** open. To close it: once `@fission-ai/openspec` allows `cross-spawn` 7.1.0 or later, upgrade it, remove the override and set this entry to `resolved`.
+
 ## add-contentful-home-greeting
 
 Archived at `openspec/changes/archive/2026-09-29-add-contentful-home-greeting/`.
