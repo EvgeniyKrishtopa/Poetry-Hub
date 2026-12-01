@@ -73,8 +73,10 @@ Not auto-loaded — open the file before doing the matching kind of work.
   at the end of a chore run (`references/chore-run.md`) —
   without this reference, that override isn't discoverable and shouldn't
   be assumed.
-- @.claude/docs/review-gates.md — the seven automated review gates and
-  their order.
+- `.claude/docs/review-gates.md` — the seven automated review gates, their
+  order, and the Definition of Done. Not `@`-imported: read it before
+  implementing, reviewing, or calling a change done. One rule holds even
+  unread: no refactor before the change as a whole is green.
 - @.claude/docs/laziness-ladder.md — priority order to check before
   writing new code; does not apply to trust-boundary validation,
   data loss, security, or accessibility.
