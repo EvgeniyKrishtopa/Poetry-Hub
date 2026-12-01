@@ -59,7 +59,8 @@ describe("runCheck", () => {
   it("reports every problem of every part at once", async () => {
     const config = { ...CORRECT_CONFIG, security_captcha_enabled: false };
     const rows = [{ filtered: false, seeded: 1 }];
-    const io = setUp({ readRepoVersions: () => ["1", "2"], fetchApi: managementApi({ config, rows }) });
+    const fetchApi = managementApi({ config, rows });
+    const io = setUp({ readRepoVersions: () => ["1", "2"], fetchApi });
     const result = await runCheck(io);
 
     expect(result.ok).toBe(false);
@@ -106,7 +107,8 @@ describe("runCheck", () => {
 
   it("fails on an API error with its status and no body", async () => {
     const fetchApi = vi.fn(async () => answer({ message: "body-secret" }, 401));
-    const result = await runCheck(setUp({ fetchApi }));
+    const io = setUp({ fetchApi });
+    const result = await runCheck(io);
 
     expect(result.lines).toEqual([
       "auth config: could not be read (HTTP 401)",
@@ -118,7 +120,8 @@ describe("runCheck", () => {
     ["an answer that is not JSON", async () => answer("body-secret"), "SyntaxError"],
     ["a request error quoting the token", async () => Promise.reject(new TypeError(`bad "Bearer ${TOKEN}"`)), "TypeError"],
   ])("fails on %s with its type and without its text", async (_case, fetchApi, type) => {
-    const result = await runCheck(setUp({ fetchApi }));
+    const io = setUp({ fetchApi });
+    const result = await runCheck(io);
 
     expect(result.lines).toEqual([
       `auth config: could not be read (${type})`,
@@ -127,7 +130,8 @@ describe("runCheck", () => {
   });
 
   it("fails on an unparseable migration list", async () => {
-    const result = await runCheck(setUp({ listMigrations: () => "password=body-secret" }));
+    const io = setUp({ listMigrations: () => "password=body-secret" });
+    const result = await runCheck(io);
 
     expect(result.lines).toEqual(["migration list: could not be read (SyntaxError)"]);
   });
@@ -136,7 +140,8 @@ describe("runCheck", () => {
     const listMigrations = () => {
       throw new ReadError("the CLI failed");
     };
-    const result = await runCheck(setUp({ listMigrations }));
+    const io = setUp({ listMigrations });
+    const result = await runCheck(io);
 
     expect(result.lines).toEqual(["migration list: could not be read (the CLI failed)"]);
   });
