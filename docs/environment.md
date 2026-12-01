@@ -69,6 +69,11 @@ Read before adding, renaming, or reading an environment variable.
   - Fallbacks, in order: `SITE_URL`; then `https://` plus `VERCEL_PROJECT_PRODUCTION_URL` (a system variable Vercel sets, the project's production host without a scheme); then `http://localhost:3000`. A build, a test or a local run with nothing set works on the last one.
   - An unset or empty value is skipped without a message. A value that is not an absolute `http(s)` URL is skipped too and logged once per server process as `[seo] SITE_URL is not an absolute http(s) URL, using the next fallback`, naming the variable, never its value. It never fails a build or a request.
   - Set it only when the final address differs from Vercel's production URL (for example a custom domain): until then the Vercel fallback already gives the right address. Set it in the Vercel Production environment for both the build and the runtime: `robots.txt` and the fixed pages' `metadata` are built at build time, the rest at request time. Preview deployments inherit the production address for canonical links, which is acceptable because Vercel marks previews `noindex` itself.
+- Hosted config check (`pre-deploy-security-hardening`): `npm run check:hosted` compares the hosted Supabase project with the expected setup and exits non-zero naming each mismatch. Run it by hand, never in CI.
+  - It checks: the applied migrations equal to `supabase/migrations/` (nothing missing or extra); the Before User Created hook `reject_banned_signup`; the Site URL and exactly the two Redirect URLs of the Google sign-in; captcha on with Turnstile; TOTP enrolment and verification; the password length, character sets and "secure password change"; no `example.test` account.
+  - Link the CLI first: `npx supabase link --project-ref <ref>`. It refuses to run when the linked project (`SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`) differs from `SUPABASE_PROJECT_REF`.
+  - Set in your shell only, never in a `.env*` file or the hosting platform: `SUPABASE_ACCESS_TOKEN` (a personal access token from the dashboard's Account → Access Tokens; delete it after the run), `SUPABASE_PROJECT_REF`, `EXPECTED_SITE_URL` (the site's `https://` address). The CLI may also ask for the database password: set `SUPABASE_DB_PASSWORD` the same way.
+  - It prints field names and expected values, never a value it read (the auth config holds secrets). Anything it cannot read fails the run. When the migration list fails, run `npx supabase migration list --linked` yourself to see why.
 
 ## Deploy checklist
 
@@ -294,5 +299,13 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
         address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
   - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
+- **Hosted config check** (`pre-deploy-security-hardening`): mandatory, the last step **right before every deploy**,
+  after the items above.
+  - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables).
+  - What no API covers, by hand in the dashboards:
+  - [ ] Supabase → Storage: `author-photos` and `poem-illustrations` are public, with a 5 MiB file size limit and the
+        MIME types `image/png` and `image/jpeg` only.
+  - [ ] Supabase → Project Settings → JWT Keys: the project signs with asymmetric keys.
+  - [ ] Vercel → Firewall: the two rate rules of the Bot protection item exist and are enabled.
 - Also before a first deploy: the Supabase dashboard setup and the Contentful webhook above, and the
   hosting-layer per-IP rate rules (the Bot protection item above).

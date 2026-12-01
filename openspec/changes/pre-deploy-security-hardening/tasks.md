@@ -122,10 +122,12 @@ Split from group 9 on 2026-12-01 (owner). Runs after group 9, whose ADR 0030 alr
 
 ## 11. Hosted config check <!-- judgement-heavy -->
 
-- [ ] 11.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
-- [ ] 11.2 (FR-14, NFR-3) `scripts/check-hosted-config.mjs` and its npm script. Verify it fails without a token and prints no response body; keep `knip` and lint green.
-- [ ] 11.3 (FR-14, NFR-5) Deploy checklist boxes for what no API covers: bucket limits, asymmetric JWT signing keys, Firewall rules; how to run the script. The owner runs it against the hosted project.
-- [ ] 11.4 (NFR-2, NFR-5) Check the whole change: every manual step is in the Deploy checklist, the ADRs exist, no log or output carries personal data, and `knip.jsonc` holds no entry of this change (the scaffold added temporary ones; each group removes those of the files it wires).
+- [x] 11.1 (FR-14, design D10) Confirm the Management API field names with context7 and record them under this task. The comparison module with tests: each mismatch, all correct, a missing field, an unparseable migration list, a different linked project, an `example.test` account, no secret in the output. Module and tests under `scripts/`; add `scripts/tests/**` to `vitest.config.mts`.
+  - Result (2026-12-01): context7 did not give the response fields, so they were read from the Management API's OpenAPI schema (`https://api.supabase.com/api/v1-json`, `AuthConfigResponse_Output`): `hook_before_user_created_enabled`, `hook_before_user_created_uri`, `site_url`, `uri_allow_list` (comma-separated), `security_captcha_enabled`, `security_captcha_provider`, `mfa_totp_enroll_enabled`, `mfa_totp_verify_enabled`, `password_min_length`, `password_required_characters` (an enum of character sets), `security_update_password_require_reauthentication`. Accounts: `POST /v1/projects/{ref}/database/query/read-only`.
+- [x] 11.2 (FR-14, NFR-3) `scripts/check-hosted-config.mjs` and its npm script. Verify it fails without a token and prints no response body; keep `knip` and lint green.
+  - Result (2026-12-01): `npm run check:hosted` without variables exits 1 naming them; the response-body cases are unit tests; `knip` and lint pass.
+- [x] 11.3 (FR-14, NFR-5) Deploy checklist boxes for what no API covers: bucket limits, asymmetric JWT signing keys, Firewall rules; how to run the script, as a mandatory step right before a deploy. Amended 2026-12-01 (owner): the run against the hosted project is not part of this group, since more changes land before the deploy; record it in `docs/deferred.md`. <!-- deferred: docs/deferred.md -->
+- [x] 11.4 (NFR-2, NFR-5) Check the whole change: every manual step is in the Deploy checklist, the ADRs exist, no log or output carries personal data, and `knip.jsonc` holds no entry of this change (the scaffold added temporary ones; each group removes those of the files it wires).
 
 ## 12. Static analysis <!-- judgement-heavy -->
 

@@ -84,6 +84,7 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-13 admin refusal | one line on 42501 | unit |
 | FR-14 missing or extra migration | comparison fails naming it | unit |
 | FR-14 unregistered hook, other settings | each mismatch fails | unit |
+| FR-14 Site URL differs | comparison fails naming it | unit |
 | FR-14 correct project | exit zero | unit |
 | FR-14 seeded account | fails | unit |
 | FR-14 other linked project | fails before comparing | unit |
