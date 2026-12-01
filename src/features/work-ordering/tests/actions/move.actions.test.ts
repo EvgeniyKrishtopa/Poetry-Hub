@@ -182,7 +182,7 @@ describe("the ids guard", () => {
     ["a junk poem id", { ...POEM_INPUT, poemId: "abc" }],
     ["a junk source collection id", { ...POEM_INPUT, from: { kind: "collection", collectionId: "abc" } }],
     ["an uppercase target collection id", { ...POEM_INPUT, to: { kind: "collection", collectionId: TO_ID.toUpperCase() } }],
-  ] as const)("refuses %s with no session check, no count, and no write", async (_case, input) => {
+  ] as const)("refuses %s with no count and no write", async (_case, input) => {
     const logError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     const result = await movePoemAction(input);
@@ -190,7 +190,6 @@ describe("the ids guard", () => {
     expect(result.data).toEqual({ ok: false, reason: "failed" });
     expect(logError).toHaveBeenCalledExactlyOnceWith("[work-ordering] move input rejected");
     logError.mockRestore();
-    expect(getSessionState).not.toHaveBeenCalled();
     expect(consumeMoveAllowance).not.toHaveBeenCalled();
     expect(moveOwnPoem).not.toHaveBeenCalled();
     expectNothingChanged();

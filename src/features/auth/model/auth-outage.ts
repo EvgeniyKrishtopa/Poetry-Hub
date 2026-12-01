@@ -5,10 +5,10 @@ import { readErrorProperty } from "./read-error-property";
 const NO_RESPONSE_STATUS = 0;
 
 /**
- * What to log when `verifyOtp` returned an error that is an outage, not a refused link: no status, a 5xx or a 429.
- * `null` for any other answer, which means the link itself was refused.
+ * What to log when Supabase Auth returned an error that is an outage, not a refusal: no status, a 5xx or a 429.
+ * `null` for any other answer, which means Auth refused what it was given.
  */
-export function describeLinkOutage(error: unknown): string | null {
+export function describeAuthOutage(error: unknown): string | null {
   const status = readErrorProperty(error, "status");
   const reason = error instanceof Error ? error.name : typeof error;
   if (typeof status !== "number" || status === NO_RESPONSE_STATUS) return `reason=${reason}`;

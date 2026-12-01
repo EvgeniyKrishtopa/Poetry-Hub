@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -9,6 +10,11 @@ import { checkCanCreatePoem, createOwnPoem } from "../../dal/poem-writes";
 import type { CreateOwnPoemInput } from "../../model/poem-management.types";
 
 vi.mock("@/shared/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
+// The real reporter, watched: its line still reaches `console.error`.
+vi.mock("@/shared/lib/error-reporting", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/lib/error-reporting")>();
+  return { ...actual, reportServerFailure: vi.fn(actual.reportServerFailure) };
+});
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -258,6 +264,8 @@ describe("poem writes", () => {
       supabase.onRpc("create_my_poem", ok({ status: "not-public" }));
 
       await expect(createOwnPoem(input())).resolves.toEqual({ ok: false, failure: "unknown" });
+      // implements FR-19 of pre-deploy-security-hardening
+      expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[poem-management] create poem failed: not-public");
     });
 
     it("is unknown for an unexpected shape, removing the upload", async () => {

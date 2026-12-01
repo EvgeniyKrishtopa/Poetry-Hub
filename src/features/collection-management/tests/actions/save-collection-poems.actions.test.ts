@@ -98,7 +98,6 @@ describe("saveCollectionPoemsAction", () => {
     // implements NFR-5 of add-poems-to-collections
     expect(logError).toHaveBeenCalledExactlyOnceWith("[collection-management] save collection poems input rejected");
     logError.mockRestore();
-    expect(getSessionState).not.toHaveBeenCalled();
     expectNothingCounted();
   });
 

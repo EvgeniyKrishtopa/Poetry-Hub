@@ -4,9 +4,9 @@ import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
+import { describeAuthOutage } from "../model/auth-outage";
 import type { ConfirmOutcome } from "../model/auth.types";
 import { confirmParamsSchema } from "../model/confirm-params.schema";
-import { describeLinkOutage } from "../model/link-outage";
 
 /**
  * Verifies a sign-up confirmation link. On success the server client's `setAll` has written
@@ -24,7 +24,7 @@ export async function confirmSignUp(tokenHash: string | null, type: string | nul
     if (!error) return "verified";
 
     // A returned outage reads the same to the reader as a bad link, so only it is reported.
-    const outage = describeLinkOutage(error);
+    const outage = describeAuthOutage(error);
     if (outage !== null) reportServerFailure(`[auth] email confirmation unavailable: ${outage}`);
     return "failed";
   } catch (error) {

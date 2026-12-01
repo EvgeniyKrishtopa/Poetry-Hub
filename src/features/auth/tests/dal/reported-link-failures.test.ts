@@ -65,12 +65,20 @@ describe.each([
 describe("Google sign-in callback", () => {
   const params = { code: "code-1", error: null, errorCode: null, errorDescription: null };
 
-  it("reports a failed exchange once", async () => {
-    auth.exchangeCodeForSession.mockResolvedValue({ data: {}, error: { code: "flow_state_expired" } });
+  it("reports an exchange that met an outage once", async () => {
+    auth.exchangeCodeForSession.mockResolvedValue({ data: {}, error: new AuthRetryableFetchError("down", 503) });
 
     await finishGoogleSignIn(params);
 
-    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in failed: flow_state_expired");
+    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in failed: AuthRetryableFetchError");
+  });
+
+  it("reports a thrown exchange once", async () => {
+    auth.exchangeCodeForSession.mockRejectedValue(new TypeError("fetch failed"));
+
+    await finishGoogleSignIn(params);
+
+    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in failed: TypeError");
   });
 
   it("reports a missing Supabase configuration once", async () => {
@@ -81,7 +89,19 @@ describe("Google sign-in callback", () => {
     expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in failed: SupabaseConfigError");
   });
 
+  it("only logs a code that Supabase refuses with a 4xx: anyone can open the address", async () => {
+    const error = new AuthApiError("expired", 400, "flow_state_expired");
+    auth.exchangeCodeForSession.mockResolvedValue({ data: {}, error });
+
+    await finishGoogleSignIn(params);
+
+    expect(reportServerFailure).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in failed: flow_state_expired");
+  });
+
   it.each([
+    ["a missing code", { code: null, error: null, errorCode: null, errorDescription: null }],
+    ["a forged error", { code: null, error: "x", errorCode: "forged", errorDescription: null }],
     ["a cancel", { code: null, error: "access_denied", errorCode: null, errorDescription: "" }],
     ["a blocked account", { code: null, error: "access_denied", errorCode: "user_banned", errorDescription: null }],
   ])("reports nothing for %s", async (_case, refused) => {

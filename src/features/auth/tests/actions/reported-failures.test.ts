@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { AuthApiError, type SupabaseClient } from "@supabase/supabase-js";
+import { AuthApiError, AuthRetryableFetchError, type SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reportServerFailure } from "@/shared/lib/error-reporting";
@@ -9,6 +9,7 @@ import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 import {
   requestRecoveryAction,
   signInAction,
+  signOutAction,
   signUpAction,
   startGoogleSignInAction,
   updatePasswordAction,
@@ -32,6 +33,7 @@ const auth = {
   signUp: vi.fn(),
   resetPasswordForEmail: vi.fn(),
   updateUser: vi.fn(),
+  signOut: vi.fn(),
 };
 
 function refusal(code: string, status: number) {
@@ -121,5 +123,34 @@ describe("auth actions reach the error tracker", () => {
     await startGoogleSignInAction({ from: "sign-in" });
 
     expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[auth] google sign-in start failed: unavailable");
+  });
+});
+
+// implements FR-19 of pre-deploy-security-hardening: an outage met by an auth form (added by defect fix)
+describe("auth forms during a Supabase outage", () => {
+  const outage = () => ({ data: {}, error: new AuthRetryableFetchError("down", 503) });
+  const lineFor = (operation: string) => `[auth] ${operation} unavailable: reason=AuthRetryableFetchError status=503`;
+  const password = { password: NEW_PASSWORD, confirmPassword: NEW_PASSWORD } as never;
+
+  it.each([
+    ["sign-in", "signInWithPassword", () => signInAction(CREDENTIALS)],
+    ["sign-up", "signUp", () => signUpAction(CREDENTIALS)],
+    ["sign-out", "signOut", () => signOutAction()],
+    ["recovery-request", "resetPasswordForEmail", () => requestRecoveryAction(RECOVERY_INPUT)],
+    ["update-password", "updateUser", () => updatePasswordAction(password)],
+  ] as const)("reports the %s outage once", async (operation, method, submit) => {
+    auth[method].mockResolvedValue(outage());
+
+    await submit();
+
+    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith(lineFor(operation));
+  });
+
+  it("reports nothing for wrong credentials", async () => {
+    auth.signInWithPassword.mockResolvedValue(refusal("invalid_credentials", 400));
+
+    await signInAction(CREDENTIALS);
+
+    expect(reportServerFailure).not.toHaveBeenCalled();
   });
 });

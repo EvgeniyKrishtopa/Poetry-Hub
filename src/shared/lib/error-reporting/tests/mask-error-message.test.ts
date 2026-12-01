@@ -61,3 +61,18 @@ describe("maskErrorMessage", () => {
     expect(maskErrorMessage(message)).toBe("[id] ");
   });
 });
+
+// implements FR-19 of pre-deploy-security-hardening: masking keeps a line's reason and status
+describe("a handled failure's line", () => {
+  it.each([
+    "[contact] send failed: reason=http status=401",
+    "[contentful] content page failed: key=about_page reason=http status=500",
+    "[contentful] home banner failed: reason=auth status=401",
+    "[poems] genre entry dropped: reason=invalid id=broken",
+    "[auth] sign-in unavailable: reason=AuthRetryableFetchError status=503",
+    "[auth] rate limited by supabase: operation=recovery-request status=429 code=over_email_send_rate_limit",
+    "[poems] read author poems failed: unavailable",
+  ])("arrives unchanged: %s", (line) => {
+    expect(maskErrorMessage(line)).toBe(line);
+  });
+});
