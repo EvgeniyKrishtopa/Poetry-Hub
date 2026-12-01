@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import type { CaseFailureReason } from "../model/violation.types";
 
 const NO_ANSWER = { ok: false, reason: "unavailable" } as const satisfies {
@@ -17,9 +19,9 @@ export async function callCaseAction<Result extends { readonly ok: boolean }>(
     const answer = await run();
     return answer ?? NO_ANSWER;
   } catch (error) {
-    // The error's name only: its message can carry what the call was sent, an address or a message text (NFR-1).
-    const name = error instanceof Error ? error.name : "unknown";
-    console.error(`[admin] case action failed: ${name}`);
+    // The line holds the error's type only: its message can carry what the call was sent, an address or a message
+    // text (NFR-1). The tracker gets the message masked.
+    reportRejectedCall("[admin] case action failed", error);
     return NO_ANSWER;
   }
 }

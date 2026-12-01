@@ -5,6 +5,7 @@ import { type MouseEvent, useEffect, useRef, useState, useTransition } from "rea
 import { flushSync } from "react-dom";
 
 import { POEM_MANAGEMENT_PATH, SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { CONNECTION_STATUS } from "@/shared/lib/network/network.constants";
 import { useConnection } from "@/shared/lib/network/use-connection";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
@@ -107,8 +108,8 @@ export function DeleteCollectionButton({ collectionId, title }: DeleteCollection
     try {
       result = (await deleteCollectionAction({ collectionId })).data;
     } catch (error) {
-      // The error's type only: never the collection's content (NFR-5).
-      console.error(`[collection-management] delete call rejected: ${error instanceof Error ? error.name : typeof error}`);
+      // The line holds the error's type only: never the collection's content (NFR-5).
+      reportRejectedCall("[collection-management] delete call rejected", error);
       // Offline: the live notice in the dialog already says why, so no failure text (FR-14).
       if (connectionRef.current !== CONNECTION_STATUS.offline) setFailure("unknown");
       return;

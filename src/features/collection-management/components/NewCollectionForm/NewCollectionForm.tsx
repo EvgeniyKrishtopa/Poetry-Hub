@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 
 import { POEM_MANAGEMENT_PATH, SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { CONNECTION_STATUS } from "@/shared/lib/network/network.constants";
 import { useConnection } from "@/shared/lib/network/use-connection";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
@@ -94,8 +95,8 @@ export function NewCollectionForm() {
     try {
       result = (await createCollectionAction(values)).data;
     } catch (error) {
-      // The error's type only: never the collection's content (NFR-5).
-      console.error(`[collection-management] create call rejected: ${error instanceof Error ? error.name : typeof error}`);
+      // The line holds the error's type only: never the collection's content (NFR-5).
+      reportRejectedCall("[collection-management] create call rejected", error);
       // Offline: the live notice already says why, so no alert is shown (FR-14).
       if (connectionRef.current !== CONNECTION_STATUS.offline) showFailure("unknown");
       return;

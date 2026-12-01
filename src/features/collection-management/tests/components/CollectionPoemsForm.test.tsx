@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 import { stubModalDialog } from "@/shared/ui/tests/stub-modal-dialog";
@@ -21,6 +22,7 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, refresh }) }));
 vi.mock("../../actions/save-collection-poems.actions", () => ({ saveCollectionPoemsAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", { spy: true });
 
 type ActionResponse = Awaited<ReturnType<typeof saveCollectionPoemsAction>>;
 
@@ -349,6 +351,11 @@ describe("CollectionPoemsForm: saving", () => {
     await user.click(saveButton());
     expect(screen.getByRole("alert")).toHaveTextContent(SAVE_COLLECTION_POEMS_FAILURE_MESSAGES.unknown);
     expect(box("Осенний сад")).toBeChecked();
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
+      "[collection-management] save collection poems call rejected",
+      expect.any(TypeError),
+    );
 
     await user.click(saveButton());
     expect(screen.queryByRole("alert")).toBeNull();

@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { ACTION_STATUS } from "../model/author.constants";
 import type { ProfileActionResponse } from "../model/author.types";
 
@@ -11,8 +13,8 @@ export async function settleProfileAction(call: () => Promise<ProfileActionRespo
   try {
     return await call();
   } catch (error) {
-    // The error's type only: its message could echo what was submitted (NFR-3).
-    console.error(`[authors] action call rejected: ${error instanceof Error ? error.name : typeof error}`);
+    // The line holds the error's type only: its message could echo what was submitted (NFR-3).
+    reportRejectedCall("[authors] action call rejected", error);
     return REJECTED_CALL;
   }
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { isBrowserOnline } from "@/shared/lib/network/use-connection-status";
 
 import { sendContactMessageAction } from "../../actions/contact.actions";
@@ -27,10 +28,9 @@ export async function submitContact(
     return toContactFormState(result, values);
   } catch (error) {
     // Without this, useActionState rethrows during render and the global error screen loses the
-    // typed text. The error's type only: its message could echo what was submitted (NFR-2). The
+    // typed text. The line holds the error's type only: its message could echo what was submitted (NFR-2). The
     // online flag tells a visitor's dropped connection from a refusal on the way to the server.
-    const errorType = error instanceof Error ? error.name : typeof error;
-    console.error(`[contact] action call rejected: ${errorType} (online: ${isBrowserOnline()})`);
+    reportRejectedCall("[contact] action call rejected", error, `(online: ${isBrowserOnline()})`);
     return { status: CONTACT_STATUS.failed, values };
   }
 }

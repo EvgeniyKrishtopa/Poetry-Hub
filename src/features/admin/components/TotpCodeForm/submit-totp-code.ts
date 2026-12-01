@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { verifyTotpCodeAction } from "../../actions/verify-totp-code.actions";
 import type { TotpCodeInput } from "../../model/totp.schema";
 
@@ -16,7 +18,10 @@ export async function submitTotpCode(input: TotpCodeInput): Promise<TotpCodeForm
     if (!result.data) return UNAVAILABLE;
     return { status: "failed", failure: result.data.failure };
   } catch (error) {
-    if (error instanceof TypeError) return UNAVAILABLE;
+    if (error instanceof TypeError) {
+      reportRejectedCall("[admin] totp code call rejected", error);
+      return UNAVAILABLE;
+    }
     throw error;
   }
 }
