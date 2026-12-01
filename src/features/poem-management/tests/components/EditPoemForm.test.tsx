@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PoemGenre } from "@/features/poems";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { useConnectionStatus, type ConnectionStatus } from "@/shared/lib/network/use-connection-status";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
@@ -19,6 +20,7 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, refresh }) }));
 vi.mock("../../actions/update-poem.actions", () => ({ updatePoemAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", { spy: true });
 
 type ActionResponse = Awaited<ReturnType<typeof updatePoemAction>>;
 
@@ -470,5 +472,10 @@ describe("EditPoemForm: connection", () => {
 
     await screen.findByRole("alert");
     expect(log).toHaveBeenCalledExactlyOnceWith("[poem-management] save call rejected: TypeError");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
+      "[poem-management] save call rejected: TypeError",
+      expect.any(TypeError),
+    );
   });
 });

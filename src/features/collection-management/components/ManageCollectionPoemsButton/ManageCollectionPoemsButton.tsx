@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 
 import { SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { CONNECTION_STATUS } from "@/shared/lib/network/network.constants";
 import { useConnection } from "@/shared/lib/network/use-connection";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
@@ -60,8 +61,9 @@ export function ManageCollectionPoemsButton({ collectionId, onError }: ManageCol
     try {
       result = (await checkCollectionPoemsAction({ collectionId })).data;
     } catch (error) {
-      // The error's type only: never the collection's content (NFR-5).
-      console.error(`[collection-management] poems check rejected: ${error instanceof Error ? error.name : typeof error}`);
+      // The line holds the error's type only: never the collection's content (NFR-5).
+      const errorType = error instanceof Error ? error.name : typeof error;
+      reportRejectedCall(`[collection-management] poems check rejected: ${errorType}`, error);
       // Offline: the live notice above the row already says why, so no failure text (FR-14).
       if (connectionRef.current !== CONNECTION_STATUS.offline) onError("unavailable");
       return;

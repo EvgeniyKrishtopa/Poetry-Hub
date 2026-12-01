@@ -1,5 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { startGoogleSignInAction } from "../../actions/auth.actions";
 import type { GoogleFlow, GoogleSignInButtonState } from "../../model/auth.types";
 
@@ -16,6 +18,8 @@ export async function submitGoogleSignIn(from: GoogleFlow): Promise<GoogleSignIn
     await startGoogleSignInAction({ from });
   } catch (error) {
     unstable_rethrow(error);
+    const errorType = error instanceof Error ? error.name : typeof error;
+    reportRejectedCall(`[auth] google sign-in call rejected: ${errorType}`, error);
   }
   return FAILED_START;
 }

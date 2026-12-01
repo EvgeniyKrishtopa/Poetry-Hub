@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { requestRecoveryAction } from "../../actions/auth.actions";
 import type { RecoveryRequestResult } from "../../model/auth.types";
 import { toRecoveryRequestResult } from "../../model/form-state";
@@ -14,7 +16,10 @@ export async function submitRecoveryRequest(email: string, captchaToken: string)
     const result = await requestRecoveryAction({ email, captchaToken });
     return toRecoveryRequestResult(result);
   } catch (error) {
-    if (error instanceof TypeError) return NETWORK_FAILURE;
+    if (error instanceof TypeError) {
+      reportRejectedCall("[auth] recovery request call rejected: TypeError", error);
+      return NETWORK_FAILURE;
+    }
     throw error;
   }
 }

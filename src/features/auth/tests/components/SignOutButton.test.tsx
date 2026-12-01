@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { useLeaveBlock } from "@/shared/lib/leave-guard/leave-block.store";
 import { LEAVE_ANSWER, type LeaveAnswer } from "@/shared/lib/leave-guard/leave-guard.constants";
 
@@ -9,6 +10,7 @@ import { signOutAction } from "../../actions/auth.actions";
 import { SignOutButton } from "../../components/SignOutButton/SignOutButton";
 
 vi.mock("../../actions/auth.actions", () => ({ signOutAction: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", () => ({ reportRejectedCall: vi.fn() }));
 
 type SignOutResult = Awaited<ReturnType<typeof signOutAction>>;
 
@@ -52,6 +54,18 @@ describe("SignOutButton", () => {
     expect(alert).toHaveClass("text-danger");
     expect(alert.tagName).toBe("P");
     expect(screen.getByRole("button", { name: "Выйти" })).toBeEnabled();
+  });
+
+  // implements FR-19 of pre-deploy-security-hardening: a rejected sign-out is reported once
+  it("reports a rejected call once", async () => {
+    const lost = new TypeError("Failed to fetch");
+    vi.mocked(signOutAction).mockRejectedValue(lost);
+    render(<SignOutButton />);
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Выйти" }));
+
+    await screen.findByRole("alert");
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[auth] sign out call rejected: TypeError", lost);
   });
 
   it("disables Sign out while the sign-out is pending", async () => {

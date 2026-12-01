@@ -81,6 +81,13 @@ Read before writing or changing a component, a helper, a type, a constant, or a 
 - Never pass the caught value to the tracker with it: its message can quote row values.
 - No lint rule enforces this, so reviews do.
 
+## Rejected Server Action calls in the browser
+
+- A rejected Server Action call that client code catches goes through `reportRejectedCall(line, error)` (`@/shared/lib/error-reporting/report-rejected-call`), not `console.error`. It logs the line and, while the browser is online, sends the error itself.
+- The line holds the area, the operation and the error's type, never what was submitted. The error's message reaches the tracker masked.
+- A catch that handles only some errors and rethrows the rest reports only in the handling branch: what it rethrows reaches the error screen, which reports it. Next's redirect is let through first (`unstable_rethrow`).
+- No lint rule enforces this, so reviews do.
+
 ## Route files compose, features render
 
 - A route file passes a feature only the request data it needs, e.g. `<SignInPanel error={searchParams.then((params) => params.error)} />`, and renders the feature's component.

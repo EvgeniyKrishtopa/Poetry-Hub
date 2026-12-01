@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useTransition } from "react";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { CONNECTION_STATUS } from "@/shared/lib/network/network.constants";
 import { useConnection } from "@/shared/lib/network/use-connection";
 import { Alert, Button, ConnectionNotice } from "@/shared/ui";
@@ -72,8 +73,9 @@ export function NewPoemForm({ genres }: NewPoemFormProps) {
       const file = illustration.kind === "new" ? illustration.draft.file : undefined;
       result = (await createPoemAction({ title, text, genreId, illustration: file })).data;
     } catch (error) {
-      // The error's type only: never the poem's content (edit-poem NFR-10).
-      console.error(`[poem-management] create call rejected: ${error instanceof Error ? error.name : typeof error}`);
+      // The line holds the error's type only: never the poem's content (edit-poem NFR-10).
+      const errorType = error instanceof Error ? error.name : typeof error;
+      reportRejectedCall(`[poem-management] create call rejected: ${errorType}`, error);
       // Offline: the live notice already says why, so no alert is kept (edit-poem FR-11).
       if (connectionRef.current !== CONNECTION_STATUS.offline) showFailure("unknown");
       return;

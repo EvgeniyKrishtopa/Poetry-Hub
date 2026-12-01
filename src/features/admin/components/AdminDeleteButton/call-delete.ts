@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { deleteCollectionAction } from "../../actions/delete-collection.actions";
 import { deletePoemAction } from "../../actions/delete-poem.actions";
 import type { AdminDeleteKind, DeleteActionResult } from "../../model/admin.types";
@@ -14,7 +16,9 @@ const NO_ANSWER: DeleteActionResult = { ok: false, reason: "unavailable" };
 export async function callDelete(kind: AdminDeleteKind, id: string): Promise<DeleteActionResult> {
   try {
     return (await ACTIONS[kind]({ id })).data ?? NO_ANSWER;
-  } catch {
+  } catch (error) {
+    const errorType = error instanceof Error ? error.name : typeof error;
+    reportRejectedCall(`[admin] delete call rejected: ${errorType}`, error);
     return NO_ANSWER;
   }
 }

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { Button } from "@/shared/ui";
 
 import { signOutAction } from "../../actions/auth.actions";
@@ -27,8 +28,10 @@ export function SignOutButton() {
       let ok = false;
       try {
         ok = (await signOutAction()).data?.ok === true;
-      } catch {
+      } catch (error) {
         // A failed call means the cookies may still exist: stay signed in and say so.
+        const errorType = error instanceof Error ? error.name : typeof error;
+        reportRejectedCall(`[auth] sign out call rejected: ${errorType}`, error);
       }
       if (!ok) setSignOutFailed(true);
     });

@@ -2,6 +2,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 
 import { POEM_MANAGEMENT_PATH, SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { CONNECTION_STATUS } from "@/shared/lib/network/network.constants";
 import { useConnection } from "@/shared/lib/network/use-connection";
 import type { ConnectionStatus } from "@/shared/lib/network/use-connection-status";
@@ -135,8 +136,9 @@ export function useEditPoemForm({ poemId, stored, genres }: EditPoemFormProps): 
       outcome = (await updatePoemAction({ poemId, title, text, genreId, illustrationChange, illustration: file }))
         .data;
     } catch (error) {
-      // The error's type only: never the poem's content (NFR-10).
-      console.error(`[poem-management] save call rejected: ${error instanceof Error ? error.name : typeof error}`);
+      // The line holds the error's type only: never the poem's content (NFR-10).
+      const errorType = error instanceof Error ? error.name : typeof error;
+      reportRejectedCall(`[poem-management] save call rejected: ${errorType}`, error);
       outcome = REJECTED;
     }
     handleOutcome(outcome);

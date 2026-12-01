@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 import { stubModalDialog } from "@/shared/ui/tests/stub-modal-dialog";
 
@@ -14,6 +15,7 @@ const replace = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, refresh }) }));
 vi.mock("../../actions/delete-poem.actions", () => ({ deletePoemAction: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", () => ({ reportRejectedCall: vi.fn() }));
 
 type ActionResponse = Awaited<ReturnType<typeof deletePoemAction>>;
 
@@ -217,6 +219,18 @@ describe("DeletePoemButton", () => {
     expect(dialogElement().open).toBe(true);
     expect(replace).not.toHaveBeenCalled();
     expect(useDeletedPoemNotice.getState().notice).toBeNull();
+  });
+
+  // implements FR-19 of pre-deploy-security-hardening: a rejected delete is reported once
+  it("reports a rejected call once", async () => {
+    const lost = new TypeError("Failed to fetch");
+    vi.mocked(deletePoemAction).mockRejectedValue(lost);
+    const user = await renderOpen();
+
+    await user.click(confirmButton());
+
+    await screen.findByRole("alert");
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[poem-management] delete call rejected: TypeError", lost);
   });
 
   // implements FR-14 of admin-moderation

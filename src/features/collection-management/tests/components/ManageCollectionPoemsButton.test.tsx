@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
@@ -15,6 +16,7 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, refresh }) }));
 vi.mock("../../actions/check-collection-poems.actions", () => ({ checkCollectionPoemsAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", { spy: true });
 
 type ActionResponse = Awaited<ReturnType<typeof checkCollectionPoemsAction>>;
 
@@ -95,6 +97,11 @@ describe("ManageCollectionPoemsButton", () => {
 
     await waitFor(() => expect(onError).toHaveBeenLastCalledWith("unavailable"));
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[collection-management] poems check rejected: TypeError");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
+      "[collection-management] poems check rejected: TypeError",
+      expect.any(TypeError),
+    );
   });
 
   // implements FR-9 of add-poems-to-collections

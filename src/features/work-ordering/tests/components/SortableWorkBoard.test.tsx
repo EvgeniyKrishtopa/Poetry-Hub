@@ -2,6 +2,7 @@ import { act, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
@@ -17,6 +18,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, refresh }) }));
 vi.mock("../../actions/move-poem.actions", () => ({ movePoemAction: vi.fn() }));
 vi.mock("../../actions/move-collection.actions", () => ({ moveCollectionAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", { spy: true });
 
 type PoemResponse = Awaited<ReturnType<typeof movePoemAction>>;
 type CollectionResponse = Awaited<ReturnType<typeof moveCollectionAction>>;
@@ -372,6 +374,11 @@ describe("SortableWorkBoard answers", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(FAILED_TEXT);
     expect(console.error).toHaveBeenCalledWith("[work-ordering] move call rejected: TypeError");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
+      "[work-ordering] move call rejected: TypeError",
+      expect.any(TypeError),
+    );
   });
 
   it("shows the failed alert when the action answers with no data", async () => {
