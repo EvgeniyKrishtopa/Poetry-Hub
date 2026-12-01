@@ -1,6 +1,7 @@
 "use server";
 
 import { siteConfig } from "@/shared/config/site";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { logSecurityEvent } from "@/shared/lib/security-log";
 import { sendTelegramMessage } from "@/shared/lib/telegram";
 import { verifyTurnstileToken } from "@/shared/lib/turnstile";
@@ -25,16 +26,15 @@ export const sendContactMessageAction = contactActionClient
       // A rejected token is a refusal; anything else is an outage of ours, logged with the reason only. The token and
       // the submitted values never reach a log.
       if (captcha.reason === "rejected") logSecurityEvent("captcha-refused", "contact");
-      else console.error("[contact] captcha not checked", { reason: captcha.reason });
+      else reportServerFailure(`[contact] captcha not checked: reason=${captcha.reason}`);
       return { status: CONTACT_STATUS.failed };
     }
 
     const result = await sendTelegramMessage(formatContactMessage(parsedInput, siteConfig.name));
     if (!result.ok) {
       // Only the reason and status: the submitted values are visitor data (NFR-2).
-      const details =
-        result.status === undefined ? { reason: result.reason } : { reason: result.reason, status: result.status };
-      console.error("[contact] send failed", details);
+      const statusText = result.status === undefined ? "" : ` status=${result.status}`;
+      reportServerFailure(`[contact] send failed: reason=${result.reason}${statusText}`);
       return { status: CONTACT_STATUS.failed };
     }
     return { status: CONTACT_STATUS.sent };

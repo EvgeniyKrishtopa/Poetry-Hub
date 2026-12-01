@@ -62,7 +62,7 @@ describe("consumePasswordResetAllowance", () => {
     rpc.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(consumePasswordResetAllowance()).resolves.toBe("failed");
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] check password reset limit failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] check password reset limit failed: TypeError (unavailable)");
   });
 
   // implements FR-9 of password-recovery

@@ -132,7 +132,7 @@ describe.each(CALLS)("$name", ({ call, rpcName, answers, foreignStatus }) => {
 
     await expect(call(INPUT)).resolves.toEqual({ ok: false, failure: "unavailable" });
     expect(console.error).toHaveBeenCalledOnce();
-    expect(vi.mocked(console.error).mock.calls[0]?.[0]).toMatch(/^\[admin\] .* failed: TypeError$/);
+    expect(vi.mocked(console.error).mock.calls[0]?.[0]).toMatch(/^\[admin\] .* failed: TypeError \(unavailable\)$/);
   });
 });
 

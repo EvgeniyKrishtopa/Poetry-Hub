@@ -50,7 +50,7 @@ describe("removeIllustrationBestEffort", () => {
 
     await expect(removeIllustrationBestEffort(ILLUSTRATION_PATH)).resolves.toBeUndefined();
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: StorageApiError (unknown)");
     expect(logged()).not.toContain(AUTHOR_ID);
   });
 
@@ -60,7 +60,7 @@ describe("removeIllustrationBestEffort", () => {
 
     await expect(removeIllustrationBestEffort(ILLUSTRATION_PATH)).resolves.toBeUndefined();
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: TypeError (unavailable)");
   });
 
   it("stays silent when Supabase isn't configured", async () => {

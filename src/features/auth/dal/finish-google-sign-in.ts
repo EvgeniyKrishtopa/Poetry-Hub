@@ -1,5 +1,6 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { logSecurityEvent } from "@/shared/lib/security-log";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -12,7 +13,9 @@ import { getGoogleLogLine } from "../model/google-log-line";
 function refuse(reason: GoogleFailureReason, errorCode: string | null | undefined): GoogleSignInResult {
   if (reason !== "cancelled") {
     const line = getGoogleLogLine(reason, errorCode);
-    console.error(line);
+    // A blocked account is an expected refusal; any other failure is reported.
+    if (reason === "blocked") console.error(line);
+    else reportServerFailure(line);
   }
   // A restricted account's sign-in; a cancel and an outage are not failed sign-ins.
   if (reason === "blocked") logSecurityEvent("sign-in-failed", "auth");

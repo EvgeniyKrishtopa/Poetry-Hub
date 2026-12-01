@@ -3,6 +3,7 @@
 import { refresh } from "next/cache";
 
 import { getOwnPublicAuthor } from "@/features/authors";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { consumeCollectionPoemsSaveAllowance } from "../dal/collection-poems-allowance";
 import { saveOwnCollectionPoems } from "../dal/collection-poems-writes";
@@ -36,7 +37,7 @@ async function saveCollectionPoems(input: SaveCollectionPoemsInput): Promise<Sav
   const change = collectionPoemsChangeSchema.safeParse(input);
   if (!change.success) {
     // The form only sends ids from its own choices, so this points at a client bug. No ids in the line (NFR-5).
-    console.error("[collection-management] save collection poems input rejected");
+    reportServerFailure("[collection-management] save collection poems input rejected");
     return failed("unknown");
   }
 

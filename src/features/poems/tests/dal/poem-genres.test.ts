@@ -61,8 +61,8 @@ describe("poem genres DAL", () => {
       queryMock.mockResolvedValue(collection([LYRIC, tag("broken", " ", "broken"), { name: "Без id" }]));
 
       await expect(listPoemGenres()).resolves.toEqual({ ok: true, genres: [{ id: "lyric", name: "Лирика" }] });
-      expect(console.error).toHaveBeenNthCalledWith(1, "[poems] genre entry dropped: invalid", { id: "broken" });
-      expect(console.error).toHaveBeenNthCalledWith(2, "[poems] genre entry dropped: invalid", {});
+      expect(console.error).toHaveBeenNthCalledWith(1, "[poems] genre entry dropped: reason=invalid id=broken");
+      expect(console.error).toHaveBeenNthCalledWith(2, "[poems] genre entry dropped: reason=invalid");
     });
 
     it("warns with both counts when there are more tags than one page holds", async () => {

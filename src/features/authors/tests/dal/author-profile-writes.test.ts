@@ -88,7 +88,7 @@ describe("author profile writes", () => {
       supabase.queueQuery(errorResponse("23514", 400));
 
       await expect(writeOwnProfile({ first_name: NAME })).resolves.toEqual({ ok: false, failure: "unknown" });
-      expect(console.error).toHaveBeenCalledWith("[authors] write profile failed: PostgrestError 23514");
+      expect(console.error).toHaveBeenCalledWith("[authors] write profile failed: PostgrestError 23514 (unknown)");
       expect(loggedText()).not.toContain(NAME);
     });
 
@@ -239,7 +239,7 @@ describe("author profile writes", () => {
       await expect(replacePhoto(photoBytes(), "png")).resolves.toEqual({ ok: false, failure: "unavailable" });
       expect(supabase.queries).toHaveLength(1);
       expect(supabase.bucket.remove).not.toHaveBeenCalled();
-      expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError");
+      expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError (unavailable)");
     });
 
     // implements FR-11 of pre-deploy-security-hardening
@@ -272,7 +272,7 @@ describe("author profile writes", () => {
       });
 
       await expect(replacePhoto(photoBytes(), "png")).resolves.toMatchObject({ ok: true });
-      expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError");
+      expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: StorageApiError (unavailable)");
       expect(loggedText()).not.toContain(OLD_PATH);
     });
 
@@ -282,7 +282,7 @@ describe("author profile writes", () => {
       supabase.bucket.remove.mockRejectedValue(new TypeError("fetch failed"));
 
       await expect(replacePhoto(photoBytes(), "png")).resolves.toMatchObject({ ok: true });
-      expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: TypeError");
+      expect(console.error).toHaveBeenCalledWith("[authors] replace photo failed: TypeError (unavailable)");
     });
 
     // implements NFR-3 of add-author-profiles
@@ -367,7 +367,7 @@ describe("author profile writes", () => {
       });
 
       await expect(removePhoto()).resolves.toMatchObject({ ok: true });
-      expect(console.error).toHaveBeenCalledWith("[authors] remove photo failed: StorageApiError");
+      expect(console.error).toHaveBeenCalledWith("[authors] remove photo failed: StorageApiError (unavailable)");
     });
 
     it("returns the failure when the id can't be read", async () => {

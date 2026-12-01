@@ -1,7 +1,12 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
-import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
+import {
+  classifySupabaseError,
+  isReportedSupabaseFailure,
+  type SupabaseClientKind,
+} from "@/shared/lib/supabase/classify-error";
 
 import type { ProfileFailure } from "../model/author.types";
 
@@ -27,11 +32,22 @@ function describeError(error: unknown): string {
   return typeof error;
 }
 
-/** Logs `[authors] <operation> failed: <name>` and classifies the error for the editor (design D10). */
-export function toProfileFailure(operation: string, error: unknown): ProfileFailure {
+/**
+ * Logs `[authors] <operation> failed: <label> (<kind>)`, sends it to the tracker when unexpected, and classifies the
+ * error for the editor (design D10). `client` is the one the read or write used.
+ */
+export function toProfileFailure(
+  operation: string,
+  error: unknown,
+  client: SupabaseClientKind = "session",
+): ProfileFailure {
+  const failure = classifySupabaseError(error);
   // The proxy already logs a missing config on every request.
-  if (!(error instanceof SupabaseConfigError)) {
-    console.error(`[authors] ${operation} failed: ${describeError(error)}`);
-  }
-  return classifySupabaseError(error);
+  if (error instanceof SupabaseConfigError) return failure;
+
+  const label = describeError(error);
+  const line = `[authors] ${operation} failed: ${label} (${failure})`;
+  if (isReportedSupabaseFailure(failure, client)) reportServerFailure(line);
+  else console.error(line);
+  return failure;
 }

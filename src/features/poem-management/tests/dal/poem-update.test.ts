@@ -197,7 +197,7 @@ describe("updateOwnPoem", () => {
     const [path] = supabase.bucket.upload.mock.calls[0];
     expect(supabase.bucket.remove).toHaveBeenCalledExactlyOnceWith([path]);
     expect(supabase.bucket.remove).not.toHaveBeenCalledWith([OLD_PATH]);
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: PostgrestError XX000");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: PostgrestError XX000 (unavailable)");
     expectNoPoemContentLogged();
   });
 
@@ -210,7 +210,7 @@ describe("updateOwnPoem", () => {
       ok: false,
       failure: "unavailable",
     });
-    expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
     expectNoPoemContentLogged();
   });
 
@@ -263,7 +263,7 @@ describe("updateOwnPoem", () => {
 
     await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
     expect(supabase.bucket.remove).toHaveBeenCalledOnce();
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: ZodError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: ZodError (unknown)");
   });
 
   it("is unknown for an RPC that throws", async () => {

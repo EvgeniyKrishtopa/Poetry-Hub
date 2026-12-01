@@ -87,7 +87,7 @@ describe("consumeWriteAllowance", () => {
     supabase.onRpc(FUNCTION_NAME, okResponse(data));
 
     await expect(consumeWriteAllowance(WRITE_SCOPES.profileWrite)).resolves.toEqual({ ok: false, failure: "unknown" });
-    expect(console.error).toHaveBeenCalledWith("[authors] check write limit failed: ZodError");
+    expect(console.error).toHaveBeenCalledWith("[authors] check write limit failed: ZodError (unknown)");
   });
 
   // implements FR-21, FR-9 of add-author-profiles
@@ -109,7 +109,7 @@ describe("consumeWriteAllowance", () => {
 
     await consumeWriteAllowance(WRITE_SCOPES.profileWrite);
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[authors] check write limit failed: PostgrestError PGRST202");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[authors] check write limit failed: PostgrestError PGRST202 (unknown)");
   });
 
   // implements FR-21 of add-author-profiles

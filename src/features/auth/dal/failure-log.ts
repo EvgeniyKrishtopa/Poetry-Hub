@@ -1,6 +1,8 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
+import { classifySupabaseError, isReportedSupabaseFailure } from "@/shared/lib/supabase/classify-error";
 
 // The feature's own copy of the other features' write-log helpers: a log line carries the operation and the failure
 // kind only, never a user id, an address or a password (password-recovery NFR-1). A fix here belongs in the twins too.
@@ -17,12 +19,16 @@ function describeError(error: unknown): string {
   return typeof error;
 }
 
-/** Logs `[auth] <operation> failed: <kind>`. */
+/** Logs `[auth] <operation> failed: <label> (<kind>)`, and sends it to the tracker when unexpected. */
 export function logFailure(operation: string, error: unknown): void {
   // The proxy already logs a missing config on every request.
-  if (!(error instanceof SupabaseConfigError)) {
-    console.error(`[auth] ${operation} failed: ${describeError(error)}`);
-  }
+  if (error instanceof SupabaseConfigError) return;
+
+  const label = describeError(error);
+  const failure = classifySupabaseError(error);
+  const line = `[auth] ${operation} failed: ${label} (${failure})`;
+  if (isReportedSupabaseFailure(failure, "session")) reportServerFailure(line);
+  else console.error(line);
 }
 
 /**

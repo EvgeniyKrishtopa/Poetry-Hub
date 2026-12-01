@@ -3,6 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { CONTENTFUL_CACHE_TAG, ContentfulError, contentfulQuery } from "@/shared/lib/contentful";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { genreItemIdSchema, poetryGenreCollectionResponseSchema, poetryGenreSchema } from "../model/poem-genre.schema";
 import type { PoemGenre, PoemGenreName, PoemGenresResult } from "../model/poem.types";
@@ -33,7 +34,7 @@ const NO_GENRE: PoemGenreName = { kind: "none" };
 // Log lines carry the failure kind, counts, and a dropped entry's Contentful id only (NFR-10).
 
 function failed(reason: string): PoemGenresResult {
-  console.error(`[poems] list genres failed: ${reason}`);
+  reportServerFailure(`[poems] list genres failed: ${reason}`);
   return UNAVAILABLE;
 }
 
@@ -43,7 +44,8 @@ function toGenre(item: unknown): PoemGenre | null {
   if (genre.success) return { id: genre.data.sys.id, name: genre.data.name };
 
   const id = genreItemIdSchema.safeParse(item);
-  console.error("[poems] genre entry dropped: invalid", id.success ? { id: id.data.sys.id } : {});
+  const idText = id.success ? ` id=${id.data.sys.id}` : "";
+  reportServerFailure(`[poems] genre entry dropped: reason=invalid${idText}`);
   return null;
 }
 

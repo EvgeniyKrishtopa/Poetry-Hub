@@ -111,7 +111,7 @@ describe("sendContactMessageAction", () => {
     expect(result.data).toEqual({ status: "failed" });
     expect(sendTelegramMessage).not.toHaveBeenCalled();
     const reason = verdict.ok ? undefined : verdict.reason;
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[contact] captcha not checked", { reason });
+    expect(console.error).toHaveBeenCalledExactlyOnceWith(`[contact] captcha not checked: reason=${reason}`);
     expect(warn).not.toHaveBeenCalled();
     expect(loggedText()).not.toContain("captcha-token");
     expectNoSubmittedValueLogged();
@@ -129,15 +129,11 @@ describe("sendContactMessageAction", () => {
   });
 
   // implements FR-9, NFR-2 of add-contact-form
-  it.each<[string, TelegramSendResult, Record<string, unknown>]>([
-    ["config", { ok: false, reason: "config" }, { reason: "config" }],
-    ["network", { ok: false, reason: "network" }, { reason: "network" }],
-    ["timeout", { ok: false, reason: "timeout" }, { reason: "timeout" }],
-    [
-      "http",
-      { ok: false, reason: "http", status: HTTP_SERVER_ERROR },
-      { reason: "http", status: HTTP_SERVER_ERROR },
-    ],
+  it.each<[string, TelegramSendResult, string]>([
+    ["config", { ok: false, reason: "config" }, "reason=config"],
+    ["network", { ok: false, reason: "network" }, "reason=network"],
+    ["timeout", { ok: false, reason: "timeout" }, "reason=timeout"],
+    ["http", { ok: false, reason: "http", status: HTTP_SERVER_ERROR }, `reason=http status=${HTTP_SERVER_ERROR}`],
   ])("answers failed and logs one line for a %s failure", async (_reason, sendResult, logged) => {
     vi.mocked(sendTelegramMessage).mockResolvedValue(sendResult);
 
@@ -145,7 +141,7 @@ describe("sendContactMessageAction", () => {
 
     expect(result.data).toEqual({ status: "failed" });
     expect(console.error).toHaveBeenCalledTimes(1);
-    expect(console.error).toHaveBeenCalledWith(LOG_LINE, logged);
+    expect(console.error).toHaveBeenCalledWith(`${LOG_LINE}: ${logged}`);
     expectNoSubmittedValueLogged();
   });
 

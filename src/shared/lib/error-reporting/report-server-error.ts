@@ -9,12 +9,16 @@ import { getErrorTrackerOptions } from "./error-tracker-options";
 const FLUSH_TIMEOUT_MS = 2000;
 
 /**
- * Sends a server error to the tracker, scrubbed by its `beforeSend`; does nothing without a DSN. Must run inside a
- * request: the delivery waits in `after()`, so it never delays the response.
+ * Sends a server error to the tracker, scrubbed by its `beforeSend`; does nothing without a DSN. The delivery waits in
+ * `after()`, so it never delays the response.
  */
 export function reportServerError(error: unknown): void {
   if (getErrorTrackerOptions() === null) return;
 
   captureException(error);
-  after(() => flush(FLUSH_TIMEOUT_MS));
+  try {
+    after(() => flush(FLUSH_TIMEOUT_MS));
+  } catch {
+    // No request to wait for, such as during a build: `captureException` has already started the SDK's own send.
+  }
 }

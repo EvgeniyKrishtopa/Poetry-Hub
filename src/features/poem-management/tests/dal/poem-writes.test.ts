@@ -115,7 +115,7 @@ describe("poem writes", () => {
       supabase.onRpc("can_create_poem", ok({ status: "maybe" }));
 
       await expect(checkCanCreatePoem()).resolves.toEqual({ ok: false, failure: "unknown" });
-      expect(console.error).toHaveBeenCalledWith("[poem-management] check poem limit failed: ZodError");
+      expect(console.error).toHaveBeenCalledWith("[poem-management] check poem limit failed: ZodError (unknown)");
     });
 
     it.each([
@@ -228,7 +228,7 @@ describe("poem writes", () => {
       expect(result).toEqual({ ok: false, failure: "unavailable" });
       const [path] = supabase.bucket.upload.mock.calls[0];
       expect(supabase.bucket.remove).toHaveBeenCalledExactlyOnceWith([path]);
-      expect(console.error).toHaveBeenCalledWith("[poem-management] create poem failed: PostgrestError 23514");
+      expect(console.error).toHaveBeenCalledWith("[poem-management] create poem failed: PostgrestError 23514 (unavailable)");
       expectNoPoemContentLogged();
     });
 
@@ -276,7 +276,7 @@ describe("poem writes", () => {
       const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
-      expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError");
+      expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
     });
 
     it("keeps the RPC failure when the cleanup throws", async () => {
@@ -286,7 +286,7 @@ describe("poem writes", () => {
       const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
-      expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: TypeError");
+      expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: TypeError (unavailable)");
     });
 
     it("is unavailable when Supabase isn't configured", async () => {

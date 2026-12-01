@@ -2,6 +2,8 @@ import "server-only";
 
 import sharp from "sharp";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
+
 import { IMAGE_MAX_BYTES } from "./image-file.constants";
 import type { ImageFileError, ImageType, ReencodeResult } from "./image-file.types";
 
@@ -32,7 +34,7 @@ export const REENCODE_ERRORS: Readonly<Record<RefusalReason, ImageFileError>> = 
  */
 function logFailure(error: unknown, type: ImageType, size: number): void {
   const reason = error instanceof Error ? `${error.name}: ${error.message}` : "unknown";
-  console.error(`[image-file] re-encode failed (${type}, ${size} bytes): ${reason}`);
+  reportServerFailure(`[image-file] re-encode failed (${type}, ${size} bytes): ${reason}`);
 }
 
 /** Applies the EXIF orientation and re-encodes in the same format, keeping no metadata. */

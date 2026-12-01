@@ -1,10 +1,12 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
 import type { ConfirmOutcome } from "../model/auth.types";
 import { recoveryParamsSchema } from "../model/confirm-params.schema";
+import { describeLinkOutage } from "../model/link-outage";
 
 /**
  * Verifies a recovery link. On success the server client's `setAll` has written the session cookies. Never throws:
@@ -18,12 +20,18 @@ export async function confirmRecovery(tokenHash: string | null, type: string | n
   try {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.verifyOtp(params.data);
-    return error ? "failed" : "verified";
+    if (!error) return "verified";
+
+    // A returned outage reads the same to the reader as a bad link, so only it is reported.
+    const outage = describeLinkOutage(error);
+    if (outage !== null) reportServerFailure(`[auth] recovery link verification unavailable: ${outage}`);
+    return "failed";
   } catch (error) {
     // The proxy already logs a missing config on every request. Anything else is an outage, logged by name only so
     // it stays distinguishable from a bad link without leaking the token.
     if (!(error instanceof SupabaseConfigError)) {
-      console.error(`[auth] recovery link verification failed: ${error instanceof Error ? error.name : typeof error}`);
+      const name = error instanceof Error ? error.name : typeof error;
+      reportServerFailure(`[auth] recovery link verification failed: ${name}`);
     }
     return "failed";
   }

@@ -31,7 +31,7 @@ Read before adding, renaming, or reading an environment variable.
   - The auth forms' tokens are verified by Supabase Auth, which holds its own copy of the secret (dashboard; `[auth.captcha]` in `supabase/config.toml` for the local stack).
   - **Never run `npx supabase config push`** against a hosted project: `supabase/config.toml` configures the local stack, and pushing it would carry the always-pass test captcha secret (switching the hosted captcha off without any sign) and the localhost addresses. Schema changes go through `db push` only. Before turning on Supabase Branching, add a `[remotes.<branch>.auth.captcha]` override.
   - Local development uses Cloudflare's published test keys, which always pass: site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`. Put both into `.env.local`. They are public test values; the real keys never go into the repository. After changing `[auth.captcha]`, restart the stack (`npx supabase stop && npx supabase start`).
-- Error tracker (`pre-deploy-security-hardening`; ADR 0029): Sentry receives unexpected server and browser errors, and nothing else.
+- Error tracker (`pre-deploy-security-hardening`; ADR 0029, 0030): Sentry receives unexpected server and browser errors, and nothing else. On the server that includes failures the app catches and answers itself (a database or Contentful outage, a refused secret, a failed best-effort step), as events named `HandledFailure` whose message is the logged line. Expected refusals and the proxy's session check are not sent.
   - `NEXT_PUBLIC_SENTRY_DSN`: the Sentry project's DSN, a public write-only address. Read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build and runtime environment. Unset → the tracker is off and the app behaves the same. Leave it unset locally unless you are checking the tracker.
   - No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
   - Do not run Sentry's setup wizard (`@sentry/wizard`, `sentry init`): it adds its own config files with performance tracing on and no scrubbing.
@@ -287,6 +287,8 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] In Sentry, use a project with the Next.js platform. In its settings, Security & Privacy: switch on
         "Prevent Storing of IP Addresses". The app cannot strip what Sentry adds on receipt.
   - [ ] On the hosting platform set `NEXT_PUBLIC_SENTRY_DSN` (build and runtime).
+  - [ ] In Sentry, check that spike protection is on: a long outage sends many events, and it keeps them from
+        spending the whole monthly quota (ADR 0030).
   - [ ] Update the privacy policy page in Contentful (owner): name Sentry (error reports) and Cloudflare Turnstile
         (bot check), and say that data is processed abroad.
   - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP

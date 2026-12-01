@@ -82,7 +82,7 @@ describe("consumePoemEditAllowance", () => {
     rpc.mockResolvedValue(ok(data));
 
     await expect(consumePoemEditAllowance()).resolves.toEqual({ ok: false, failure: "unknown" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] check edit limit failed: ZodError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] check edit limit failed: ZodError (unknown)");
   });
 
   it("maps a missing Supabase config to unavailable without throwing", async () => {
@@ -95,6 +95,6 @@ describe("consumePoemEditAllowance", () => {
     rpc.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(consumePoemEditAllowance()).resolves.toEqual({ ok: false, failure: "unavailable" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] check edit limit failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] check edit limit failed: TypeError (unavailable)");
   });
 });

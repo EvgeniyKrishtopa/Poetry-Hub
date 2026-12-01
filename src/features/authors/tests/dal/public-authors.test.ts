@@ -105,14 +105,14 @@ describe("public authors", () => {
       await expect(listPublicAuthors()).resolves.toEqual({ ok: false, reason: "unavailable" });
       expect(cacheLife).toHaveBeenCalledExactlyOnceWith("seconds");
       expect(cacheTag).toHaveBeenCalledWith("authors");
-      expect(console.error).toHaveBeenCalledWith("[authors] list public authors failed: PostgrestError");
+      expect(console.error).toHaveBeenCalledWith("[authors] list public authors failed: PostgrestError (unavailable)");
     });
 
     it("returns unavailable for malformed rows", async () => {
       supabase.queueQuery(okResponse([{ id: ANNA_ID }]));
 
       await expect(listPublicAuthors()).resolves.toEqual({ ok: false, reason: "unavailable" });
-      expect(console.error).toHaveBeenCalledWith("[authors] list public authors failed: ZodError");
+      expect(console.error).toHaveBeenCalledWith("[authors] list public authors failed: ZodError (unknown)");
     });
 
     it("returns unavailable without logging when the config is missing", async () => {
@@ -171,7 +171,7 @@ describe("public authors", () => {
 
       await expect(getPublicAuthor(ANNA_ID)).resolves.toEqual({ ok: false, reason: "unavailable" });
       expect(cacheLife).toHaveBeenCalledExactlyOnceWith("seconds");
-      expect(console.error).toHaveBeenCalledExactlyOnceWith("[authors] read public author failed: PostgrestError PGRST000");
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[authors] read public author failed: PostgrestError PGRST000 (unavailable)");
     });
 
     // implements FR-12 of add-author-poems
@@ -220,7 +220,7 @@ describe("public authors", () => {
       });
 
       await expect(getPublicAuthor(ANNA_ID)).resolves.toEqual({ ok: false, reason: "unavailable" });
-      expect(console.error).toHaveBeenCalledWith("[authors] read public author failed: TypeError");
+      expect(console.error).toHaveBeenCalledWith("[authors] read public author failed: TypeError (unavailable)");
     });
   });
 });

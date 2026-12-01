@@ -153,7 +153,7 @@ describe("deletePoemAction", () => {
     const result = await deletePoemAction({ poemId: POEM_ID });
 
     expect(result.data).toEqual({ status: "deleted" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: TypeError (unavailable)");
     expect(loggedText()).not.toContain(AUTHOR_ID);
   });
 

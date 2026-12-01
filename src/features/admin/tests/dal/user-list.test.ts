@@ -184,7 +184,7 @@ describe("listUsers", () => {
     rpc.mockResolvedValue(ok(data));
 
     await expect(listUsers({})).resolves.toEqual({ ok: false, failure: "unknown" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] list users failed: ZodError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] list users failed: ZodError (unknown)");
   });
 
   // implements NFR-6 of admin-moderation
@@ -193,7 +193,7 @@ describe("listUsers", () => {
 
     await listUsers({});
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] list users failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] list users failed: TypeError (unavailable)");
     expectNothingSecretLogged();
   });
 });

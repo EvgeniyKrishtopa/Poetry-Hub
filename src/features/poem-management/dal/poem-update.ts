@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
 import { ILLUSTRATION_CHANGE } from "../model/poem-management.constants";
@@ -92,7 +93,7 @@ export async function updateOwnPoem(input: UpdateOwnPoemInput): Promise<UpdateOw
   // The row is written and points at the upload, so the upload stays. A different author would expire the
   // wrong cache tag: the action gets `unknown` and expires nothing.
   if (written.authorId !== input.authorId) {
-    console.error(`[poem-management] ${UPDATE_OPERATION} failed: author mismatch`);
+    reportServerFailure(`[poem-management] ${UPDATE_OPERATION} failed: author mismatch`);
     return { ok: false, failure: "unknown" };
   }
   return { ok: true, status: "updated", replacedPath: written.replacedPath };

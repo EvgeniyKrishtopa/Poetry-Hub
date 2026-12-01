@@ -43,13 +43,13 @@ async function readPublicAuthors(): Promise<PublicAuthorsResult> {
     // No `order`: PostgREST can't sort on lower(...), so the list is sorted here (design D5).
     const { data, error, status } = await supabase.from("author_profiles").select(PUBLIC_AUTHOR_COLUMNS);
     if (error) {
-      toProfileFailure(LIST_OPERATION, withStatus(error, status));
+      toProfileFailure(LIST_OPERATION, withStatus(error, status), "public");
       return UNAVAILABLE;
     }
 
     const rows = publicRowsSchema.safeParse(data);
     if (!rows.success) {
-      toProfileFailure(LIST_OPERATION, rows.error);
+      toProfileFailure(LIST_OPERATION, rows.error, "public");
       return UNAVAILABLE;
     }
 
@@ -59,7 +59,7 @@ async function readPublicAuthors(): Promise<PublicAuthorsResult> {
       .sort(compareAuthors);
     return { ok: true, authors };
   } catch (error) {
-    toProfileFailure(LIST_OPERATION, error);
+    toProfileFailure(LIST_OPERATION, error, "public");
     return UNAVAILABLE;
   }
 }
@@ -84,21 +84,21 @@ async function readPublicAuthor(id: string): Promise<PublicAuthorResult> {
       .eq("id", id)
       .maybeSingle();
     if (error) {
-      toProfileFailure(READ_OPERATION, withStatus(error, status));
+      toProfileFailure(READ_OPERATION, withStatus(error, status), "public");
       return UNAVAILABLE;
     }
     if (data === null) return { ok: false, reason: "not-found" };
 
     const row = profileRowSchema.safeParse(data);
     if (!row.success) {
-      toProfileFailure(READ_OPERATION, row.error);
+      toProfileFailure(READ_OPERATION, row.error, "public");
       return UNAVAILABLE;
     }
 
     const author = toPublicAuthor(supabase, row.data);
     return author === null ? { ok: false, reason: "not-found" } : { ok: true, author };
   } catch (error) {
-    toProfileFailure(READ_OPERATION, error);
+    toProfileFailure(READ_OPERATION, error, "public");
     return UNAVAILABLE;
   }
 }

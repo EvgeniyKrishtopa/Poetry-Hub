@@ -52,7 +52,9 @@ describe("getHomeBanner", () => {
 
   function expectSingleLog(expected: { reason: string; status?: number }) {
     expect(logSpy).toHaveBeenCalledTimes(1);
-    expect(logSpy).toHaveBeenCalledWith("[contentful] home banner failed", expected);
+    const details = Object.entries(expected).map(([name, value]) => `${name}=${value}`);
+    const line = `[contentful] home banner failed: ${details.join(" ")}`;
+    expect(logSpy).toHaveBeenCalledWith(line);
     const logged = JSON.stringify(logSpy.mock.calls);
     expect(logged).not.toContain(SECRET);
     expect(logged).not.toContain("Welcome");
