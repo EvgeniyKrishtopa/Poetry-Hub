@@ -96,6 +96,8 @@ describe("RootError", () => {
     expect(container.innerHTML).not.toContain(SECRET_MESSAGE);
     expect(container.innerHTML).not.toContain(DIGEST);
     expect(screen.queryByText(/Код ошибки/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Что-то пошло не так" })).toBeInTheDocument();
+    expect(screen.getByText(/непредвиденная ошибка/i)).toBeInTheDocument();
     expect(retryButton()).toBeInTheDocument();
   });
 

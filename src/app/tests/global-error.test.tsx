@@ -49,6 +49,7 @@ it("shows no code for a server error and does not report it again", () => {
   render(<GlobalError error={Object.assign(new Error("boom"), { digest: DIGEST })} />, { container: document });
 
   expect(screen.getByRole("heading", { level: 1, name: "Что-то пошло не так" })).toBeInTheDocument();
+  expect(screen.getByText(/непредвиденная ошибка/i)).toBeInTheDocument();
   expect(document.body.innerHTML).not.toContain(DIGEST);
   expect(screen.queryByText(/Код ошибки/)).not.toBeInTheDocument();
   expect(document.body.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
