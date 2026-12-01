@@ -210,6 +210,7 @@ sequenceDiagram
 - Sentry (owner's choice): `src/instrumentation.ts`, `src/instrumentation-client.ts`, DSN from `NEXT_PUBLIC_SENTRY_DSN`; unset means off. Errors only: tracing and Session Replay stay off.
 - Server Actions never reach Next's `onRequestError`: `createActionClient`'s `handleServerError` swallows the throw. A server-only reporter in `shared/lib/error-reporting/` (a no-op without a DSN) is called from there. Render errors caught by `app/error.tsx` are reported from it, and a `global-error.tsx` does the same for the root layout; both skip an error with a `digest`, which the server has already reported (group 7 review).
 - Scrubbing (changed in group 7: SDK 11 has no `sendDefaultPii` and collects by default): every `dataCollection` category off, and a `beforeSend` that rebuilds the event from an allow list, so cookies, headers, user, request bodies, query strings (`/auth/confirm` carries a token hash) and breadcrumbs are never copied; the error's name and stack stay. The exception message is sent masked (owner, 2026-11-30, replacing "no message"): emails, query parameters, long identifiers and tokens, IP addresses, quoted text and Cyrillic text become placeholders, and it is cut to 500 characters. No `withSentryConfig` (ADR 0029). "Prevent storing IP addresses" is switched on in the Sentry project (Deploy checklist), since the app cannot strip what the service adds on receipt.
+- Failures the app catches and answers as values reach neither hook: D11 (groups 9 and 10).
 
 ```mermaid
 sequenceDiagram
@@ -252,6 +253,52 @@ sequenceDiagram
     end
 ``` The response holds SMTP and captcha secrets, so only the checked field names and expected values are printed. Field names are confirmed in the Management API reference before coding.
 
+### D11. Handled failures reach the tracker (groups 9 and 10, owner 2026-11-30)
+
+After group 7 only throws reached Sentry. Most failures are caught and answered as values (`{ ok: false, … }`) so a reader sees a message instead of an error screen; they reached only a `console.error` line (about 44 server sites and 20 browser catches, counted on 2026-11-30). The owner chose to send them, service outages included, except the proxy's.
+
+- **Server reporter.** `reportServerFailure(line)` in `shared/lib/error-reporting/`, server-only and exported from its index: it writes `console.error(line)`, then, with a DSN, hands `reportServerError` an `Error` whose message is the line and whose `name` is `HandledFailure`, so the issue list tells handled failures from throws. An `Error` built from the line, not the caught value: a PostgREST error is a plain `{ code, status }` object, which the tracker shows as "Object captured as exception", and a caught value's message may quote row values, while each feature's line was written to hold none. The caught value is not attached as `cause` either: the tracker would send its message. The event still passes FR-12's scrubbing and masking.
+- **What a line holds.** The area, the operation and the failure kind, in the line itself. Sites that today log the reason as a second argument (the contact action, the Contentful reads, the dropped genre entry) fold it into the line as `key=value` text with no JSON and no double quotes, for example `[contact] send failed: reason=http status=401`: FR-12's mask turns quoted text into `[text]`, and a second argument would not reach the event at all. The database helpers append the failure kind they compute, for example `failed: PostgrestError (unavailable)`, so an outage and a bug at the same site read differently.
+- **Delivery.** `reportServerError` defers its `flush` with `after()`. The Next docs say `after()` in a static page runs at build time or on revalidation, so build prerender is covered; they say nothing about a `"use cache"` scope, where several reads log (poems, collections, Contentful). When `after()` throws there, the reporter leaves the event to the SDK's own send, which `captureException` has already started: best effort, since on Vercel an instance may stop right after the response and lose it. No new dependency for the platform's `waitUntil`. Task 9.1 probes it first and records whether events arrive and whether the page and the build still succeed with the throw caught; a failed page or build, or no event from a cache scope at all, stops the group for the owner before any code. A failure inside a cache scope is reported only when the read runs, including a background refresh of a stale failure, and the failure value is cached for seconds.
+- **Who decides.** Which Supabase failure kinds are sent is one exhaustive `Record<SupabaseFailure, boolean>` beside `classifySupabaseError` in `shared/lib/supabase/`, read through one function that also takes the client the read used: `unknown` and `unavailable` are sent for every client; `unauthenticated` is sent only for the cookie-less public client, where it means the app's own key was refused, since that client carries no reader session; `restricted` is never sent. A new failure kind then fails to compile until someone decides it. The log helpers stay in each feature (`docs/architecture.md`, no cross-feature imports): each calls that function, adds its own kinds (a schema failure is sent; admin's `forbidden` is not), and calls `reportServerFailure` or keeps its plain line. `admin/dal/rpc-failure.ts` classifies before it decides, so a non-admin's `42501` writes its plain line and its security line as before and sends nothing. `authors/dal/profile-failure.ts` serves public reads and cookie-client writes alike, so its callers pass the client. `console.warn` lines (the app's own limits, a banned sign-up, security events) never send, with one exception: Supabase's own 429 behind an auth form's `rate-limited` security line is also sent through `reportServerFailure`, since every call reaches Supabase from the app server and that limit stops the whole site, not one reader (FR-19). That includes the recovery request's email send limit, which the form answers as sent: the same code may be the project's hourly email limit, under which no reader gets a letter (owner, 2026-12-01). The proxy's `shared/lib/supabase/session.ts` keeps its plain `console.error`. The DAL keeps skipping `SupabaseConfigError`; of the sites that log it, only the Google sign-in start and callback send it, as one of their failures.
+- **Session check once per request.** `getSessionState` (`auth/dal/current-user.ts`) is wrapped in React `cache()`: the header, the admin controls, the author link and the page gate share one check per request, so an Auth outage sends one event per render, and Supabase gets one call instead of several. React's `cache()` remembers results only inside a server request, so a unit test checks the wrapping and the production build checks one event per render (task 9.5).
+- **Browser reporter (group 10).** `reportRejectedCall(line, error)` in `shared/lib/error-reporting/report-rejected-call.ts`, client-safe and imported by that subpath: the mirror of `shared/lib/supabase`, whose index is client-safe and whose server-only modules are subpaths. It writes `console.error(line)` like the server reporter, then calls `captureException(error)` only when `isBrowserOnline()` (`shared/lib/network`) is true; the browser `beforeSend` scrubs and masks it like every other event. The error itself is sent, not the line: its name and message (an action a new deploy replaced, a body over the size limit, an unreadable server answer) are what the line cannot say. Every client function that catches a rejected Server Action call replaces its line with this one call; the nine that log nothing today get one too. Where a catch handles only a `TypeError` and rethrows the rest, only that branch reports: the rethrown error reaches the error screen and FR-12. A dropped connection is the common rejection and, offline, is not sent.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant N as App server
+    participant S as Supabase or another service
+    participant E as Error tracker
+    B->>N: page request or action call
+    N->>S: read or write
+    alt expected refusal (signed out, restricted, the app's own limit, captcha rejected)
+        N->>N: log or security line only
+        N-->>B: existing message
+    else unexpected failure, not in the proxy
+        N->>N: log line
+        opt DSN set
+            N->>E: HandledFailure event, message = log line
+            alt tracker unreachable, or after() unavailable and the instance stops
+                E--xN: event dropped
+            end
+        end
+        N-->>B: existing message, unaffected either way
+    end
+    alt action call rejects in the browser
+        B->>B: log line
+        opt online and DSN set
+            B->>E: error name and masked message
+            alt tracker unreachable
+                E--xB: event dropped
+            end
+        end
+        B->>B: existing failure state
+    end
+```
+
+Alternatives: one wrapper over every DAL read (a second error policy beside the features' own, rejected); sending the caught value itself (plain objects and unmasked row quotes, rejected); sending only bugs and broken settings, not outages (the owner chose to hear about outages too); reporting the proxy's session check (it runs on every request, prefetches included, and repeats the page's own check, rejected).
+
 ## Risks / Trade-offs
 
 - [Captcha needs JavaScript] → no change for readers: every sign-in path, Google included, already needs it (proposal, Decisions).
@@ -267,6 +314,11 @@ sequenceDiagram
 - [Re-encoding costs CPU and memory in the action] → one image per call, input capped at 5 MiB, by pixels and by decoded bytes. Several calls at once still add up.
 - [Seed guard passes on an empty hosted database, which would get an admin with a public password and TOTP secret] → the rule "never seed a hosted project" stays, and the check script (D10) fails on any `example.test` account.
 - [The widget sends visitors' data to Cloudflare] → it mounts only on the auth pages and the open contact dialog; the privacy policy update names Cloudflare.
+- [A long outage spends the tracker's monthly event quota: one event per failing read run and per page render's session check] → accepted (owner, 2026-11-30): repeats fold into one issue, cached failures send once per cache lifetime, the proxy sends nothing, and Sentry's spike protection (checked in the Deploy checklist) caps a flood.
+- [`after()` may not be allowed inside a cache scope] → the event is left to the SDK's own send, best effort: on Vercel it may be lost when the instance stops right after the response; task 9.1 probes it, and the page and build outcome with the throw caught, before the code.
+- [A missing Supabase configuration is sent only when someone starts or finishes a Google sign-in: the proxy and the DAL send nothing for it] → accepted (owner, 2026-11-30): every Supabase-backed page then shows unavailable, which the post-deploy check sees at once.
+- [Masking hides ids the log keeps, such as the case id of a failed admin warning] → accepted: the log line still carries it, and the event's time and area find that line.
+- [A future `console.error` or browser catch for an unexpected failure that bypasses the reporters] → `docs/code-style.md` gains the rule for both reporters, and review checks it.
 
 ## Migration Plan
 

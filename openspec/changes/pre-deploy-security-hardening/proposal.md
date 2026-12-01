@@ -6,7 +6,7 @@ A static OWASP Top 10:2025 review (2026-11-27, commit `8f90731`) found no critic
 
 ## What Changes
 
-Nine groups, in this order.
+Eleven groups, in this order.
 
 1. **Quick fixes.** Remove the stale `GHSA-fc5q-39xc-vjpf` entry from `scripts/audit-allowlist.json` [A03-3]; stop sending `X-Powered-By` [A02-6]; `supabase/seed.sql` aborts on a database that holds an account outside `example.test` [A04-3]; record what a wrong password on a banned account shows [A07-5].
 2. **Session cookies and a baseline CSP.** Auth cookies become `HttpOnly`, `SameSite=Lax`, `Secure` in production; responses carry a `Content-Security-Policy` with the directives that need no nonce [A02-1 partly, A02-2, A04-2].
@@ -15,8 +15,10 @@ Nine groups, in this order.
 5. **BREAKING: admin TOTP second factor** (UI, migration). Admin tools and `admin_*` functions need an `aal2` session [A07-2].
 6. **Safe image uploads** (migration). Every uploaded image is re-encoded without metadata; the number of objects per author folder is capped in the database [A01-1, A06-3, A08-3].
 7. **Observability.** Server and browser errors reach an error tracker without personal data; security events are structured log lines [A09-1, A09-2].
-8. **Hosted config check**, the deploy gate. A script compares the hosted project with the expected setup; what no API covers becomes Deploy checklist boxes [A02-3, A04-4, A08-1].
-9. **Static analysis.** SonarQube Cloud analyses the public repository and reports on pull requests; it blocks no merge. Independent of the other groups (added by the owner, 2026-11-27).
+8. **Error screens without technical detail** (UI). The error screens drop the error code (added by the owner, 2026-11-30).
+9. **Handled failures reach the error tracker.** Failures the app catches and answers as a message, service outages included, are sent too; the proxy sends nothing; a rejected action call in the browser is sent when the browser is online [A09-1] (added by the owner, 2026-11-30).
+10. **Hosted config check**, the deploy gate. A script compares the hosted project with the expected setup; what no API covers becomes Deploy checklist boxes [A02-3, A04-4, A08-1].
+11. **Static analysis.** SonarQube Cloud analyses the public repository and reports on pull requests; it blocks no merge. Independent of the other groups (added by the owner, 2026-11-27).
 
 Groups 4 and 5 have user-facing screens and wait for an approved Claude Design link (`docs/claude-design.md`).
 
@@ -39,14 +41,15 @@ Groups 4 and 5 have user-facing screens and wait for an approved Claude Design l
 | FR-11 | An author folder holds a bounded number of objects | 6 |
 | FR-12 | Server and browser errors reach the error tracker | 7 |
 | FR-13 | Security events are logged as structured lines | 7 |
-| FR-14 | A script checks the hosted project against the expected setup | 9 |
+| FR-14 | A script checks the hosted project against the expected setup | 11 |
 | FR-15 | Responses do not name the framework | 1 |
 | FR-16 | The seed refuses a database with real accounts | 1 |
-| FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 10 |
+| FR-17 | SonarQube Cloud analyses the repository and shows its findings, blocking no merge | 12 |
 | FR-18 | Error screens show a reader no error code or other technical detail | 8 |
+| FR-19 | Failures the app catches itself reach the error tracker when unexpected; expected refusals and the proxy send nothing | 9, 10 |
 | NFR-1 | The dependency audit passes with no unneeded allowlist entry | 1 |
-| NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 9 |
-| NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 9 |
+| NFR-2 | No secret, address, token, cookie, form input or client IP in logs, tracker events or script output | 4, 5, 7, 9, 10, 11 |
+| NFR-3 | Secrets are server-only or stay on the developer's machine | 4, 7, 11 |
 | NFR-4 | Every new `security definer` function has an empty `search_path` and no execute for `public`, `anon`; each migration documents its down migration | 5, 6 |
 | NFR-5 | Every manual dashboard step is in the Deploy checklist; lasting decisions are ADRs | all |
 | NFR-6 | New UI is Russian, accessible and built from design tokens | 4, 5 |
@@ -74,16 +77,17 @@ Groups 4 and 5 have user-facing screens and wait for an approved Claude Design l
 - `breadcrumbs`: the trail on `/admin/verify`.
 - `auth`: the hardened password policy; the captcha token on sign-in and sign-up.
 - `admin-moderation`: admin pages and controls need the second factor.
+- `route-states`: the error screens show no error code or other technical detail.
 
 ## Impact
 
-- **Code:** `src/proxy.ts`, `next.config.ts`, `src/shared/lib/{supabase,turnstile,security-log,error-reporting,image-file}/`, the widget in `src/shared/ui/`, `src/features/{auth,contact,admin,authors,poem-management}/`, a new route `/admin/verify`, `src/instrumentation*.ts`, `src/app/{error,global-error}.tsx`, `scripts/`, `vitest.config.mts`, `sonar-project` settings.
+- **Code:** `src/proxy.ts`, `next.config.ts`, `src/shared/lib/{supabase,turnstile,security-log,error-reporting,image-file,seo}/`, the widget and `ErrorScreen` in `src/shared/ui/`, `src/features/{auth,contact,admin,authors,poem-management}/`, the failure log sites (group 9) and rejected-call catches (group 10) of every feature, a new route `/admin/verify`, `src/instrumentation*.ts`, `src/app/{error,global-error}.tsx`, `src/app/api/revalidate/route.ts`, `scripts/`, `vitest.config.mts`, `sonar-project` settings.
 - **Database:** two migrations (admin `aal2` and the `totp_verify` limit; object cap); `supabase/seed.sql`; `supabase/config.toml`.
 - **Dependencies:** `sharp` (direct) and `@sentry/nextjs`. Installs are denied to the agent: the owner runs them.
 - **Services:** Cloudflare Turnstile, Sentry, SonarQube Cloud, Vercel Firewall, hosted Supabase settings.
-- **Docs:** `docs/environment.md`, new ADRs `0023` to `0026` (`0026` amends ADR 0009 Decision 6: uploads become capped), the privacy policy (Contentful, owner).
+- **Docs:** `docs/environment.md`, `docs/architecture.md`, `docs/code-style.md`, `docs/design-system.md` (the error state row), the README, new ADRs `0023` to `0030` (`0026` amends ADR 0009 Decision 6: uploads become capped; `0027` report-only static analysis; `0030` amends ADR 0029: handled failures are sent), the privacy policy (Contentful, owner).
 - **Risk class:** high (auth, permissions, uploads, production configuration): every gate, deep review, manual validation.
-- **Size:** large (nine groups). Kept as one change; if it is split, the cut is between groups, in the order above.
+- **Size:** large (twelve groups). Kept as one change; if it is split, the cut is between groups, in the order above.
 
 ## Mockups
 
@@ -115,8 +119,10 @@ The owner delegated the technical forks on 2026-11-27: the safest option is take
 - SonarQube Cloud reports only and blocks no merge (assumed until the owner answers).
 - Error screens show no error code (owner, 2026-11-30, FR-18): a text message with an icon only. A reader's report can then be matched to a log or a Sentry issue by time and page alone.
 - Error messages are sent to Sentry, masked (owner, 2026-11-30): without them a report was too poor to act on.
+- Handled failures are sent to Sentry (owner, 2026-11-30, FR-19), service outages included, because otherwise an outage that shows readers "unavailable" leaves no trace the owner sees. The proxy's session check is not sent: it runs on every request and would spend the event quota within minutes of an outage. A long outage still spends part of the quota; accepted.
+- Supabase's email send limit on a recovery request is sent too (owner, 2026-12-01, FR-19), though the form answers it as sent: the same code may be the project's hourly email limit, under which every reader is told a letter was sent and none is. A reader pressing twice can send an event too; accepted, since the captcha and the app's own reset limit hold back a flood.
 - 152-FZ (owner, 2026-11-30): not treated as applicable; the owner is not a Russian citizen and takes no step for Roskomnadzor. No lawyer was consulted.
 
 ## Open Questions
 
-- A wrong password on a banned account shows that the account is blocked (task 1.4, confirmed on the local stack 2026-11-27): whether to show the generic wrong-credentials message instead. Owner, with item 9 of `docs/security-post-deploy.md`; no wording change in this change.
+- A wrong password on a banned account shows that the account is blocked (task 1.4, confirmed on the local stack 2026-11-27): whether to show the generic wrong-credentials message instead. Owner, with item 9 of `docs/security-post-deploy.md`; no wording change in this change. — owner: Owner, due: 2026-12-05

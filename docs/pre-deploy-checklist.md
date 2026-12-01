@@ -34,8 +34,8 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [ ] **[hardening]** Merge group 7 (PR #302).
 - [x] **[hardening]** ADR 0029 (what the error tracker may receive) accepted by the owner: the error message is
       sent, masked.
-- [ ] **[hardening]** Finish the change: error screens without a code (group 8), the hosted configuration check
-      (group 9), static analysis (group 10).
+- [ ] **[hardening]** Finish the change: error screens without a code (group 8), handled failures reaching the error
+      tracker (groups 9 and 10), the hosted configuration check (group 11), static analysis (group 12).
 - [ ] **[hardening]** Merge the change into `main`.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
@@ -143,7 +143,7 @@ In this order:
 7. [ ] **[hardening]** Check that the captcha works, and only then raise Supabase's Rate Limits, per 5 minutes:
        sign-ups and sign-ins 300, token verifications 300, token refreshes 1800.
 8. [ ] On `/admin/home`, choose the poems and authors for the home page.
-9. [ ] **[hardening]** Run the hosted configuration check script (group 9) and fix every mismatch.
+9. [ ] **[hardening]** Run the hosted configuration check script (group 11) and fix every mismatch.
 
 ## 7. Checks on the live site
 
