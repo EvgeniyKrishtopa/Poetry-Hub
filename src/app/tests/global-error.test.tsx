@@ -41,12 +41,17 @@ it("reports the error, shows the root error screen without its message, and relo
 });
 
 // implements FR-12 of pre-deploy-security-hardening: a server error is reported once, by the server
-it("shows a server error's digest and does not report it again", () => {
+// implements FR-18 of pre-deploy-security-hardening: the same screen as `RootError`, with no code
+it("shows no code for a server error and does not report it again", () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(captureException).mockClear();
 
   render(<GlobalError error={Object.assign(new Error("boom"), { digest: DIGEST })} />, { container: document });
 
-  expect(screen.getByText(`Код ошибки: ${DIGEST}`)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: "Что-то пошло не так" })).toBeInTheDocument();
+  expect(screen.getByText(/непредвиденная ошибка/i)).toBeInTheDocument();
+  expect(document.body.innerHTML).not.toContain(DIGEST);
+  expect(screen.queryByText(/Код ошибки/)).not.toBeInTheDocument();
+  expect(document.body.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   expect(captureException).not.toHaveBeenCalled();
 });

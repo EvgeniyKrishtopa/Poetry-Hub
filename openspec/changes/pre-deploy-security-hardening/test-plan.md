@@ -80,9 +80,6 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-12 message holding reader data | each kind of data masked, programmer text kept, length cut | unit |
 | FR-12 not configured | no DSN, nothing sent, build passes | unit |
 | FR-13 wrong password | one exact line, no address | unit |
-| FR-18 error with message and digest | neither shown, no «Код ошибки», icon hidden from screen readers | unit |
-| FR-18 root layout error with a digest | the same screen without a code | unit |
-| FR-18 production build | a page that throws shows the message and no code | end-to-end |
 | FR-13 captcha and rate-limit refusals | one line each for auth, contact, admin code | unit |
 | FR-13 admin refusal | one line on 42501 | unit |
 | FR-14 missing or extra migration | comparison fails naming it | unit |
@@ -97,8 +94,31 @@ One row per acceptance criterion. Scenarios of a MODIFIED requirement that did n
 | FR-16 fresh database | `db reset` loads the seed | integration |
 | FR-17 pull request finding, main branch | manual check on a real pull request | end-to-end |
 | FR-17 CI without secrets | workflows reference no secret | unit |
+| FR-18 error with message and digest | neither shown, no «Код ошибки», icon hidden from screen readers | unit |
+| FR-18 error without digest | no «Код ошибки»; the same message, icon and button | unit |
+| FR-18 root layout error with a digest | the same screen without a code | unit |
+| FR-18 production build | a page that throws shows the message and no code | end-to-end |
+| FR-19 server reporter | `reportServerFailure` logs the line and hands on an `Error` named `HandledFailure`, the line as its message, no `cause`; a throwing `after()` neither fails the call nor drops the capture | unit |
+| FR-19 delivery in a cache scope and at build | probe on a production build with the fake tracker: `after()` inside `"use cache"` during a request and a stale refresh, a report during build prerender; the page and the build stay green (task 9.1) | end-to-end |
+| FR-19 which Supabase failure kinds are sent | the exhaustive record and its function, per kind and per client; each database helper and read reports once per sent kind (schema failures included) and not for a kept kind | unit |
+| FR-19 database failure classified unknown | the poem write reports its line once and answers the existing failure; on a production build the event's message is the masked line | unit, end-to-end |
+| FR-19 Supabase unreachable for a cached read | the poems read reports once per run; requested twice before the entry goes stale, one event for the poems read and both responses unavailable; after it goes stale, the refresh sends again | unit, end-to-end |
+| FR-19 public read with a refused key | `unauthenticated` on the cookie-less client reports once per failing read, on the reader's client not at all; the page shows its unavailable state | unit, end-to-end |
+| FR-19 external service refuses the secret | a Telegram 401 on a contact send reports once; the masked message keeps `reason=` and `status=` and holds no submitted value | unit, end-to-end |
+| FR-19 recovery request over Supabase's email send limit | answers sent, writes the `rate-limited` line, reports once | unit |
+| FR-19 expected refusal | a restricted write, a reached limit of the app's own and a rejected captcha write their existing line and report nothing | unit, end-to-end |
+| FR-19 other expected outcomes | a Google cancel, a blocked account, a confirmation or recovery link refused with a 4xx other than 429, and a schema refusal of an action's input report nothing | unit |
+| FR-19 admin call by a non-admin | `42501` for a non-admin writes the plain `[admin]` line and the `admin-refused` line and reports nothing | unit |
+| FR-19 proxy cannot check the session | the proxy's refresh logs its line and reports nothing; on a production build a signed-in render sends one session event and none from the proxy | unit, end-to-end |
+| FR-19 session check once per request | `getSessionState` wrapped in `cache()` (checked with `cache` mocked); a returned and a thrown outage each report once; a signed-in and a signed-out session report nothing | unit |
+| FR-19 one failure sent once | a line that follows a DAL decision is not reported again (`send-warning` case not recorded after `markWarned`); a line in no category stays plain (`send-action-notice` `no-address`) | unit |
+| FR-19 other server sites | each site of task 9.4 reports its line once: Contentful reads (a missing home banner or greeting keeps its plain line), the contact action, admin notices, the tag expiries, poem write mismatches, the input rejections, confirmation and recovery link outages (thrown, or returned with no status, 5xx or 429), Google sign-in failures and a missing Supabase configuration there, Supabase's 429 on the auth forms, the metadata builders, the image re-encode, the revalidation secret and the site address | unit |
+| FR-19 line format | folded sites write `key=value` with no JSON or double quotes, and the masked message keeps the reason and status; database lines carry the failure kind | unit |
+| FR-19 rejected action call while online | the browser reporter logs the line and captures once with the error's name and masked message and no form value; each call site's rejection test asserts one call and its existing failure state; on a production build the event arrives | unit, end-to-end |
+| FR-19 rejected action call while offline | the line is logged and nothing is captured; on a production build no event arrives | unit, end-to-end |
+| FR-19 not configured, handled failure | without a DSN both reporters log the same line and send nothing | unit |
 | NFR-1 | `npm run deps:audit` passes with no unused entry | integration |
-| NFR-2 | log, event and script-output assertions in the FR-6, FR-7, FR-12, FR-13, FR-14 tests | unit |
+| NFR-2 | log, event and script-output assertions in the FR-6, FR-7, FR-12, FR-13, FR-14, FR-19 tests; the production-build events of tasks 9.5 and 10.2 hold no reader data | unit, end-to-end |
 | NFR-3 | secrets read only in server-only modules (boundary test); no token in the repository | unit |
 | NFR-4 | pgTAP: search path and execute grants of every new function | integration |
 | NFR-5 | review of the Deploy checklist and ADRs | end-to-end |
