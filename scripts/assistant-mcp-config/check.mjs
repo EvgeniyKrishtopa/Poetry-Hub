@@ -5,6 +5,7 @@
 export const SERVER_NAMES = ["sonarqube", "sentry", "chrome-devtools"];
 
 const SONAR_HOST = "api.sonarcloud.io";
+const SONAR_PATH = "/mcp";
 const SENTRY_HOST = "mcp.sentry.dev";
 const CHROME_PACKAGE = "chrome-devtools-mcp";
 
@@ -18,7 +19,60 @@ const NON_SECRET_SETTINGS = {
   [SONAR_TOOLSETS_HEADER]: SONAR_TOOLSETS,
 };
 
-export const CHROME_FLAGS = ["-y", "--headless", "--isolated", "--no-usage-statistics", "--no-performance-crux"];
+const CHROME_COMMAND = "npx";
+const CHROME_AUTO_CONFIRM_FLAG = "-y";
+// The flags after the package reference. `-y` comes first and the reference second: that is how npx reads them.
+export const CHROME_FLAGS = ["--headless", "--isolated", "--no-usage-statistics", "--no-performance-crux"];
+
+// The only tools the settings may allow (design D5). Reads only; a new vendor tool is not here, so it prompts, and
+// adding it to `allow` fails the guard until someone reviews it and lists it here.
+export const SONAR_READ_TOOLS = [
+  "get_component_measures",
+  "get_project_quality_gate_status",
+  "list_branches",
+  "list_organizations",
+  "list_pull_requests",
+  "list_quality_gates",
+  "search_metrics",
+  "search_my_sonarqube_projects",
+  "search_security_hotspots",
+  "search_sonar_issues_in_projects",
+  "show_security_hotspot",
+];
+
+export const SENTRY_READ_TOOLS = [
+  "whoami",
+  "find_organizations",
+  "find_projects",
+  "find_releases",
+  "find_related_issues",
+  "get_issue_details",
+  "get_issue_activity",
+  "get_issue_breadcrumbs",
+  "get_issue_tag_values",
+  "get_event_stacktrace",
+  "get_release_details",
+  "get_trace_details",
+  "get_sentry_resource",
+  "search_issues",
+  "search_issue_events",
+  "search_errors",
+  "search_logs",
+  "search_traces",
+  "search_docs",
+  "get_doc",
+];
+
+export const CHROME_ALLOWED_TOOLS = [
+  "new_page",
+  "navigate_page",
+  "list_pages",
+  "select_page",
+  "close_page",
+  "performance_start_trace",
+  "performance_stop_trace",
+  "performance_analyze_insight",
+];
 
 // Tools that change state at the vendor, start work there, or call other tools (design D3). Names come from the
 // live servers (tasks 1.1 and 1.2 of assistant-mcp-reports); the Sonar ones come from the vendor's documentation.
@@ -69,6 +123,21 @@ function wholeServerRules() {
   return rules;
 }
 
+function reviewedReadRules() {
+  const readTools = [
+    ["sonarqube", SONAR_READ_TOOLS],
+    ["sentry", SENTRY_READ_TOOLS],
+    ["chrome-devtools", CHROME_ALLOWED_TOOLS],
+  ];
+  const rules = [];
+  for (const [server, tools] of readTools) {
+    for (const tool of tools) {
+      rules.push(toolRule(server, tool));
+    }
+  }
+  return rules;
+}
+
 function parseAddress(entry) {
   try {
     return new URL(entry.url);
@@ -83,6 +152,12 @@ function checkAddress(name, entry) {
     return [`${name}: the address is missing or not a URL`];
   }
   const problems = [];
+  if (address.protocol !== "https:") {
+    problems.push(`${name}: the address must use https`);
+  }
+  if (address.port !== "") {
+    problems.push(`${name}: the address must not name a port`);
+  }
   if (address.username || address.password) {
     problems.push(`${name}: the address carries credentials`);
   }
@@ -127,6 +202,9 @@ function checkSonar(entry) {
   if (address && address.hostname !== SONAR_HOST) {
     problems.push(`sonarqube: the host is ${address.hostname}, expected ${SONAR_HOST}`);
   }
+  if (address && address.pathname !== SONAR_PATH) {
+    problems.push(`sonarqube: the path is ${address.pathname}, expected ${SONAR_PATH}`);
+  }
   const headers = entry.headers ?? {};
   if (headers[SONAR_READ_ONLY_HEADER] !== "true") {
     problems.push(`sonarqube: ${SONAR_READ_ONLY_HEADER} must be "true"`);
@@ -152,14 +230,16 @@ function checkSentry(entry) {
   return problems;
 }
 
-function findPackageReference(args) {
-  return args.find((argument) => !argument.startsWith("-"));
-}
-
 function checkChrome(entry) {
   if (!entry) return [];
   const args = entry.args ?? [];
   const problems = [];
+  if (entry.command !== CHROME_COMMAND) {
+    problems.push(`chrome-devtools: the command must be ${CHROME_COMMAND}`);
+  }
+  if (args[0] !== CHROME_AUTO_CONFIRM_FLAG) {
+    problems.push(`chrome-devtools: the first argument must be ${CHROME_AUTO_CONFIRM_FLAG}`);
+  }
   for (const argument of args) {
     const isForbidden = FORBIDDEN_ENV_ARGUMENTS.some(
       (forbidden) => argument === forbidden || argument.startsWith(`${forbidden}=`),
@@ -168,8 +248,8 @@ function checkChrome(entry) {
       problems.push(`chrome-devtools: the argument ${argument} passes the environment`);
     }
   }
-  const reference = findPackageReference(args);
-  const separator = reference ? reference.lastIndexOf("@") : -1;
+  const reference = args[1];
+  const separator = typeof reference === "string" ? reference.lastIndexOf("@") : -1;
   const packageName = separator > 0 ? reference.slice(0, separator) : reference;
   const version = separator > 0 ? reference.slice(separator + 1) : "";
   if (packageName !== CHROME_PACKAGE) {
@@ -178,7 +258,7 @@ function checkChrome(entry) {
   if (!EXACT_VERSION.test(version)) {
     problems.push("chrome-devtools: the package needs an exact version, not latest or none");
   }
-  const flags = args.filter((argument) => argument !== reference);
+  const flags = args.slice(2);
   if (JSON.stringify(flags) !== JSON.stringify(CHROME_FLAGS)) {
     problems.push(`chrome-devtools: the arguments must be exactly ${CHROME_FLAGS.join(" ")} plus the pinned package`);
   }
@@ -212,9 +292,18 @@ export function checkPermissions(settings) {
       }
     }
   }
-  for (const rule of wholeServerRules()) {
-    if (allow.includes(rule)) {
+  const reviewedReads = reviewedReadRules();
+  const wholeServer = wholeServerRules();
+  for (const rule of allow.filter((entry) => entry.startsWith("mcp__"))) {
+    if (wholeServer.includes(rule)) {
       problems.push(`.claude/settings.json: ${rule} allows a whole server`);
+    } else if (rule.includes("*")) {
+      problems.push(`.claude/settings.json: ${rule} is a wildcard allow`);
+    } else if (!reviewedReads.includes(rule)) {
+      problems.push(`.claude/settings.json: ${rule} is allowed but is not on the reviewed read list`);
+    }
+    if (deny.includes(rule)) {
+      problems.push(`.claude/settings.json: ${rule} is both allowed and denied`);
     }
   }
   return problems;
