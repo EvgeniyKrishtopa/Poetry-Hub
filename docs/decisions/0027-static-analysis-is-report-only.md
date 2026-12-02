@@ -31,6 +31,14 @@ and a workflow step. Automatic analysis needs neither: the hosting service reads
 5. **Findings are triaged by the owner, not by a deadline.** The first report (2026-12-02) held 6 open issues, none
    of high severity; they are listed under task 12.3 of the change.
 
+## Alternatives Considered
+
+- **CI-based analysis with a token.** Analyses every branch and can import coverage, but adds a secret and a
+  workflow, which FR-17 rules out.
+- **A required check.** Would make the merge depend on a third-party service and on rules the project does not
+  control. Rejected for a first report that still has to be triaged.
+- **No analyser.** Leaves accessibility and backtracking findings to chance.
+
 ## Consequences
 
 - No secret, no workflow and no new required check: nothing in CI can break because of the analyser.
@@ -39,11 +47,3 @@ and a workflow step. Automatic analysis needs neither: the hosting service reads
 - Automatic analysis has no coverage import, no analysis logs and no branch analysis besides `main`. The project's
   own coverage threshold stays in Vitest.
 - The analyser's rules change over time, so a new finding can appear without a code change.
-
-## Alternatives considered
-
-- **CI-based analysis with a token.** Analyses every branch and can import coverage, but adds a secret and a
-  workflow, which FR-17 rules out.
-- **A required check.** Would make the merge depend on a third-party service and on rules the project does not
-  control. Rejected for a first report that still has to be triaged.
-- **No analyser.** Leaves accessibility and backtracking findings to chance.
