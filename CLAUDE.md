@@ -67,6 +67,7 @@ Not auto-loaded — open the file before doing the matching kind of work.
 | `docs/environment.md` | adding or reading an environment variable |
 | `docs/deferred.md` | finishing a task group, proposing a new change, preparing a deploy |
 | `docs/security-post-deploy.md` | preparing a deploy, or changing Sentry, CSP, cookie or captcha settings |
+| `docs/assistant-reports.md` | reading a SonarQube, Sentry or Core Web Vitals report through MCP, or changing `.mcp.json` or its permission rules |
 
 ## Harness (sdd-harness-web-ykryshtopa)
 
