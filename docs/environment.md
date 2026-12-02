@@ -79,6 +79,7 @@ Read before adding, renaming, or reading an environment variable.
   - It is report-only: its status shows on a pull request into `main` and is not a required check, so a finding never blocks a merge. Pull requests between other branches (a group branch into its parent) are not analysed on the free plan.
   - Its settings are in `.sonarcloud.properties`, read from `main` only: a change to the file takes effect once it is merged there. Sources are `src` and `scripts`; tests (every `tests/` folder and `*.test.*` file) are not counted as production code. Add a new top-level source folder to `sonar.sources` there.
   - Setup (done once, by the owner, 2026-12-02): sign in to SonarQube Cloud with GitHub, import the repository on the free plan, keep automatic analysis on (Administration → Analysis Method). Do not add a CI-based analysis or a `SONAR_TOKEN`.
+  - The assistant reads these findings, Sentry's errors and Core Web Vitals through MCP servers declared in `.mcp.json` ([`docs/assistant-reports.md`](assistant-reports.md); [ADR 0032](decisions/0032-assistant-connected-services-are-read-only.md)). That connection uses a browser sign-in, so it still needs no environment variable and no secret, and it reads only.
 
 ## Deploy checklist
 
