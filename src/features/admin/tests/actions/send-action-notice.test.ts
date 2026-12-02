@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { sendEmail, type EmailSendResult } from "@/shared/lib/email";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { sendActionNotice } from "../../actions/send-action-notice";
 import { logNotice } from "../../dal/violation-rpc";
@@ -10,6 +11,11 @@ import { POEM_TITLE, TARGET_EMAIL, TARGET_USER_ID } from "../support/rpc-mock";
 
 vi.mock("@/shared/lib/email", () => ({ sendEmail: vi.fn() }));
 vi.mock("../../dal/violation-rpc", () => ({ logNotice: vi.fn() }));
+// The real reporter, watched: its line still reaches `console.error`.
+vi.mock("@/shared/lib/error-reporting", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/lib/error-reporting")>();
+  return { ...actual, reportServerFailure: vi.fn(actual.reportServerFailure) };
+});
 
 const INPUT: SendActionNoticeInput = {
   kind: "delete-poem",
@@ -171,6 +177,8 @@ describe("sendActionNotice", () => {
 
     expect(result).toEqual({ outcome: "sent" });
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] action notice step threw: delete-poem: TypeError");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[admin] action notice step threw: delete-poem: TypeError");
     expectNothingSensitiveLogged();
   });
 

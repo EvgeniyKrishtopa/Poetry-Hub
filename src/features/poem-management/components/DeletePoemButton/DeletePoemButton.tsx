@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 
 import { POEM_MANAGEMENT_PATH, SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 import { Alert, Button, Dialog } from "@/shared/ui";
 
@@ -96,7 +97,8 @@ export function DeletePoemButton({ poemId, title }: DeletePoemButtonProps) {
       let result: DeletePoemResult | undefined;
       try {
         result = (await deletePoemAction({ poemId })).data;
-      } catch {
+      } catch (error) {
+        reportRejectedCall("[poem-management] delete call rejected", error);
         result = undefined;
       } finally {
         sendingRef.current = false;

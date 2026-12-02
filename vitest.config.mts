@@ -14,7 +14,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    include: ["src/**/*.test.{ts,tsx}"],
+    // `scripts/tests` holds the hosted config check's tests; each sets the node environment itself.
+    include: ["src/**/*.test.{ts,tsx}", "scripts/tests/**/*.test.mjs"],
     css: { modules: { classNameStrategy: "non-scoped" } },
     coverage: {
       provider: "v8",

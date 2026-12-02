@@ -113,7 +113,7 @@ describe("saveOwnCollectionPoems", () => {
 
     await saveOwnCollectionPoems(INPUT);
 
-    expect(loggedText()).toBe("[collection-management] save collection poems failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[collection-management] save collection poems failed: PostgrestError XX000 (unavailable)");
   });
 });
 
@@ -150,6 +150,6 @@ describe("consumeCollectionPoemsSaveAllowance", () => {
 
     await consumeCollectionPoemsSaveAllowance();
 
-    expect(loggedText()).toBe("[collection-management] check collection poems save limit failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[collection-management] check collection poems save limit failed: PostgrestError XX000 (unavailable)");
   });
 });

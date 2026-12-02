@@ -72,7 +72,7 @@ describe("checkRestriction", () => {
     rpc.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(checkRestriction()).resolves.toBe("unknown");
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] check restriction failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] check restriction failed: TypeError (unavailable)");
   });
 
   // implements FR-4 of password-recovery

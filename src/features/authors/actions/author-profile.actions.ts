@@ -5,6 +5,8 @@ import { returnValidationErrors } from "next-safe-action";
 
 import { getSessionState } from "@/features/auth";
 import { SESSION_STATE } from "@/shared/config/constants";
+import type { ImageFileError } from "@/shared/lib/image-file/image-file.types";
+import { REENCODE_ERRORS, reencodeImage } from "@/shared/lib/image-file/reencode-image";
 import { validateImageFile } from "@/shared/lib/image-file/validate-image-file";
 
 import { clearProfileField, removePhoto, replacePhoto, writeOwnProfile } from "../dal/author-profile-writes";
@@ -85,6 +87,11 @@ export const saveAboutAction = authorsActionClient
     runOwnerWrite(() => writeOwnProfile({ about })),
   );
 
+function refusePhoto(error: ImageFileError): never {
+  const message = PHOTO_FILE_ERROR_MESSAGES[error];
+  return returnValidationErrors(savePhotoSchema, { photo: { _errors: [message] } });
+}
+
 export const savePhotoAction = authorsActionClient
   .inputSchema(savePhotoSchema)
   .action(async ({ parsedInput: { photo } }): Promise<ProfileActionResult> => {
@@ -96,10 +103,12 @@ export const savePhotoAction = authorsActionClient
     // The browser ran the same check, but an action is a public endpoint (design D4). The stored
     // type comes from the file's bytes, whatever `photo.type` claims (FR-8).
     const check = await validateImageFile(photo);
-    if (!check.ok) {
-      return returnValidationErrors(savePhotoSchema, { photo: { _errors: [PHOTO_FILE_ERROR_MESSAGES[check.error]] } });
-    }
-    return writeAndExpire(() => replacePhoto(photo, check.type));
+    if (!check.ok) return refusePhoto(check.error);
+
+    // Only the re-encoded bytes are stored: no EXIF, nothing after the image.
+    const encoded = await reencodeImage(photo, check.type);
+    if (!encoded.ok) return refusePhoto(REENCODE_ERRORS[encoded.reason]);
+    return writeAndExpire(() => replacePhoto(encoded.body, check.type));
   });
 
 export const deleteProfileFieldAction = authorsActionClient

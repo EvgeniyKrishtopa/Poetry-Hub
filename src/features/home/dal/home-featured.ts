@@ -3,8 +3,13 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { HOME_FEATURED_TAG } from "@/shared/config/cache-tags";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
-import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
+import {
+  classifySupabaseError,
+  isReportedSupabaseFailure,
+  type SupabaseFailure,
+} from "@/shared/lib/supabase/classify-error";
 import { createSupabasePublicClient } from "@/shared/lib/supabase/public";
 
 import { homeFeaturedIdsResponseSchema } from "../model/home-featured-ids.schema";
@@ -16,9 +21,15 @@ const UNAVAILABLE: HomeFeaturedIdsResult = { ok: false };
 
 const INVALID_ANSWER_KIND = "invalid answer";
 
-/** Logs `[home] read featured ids failed: <kind>`, the kind only, never a message or an id (FR-7), and returns the failure. */
-function fail(kind: string): HomeFeaturedIdsResult {
-  console.error(`[home] read featured ids failed: ${kind}`);
+/**
+ * Logs `[home] read featured ids failed: <kind>`, the kind only, never a message or an id (FR-7), sends it to the
+ * tracker when unexpected, and returns the failure.
+ */
+function fail(kind: SupabaseFailure | typeof INVALID_ANSWER_KIND): HomeFeaturedIdsResult {
+  const line = `[home] read featured ids failed: ${kind}`;
+  const isReported = kind === INVALID_ANSWER_KIND || isReportedSupabaseFailure(kind, "public");
+  if (isReported) reportServerFailure(line);
+  else console.error(line);
   return UNAVAILABLE;
 }
 

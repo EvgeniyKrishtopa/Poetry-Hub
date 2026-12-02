@@ -19,12 +19,27 @@ Read before adding, renaming, or reading an environment variable.
   - `NEXT_PUBLIC_SUPABASE_URL` is also read **at build time**: `next.config.ts` derives `images.remotePatterns` from it (the `author-photos` and `poem-illustrations` public bucket paths, `src/shared/config/supabase-image-patterns.ts`). A build without it still succeeds but allows no remote image host, so author photos and poem illustrations fail to render; set it in the hosting platform's build environment, not only at runtime.
   - Local stack: `npx supabase start` (needs Docker; reads `supabase/config.toml`; the CLI is a pinned devDependency). `npx supabase status` prints the local API URL and publishable key to copy into `.env.local`; never commit them.
   - Schema changes are versioned migrations in `supabase/migrations/` (`<UTC timestamp>_<name>.sql`; each documents its down migration in a header comment). Locally, `npx supabase db reset` re-creates the database and applies them all; storage buckets are also declared in `supabase/config.toml` for the local stack. At deploy, `npx supabase db push` applies new migrations to the remote project, before the app that needs them ships.
-  - `supabase/seed.sql` is local test data: six sign-in accounts sharing a placeholder password written in the repo. `npx supabase db reset` loads it locally. Never pass `--include-seed` to `db push`, never run `supabase bootstrap` against a hosted project, and before turning on Supabase Branching add a `[remotes.<branch>.db.seed] enabled = false` override: each of these loads the seed into a hosted database.
+  - `supabase/seed.sql` is local test data: six sign-in accounts sharing a placeholder password written in the repo. `npx supabase db reset` loads it locally. Never pass `--include-seed` to `db push`, never run `supabase bootstrap` against a hosted project, and before turning on Supabase Branching add a `[remotes.<branch>.db.seed] enabled = false` override: each of these loads the seed into a hosted database. Never run `supabase db reset` with `--linked`, or with `--db-url` pointing at a hosted database: it wipes that database before seeding it, so the seed's guard against real accounts finds none and passes.
 - Supabase dashboard setup (manual; see the Migration Plan in `openspec/changes/add-supabase-auth/design.md`, or its archived copy):
   1. Authentication → URL Configuration: Site URL `http://localhost:3000` for dev (the deployed URL at deploy time); add both to Redirect URLs.
   2. Authentication → Emails → "Confirm sign up": the link `href` becomes `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
-  3. Authentication → Providers → Email: "Confirm email" on; minimum password length 8.
-  4. Authentication → Rate Limits: raise "sign-ups and sign-ins" above the default 30 per 5 minutes. Every sign-in and sign-up runs in a Server Action, so they all reach Supabase from the server's IP and share one per-IP budget; forwarding each reader's IP would need a secret key, which this project does not use.
+  3. Authentication → Providers → Email: "Confirm email" on; minimum password length 12 and required characters "lowercase, uppercase letters, digits and symbols" (ADR 0028).
+  4. Authentication → Rate Limits: raise "sign-ups and sign-ins" above the default 30 per 5 minutes, and only after the captcha works (the Bot protection item of the Deploy checklist has the values). Every sign-in and sign-up runs in a Server Action, so they all reach Supabase from the server's IP and share one per-IP budget; forwarding each reader's IP would need a secret key, which this project does not use.
+- Bot protection (`pre-deploy-security-hardening`; ADR 0024): Cloudflare Turnstile on sign-in, sign-up, the recovery request and the contact form. **All of these need JavaScript**, and they stay disabled when Cloudflare's script cannot load.
+  - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the widget's public site key, read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build environment. Unset → every guarded form shows «Для отправки формы нужна проверка…» and cannot be sent.
+  - `TURNSTILE_SECRET_KEY`: server-only, never prefixed with `NEXT_PUBLIC_`. Only `src/shared/lib/turnstile/` reads it, for the contact form. Unset or malformed → every contact submit shows the failure alert and the server logs `[contact] captcha not checked` with reason `config` (never the value).
+  - The auth forms' tokens are verified by Supabase Auth, which holds its own copy of the secret (dashboard; `[auth.captcha]` in `supabase/config.toml` for the local stack).
+  - **Never run `npx supabase config push`** against a hosted project: `supabase/config.toml` configures the local stack, and pushing it would carry the always-pass test captcha secret (switching the hosted captcha off without any sign) and the localhost addresses. Schema changes go through `db push` only. Before turning on Supabase Branching, add a `[remotes.<branch>.auth.captcha]` override.
+  - Local development uses Cloudflare's published test keys, which always pass: site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`. Put both into `.env.local`. They are public test values; the real keys never go into the repository. After changing `[auth.captcha]`, restart the stack (`npx supabase stop && npx supabase start`).
+- Error tracker (`pre-deploy-security-hardening`; ADR 0029, 0030): Sentry receives unexpected server and browser errors, and nothing else. On the server that includes failures the app catches and answers itself (a database or Contentful outage, a refused secret, a failed best-effort step), as events named `HandledFailure` whose message is the logged line. Expected refusals and the proxy's session check are not sent.
+  - `NEXT_PUBLIC_SENTRY_DSN`: the Sentry project's DSN, a public write-only address. Read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build and runtime environment. Unset → the tracker is off and the app behaves the same. Leave it unset locally unless you are checking the tracker.
+  - No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
+  - Do not run Sentry's setup wizard (`@sentry/wizard`, `sentry init`): it adds its own config files with performance tracing on and no scrubbing.
+- Security log: refusals are one JSON line each, `{"kind":"security","event":…,"source":…}`, written with `console.warn`. Events: `sign-in-failed`, `captcha-refused`, `rate-limited`, `admin-refused`, `password-change-refused`. Read them in the hosting platform's logs; there are no alert rules. No variable.
+- Admin second factor (`pre-deploy-security-hardening`; ADR 0025): the admin tools need a TOTP code from an authenticator app after sign-in. The admin enrols and enters codes on `/admin/verify`; regular users are offered nothing. No new variable.
+  - Lost device, in the dashboard's SQL editor: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<admin email>');` (check that it deleted one row), then end every session of the account, since one already open on the lost device may keep its `aal2`: `delete from auth.sessions where user_id = (select id from auth.users where email = '<admin email>');`. Sign in and enrol again at once. If someone else may know the password, change it first (the recovery path below).
+  - Password recovery for an enrolled admin does not work: Supabase refuses a password change at `aal1` when a factor is verified. Delete the factor and the sessions as above, recover the password, sign in with the new one and enrol again at once.
+  - Local stack: `[auth.mfa.totp]` is on in `supabase/config.toml` (restart the stack after changing it), and the seed gives the seeded admin a verified factor with the secret `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`, public and local only. To check enrolment by hand, delete that user's row in `auth.mfa_factors`; `npx supabase db reset` brings it back.
 - Google sign-in (`google-sign-in`; ADR 0019): Supabase Auth's Google provider, configured outside the app. The app reads no new variable: it starts the flow with `signInWithOAuth` (`redirectTo` = `getSiteUrl()` + `/auth/callback?from=sign-in|sign-up`, `GOOGLE_CALLBACK_PATH` and `GOOGLE_FLOW_PARAM` in the auth feature) and finishes it at the route `/auth/callback`.
   - Google Cloud (owner, manual): APIs & Services → OAuth consent screen with the site's name, then Credentials → Create credentials → OAuth client ID, type "Web application". Its **Authorized redirect URI** is the Supabase project's own callback, `https://<project-ref>.supabase.co/auth/v1/callback`, not the site's `/auth/callback`: Google returns to Supabase, and Supabase returns to the site. For the local stack add `http://127.0.0.1:54321/auth/v1/callback` to the same client or a second one.
   - Hosted Supabase: Authentication → Providers → Google, enabled, with that client's id and secret. Authentication → URL Configuration: the Site URL equals what `getSiteUrl()` returns (the Site address section below), and Redirect URLs contain exactly the two addresses the app sends, `<site>/auth/callback?from=sign-in` and `<site>/auth/callback?from=sign-up` (in Supabase's glob a `?` matches any one character, so each still matches itself). Never a `<site>/auth/callback**` pattern: `**` matches any characters, `/` included, so it would accept almost any return address on the site, and a code sent there could leak (Supabase recommends exact redirect URLs in production).
@@ -42,7 +57,7 @@ Read before adding, renaming, or reading an environment variable.
   - Token: in Telegram, message [@BotFather](https://t.me/BotFather), send `/newbot`, and copy the token it returns (`<bot id>:<secret>`).
   - Chat id: send any message to the new bot (or add it to the group that should receive requests), then open `https://api.telegram.org/bot<token>/getUpdates` and copy `result[].message.chat.id`. A private chat has a positive id; a group or channel has a negative one.
   - Validated lazily on each send: the token must be `<digits>:<letters, digits, _ or ->` and the chat id an integer. Unset or malformed → the app still builds and runs, but every contact form submit shows the failure alert, and the server logs `[contact] send failed` with reason `config` (never the value).
-  - Deploy step: the contact form has no app-level rate limit (ADR 0007 point 5). Add a per-IP rate rule at the hosting layer (Vercel Firewall or Cloudflare) that covers Server Action POSTs.
+  - Deploy step: the contact form has no app-level rate limit (ADR 0007 point 5). It has a captcha (Bot protection above) and needs the per-IP rate rules of the Deploy checklist's Bot protection item.
   - Rotation: in @BotFather, `/revoke` the bot's token to get a new one (the old one stops working at once), then update `TELEGRAM_BOT_TOKEN` in `.env.local` and on the hosting platform.
 - Resend (the admin's warning and action emails): `RESEND_API_KEY` and `EMAIL_FROM`. Server-only: never prefix them with `NEXT_PUBLIC_`. Only `src/shared/lib/email/` reads them (every module there starts with `import "server-only"`), and no log line, error, or result holds the key, a recipient address, or a message body. The key is a server secret for one outside service, not a database key: the "only the publishable key" rule for Supabase above still holds.
   - API key: in the Resend dashboard, API Keys → Create API Key with the "Sending access" permission, and copy the `re_…` value (shown once).
@@ -54,6 +69,16 @@ Read before adding, renaming, or reading an environment variable.
   - Fallbacks, in order: `SITE_URL`; then `https://` plus `VERCEL_PROJECT_PRODUCTION_URL` (a system variable Vercel sets, the project's production host without a scheme); then `http://localhost:3000`. A build, a test or a local run with nothing set works on the last one.
   - An unset or empty value is skipped without a message. A value that is not an absolute `http(s)` URL is skipped too and logged once per server process as `[seo] SITE_URL is not an absolute http(s) URL, using the next fallback`, naming the variable, never its value. It never fails a build or a request.
   - Set it only when the final address differs from Vercel's production URL (for example a custom domain): until then the Vercel fallback already gives the right address. Set it in the Vercel Production environment for both the build and the runtime: `robots.txt` and the fixed pages' `metadata` are built at build time, the rest at request time. Preview deployments inherit the production address for canonical links, which is acceptable because Vercel marks previews `noindex` itself.
+- Hosted config check (`pre-deploy-security-hardening`): `npm run check:hosted` compares the hosted Supabase project with the expected setup and exits non-zero naming each mismatch. Run it by hand, never in CI.
+  - It checks: the applied migrations equal to `supabase/migrations/` (nothing missing or extra); the Before User Created hook `reject_banned_signup`; the Site URL and exactly the two Redirect URLs of the Google sign-in; captcha on with Turnstile; TOTP enrolment and verification; the password length, character sets and "secure password change"; no `example.test` account.
+  - Link the CLI first: `npx supabase link --project-ref <ref>`. It refuses to run when the linked project (`SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`) differs from `SUPABASE_PROJECT_REF`. It then starts the CLI with that ref set, so an env file in the repository cannot point the migration list elsewhere.
+  - Set in your shell only, never in a `.env*` file or the hosting platform: `SUPABASE_ACCESS_TOKEN` (a personal access token from the dashboard's Account → Access Tokens; delete it after the run), `SUPABASE_PROJECT_REF`, `EXPECTED_SITE_URL` (the site's `https://` address). The CLI may also ask for the database password: set `SUPABASE_DB_PASSWORD` the same way.
+  - It prints field names and expected values, never a value it read (the auth config holds secrets). Anything it cannot read fails the run. When the migration list fails, run `npx supabase migration list --linked` yourself to see why.
+
+- Static analysis (`pre-deploy-security-hardening`; [ADR 0027](decisions/0027-static-analysis-is-report-only.md)): SonarQube Cloud analyses the repository by its automatic analysis, free plan, project `EvgeniyKrishtopa_Poetry-Hub`. It needs no environment variable and no secret, and no workflow runs it.
+  - It is report-only: its status shows on a pull request into `main` and is not a required check, so a finding never blocks a merge. Pull requests between other branches (a group branch into its parent) are not analysed on the free plan.
+  - Its settings are in `.sonarcloud.properties`, read from `main` only: a change to the file takes effect once it is merged there. Sources are `src` and `scripts`; tests (every `tests/` folder and `*.test.*` file) are not counted as production code. Add a new top-level source folder to `sonar.sources` there.
+  - Setup (done once, by the owner, 2026-12-02): sign in to SonarQube Cloud with GitHub, import the repository on the free plan, keep automatic analysis on (Administration → Analysis Method). Do not add a CI-based analysis or a `SONAR_TOKEN`.
 
 ## Deploy checklist
 
@@ -219,5 +244,73 @@ git-ignored `PROGRESS.md`, so every clone sees them.
        asymmetric keys): it decides which save-time check catches a held session (design D8).
   5. After the deploy, run one real recovery on the production address: a wrong password, the offer, the letter,
      the link, a new password, then sign in with it.
+- **Password policy** (`pre-deploy-security-hardening`; ADR 0028): hosted settings only, no migration. In
+  Supabase, Authentication → Providers → Email (the local stack's values are in `supabase/config.toml`):
+  - [ ] Minimum password length 12.
+  - [ ] Required characters: lowercase and uppercase letters, digits and symbols. The app checks the same sets.
+  - [ ] "Secure password change" on (`secure_password_change`): a session older than 24 hours must
+        reauthenticate to change the password.
+  - [ ] "Require current password" on, if the dashboard offers it. It skips recovery sessions.
+  - Leaked-password protection is not available on the Free plan; turn it on if the project moves to Pro.
+- **Bot protection** (`pre-deploy-security-hardening`; ADR 0024), in this order:
+  - [ ] In Cloudflare → Turnstile, create a widget for the site's host; note its site key and secret key.
+  - [ ] On the hosting platform set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (build and runtime) and `TURNSTILE_SECRET_KEY`.
+        Never the test keys.
+  - [ ] In Supabase, Authentication → Attack Protection: captcha protection on, provider Turnstile, the same secret
+        key. Turn it on together with the app that sends tokens: the earlier app sends none and every sign-in would
+        fail.
+  - [ ] After the deploy, check one sign-in, one sign-up, one recovery request, one contact message and one Google
+        sign-in.
+  - [ ] Vercel Firewall rate rules, per IP, counting **Server Action POSTs only** (page requests are not counted):
+        10 per minute on `/login` and `/signup`; 60 per minute on all paths.
+  - [ ] Only after the captcha works, raise Supabase's Authentication → Rate Limits, per 5 minutes: sign-ups and
+        sign-ins 300, token verifications 300, token refreshes 1800. Leave the email limits as they are.
+  - Rollback: turning Supabase's captcha protection off. The forms still send a token and still need the widget.
+- **Admin second factor** (`pre-deploy-security-hardening`; ADR 0025), in this order:
+  - [ ] `npx supabase db push` applies `20261128120000_admin_second_factor.sql` (`assert_admin()`,
+        `may_moderate_author()` and the admin Storage policies need `aal2`; the `totp_verify` limit). Push it
+        together with the app: without the app an admin has no way to reach `aal2`, so every admin tool is refused.
+        Rollback: revert the app first, then the down migration in the file's header.
+  - [ ] In Supabase, Authentication → Multi-Factor: app authenticator (TOTP) enabled for enrolment and
+        verification (the hosted default).
+  - [ ] Check that the push created the trigger `only_admins_get_a_factor` on `auth.mfa_factors` (SQL editor:
+        `select tgname from pg_trigger where tgrelid = 'auth.mfa_factors'::regclass and not tgisinternal;`).
+        Without it any account can enrol a factor and then block its own password recovery.
+  - [ ] Right after the owner is added to `public.admins` (a factor is refused before that), sign in as the owner, open `/admin/verify` and enrol.
+        Until a factor is verified, whoever holds the owner's password can enrol their own.
+- **Safe image uploads** (`pre-deploy-security-hardening`; ADR 0026): one migration, no app variable. The app
+  re-encodes images with `sharp`, which installs a prebuilt binary for the build platform.
+  - [ ] `npx supabase db push` applies `20261128180000_upload_caps.sql` (a trigger that caps the objects of an
+        author's folder: 3 photos, illustrations up to the poem count plus 2). It does not depend on the app.
+        Rollback: the down migration in the file's header.
+  - [ ] Check that the push created the trigger `cap_author_folder_objects` on `storage.objects` (SQL editor:
+        `select tgname from pg_trigger where tgrelid = 'storage.objects'::regclass and not tgisinternal;`).
+        Without it a folder has no bound.
+  - [ ] The same push creates the policy `image buckets take the plain upload only` on `storage.objects` (SQL
+        editor: `select policyname from pg_policies where schemaname = 'storage' and tablename = 'objects';`).
+  - [ ] In Supabase, Storage settings: turn the S3 protocol connection off, and create no S3 access keys. Its
+        unfinished multipart uploads hold space the cap does not count.
+  - [ ] After the deploy, upload one author photo and one poem illustration and check both show.
+  - An author whose uploads always fail may hold leftover files (a removal that failed twice): delete the files
+    no profile or poem uses in Storage.
+- **Error tracker** (`pre-deploy-security-hardening`; ADR 0029):
+  - [ ] In Sentry, use a project with the Next.js platform. In its settings, Security & Privacy: switch on
+        "Prevent Storing of IP Addresses". The app cannot strip what Sentry adds on receipt.
+  - [ ] On the hosting platform set `NEXT_PUBLIC_SENTRY_DSN` (build and runtime).
+  - [ ] In Sentry, check that spike protection is on: a long outage sends many events, and it keeps them from
+        spending the whole monthly quota (ADR 0030).
+  - [ ] Update the privacy policy page in Contentful (owner): name Sentry (error reports) and Cloudflare Turnstile
+        (bot check), and say that data is processed abroad.
+  - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
+        address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
+  - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
+- **Hosted config check** (`pre-deploy-security-hardening`): mandatory, the last step **right before every deploy**,
+  after the items above.
+  - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables).
+  - What no API covers, by hand in the dashboards:
+  - [ ] Supabase → Storage: `author-photos` and `poem-illustrations` are public, with a 5 MiB file size limit and the
+        MIME types `image/png` and `image/jpeg` only.
+  - [ ] Supabase → Project Settings → JWT Keys: the project signs with asymmetric keys.
+  - [ ] Vercel → Firewall: the two rate rules of the Bot protection item exist and are enabled.
 - Also before a first deploy: the Supabase dashboard setup and the Contentful webhook above, and the
-  hosting-layer per-IP rate rule (Telegram section).
+  hosting-layer per-IP rate rules (the Bot protection item above).

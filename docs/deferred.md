@@ -265,3 +265,37 @@ Archived at `openspec/changes/archive/2026-11-24-home-contentful-content/`.
 - **Verified instead:** the contrast test proves white text over the 50% scrim and `#ececec` meets 4.5:1 body and 3:1 large text in both themes; the style tests prove the scrim value and the stacking order. The photo itself and the overlay are checked by hand.
 - **Decision:** owner, 2026-11-23.
 - **Status:** open. To close it: the owner looks at the hero on `/` in both themes and at 360, 768 and 1280 px and confirms the text reads clearly; replace or darken the photo if not. Record the result here and set this entry to `resolved`. A measuring test can be added later if the project gets an image decoder.
+
+## pre-deploy-security-hardening
+
+Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`.
+
+### pre-deploy-security-hardening · 4.5 — refresh of a Google session not checked with captcha on
+
+- **State:** skipped
+- **Requirement:** FR-5
+- **What is missing:** a token refresh of a session opened by Google, with Auth captcha on.
+- **Why:** it needs the owner's Google session to reach its expiry, and an automated Google sign-in is not practical.
+- **Verified instead:** the owner signed in with Google with captcha on and stayed signed in after a reload; a password session's refresh grant succeeds without a token on the local stack. Per the design, captcha guards neither the refresh nor the PKCE grant.
+- **Decision:** owner, 2026-11-28.
+- **Status:** open
+
+### pre-deploy-security-hardening · 11.3 — the hosted config check not run against the hosted project
+
+- **State:** skipped
+- **Requirement:** FR-14
+- **What is missing:** one run of `npm run check:hosted` against the hosted project. Not seen against a real answer: the Management API's read-only query response (expected: a list with one row), the stored form of the password character sets, and `supabase migration list --linked` as JSON (seen with `--local` only).
+- **Why:** more changes will land before the deploy, so a run now would go stale.
+- **Verified instead:** unit tests of every comparison and guard; the script without variables exits 1 and prints variable names only; field names read from the Management API's OpenAPI schema; the account query run on the local stack as `supabase_read_only_user` (the role bypasses row security and counted the six seeded accounts).
+- **Decision:** owner, 2026-12-01.
+- **Status:** open. To close it: run the check right before the deploy (`docs/environment.md`, Deploy checklist, Hosted config check). A mismatch on a correct project there is a defect of the script.
+
+### pre-deploy-security-hardening · 12.3 — SonarQube Cloud analysis not yet seen on a pull request
+
+- **State:** resolved (2026-12-02)
+- **Requirement:** FR-17, NFR-5
+- **What is missing:** a pull request into `main` showing the analysis, whether a pull request between two other branches is analysed, the first report's findings by severity, `docs/environment.md` and ADR 0027.
+- **Why:** automatic analysis reads `.sonarcloud.properties` from `main` only. The file reaches `main` in PR #310, which the owner has to merge; then a pull request into `main` can be analysed.
+- **Verified instead:** once PR #310 was merged: PR #310 and the `main` commit show the status `SonarCloud Code Analysis` (success), and PR #311 (a group branch into its parent) was not analysed; the settings took effect (798 analysed files, no tests, no `.d.ts`); the first report holds 6 open issues, none high (task 12.3 lists them). Before that: the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
+- **Decision:** opsx-apply-git, 2026-12-02: run stopped waiting for the merge of PR #310 (owner chose the small PR).
+- **Status:** resolved (pre-deploy-security-hardening, group 12: the owner merged PR #310 on 2026-12-02, and the analysis was seen on it; see task 12.3)

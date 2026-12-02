@@ -2,6 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -9,6 +10,11 @@ import { updateOwnPoem } from "../../dal/poem-update";
 import type { UpdateOwnPoemInput } from "../../model/poem-management.types";
 
 vi.mock("@/shared/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
+// The real reporter, watched: its line still reaches `console.error`.
+vi.mock("@/shared/lib/error-reporting", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/lib/error-reporting")>();
+  return { ...actual, reportServerFailure: vi.fn(actual.reportServerFailure) };
+});
 
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -22,13 +28,11 @@ const OTHER_AUTHOR_ID = "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f";
 const POEM_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const TITLE = "Секрет";
 const TEXT = "тайна";
-const FILE_NAME = "my-private-name.png";
+const IMAGE_CONTENT = "private-pixels";
 const OLD_PATH = `${AUTHOR_ID}/0f1e2d3c-4b5a-4968-8776-5a4b3c2d1e0f.png`;
 
 const BUCKET = "poem-illustrations";
 const NEW_PATH = new RegExp(`^${AUTHOR_ID}/[0-9a-f-]{36}\\.png$`);
-
-const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 interface RpcResponse {
   readonly data: unknown;
@@ -68,8 +72,8 @@ function createFakeSupabase() {
 }
 
 function replace(): UpdateOwnPoemInput["illustration"] {
-  const file = new File([new Uint8Array(PNG_BYTES)], FILE_NAME, { type: "image/png" });
-  return { kind: "replace", file: { file, type: "png" } };
+  const body = Buffer.from(IMAGE_CONTENT);
+  return { kind: "replace", file: { body, type: "png" } };
 }
 
 function input(overrides: Partial<UpdateOwnPoemInput> = {}): UpdateOwnPoemInput {
@@ -93,7 +97,7 @@ function loggedText(): string {
 // implements NFR-5 of edit-poem
 function expectNoPoemContentLogged(): void {
   const logged = loggedText();
-  for (const secret of [TITLE, TEXT, FILE_NAME, USER_ID, AUTHOR_ID, POEM_ID, OLD_PATH]) {
+  for (const secret of [TITLE, TEXT, IMAGE_CONTENT, USER_ID, AUTHOR_ID, POEM_ID, OLD_PATH]) {
     expect(logged).not.toContain(secret);
   }
 }
@@ -199,7 +203,7 @@ describe("updateOwnPoem", () => {
     const [path] = supabase.bucket.upload.mock.calls[0];
     expect(supabase.bucket.remove).toHaveBeenCalledExactlyOnceWith([path]);
     expect(supabase.bucket.remove).not.toHaveBeenCalledWith([OLD_PATH]);
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: PostgrestError XX000");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: PostgrestError XX000 (unavailable)");
     expectNoPoemContentLogged();
   });
 
@@ -212,7 +216,7 @@ describe("updateOwnPoem", () => {
       ok: false,
       failure: "unavailable",
     });
-    expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
     expectNoPoemContentLogged();
   });
 
@@ -227,6 +231,17 @@ describe("updateOwnPoem", () => {
     expect(supabase.rpc).not.toHaveBeenCalled();
     expect(supabase.bucket.remove).not.toHaveBeenCalled();
     expectNoPoemContentLogged();
+  });
+
+  // implements FR-11 of pre-deploy-security-hardening
+  it("shows a full folder's refusal as the save failure, leaving the poem as it was", async () => {
+    // The shape Storage answers when the cap trigger raises (local stack).
+    const refusal = { name: "StorageApiError", status: 400, statusCode: "403", code: "AccessDenied" };
+    supabase.bucket.upload.mockResolvedValue({ data: null, error: refusal });
+
+    await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
+    expect(supabase.rpc).not.toHaveBeenCalled();
+    expect(supabase.bucket.remove).not.toHaveBeenCalled();
   });
 
   // implements FR-9, NFR-5 of edit-poem
@@ -254,7 +269,7 @@ describe("updateOwnPoem", () => {
 
     await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
     expect(supabase.bucket.remove).toHaveBeenCalledOnce();
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: ZodError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: ZodError (unknown)");
   });
 
   it("is unknown for an RPC that throws", async () => {
@@ -271,6 +286,8 @@ describe("updateOwnPoem", () => {
     await expect(updateOwnPoem(input({ illustration: replace() }))).resolves.toEqual({ ok: false, failure: "unknown" });
     expect(supabase.bucket.remove).not.toHaveBeenCalled();
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: author mismatch");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportServerFailure).toHaveBeenCalledExactlyOnceWith("[poem-management] update poem failed: author mismatch");
     expect(loggedText()).not.toContain(OTHER_AUTHOR_ID);
   });
 

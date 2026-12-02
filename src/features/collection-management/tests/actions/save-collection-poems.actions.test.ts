@@ -35,7 +35,7 @@ function expectNothingCounted(): void {
 
 describe("saveCollectionPoemsAction", () => {
   beforeEach(() => {
-    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: USER_ID });
+    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: USER_ID, aal: "aal1", amr: [] });
     vi.mocked(consumeCollectionPoemsSaveAllowance).mockResolvedValue({ ok: true });
     vi.mocked(getOwnPublicAuthor).mockResolvedValue({ ok: true, status: "public", authorId: AUTHOR_ID });
     vi.mocked(saveOwnCollectionPoems).mockResolvedValue({ ok: true, status: "saved" });
@@ -98,7 +98,6 @@ describe("saveCollectionPoemsAction", () => {
     // implements NFR-5 of add-poems-to-collections
     expect(logError).toHaveBeenCalledExactlyOnceWith("[collection-management] save collection poems input rejected");
     logError.mockRestore();
-    expect(getSessionState).not.toHaveBeenCalled();
     expectNothingCounted();
   });
 

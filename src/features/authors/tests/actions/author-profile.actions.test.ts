@@ -14,9 +14,15 @@ import { clearProfileField, removePhoto, replacePhoto, writeOwnProfile } from ".
 import { consumeWriteAllowance } from "../../dal/write-allowance";
 import { getProfileFailureMessage, VALIDATION_MESSAGES } from "../../model/author-messages";
 import type { AuthorProfile } from "../../model/author.types";
+import { reencodeImage } from "@/shared/lib/image-file/reencode-image";
 import { validateImageFile } from "@/shared/lib/image-file/validate-image-file";
 
 vi.mock("next/cache", () => ({ updateTag: vi.fn() }));
+// The re-encode itself is tested on real images in shared/lib/image-file; here only what the action does with it.
+vi.mock("@/shared/lib/image-file/reencode-image", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/image-file/reencode-image")>()),
+  reencodeImage: vi.fn(),
+}));
 vi.mock("@/features/auth", () => ({ getSessionState: vi.fn() }));
 vi.mock("../../dal/author-profile-writes", () => ({
   writeOwnProfile: vi.fn(),
@@ -41,6 +47,7 @@ const PROFILE: AuthorProfile = {
 
 const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_BYTES = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0];
+const CLEAN_BYTES = Buffer.from("re-encoded");
 
 function file(bytes: readonly number[], name: string, type: string): File {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -48,11 +55,12 @@ function file(bytes: readonly number[], name: string, type: string): File {
 
 describe("author profile actions", () => {
   beforeEach(() => {
-    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: USER_ID });
+    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: USER_ID, aal: "aal1", amr: [] });
     for (const write of [writeOwnProfile, clearProfileField, replacePhoto, removePhoto]) {
       vi.mocked(write).mockResolvedValue({ ok: true, profile: PROFILE });
     }
     vi.mocked(consumeWriteAllowance).mockResolvedValue({ ok: true });
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
@@ -153,12 +161,14 @@ describe("author profile actions", () => {
 
   describe("savePhotoAction", () => {
     // implements FR-8, FR-12 of add-author-profiles
-    it("uploads a PNG with the type read from its bytes", async () => {
+    // implements FR-10 of pre-deploy-security-hardening
+    it("uploads the re-encoded PNG with the type read from its bytes", async () => {
       const photo = file(PNG_BYTES, "photo.jpg", "image/jpeg");
 
       const result = await savePhotoAction({ photo });
 
-      expect(replacePhoto).toHaveBeenCalledExactlyOnceWith(expect.any(File), "png");
+      expect(reencodeImage).toHaveBeenCalledExactlyOnceWith(expect.any(File), "png");
+      expect(replacePhoto).toHaveBeenCalledExactlyOnceWith(CLEAN_BYTES, "png");
       expect(result.data).toEqual({ status: "saved", profile: PROFILE });
       expect(updateTag).toHaveBeenCalledWith(`author:${PROFILE_ID}`);
     });
@@ -169,6 +179,21 @@ describe("author profile actions", () => {
 
       expect(result.validationErrors?.fieldErrors.photo).toEqual([VALIDATION_MESSAGES.photoUnsupportedType]);
       expect(replacePhoto).not.toHaveBeenCalled();
+    });
+
+    // implements FR-10 of pre-deploy-security-hardening
+    it.each([
+      ["undecodable", VALIDATION_MESSAGES.photoUnsupportedType],
+      ["too-many-pixels", VALIDATION_MESSAGES.photoUnsupportedType],
+      ["output-too-large", VALIDATION_MESSAGES.photoTooLarge],
+    ] as const)("stores nothing when the re-encode answers %s", async (reason, message) => {
+      vi.mocked(reencodeImage).mockResolvedValue({ ok: false, reason });
+
+      const result = await savePhotoAction({ photo: file(PNG_BYTES, "photo.png", "image/png") });
+
+      expect(result.validationErrors?.fieldErrors.photo).toEqual([message]);
+      expect(replacePhoto).not.toHaveBeenCalled();
+      expect(updateTag).not.toHaveBeenCalled();
     });
 
     it("checks the session before reading the file's bytes", async () => {

@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { updatePasswordAction } from "../../actions/auth.actions";
 import type { ResetPasswordFormState } from "../../model/auth.types";
 import { readNewPassword, toResetPasswordFormState } from "../../model/form-state";
@@ -18,7 +20,10 @@ export async function submitNewPassword(
     const result = await updatePasswordAction(newPassword);
     return toResetPasswordFormState(result);
   } catch (error) {
-    if (error instanceof TypeError) return NETWORK_FAILURE;
+    if (error instanceof TypeError) {
+      reportRejectedCall("[auth] new password call rejected", error);
+      return NETWORK_FAILURE;
+    }
     throw error;
   }
 }

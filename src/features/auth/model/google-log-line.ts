@@ -3,7 +3,7 @@
  * underscores. The callback's `error_code` arrives in a URL anyone can forge, so a value of any other shape
  * may hold an address or a token and is never written to the log (google-sign-in NFR-G1; owner, 2026-11-24).
  */
-const SUPABASE_ERROR_CODE_PATTERN = /^\w{1,64}$/;
+export const SUPABASE_ERROR_CODE_PATTERN = /^\w{1,64}$/;
 
 const UNRECOGNISED_ERROR_CODE = "unrecognised";
 

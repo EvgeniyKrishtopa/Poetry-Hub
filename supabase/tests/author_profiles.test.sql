@@ -7,6 +7,9 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(56);
 
+-- Storage names the operation of each request; only a plain upload may add to the image buckets.
+select set_config('storage.operation', 'storage.object.upload', true);
+
 -- Start from an empty table, so the visibility checks below see only these fixtures and not the local seed
 -- (supabase/seed.sql). The whole file runs in one transaction that is rolled back, so the seed survives.
 delete from public.author_profiles;

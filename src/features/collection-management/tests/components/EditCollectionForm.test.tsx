@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
@@ -18,6 +19,7 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace, refresh }) }));
 vi.mock("../../actions/update-collection.actions", () => ({ updateCollectionAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
+vi.mock("@/shared/lib/error-reporting/report-rejected-call", { spy: true });
 
 type ActionResponse = Awaited<ReturnType<typeof updateCollectionAction>>;
 
@@ -418,5 +420,10 @@ describe("EditCollectionForm: connection", () => {
 
     await screen.findByRole("alert");
     expect(log).toHaveBeenCalledExactlyOnceWith("[collection-management] save call rejected: TypeError");
+    // implements FR-19 of pre-deploy-security-hardening
+    expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(
+      "[collection-management] save call rejected",
+      expect.any(TypeError),
+    );
   });
 });

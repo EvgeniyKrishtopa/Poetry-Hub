@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 
 import { CONTENTFUL_CACHE_TAG, ContentfulError, contentfulQuery } from "@/shared/lib/contentful";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { contentPageCollectionResponseSchema } from "../model/content-page.schema";
 import type { ContentPageFailureReason, ContentPageKey, ContentPageResult } from "../model/content-page.types";
@@ -29,7 +30,9 @@ function statusToLog(error: ContentfulError): number | undefined {
 // One log line per failure: the key (a public constant that tells pages apart), the reason, and the
 // status; never payloads or secrets (design D6).
 function fail(key: ContentPageKey, reason: ContentPageFailureReason, status?: number): ContentPageResult {
-  console.error("[contentful] content page failed", status === undefined ? { key, reason } : { key, reason, status });
+  const statusText = status === undefined ? "" : ` status=${status}`;
+  // A missing entry is sent too: a page of this kind has no built-in copy.
+  reportServerFailure(`[contentful] content page failed: key=${key} reason=${reason}${statusText}`);
   return { ok: false, reason };
 }
 

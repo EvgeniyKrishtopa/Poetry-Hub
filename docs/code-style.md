@@ -74,6 +74,20 @@ Read before writing or changing a component, a helper, a type, a constant, or a 
 - Short, flat pipelines of pure, single-argument methods (`items.filter(isOpen).map(toRow)`) stay fine, since each stage reads left to right and has no `await`.
 - No lint rule enforces this, so reviews do (PR #235).
 
+## Failure lines on the server
+
+- An unexpected failure the server catches goes through `reportServerFailure(line)` (`@/shared/lib/error-reporting`), which logs the line and sends it to the error tracker. An expected outcome (a refusal, a limit of the app's own, a cancel) stays a plain `console.error` or `console.warn`. ADR 0030 and FR-19 of `pre-deploy-security-hardening` say which is which; one failure is sent once.
+- The line is the whole event message: it holds its reason and status in the line itself, with no double quotes and no JSON (masking would hide them), and no reader data. A new line writes them as `key=value` text.
+- Never pass the caught value to the tracker with it: its message can quote row values.
+- No lint rule enforces this, so reviews do.
+
+## Rejected Server Action calls in the browser
+
+- A rejected Server Action call that client code catches goes through `reportRejectedCall(operation, error, detail?)` (`@/shared/lib/error-reporting/report-rejected-call`), not `console.error`. It logs the line and, while the browser is online, sends the error itself.
+- Pass the area and the operation (`[contact] action call rejected`); the reporter appends the error's type. Neither it nor `detail` holds what was submitted. The error's message reaches the tracker masked.
+- A catch that handles only some errors and rethrows the rest reports only in the handling branch: what it rethrows reaches the error screen, which reports it. Next's redirect is let through first (`unstable_rethrow`).
+- No lint rule enforces this, so reviews do.
+
 ## Route files compose, features render
 
 - A route file passes a feature only the request data it needs, e.g. `<SignInPanel error={searchParams.then((params) => params.error)} />`, and renders the feature's component.

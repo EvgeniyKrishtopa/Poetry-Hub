@@ -72,8 +72,8 @@ describe("toSignUpFormState", () => {
   it.each<[string, AuthActionResult<SignUpResult>, SignUpFormState]>([
     [
       "validationErrors",
-      { validationErrors: { formErrors: [], fieldErrors: { password: ["Не менее 8 символов."] } } },
-      { status: "invalid", email: EMAIL, fieldErrors: { password: "Не менее 8 символов." } },
+      { validationErrors: { formErrors: [], fieldErrors: { password: ["Не менее 12 символов."] } } },
+      { status: "invalid", email: EMAIL, fieldErrors: { password: "Не менее 12 символов." } },
     ],
     ["serverError", { serverError: "Что-то пошло не так. Попробуйте ещё раз." }, { status: "failed", email: EMAIL, failure: "unknown" }],
     ["check-email", { data: { status: "check-email", email: EMAIL } }, { status: "check-email", email: EMAIL }],
@@ -92,6 +92,15 @@ describe("toSignUpFormState", () => {
 
     expect(state).toEqual(expected);
     expectNoPassword(state);
+  });
+});
+
+// implements FR-5 of pre-deploy-security-hardening
+describe("a rejected captcha token at sign-in", () => {
+  it("is the captcha failure, not an invalid field", () => {
+    const result = { validationErrors: { formErrors: [], fieldErrors: { captchaToken: ["x"] } } };
+
+    expect(toSignInFormState(result, EMAIL)).toEqual({ status: "failed", email: EMAIL, failure: "captcha" });
   });
 });
 
@@ -119,6 +128,17 @@ describe("toRecoveryRequestResult", () => {
     ["sent", { data: { status: "sent" } }, { status: "sent" }],
     ["a failure", { data: { status: "failed", failure: "rate-limited" } }, { status: "failed", failure: "rate-limited" }],
     ["a rejected address", { validationErrors: { formErrors: [], fieldErrors: { email: ["x"] } } }, { status: "invalid" }],
+    // implements FR-5 of pre-deploy-security-hardening
+    [
+      "a rejected token alone",
+      { validationErrors: { formErrors: [], fieldErrors: { captchaToken: ["x"] } } },
+      { status: "failed", failure: "captcha" },
+    ],
+    [
+      "a rejected token and address",
+      { validationErrors: { formErrors: [], fieldErrors: { captchaToken: ["x"], email: ["x"] } } },
+      { status: "invalid" },
+    ],
     ["a serverError", { serverError: "boom" }, { status: "failed", failure: "unknown" }],
     ["an empty result", {}, { status: "failed", failure: "unknown" }],
   ])("reads %s", (_label, result, expected) => {
@@ -127,7 +147,7 @@ describe("toRecoveryRequestResult", () => {
 });
 
 describe("toResetPasswordFormState and readNewPassword", () => {
-  const SHORT = "Не менее 8 символов.";
+  const SHORT = "Не менее 12 символов.";
 
   // implements FR-5, FR-8 of password-recovery
   it.each<[string, AuthActionResult<UpdatePasswordResult>, ResetPasswordFormState]>([

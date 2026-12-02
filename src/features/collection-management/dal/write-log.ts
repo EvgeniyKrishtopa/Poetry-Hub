@@ -1,7 +1,8 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
-import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
+import { classifySupabaseError, isReportedSupabaseFailure } from "@/shared/lib/supabase/classify-error";
 
 import type { ServiceFailure } from "../model/collection-management.types";
 
@@ -20,12 +21,16 @@ function describeError(error: unknown): string {
   return typeof error;
 }
 
-/** Logs `[collection-management] <operation> failed: <kind>`. */
+/** Logs `[collection-management] <operation> failed: <label> (<kind>)`, and sends it to the tracker when unexpected. */
 export function logFailure(operation: string, error: unknown): void {
   // The proxy already logs a missing config on every request.
-  if (!(error instanceof SupabaseConfigError)) {
-    console.error(`[collection-management] ${operation} failed: ${describeError(error)}`);
-  }
+  if (error instanceof SupabaseConfigError) return;
+
+  const label = describeError(error);
+  const failure = classifySupabaseError(error);
+  const line = `[collection-management] ${operation} failed: ${label} (${failure})`;
+  if (isReportedSupabaseFailure(failure, "session")) reportServerFailure(line);
+  else console.error(line);
 }
 
 /** Logs the failure and classifies it for the caller. */

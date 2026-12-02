@@ -125,7 +125,7 @@ describe("deleteOwnPoem", () => {
 
     await deleteOwnPoem(POEM_ID);
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] delete poem failed: PostgrestError XX000");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] delete poem failed: PostgrestError XX000 (unavailable)");
   });
 
   it.each([
@@ -137,7 +137,7 @@ describe("deleteOwnPoem", () => {
     answer(ok(data));
 
     await expect(deleteOwnPoem(POEM_ID)).resolves.toEqual({ ok: false, failure: "unknown" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] delete poem failed: ZodError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] delete poem failed: ZodError (unknown)");
     expectNothingSecretLogged();
   });
 

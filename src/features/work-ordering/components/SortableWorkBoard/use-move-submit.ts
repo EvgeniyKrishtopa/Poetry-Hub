@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type RefObject, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 
 import { SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
 import { moveCollectionAction } from "../../actions/move-collection.actions";
@@ -39,8 +40,9 @@ async function send(drop: Drop): Promise<MoveResult> {
     // No data at all: a rejected input or a server error the action client already logged and masked.
     return answer.data ?? FAILED;
   } catch (error) {
-    // A thrown call (network drop) is a failed move, never the page's error screen. The error's type only (NFR-7).
-    console.error(`[work-ordering] move call rejected: ${error instanceof Error ? error.name : typeof error}`);
+    // A thrown call (network drop) is a failed move, never the page's error screen. The line holds the error's type
+    // only (NFR-7).
+    reportRejectedCall("[work-ordering] move call rejected", error);
     return FAILED;
   }
 }

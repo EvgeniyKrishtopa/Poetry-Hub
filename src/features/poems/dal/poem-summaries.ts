@@ -4,8 +4,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { authorWorksTag } from "@/shared/config/cache-tags";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
-import { classifySupabaseError } from "@/shared/lib/supabase/classify-error";
+import { classifySupabaseError, isReportedSupabaseFailure } from "@/shared/lib/supabase/classify-error";
 import { createSupabasePublicClient } from "@/shared/lib/supabase/public";
 
 import { poemSummaryRowSchema } from "../model/poem-row.schema";
@@ -32,10 +33,16 @@ function failureKind(error: unknown): string {
   return error instanceof z.ZodError ? "invalid row" : classifySupabaseError(error);
 }
 
-/** Logs `[poems] <operation> failed: <kind>` and returns `unavailable`. */
+/** Logs `[poems] <operation> failed: <kind>`, sends it to the tracker when unexpected, and returns `unavailable`. */
 function fail(operation: string, error: unknown): PoemSummariesResult {
   // The proxy already logs a missing config on every request.
-  if (!(error instanceof SupabaseConfigError)) console.error(`[poems] ${operation} failed: ${failureKind(error)}`);
+  if (error instanceof SupabaseConfigError) return UNAVAILABLE_SUMMARIES;
+
+  const line = `[poems] ${operation} failed: ${failureKind(error)}`;
+  // An invalid row classifies as `unknown`, so it is sent.
+  const failure = classifySupabaseError(error);
+  if (isReportedSupabaseFailure(failure, "public")) reportServerFailure(line);
+  else console.error(line);
   return UNAVAILABLE_SUMMARIES;
 }
 

@@ -34,12 +34,12 @@ describe("consumePasswordResetAllowance", () => {
     expect(rpc).toHaveBeenCalledExactlyOnceWith("consume_write_allowance", { scope: "password_reset" });
   });
 
-  // implements FR-9 of password-recovery
-  it("returns refused as a value over the limit, with one warning and no error log", async () => {
+  // implements FR-9 of password-recovery; FR-13 of pre-deploy-security-hardening: the action writes the one line
+  it("returns refused as a value over the limit, logging nothing itself", async () => {
     rpc.mockResolvedValue({ data: false, error: null, status: 200 });
 
     await expect(consumePasswordResetAllowance()).resolves.toBe("refused");
-    expect(console.warn).toHaveBeenCalledExactlyOnceWith("[auth] password reset limit reached");
+    expect(console.warn).not.toHaveBeenCalled();
     expect(console.error).not.toHaveBeenCalled();
   });
 
@@ -62,7 +62,7 @@ describe("consumePasswordResetAllowance", () => {
     rpc.mockRejectedValue(new TypeError("fetch failed"));
 
     await expect(consumePasswordResetAllowance()).resolves.toBe("failed");
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] check password reset limit failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[auth] check password reset limit failed: TypeError (unavailable)");
   });
 
   // implements FR-9 of password-recovery

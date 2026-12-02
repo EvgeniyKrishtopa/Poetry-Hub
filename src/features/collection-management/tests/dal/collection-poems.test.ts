@@ -119,7 +119,7 @@ describe("getCollectionPoemChoices", () => {
 
     await getCollectionPoemChoices(COLLECTION_ID);
 
-    expect(loggedText()).toBe("[collection-management] read collection poem choices failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[collection-management] read collection poem choices failed: PostgrestError XX000 (unavailable)");
   });
 });
 
@@ -170,7 +170,7 @@ describe("listCollectedPoems", () => {
 
     await listCollectedPoems();
 
-    expect(loggedText()).toBe("[collection-management] list collected poems failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[collection-management] list collected poems failed: PostgrestError XX000 (unavailable)");
   });
 });
 

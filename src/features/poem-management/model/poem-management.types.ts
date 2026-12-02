@@ -44,9 +44,10 @@ export type CanCreatePoemResult =
   | { readonly ok: true; readonly status: "allowed" | "not-public" | "over-limit" }
   | { readonly ok: false; readonly failure: ServiceFailure };
 
-/** A checked illustration with the type sniffed from its bytes. */
+/** A checked and re-encoded illustration with the type sniffed from the uploaded file's bytes. */
 export interface PoemIllustration {
-  readonly file: File;
+  /** The re-encoded bytes, the only ones that may be stored; never the uploaded `File`. */
+  readonly body: Buffer;
   readonly type: ImageType;
 }
 

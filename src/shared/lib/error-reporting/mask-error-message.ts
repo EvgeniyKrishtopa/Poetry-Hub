@@ -1,0 +1,42 @@
+// Runs in the browser and on the server. Masking is by pattern and can miss, so it errs towards hiding: on this site
+// Cyrillic or quoted text in an error message is most likely something a reader typed.
+
+/** How much of the input is looked at, so a huge message cannot stall the patterns. */
+const MAX_INPUT_LENGTH = 5000;
+
+/** How much of the masked message is sent. */
+const MAX_SENT_LENGTH = 500;
+
+/** The last word of a cut input: it may be half of a value that the patterns below would no longer recognise. */
+const CUT_WORD_PATTERN = /\S*$/;
+
+/** In order: an earlier pattern's match must not be left for a later one to split. */
+const MASKS: readonly (readonly [RegExp, string])[] = [
+  // `?a=b` or `#a=b`: a query or fragment with parameters.
+  [/[?#][^\s"'«»)]*=[^\s"'«»)]*/g, "[params]"],
+  // The lengths are the email standard's limits; without them a long word makes the search slow.
+  [/[^\s@"'<>()«»]{1,64}@[^\s@"'<>()«»]{1,255}\.[A-Za-z]{2,}/g, "[email]"],
+  // Ids, hashes, tokens and JWT parts: 16 or more such characters with at least one digit.
+  [/\b(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{16,}/g, "[id]"],
+  [/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, "[ip]"],
+  // IPv6, the compressed form included. A clock time such as 12:00:00 is masked too.
+  [/\b[0-9a-fA-F]{1,4}(?::[0-9a-fA-F]{0,4}){2,7}(?![0-9a-fA-F:])/g, "[ip]"],
+  // A backslashed quote stays inside its quotation, and one that never closes runs to the end.
+  [/"(?:[^"\\]|\\.)*(?:"|\\?$)/g, '"[text]"'],
+  [/«[^»]*(?:»|$)/g, "«[text]»"],
+  // A run of Cyrillic words with the spaces and punctuation between them.
+  [/[А-Яа-яЁёІіЇїЄєҐґ]+(?:[\s,.!?;:—-]+[А-Яа-яЁёІіЇїЄєҐґ]+)*/g, "[text]"],
+];
+
+function cutInput(message: string): string {
+  if (message.length <= MAX_INPUT_LENGTH) return message;
+  const head = message.slice(0, MAX_INPUT_LENGTH);
+  return head.replace(CUT_WORD_PATTERN, "");
+}
+
+/** The error message as the tracker may receive it: reader data replaced by placeholders, then cut. */
+export function maskErrorMessage(message: string): string {
+  let masked = cutInput(message);
+  for (const [pattern, placeholder] of MASKS) masked = masked.replace(pattern, placeholder);
+  return masked.slice(0, MAX_SENT_LENGTH);
+}

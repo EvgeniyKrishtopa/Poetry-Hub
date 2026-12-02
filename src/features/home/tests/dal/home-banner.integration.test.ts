@@ -21,6 +21,6 @@ describe("getHomeBanner with the real Contentful client", () => {
 
     await expect(getHomeBanner()).resolves.toEqual({ ok: false, reason: "config" });
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(logSpy).toHaveBeenCalledWith("[contentful] home banner failed", { reason: "config" });
+    expect(logSpy).toHaveBeenCalledWith("[contentful] home banner failed: reason=config");
   });
 });

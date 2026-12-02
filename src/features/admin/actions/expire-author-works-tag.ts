@@ -3,6 +3,7 @@ import "server-only";
 import { updateTag } from "next/cache";
 
 import { authorWorksTag } from "@/shared/config/cache-tags";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 /**
  * Expires the author's public works tag after a delete that already happened; a failure is only logged, never turned
@@ -13,6 +14,6 @@ export function expireAuthorWorksTag(authorId: string): void {
   try {
     updateTag(authorWorksTag(authorId));
   } catch (error) {
-    console.error(`[admin] expire author works tag failed: ${error instanceof Error ? error.name : typeof error}`);
+    reportServerFailure(`[admin] expire author works tag failed: ${error instanceof Error ? error.name : typeof error}`);
   }
 }

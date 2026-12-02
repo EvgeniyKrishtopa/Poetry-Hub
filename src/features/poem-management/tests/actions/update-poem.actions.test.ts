@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSessionState } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
 import { listPoemGenres } from "@/features/poems";
+import { reencodeImage } from "@/shared/lib/image-file/reencode-image";
 import { validateImageFile } from "@/shared/lib/image-file/validate-image-file";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -26,6 +27,11 @@ vi.mock("@/shared/lib/image-file/validate-image-file", async (importOriginal) =>
   const original = await importOriginal<typeof import("@/shared/lib/image-file/validate-image-file")>();
   return { validateImageFile: vi.fn(original.validateImageFile) };
 });
+// The re-encode itself is tested on real images in shared/lib/image-file; here only what the action does with it.
+vi.mock("@/shared/lib/image-file/reencode-image", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/image-file/reencode-image")>()),
+  reencodeImage: vi.fn(),
+}));
 // The old file's removal runs for real (`illustration-cleanup.ts`) against this client's bucket.
 vi.mock("@/shared/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
 vi.mock("../../dal/poem-edit-allowance", () => ({ consumePoemEditAllowance: vi.fn() }));
@@ -41,6 +47,7 @@ const OLD_PATH = `${AUTHOR_ID}/0f1e2d3c-4b5a-4968-8776-5a4b3c2d1e0f.png`;
 
 const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_BYTES = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0];
+const CLEAN_BYTES = Buffer.from("re-encoded");
 
 function file(bytes: readonly number[], name: string, type: string): File {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -63,6 +70,7 @@ function expectNothingAfterTheLimit(): void {
   expect(getOwnPublicAuthor).not.toHaveBeenCalled();
   expect(listPoemGenres).not.toHaveBeenCalled();
   expect(validateImageFile).not.toHaveBeenCalled();
+  expect(reencodeImage).not.toHaveBeenCalled();
   expect(updateOwnPoem).not.toHaveBeenCalled();
   expect(updateTag).not.toHaveBeenCalled();
 }
@@ -75,12 +83,13 @@ function loggedText(): string {
 
 describe("updatePoemAction", () => {
   beforeEach(() => {
-    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: USER_ID });
+    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: USER_ID, aal: "aal1", amr: [] });
     vi.mocked(consumePoemEditAllowance).mockResolvedValue({ ok: true });
     vi.mocked(getOwnPublicAuthor).mockResolvedValue({ ok: true, status: "public", authorId: AUTHOR_ID });
     vi.mocked(listPoemGenres).mockResolvedValue({ ok: true, genres: [{ id: GENRE_ID, name: "Лирика" }] });
     vi.mocked(updateOwnPoem).mockResolvedValue({ ok: true, status: "updated", replacedPath: null });
     bucket.remove.mockResolvedValue({ data: [], error: null });
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES });
     vi.mocked(createSupabaseServerClient).mockResolvedValue({
       storage: { from: () => bucket },
     } as unknown as SupabaseClient);
@@ -131,7 +140,8 @@ describe("updatePoemAction", () => {
   });
 
   // implements FR-4 of edit-poem
-  it("replaces the illustration with the checked file and its sniffed type", async () => {
+  // implements FR-10 of pre-deploy-security-hardening
+  it("replaces the illustration with the re-encoded file and its sniffed type", async () => {
     vi.mocked(updateOwnPoem).mockResolvedValue({ ok: true, status: "updated", replacedPath: OLD_PATH });
     const illustration = file(PNG_BYTES, "picture.jpg", "image/jpeg");
 
@@ -139,9 +149,24 @@ describe("updatePoemAction", () => {
 
     expect(result.data).toEqual({ status: "saved" });
     expect(updateOwnPoem).toHaveBeenCalledWith(
-      expect.objectContaining({ illustration: { kind: "replace", file: { file: illustration, type: "png" } } }),
+      expect.objectContaining({ illustration: { kind: "replace", file: { body: CLEAN_BYTES, type: "png" } } }),
     );
     expect(bucket.remove).toHaveBeenCalledExactlyOnceWith([OLD_PATH]);
+  });
+
+  // implements FR-10 of pre-deploy-security-hardening
+  it.each([
+    ["undecodable", POEM_FIELD_ERRORS.illustrationUnsupportedType],
+    ["output-too-large", POEM_FIELD_ERRORS.illustrationTooLarge],
+  ] as const)("stores nothing when the re-encode answers %s", async (reason, message) => {
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: false, reason });
+    const illustration = file(PNG_BYTES, "picture.png", "image/png");
+
+    const result = await updatePoemAction({ ...VALID, illustrationChange: "replace", illustration });
+
+    expect(result.data).toEqual({ status: "invalid", fieldErrors: { illustration: message } });
+    expect(updateOwnPoem).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
   });
 
   it("ignores a file sent with keep", async () => {
@@ -349,7 +374,7 @@ describe("updatePoemAction", () => {
     const result = await updatePoemAction({ ...VALID, illustrationChange: "remove" });
 
     expect(result.data).toEqual({ status: "saved" });
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
     const logged = loggedText();
     for (const secret of [TITLE, TEXT, POEM_ID, AUTHOR_ID, USER_ID, OLD_PATH]) expect(logged).not.toContain(secret);
   });

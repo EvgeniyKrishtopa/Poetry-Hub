@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ContentfulError, contentfulQuery } from "@/shared/lib/contentful";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { greetingCollectionResponseSchema } from "../model/greeting.schema";
 import type { GreetingFailureReason, GreetingKey, GreetingResult } from "../model/greeting.types";
@@ -25,10 +26,11 @@ function statusToLog(error: ContentfulError): number | undefined {
 // One log line per failure: the key (a public constant that tells the about and closing reads apart), the
 // reason and the status; never the title, the message or any secret.
 function fail(key: GreetingKey, reason: GreetingFailureReason, status?: number): GreetingResult {
-  console.error(
-    "[contentful] home greeting failed",
-    status === undefined ? { key, reason } : { key, reason, status },
-  );
+  const statusText = status === undefined ? "" : ` status=${status}`;
+  const line = `[contentful] home greeting failed: key=${key} reason=${reason}${statusText}`;
+  // Built-in copy replaces a missing entry, so that one is not a failure to report.
+  if (reason === "not-found") console.error(line);
+  else reportServerFailure(line);
   return { ok: false, reason };
 }
 

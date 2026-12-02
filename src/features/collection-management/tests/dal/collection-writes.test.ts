@@ -122,7 +122,7 @@ describe("createOwnCollection", () => {
 
     await createOwnCollection(TITLE, DESCRIPTION);
 
-    expect(loggedText()).toBe("[collection-management] create collection failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[collection-management] create collection failed: PostgrestError XX000 (unavailable)");
   });
 });
 
@@ -235,6 +235,6 @@ describe("consumeCollectionEditAllowance", () => {
 
     await consumeCollectionEditAllowance();
 
-    expect(loggedText()).toBe("[collection-management] check edit limit failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[collection-management] check edit limit failed: PostgrestError XX000 (unavailable)");
   });
 });

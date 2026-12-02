@@ -141,7 +141,7 @@ describe("moveOwnPoem", () => {
 
     await moveOwnPoem(POEM_INPUT);
 
-    expect(loggedText()).toBe("[work-ordering] move poem failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[work-ordering] move poem failed: PostgrestError XX000 (unavailable)");
   });
 });
 
@@ -182,7 +182,7 @@ describe("moveOwnCollection", () => {
 
     await moveOwnCollection(COLLECTION_INPUT);
 
-    expect(loggedText()).toBe("[work-ordering] move collection failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[work-ordering] move collection failed: PostgrestError XX000 (unavailable)");
   });
 });
 
@@ -222,6 +222,6 @@ describe("consumeMoveAllowance", () => {
 
     await consumeMoveAllowance();
 
-    expect(loggedText()).toBe("[work-ordering] check move limit failed: PostgrestError XX000");
+    expect(loggedText()).toBe("[work-ordering] check move limit failed: PostgrestError XX000 (unavailable)");
   });
 });

@@ -5,14 +5,16 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { RESET_PASSWORD_PATH } from "@/shared/config/account-paths";
-import { SESSION_STATE } from "@/shared/config/constants";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
+import { logSecurityEvent } from "@/shared/lib/security-log";
 import { getSiteUrl } from "@/shared/lib/seo";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { describeAuthError } from "@/shared/lib/supabase/claims";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
-import { getSessionState } from "../dal/current-user";
 import { consumePasswordResetAllowance } from "../dal/password-reset-allowance";
+import { checkRecoverySession } from "../dal/recovery-check";
+import { describeAuthOutage } from "../model/auth-outage";
 import { GOOGLE_FLOW_PARAM, RESET_STATUS, RESET_STATUS_PARAM } from "../model/auth.constants";
 import type {
   AuthFailedResult,
@@ -31,6 +33,12 @@ import { classifyUpdatePasswordError } from "../model/classify-update-password-e
 import { newPasswordSchema, recoveryRequestSchema, signInSchema, signUpSchema } from "../model/credentials.schema";
 import { getGoogleLogLine } from "../model/google-log-line";
 import { startGoogleSignInSchema } from "../model/google-sign-in.schema";
+import { toRefusalEvent, toSignInEvent } from "../model/refusal-event";
+import {
+  type AuthFormOperation,
+  getSupabaseRateLimitLine,
+  type RateLimitedOperation,
+} from "../model/supabase-rate-limit-line";
 
 import { authActionClient } from "./action-client";
 
@@ -52,10 +60,33 @@ function failed(failure: AuthFailure): AuthFailedResult {
   return { status: "failed", failure };
 }
 
+/** Writes the security line of a refused auth form, when the refusal has one. */
+function logAuthEvent(event: ReturnType<typeof toSignInEvent>): void {
+  if (event !== null) logSecurityEvent(event, "auth");
+}
+
+/** Reports a 429 from Supabase beside the form's security line: it limits the whole site, not one reader. */
+function reportSupabaseRateLimit(operation: RateLimitedOperation, error: unknown): void {
+  const line = getSupabaseRateLimitLine(operation, error);
+  reportServerFailure(line);
+}
+
+/** Reports an auth form's Supabase outage: the operation, the error's name and the status only. */
+function reportAuthOutage(operation: AuthFormOperation, error: unknown): void {
+  const outage = describeAuthOutage(error);
+  if (outage !== null) reportServerFailure(`[auth] ${operation} unavailable: ${outage}`);
+}
+
+/** A rate limit has its own line; any other error is reported only when it is an outage. */
+function reportSupabaseFailure(operation: RateLimitedOperation, failure: string, error: unknown): void {
+  if (failure === "rate-limited") reportSupabaseRateLimit(operation, error);
+  else reportAuthOutage(operation, error);
+}
+
 /** One log line with the reason and the error code only, never the address or the authorize URL (NFR-G1). */
 function failedGoogleStart(errorCode: string | null | undefined): StartGoogleSignInResult {
   const line = getGoogleLogLine("start failed", errorCode);
-  console.error(line);
+  reportServerFailure(line);
   return { status: "failed" };
 }
 
@@ -80,8 +111,15 @@ export const signInAction = authActionClient
     const client = await createClientOrFailure();
     if ("failure" in client) return failed(client.failure);
 
-    const { error } = await client.supabase.auth.signInWithPassword(parsedInput);
-    if (error) return failed(classifyAuthError(error));
+    const { captchaToken, ...credentials } = parsedInput;
+    const { error } = await client.supabase.auth.signInWithPassword({ ...credentials, options: { captchaToken } });
+    if (error) {
+      const failure = classifyAuthError(error);
+      const event = toSignInEvent(failure);
+      logAuthEvent(event);
+      reportSupabaseFailure("sign-in", failure, error);
+      return failed(failure);
+    }
 
     // Outside every try: `redirect` throws NEXT_REDIRECT, which a catch would swallow (Gate 1 P1).
     // The server client's setAll has already written the session cookies.
@@ -94,11 +132,18 @@ export const signUpAction = authActionClient
     const client = await createClientOrFailure();
     if ("failure" in client) return failed(client.failure);
 
-    const { error } = await client.supabase.auth.signUp(parsedInput);
+    const { captchaToken, ...credentials } = parsedInput;
+    const { error } = await client.supabase.auth.signUp({ ...credentials, options: { captchaToken } });
     // A banned address gets the same answer as any other, so a ban isn't revealed (FR-17). The refusal leaves
     // one trace for the operator: the action name only, never the address.
     if (error && isBannedSignUpRejection(error)) console.warn("[auth] sign-up refused for a banned address");
-    else if (error) return failed(classifyAuthError(error));
+    else if (error) {
+      const failure = classifyAuthError(error);
+      const event = toRefusalEvent(failure);
+      logAuthEvent(event);
+      reportSupabaseFailure("sign-up", failure, error);
+      return failed(failure);
+    }
 
     // The same answer whatever `data.user.identities` holds, so an existing address isn't revealed.
     return { status: "check-email", email: parsedInput.email };
@@ -110,7 +155,10 @@ export const signOutAction = authActionClient.action(async (): Promise<SignOutRe
 
   // `local` ends this device's session only; the default `global` would sign out everywhere.
   const { error } = await client.supabase.auth.signOut({ scope: "local" });
-  if (error) return { ok: false };
+  if (error) {
+    reportAuthOutage("sign-out", error);
+    return { ok: false };
+  }
 
   // Re-renders the server tree with the cleared cookies, so the header shows "Sign in" (design D4).
   refresh();
@@ -120,8 +168,9 @@ export const signOutAction = authActionClient.action(async (): Promise<SignOutRe
 const RECOVERY_SENT: RecoveryRequestResult = { status: "sent" };
 
 /**
- * Asks Supabase to send a recovery letter (password-recovery design D3). Receives the email only and answers `sent`
- * for every outcome that depends on the address. The letter has no counter of the app's own: Supabase limits it.
+ * Asks Supabase to send a recovery letter (password-recovery design D3). Receives the email and a captcha token only,
+ * and answers `sent` for every outcome that depends on the address. The letter has no counter of the app's own:
+ * Supabase limits it.
  */
 export const requestRecoveryAction = authActionClient
   .inputSchema(recoveryRequestSchema)
@@ -130,14 +179,21 @@ export const requestRecoveryAction = authActionClient
     // The only failure `createClientOrFailure` returns is a missing config.
     if ("failure" in client) return { status: "failed", failure: "unavailable" };
 
-    const { error } = await client.supabase.auth.resetPasswordForEmail(parsedInput.email);
+    const { email, captchaToken } = parsedInput;
+    const { error } = await client.supabase.auth.resetPasswordForEmail(email, { captchaToken });
     if (!error) return RECOVERY_SENT;
 
     const answer = classifyRecoveryRequestError(error);
-    if (answer !== "sent") return { status: "failed", failure: answer };
+    if (answer !== "sent") {
+      const event = toRefusalEvent(answer);
+      logAuthEvent(event);
+      reportSupabaseFailure("recovery-request", answer, error);
+      return { status: "failed", failure: answer };
+    }
 
-    // Answered `sent` so the answer never depends on the address; the operator still sees one line, no address.
-    console.warn("[auth] recovery letter refused: email send limit");
+    // The email send limit, answered `sent` so the answer never depends on the address; the operator still sees it.
+    logSecurityEvent("rate-limited", "auth");
+    reportSupabaseRateLimit("recovery-request", error);
     return RECOVERY_SENT;
   });
 
@@ -166,19 +222,26 @@ const RESET_UPDATED_TARGET = `${RESET_PASSWORD_PATH}?${RESET_STATUS_PARAM}=${RES
 const RESET_SIGN_OUT_FAILED_TARGET = `${RESET_PASSWORD_PATH}?${RESET_STATUS_PARAM}=${RESET_STATUS.updatedSignOutFailed}`;
 
 /**
- * Sets the recovery session's new password (password-recovery design D5): schema, session, allowance, update,
+ * Sets the recovery session's new password (password-recovery design D5): schema, recovery check, allowance, update,
  * global sign-out, then a redirect to `/reset-password?status=…`. Success never returns; failures are values.
  * No `refresh()`: the page after the change must not need the session the sign-out just ended.
  */
 export const updatePasswordAction = authActionClient
   .inputSchema(newPasswordSchema)
   .action(async ({ parsedInput }): Promise<UpdatePasswordResult> => {
-    const session = await getSessionState();
-    if (session.state === SESSION_STATE.signedOut) return updatePasswordFailed("link-expired");
-    if (session.state === SESSION_STATE.unknown) return updatePasswordFailed("unavailable");
+    // Before the allowance: a session that may not change the password spends none of it.
+    const recovery = await checkRecoverySession();
+    if (recovery === "not-recovery") {
+      logSecurityEvent("password-change-refused", "auth");
+      return updatePasswordFailed("link-expired");
+    }
+    if (recovery === "unknown") return updatePasswordFailed("unavailable");
 
     const allowance = await consumePasswordResetAllowance();
-    if (allowance === "refused") return updatePasswordFailed("rate-limited");
+    if (allowance === "refused") {
+      logSecurityEvent("rate-limited", "auth");
+      return updatePasswordFailed("rate-limited");
+    }
     // Fails closed: a check that could not tell never lets the update through.
     if (allowance === "failed") return updatePasswordFailed("unknown");
 
@@ -186,7 +249,12 @@ export const updatePasswordAction = authActionClient
     if ("failure" in client) return updatePasswordFailed("unavailable");
 
     const { error } = await client.supabase.auth.updateUser({ password: parsedInput.password });
-    if (error) return updatePasswordFailed(classifyUpdatePasswordError(error));
+    if (error) {
+      const failure = classifyUpdatePasswordError(error);
+      if (failure === "rate-limited") logSecurityEvent("rate-limited", "auth");
+      reportSupabaseFailure("update-password", failure, error);
+      return updatePasswordFailed(failure);
+    }
 
     const signOut = await endAllSessions(client.supabase);
     const target = signOut.ok ? RESET_UPDATED_TARGET : RESET_SIGN_OUT_FAILED_TARGET;

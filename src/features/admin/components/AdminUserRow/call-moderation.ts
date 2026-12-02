@@ -1,3 +1,5 @@
+import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+
 import { banUserAction } from "../../actions/ban-user.actions";
 import { blockUserAction } from "../../actions/block-user.actions";
 import { revokeSessionsAction } from "../../actions/revoke-sessions.actions";
@@ -21,7 +23,8 @@ const NO_ANSWER: ModerationActionResult = { ok: false, reason: "unavailable" };
 export async function callModeration(kind: ModerationActionKind, userId: string): Promise<ModerationActionResult> {
   try {
     return (await ACTIONS[kind]({ userId })).data ?? NO_ANSWER;
-  } catch {
+  } catch (error) {
+    reportRejectedCall("[admin] moderation call rejected", error);
     return NO_ANSWER;
   }
 }

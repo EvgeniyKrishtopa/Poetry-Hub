@@ -1,5 +1,7 @@
 import "server-only";
 
+import { reportServerFailure } from "@/shared/lib/error-reporting";
+
 import { LOCAL_SITE_URL, SITE_URL_ENV, VERCEL_PRODUCTION_HOST_ENV } from "./seo.constants";
 
 /** Set after the first invalid value, so a bad setting costs one log line per server process, not one per request. */
@@ -9,7 +11,7 @@ function logInvalidValueOnce(variable: string): void {
   if (hasLoggedInvalidValue) return;
   hasLoggedInvalidValue = true;
   // The name only, never the value.
-  console.error(`[seo] ${variable} is not an absolute http(s) URL, using the next fallback`);
+  reportServerFailure(`[seo] ${variable} is not an absolute http(s) URL, using the next fallback`);
 }
 
 /** The origin of an absolute http(s) URL; `null` for anything else. */

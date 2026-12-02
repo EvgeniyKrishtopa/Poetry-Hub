@@ -46,7 +46,7 @@ describe("removeIllustration", () => {
 
     await expect(removeIllustration(ILLUSTRATION_PATH)).resolves.toBeUndefined();
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] remove illustration failed: StorageApiError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] remove illustration failed: StorageApiError (unknown)");
     expectNothingSecretLogged();
   });
 
@@ -56,7 +56,7 @@ describe("removeIllustration", () => {
 
     await expect(removeIllustration(ILLUSTRATION_PATH)).resolves.toBeUndefined();
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] remove illustration failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] remove illustration failed: TypeError (unavailable)");
     expectNothingSecretLogged();
   });
 

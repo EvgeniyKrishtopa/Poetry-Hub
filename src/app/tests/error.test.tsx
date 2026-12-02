@@ -1,3 +1,4 @@
+import { captureException } from "@sentry/nextjs";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Suspense, use, useEffect, useState } from "react";
@@ -7,6 +8,7 @@ import RootError from "../error";
 
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 const SECRET_MESSAGE = "secret internal detail";
 const DIGEST = "abc123";
@@ -83,21 +85,27 @@ describe("RootError", () => {
     expect(screen.getByText(/непредвиденная ошибка/i)).toBeInTheDocument();
   });
 
-  // implements FR-3 of add-route-states
-  it("never shows the error message, but shows the digest as a reference", () => {
-    const { container } = render(
-      <RootError error={errorWith(SECRET_MESSAGE, DIGEST)} reset={vi.fn()} retry={vi.fn()} />,
-    );
+  // implements FR-3 of add-route-states, FR-18 of pre-deploy-security-hardening
+  it.each([
+    ["with a message and a digest", errorWith(SECRET_MESSAGE, DIGEST)],
+    ["with a message and no digest", errorWith(SECRET_MESSAGE)],
+  ])("shows no technical detail for an error %s", (_case, error) => {
+    const { container } = render(<RootError error={error} reset={vi.fn()} retry={vi.fn()} />);
 
-    // innerHTML, not just text nodes: the message must not leak through attributes either.
+    // innerHTML, not just text nodes: neither may leak through attributes.
     expect(container.innerHTML).not.toContain(SECRET_MESSAGE);
-    expect(screen.getByText(`Код ошибки: ${DIGEST}`)).toBeInTheDocument();
+    expect(container.innerHTML).not.toContain(DIGEST);
+    expect(screen.queryByText(/Код ошибки/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Что-то пошло не так" })).toBeInTheDocument();
+    expect(screen.getByText(/непредвиденная ошибка/i)).toBeInTheDocument();
+    expect(retryButton()).toBeInTheDocument();
   });
 
-  it("shows no reference line when the error has no digest", () => {
-    render(<RootError error={errorWith("boom")} reset={vi.fn()} retry={vi.fn()} />);
+  // implements FR-18 of pre-deploy-security-hardening
+  it("shows a warning icon that screen readers skip", () => {
+    const { container } = render(<RootError error={errorWith("boom")} reset={vi.fn()} retry={vi.fn()} />);
 
-    expect(screen.queryByText(/Код ошибки/)).not.toBeInTheDocument();
+    expect(container.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });
 
   // implements FR-4 of add-route-states, FR-11 of add-author-poems
@@ -150,6 +158,25 @@ describe("RootError", () => {
 
     expect(refresh).toHaveBeenCalledTimes(2);
     expect(reset).toHaveBeenCalledTimes(2);
+  });
+
+  // implements FR-12 of pre-deploy-security-hardening: a render error reaches the tracker
+  it("reports the error to the tracker once", () => {
+    vi.mocked(captureException).mockClear();
+    const error = errorWith("boom");
+
+    render(<RootError error={error} reset={vi.fn()} retry={vi.fn()} />);
+
+    expect(captureException).toHaveBeenCalledExactlyOnceWith(error);
+  });
+
+  // implements FR-12 of pre-deploy-security-hardening: a server error is reported once, by the server
+  it("does not report an error that carries a server digest", () => {
+    vi.mocked(captureException).mockClear();
+
+    render(<RootError error={errorWith("boom", DIGEST)} reset={vi.fn()} retry={vi.fn()} />);
+
+    expect(captureException).not.toHaveBeenCalled();
   });
 
   // implements FR-5 of add-route-states

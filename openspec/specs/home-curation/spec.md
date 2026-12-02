@@ -4,7 +4,7 @@
 TBD - created by archiving change home-page-sections. Update Purpose after archive.
 ## Requirements
 ### Requirement: Choose from the page (FR-8)
-A signed-in admin SHALL see a «Показать на главной» control on every public poem page and every public author page, including the admin's own poem and own author page (the moderation controls stay hidden there; this control checks only that the reader is an admin). Pressing it SHALL add that poem or author at the end of its list. A guest or a non-admin SHALL NOT see the control and the page SHALL NOT make an admin check for them beyond the existing one-per-request answer. At most 4 poems and at most 4 authors can be chosen: pressing it when the list is full SHALL change nothing and show a message that the limit is reached; pressing it for an entry already chosen SHALL change nothing and say it is already shown.
+A signed-in admin whose session is `aal2` SHALL see a «Показать на главной» control on every public poem page and every public author page, including the admin's own poem and own author page (the moderation controls stay hidden there; this control checks only that the reader is an admin with the second factor). Pressing it SHALL add that poem or author at the end of its list. A guest, a non-admin or an admin below `aal2` SHALL NOT see the control and the page SHALL NOT make an admin check for them beyond the existing one-per-request answer. At most 4 poems and at most 4 authors can be chosen: pressing it when the list is full SHALL change nothing and show a message that the limit is reached; pressing it for an entry already chosen SHALL change nothing and say it is already shown.
 
 #### Scenario: Admin adds a poem
 - **GIVEN** an admin and 3 chosen poems
@@ -36,6 +36,11 @@ A signed-in admin SHALL see a «Показать на главной» control o
 #### Scenario: Guest sees no control
 - **GIVEN** a signed-out visitor
 - **WHEN** they open a poem page
+- **THEN** no «Показать на главной» control is rendered
+
+#### Scenario: Admin without the second factor
+- **GIVEN** an admin with an `aal1` session
+- **WHEN** they open a public poem page
 - **THEN** no «Показать на главной» control is rendered
 
 ### Requirement: The admin's home page list (FR-9)

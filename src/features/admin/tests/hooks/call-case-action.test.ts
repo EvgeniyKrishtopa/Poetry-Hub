@@ -35,7 +35,7 @@ describe("callCaseAction", () => {
   // implements NFR-1 of admin-violations-feedback
   it.each([
     ["an Error", new TypeError("boom for anna.lis@example.com"), "TypeError"],
-    ["something that is not an Error", "text for anna.lis@example.com", "unknown"],
+    ["something that is not an Error", "text for anna.lis@example.com", "string"],
   ])("logs only the name for %s, never its message", async (_case, thrown, name) => {
     await callCaseAction(async () => {
       throw thrown;

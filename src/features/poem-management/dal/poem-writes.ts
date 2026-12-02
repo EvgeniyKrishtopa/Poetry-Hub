@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
 import { POEM_ILLUSTRATIONS_BUCKET } from "@/features/poems";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { IMAGE_FORMATS } from "@/shared/lib/image-file/image-file.constants";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
@@ -74,7 +75,8 @@ export async function uploadIllustration(
   const { extension, contentType } = IMAGE_FORMATS[illustration.type];
   const path = `${authorId}/${crypto.randomUUID()}.${extension}`;
   // Re-wrapped: for a File/Blob body Storage stores the body's own type and ignores `contentType`.
-  const body = new Blob([illustration.file], { type: contentType });
+  const bytes = new Uint8Array(illustration.body);
+  const body = new Blob([bytes], { type: contentType });
   try {
     const { error } = await supabase.storage.from(POEM_ILLUSTRATIONS_BUCKET).upload(path, body, {
       contentType,
@@ -113,7 +115,7 @@ async function insertPoem(
       return { ok: false, failure: "too-many-poems" };
     }
     // The app checked the profile first, so the profile went non-public meanwhile.
-    console.error(`[poem-management] ${CREATE_OPERATION} failed: not-public`);
+    reportServerFailure(`[poem-management] ${CREATE_OPERATION} failed: not-public`);
     return { ok: false, failure: "unknown" };
   } catch (error) {
     return { ok: false, failure: toServiceFailure(CREATE_OPERATION, error) };

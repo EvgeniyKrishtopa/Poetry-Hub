@@ -115,11 +115,14 @@ const WEAK_PASSWORD_MESSAGE = "Придумайте пароль надёжне�
 
 const RECOVERY_UNAVAILABLE_MESSAGE = "Восстановление пароля сейчас недоступно.";
 
+export const CAPTCHA_FAILED_MESSAGE = "Не удалось пройти проверку. Попробуйте ещё раз.";
+
 export const FIELD_MESSAGES = {
   emailInvalid: "Введите корректный адрес электронной почты.",
   passwordRequired: "Введите пароль.",
-  // The noun's plural form fits MIN_PASSWORD_LENGTH (8); a length of 1-4 or 21+ needs another form.
+  // The noun's plural form fits MIN_PASSWORD_LENGTH (12); a length of 1-4 or 21+ needs another form.
   passwordTooShort: (minLength: number) => `Не менее ${minLength} символов.`,
+  passwordTooSimple: "Добавьте строчную и заглавную латинские буквы, цифру и спецсимвол.",
 } as const;
 
 /**
@@ -136,14 +139,17 @@ const FAILURE_MESSAGES: Readonly<
     // Says that the account is blocked, never why (FR-16).
     restricted: "Аккаунт заблокирован.",
     unavailable: "Вход сейчас недоступен.",
+    captcha: CAPTCHA_FAILED_MESSAGE,
   },
   "sign-up": {
     "rate-limited": RATE_LIMITED_MESSAGE,
     "weak-password": WEAK_PASSWORD_MESSAGE,
     unavailable: "Регистрация сейчас недоступна.",
+    captcha: CAPTCHA_FAILED_MESSAGE,
   },
   "recovery-request": {
     "rate-limited": RATE_LIMITED_MESSAGE,
+    captcha: CAPTCHA_FAILED_MESSAGE,
     unavailable: RECOVERY_UNAVAILABLE_MESSAGE,
   },
   "update-password": {

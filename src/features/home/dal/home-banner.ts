@@ -1,6 +1,7 @@
 import "server-only";
 
 import { ContentfulError, contentfulQuery, getContentfulSpaceId } from "@/shared/lib/contentful";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { createHomeBannerCollectionResponseSchema } from "../model/home-banner.schema";
 import type { HomeBannerFailureReason, HomeBannerResult } from "../model/home-banner.types";
@@ -29,7 +30,11 @@ function statusToLog(error: ContentfulError): number | undefined {
 
 // One log line per failure: only the reason and status, never the title, text, address or any secret.
 function fail(reason: HomeBannerFailureReason, status?: number): HomeBannerResult {
-  console.error("[contentful] home banner failed", status === undefined ? { reason } : { reason, status });
+  const statusText = status === undefined ? "" : ` status=${status}`;
+  const line = `[contentful] home banner failed: reason=${reason}${statusText}`;
+  // Built-in copy replaces a missing entry, so that one is not a failure to report.
+  if (reason === "not-found") console.error(line);
+  else reportServerFailure(line);
   return { ok: false, reason };
 }
 

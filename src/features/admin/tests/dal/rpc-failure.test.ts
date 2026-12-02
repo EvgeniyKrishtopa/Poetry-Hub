@@ -34,6 +34,27 @@ describe("toAdminFailure", () => {
     expect(toAdminFailure(OPERATION, postgrestError("42501", HTTP_FORBIDDEN))).toBe("forbidden");
   });
 
+  // implements FR-13, NFR-2 of pre-deploy-security-hardening
+  it("writes one admin-refused line for a refused admin check", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    toAdminFailure(OPERATION, postgrestError("42501", HTTP_FORBIDDEN));
+
+    expect(warn.mock.calls).toEqual([['{"kind":"security","event":"admin-refused","source":"admin"}']]);
+  });
+
+  // implements FR-13 of pre-deploy-security-hardening
+  it.each([
+    ["an ended session", postgrestError("42501", HTTP_UNAUTHORIZED)],
+    ["an outage", postgrestError("XX000", HTTP_UNAVAILABLE)],
+  ])("writes no security line for %s", (_case, error) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    toAdminFailure(OPERATION, error);
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   // implements FR-12 of admin-moderation
   it.each([
     ["42501 behind a 401: the session is gone", postgrestError("42501", HTTP_UNAUTHORIZED), "unauthenticated"],
@@ -50,7 +71,7 @@ describe("toAdminFailure", () => {
   it("logs the operation and the PostgREST code, never the message or details", () => {
     toAdminFailure(OPERATION, postgrestError("XX000", HTTP_UNAVAILABLE));
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: PostgrestError XX000");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: PostgrestError XX000 (unavailable)");
     expectNothingSecretLogged();
   });
 
@@ -58,7 +79,7 @@ describe("toAdminFailure", () => {
   it("logs an error's class name, not its message", () => {
     toAdminFailure(OPERATION, new TypeError(`fetch failed for ${TARGET_EMAIL}`));
 
-    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: TypeError");
+    expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] block user failed: TypeError (unavailable)");
     expectNothingSecretLogged();
   });
 

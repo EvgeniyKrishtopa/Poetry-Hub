@@ -35,11 +35,8 @@ export async function consumePasswordResetAllowance(): Promise<PasswordResetAllo
       logFailure(CHECK_OPERATION, allowed.error);
       return "failed";
     }
-    if (allowed.data) return "allowed";
-
-    // Expected, not an error, but worth seeing if one account keeps hitting it.
-    console.warn("[auth] password reset limit reached");
-    return "refused";
+    // A refusal is not logged here: the action writes its security line.
+    return allowed.data ? "allowed" : "refused";
   } catch (error) {
     // A config error, or an unexpected throw: still a value, never an exception.
     logFailure(CHECK_OPERATION, error);

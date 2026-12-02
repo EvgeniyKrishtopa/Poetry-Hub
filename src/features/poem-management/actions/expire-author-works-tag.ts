@@ -3,6 +3,7 @@ import "server-only";
 import { updateTag } from "next/cache";
 
 import { authorWorksTag } from "@/shared/config/cache-tags";
+import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 /**
  * Expires the author's public works tag after a write that already happened (a create, an update or a delete).
@@ -14,7 +15,7 @@ export function expireAuthorWorksTag(authorId: string): void {
   try {
     updateTag(authorWorksTag(authorId));
   } catch (error) {
-    console.error(
+    reportServerFailure(
       `[poem-management] expire author works tag failed: ${error instanceof Error ? error.name : typeof error}`,
     );
   }
