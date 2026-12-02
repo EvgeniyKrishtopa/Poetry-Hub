@@ -21,6 +21,11 @@ function oldInsertSeparator(text: string, { start, end }: TextSelection): Format
 
 const SYMBOLS = ["\n", "\r", " ", "\t", "a"];
 const MAX_LENGTH = 8;
+// All strings of length 0 to 8 over five symbols: about 488 000, so this guards against a silently shortened walk.
+const MIN_COMPARED_STRINGS = 400_000;
+// The second comparison puts the cursor at every position of a short head, then a blank line and a word after it.
+const TAIL_HEAD_MAX_LENGTH = 5;
+const TAIL_AFTER_CURSOR = "\n \nz";
 const EXHAUSTIVE_TIMEOUT_MS = 120_000;
 const MAX_REPORTED_DIFFERENCES = 5;
 
@@ -68,18 +73,17 @@ describe("the stanza separator compared with the code before the rewrite", () =>
       });
 
       expect(differences).toEqual([]);
-      expect(compared).toBeGreaterThan(400_000);
+      expect(compared).toBeGreaterThan(MIN_COMPARED_STRINGS);
     },
     EXHAUSTIVE_TIMEOUT_MS,
   );
 
   // implements FR-5 of sonar-regex-backtracking
   it("gives the old text and cursor with a tail after the cursor, wherever the cursor is", () => {
-    const tail = "\n \nz";
     const differences: string[] = [];
 
-    forEachStringUpTo(5, (head) => {
-      const text = head + tail;
+    forEachStringUpTo(TAIL_HEAD_MAX_LENGTH, (head) => {
+      const text = head + TAIL_AFTER_CURSOR;
       for (let cursor = 0; cursor <= head.length; cursor += 1) {
         const expected = oldInsertSeparator(text, { start: cursor, end: cursor });
         const actual = applySeparatorAt(text, cursor);
