@@ -305,6 +305,12 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
         address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
   - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
+- **Assistant connection** (`assistant-mcp-reports`, `docs/deferred.md` 4.2): before the first deploy.
+  - [ ] Check that SonarQube's read-only header is honoured: in `.mcp.json` temporarily remove the `SONARQUBE_READ_ONLY`
+        and `SONARQUBE_TOOLSETS` headers, sign in to `sonarqube` again with `/mcp`, and compare the tool list with the
+        11 read tools allowed for `sonarqube` in `.claude/settings.json`. A write tool in the list means the header is not honoured.
+        Restore the headers afterwards, then record the outcome in `docs/deferred.md` 4.2 and replace "not confirmed"
+        in ADR 0032 and `docs/assistant-reports.md`.
 - **Hosted config check** (`pre-deploy-security-hardening`): mandatory, the last step **right before every deploy**,
   after the items above.
   - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables).

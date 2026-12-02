@@ -302,6 +302,8 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 
 ## assistant-mcp-reports
 
+Archived at `openspec/changes/archive/2026-12-02-assistant-mcp-reports/`.
+
 ### assistant-mcp-reports · 1.4 — unset-variable behaviour of `.mcp.json` not checked
 
 - **State:** obsolete
@@ -314,10 +316,10 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 
 ### assistant-mcp-reports · 4.2 — SonarQube read-only header not compared without the headers
 
-- **State:** blocked
+- **State:** skipped
 - **Requirement:** FR-2, FR-3, FR-4
 - **What is missing:** one connection to SonarQube Cloud without the `SONARQUBE_READ_ONLY` and `SONARQUBE_TOOLSETS` headers, and a comparison of its tool list with the 11 tools of task 1.1, to confirm the read-only header is honoured. Also the whole of 4.2 was run in a session that already had the servers approved, not a fresh one.
 - **Why:** the comparison needs the owner to remove the headers from `.mcp.json` for a moment and sign in again in a browser; the owner chose to do it right before the deploy.
 - **Verified instead:** with the headers set, the live tool list holds no write tool; the three SonarQube write tools are denied by name, so the assistant cannot call them whether or not the header is honoured. Live reads of all three services work; the denied Sentry and SonarQube write tools answered "No such tool available".
-- **Decision:** owner, 2026-12-02.
-- **Status:** open. To close it: connect without the headers, compare the lists, put the outcome under task 4.2, and replace "not confirmed" in ADR 0032, design D2 and `docs/assistant-reports.md`. Restore the headers afterwards; the guard test fails if they are missing.
+- **Decision:** owner, 2026-12-02: first to do it right before the deploy; then moved to the Deploy checklist in `docs/environment.md` ("Assistant connection") so that it does not hold back archiving the change.
+- **Status:** open. To close it: connect without the headers, compare the lists, write the outcome here, and replace "not confirmed" in ADR 0032 and `docs/assistant-reports.md`. Restore the headers afterwards; the guard test fails if they are missing. Tick the item in the Deploy checklist.
