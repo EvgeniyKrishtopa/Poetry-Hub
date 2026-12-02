@@ -28,7 +28,9 @@ function forEachStringUpTo(maxLength: number, visit: (text: string) => void, pre
 }
 
 function craftedSender(): string {
-  const labelCount = Math.ceil((CRAFTED_SENDER_LENGTH - CRAFTED_SENDER_START.length - CRAFTED_SENDER_END.length) / CRAFTED_SENDER_LABEL.length);
+  const fixedLength = CRAFTED_SENDER_START.length + CRAFTED_SENDER_END.length;
+  const labelsLength = CRAFTED_SENDER_LENGTH - fixedLength;
+  const labelCount = Math.ceil(labelsLength / CRAFTED_SENDER_LABEL.length);
   const labels = CRAFTED_SENDER_LABEL.repeat(labelCount);
   return CRAFTED_SENDER_START + labels + CRAFTED_SENDER_END;
 }
