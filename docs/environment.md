@@ -75,6 +75,11 @@ Read before adding, renaming, or reading an environment variable.
   - Set in your shell only, never in a `.env*` file or the hosting platform: `SUPABASE_ACCESS_TOKEN` (a personal access token from the dashboard's Account → Access Tokens; delete it after the run), `SUPABASE_PROJECT_REF`, `EXPECTED_SITE_URL` (the site's `https://` address). The CLI may also ask for the database password: set `SUPABASE_DB_PASSWORD` the same way.
   - It prints field names and expected values, never a value it read (the auth config holds secrets). Anything it cannot read fails the run. When the migration list fails, run `npx supabase migration list --linked` yourself to see why.
 
+- Static analysis (`pre-deploy-security-hardening`; [ADR 0027](decisions/0027-static-analysis-is-report-only.md)): SonarQube Cloud analyses the repository by its automatic analysis, free plan, project `EvgeniyKrishtopa_Poetry-Hub`. It needs no environment variable and no secret, and no workflow runs it.
+  - It is report-only: its status shows on a pull request into `main` and is not a required check, so a finding never blocks a merge. Pull requests between other branches (a group branch into its parent) are not analysed on the free plan.
+  - Its settings are in `.sonarcloud.properties`, read from `main` only: a change to the file takes effect once it is merged there. Sources are `src` and `scripts`; tests (every `tests/` folder and `*.test.*` file) are not counted as production code. Add a new top-level source folder to `sonar.sources` there.
+  - Setup (done once, by the owner, 2026-12-02): sign in to SonarQube Cloud with GitHub, import the repository on the free plan, keep automatic analysis on (Administration → Analysis Method). Do not add a CI-based analysis or a `SONAR_TOKEN`.
+
 ## Deploy checklist
 
 Manual steps before the app that needs them ships, in each environment. Kept here, not in the

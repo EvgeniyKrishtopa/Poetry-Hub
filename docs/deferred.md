@@ -290,10 +290,10 @@ Archived at `openspec/changes/archive/2026-11-24-home-contentful-content/`.
 
 ### pre-deploy-security-hardening · 12.3 — SonarQube Cloud analysis not yet seen on a pull request
 
-- **State:** blocked
+- **State:** resolved (2026-12-02)
 - **Requirement:** FR-17, NFR-5
 - **What is missing:** a pull request into `main` showing the analysis, whether a pull request between two other branches is analysed, the first report's findings by severity, `docs/environment.md` and ADR 0027.
 - **Why:** automatic analysis reads `.sonarcloud.properties` from `main` only. The file reaches `main` in PR #310, which the owner has to merge; then a pull request into `main` can be analysed.
-- **Verified instead:** nothing yet; the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
+- **Verified instead:** once PR #310 was merged: PR #310 and the `main` commit show the status `SonarCloud Code Analysis` (success), and PR #311 (a group branch into its parent) was not analysed; the settings took effect (798 analysed files, no tests, no `.d.ts`); the first report holds 6 open issues, none high (task 12.3 lists them). Before that: the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
 - **Decision:** opsx-apply-git, 2026-12-02: run stopped waiting for the merge of PR #310 (owner chose the small PR).
-- **Status:** open
+- **Status:** resolved (pre-deploy-security-hardening, group 12: the owner merged PR #310 on 2026-12-02, and the analysis was seen on it; see task 12.3)
