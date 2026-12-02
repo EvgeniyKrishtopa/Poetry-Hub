@@ -1,0 +1,3 @@
+{"ts":"2026-12-02T15:31:34Z","change":"sonar-regex-backtracking","kind":"finding","gate":"spec-clarify","finding":"FR-1 criterion: value undefined (now: any data a mask recognises)","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-02T15:31:34Z","change":"sonar-regex-backtracking","kind":"finding","gate":"spec-clarify","finding":"design D4: filler for the 5000-char cut undefined (now: filler collapsed by the masks)","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-02T15:31:34Z","change":"sonar-regex-backtracking","kind":"finding","gate":"spec-clarify","finding":"tasks 4.2: when SonarQube is read (now: after the PR into main, deferred at group 4)","outcome":"fixed","ruleNumber":""}
