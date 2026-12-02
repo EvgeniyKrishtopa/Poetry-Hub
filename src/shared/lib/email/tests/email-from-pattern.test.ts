@@ -19,6 +19,8 @@ const CRAFTED_SENDER_LENGTH = 100_000;
 const CRAFTED_SENDER_START = "a@b";
 const CRAFTED_SENDER_LABEL = ".b";
 const CRAFTED_SENDER_END = " ";
+// The second branch of the pattern has its own copy of the host part, so the crafted host is also timed behind this.
+const DISPLAY_NAME_PREFIX = "Poetry Hub <";
 const BOUND_LIMIT_MS = 250;
 
 function forEachStringUpTo(maxLength: number, visit: (text: string) => void, prefix = ""): void {
@@ -128,8 +130,11 @@ describe("readEmailConfig sender check", () => {
   });
 
   // implements FR-4, FR-6 of sonar-regex-backtracking
-  it(`answers within ${BOUND_LIMIT_MS} ms on a host of repeated labels ending in a space`, () => {
-    const sender = craftedSender();
+  it.each([
+    ["a bare address", ""],
+    ["an address with a display name", DISPLAY_NAME_PREFIX],
+  ])(`answers within ${BOUND_LIMIT_MS} ms on %s with a host of repeated labels ending in a space`, (_label, prefix) => {
+    const sender = prefix + craftedSender();
     vi.stubEnv(EMAIL_ENV.from, sender);
     let result: ReturnType<typeof readEmailConfig> | undefined;
 
@@ -137,7 +142,7 @@ describe("readEmailConfig sender check", () => {
       result = readEmailConfig();
     });
 
-    expect(sender).toHaveLength(CRAFTED_SENDER_LENGTH);
+    expect(sender).toHaveLength(prefix.length + CRAFTED_SENDER_LENGTH);
     expect(result).toEqual({ ok: false, variable: "EMAIL_FROM" });
     expect(duration).toBeLessThan(BOUND_LIMIT_MS);
   });
