@@ -287,3 +287,13 @@ Archived at `openspec/changes/archive/2026-11-24-home-contentful-content/`.
 - **Verified instead:** unit tests of every comparison and guard; the script without variables exits 1 and prints variable names only; field names read from the Management API's OpenAPI schema; the account query run on the local stack as `supabase_read_only_user` (the role bypasses row security and counted the six seeded accounts).
 - **Decision:** owner, 2026-12-01.
 - **Status:** open. To close it: run the check right before the deploy (`docs/environment.md`, Deploy checklist, Hosted config check). A mismatch on a correct project there is a defect of the script.
+
+### pre-deploy-security-hardening · 12.3 — SonarQube Cloud analysis not yet seen on a pull request
+
+- **State:** blocked
+- **Requirement:** FR-17, NFR-5
+- **What is missing:** a pull request into `main` showing the analysis, whether a pull request between two other branches is analysed, the first report's findings by severity, `docs/environment.md` and ADR 0027.
+- **Why:** automatic analysis reads `.sonarcloud.properties` from `main` only. The file reaches `main` in PR #310, which the owner has to merge; then a pull request into `main` can be analysed.
+- **Verified instead:** nothing yet; the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
+- **Decision:** opsx-apply-git, 2026-12-02: run stopped waiting for the merge of PR #310 (owner chose the small PR).
+- **Status:** open
