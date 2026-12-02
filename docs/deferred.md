@@ -296,4 +296,4 @@ Archived at `openspec/changes/archive/2026-11-24-home-contentful-content/`.
 - **Why:** automatic analysis reads `.sonarcloud.properties` from `main` only. The file reaches `main` in PR #310, which the owner has to merge; then a pull request into `main` can be analysed.
 - **Verified instead:** nothing yet; the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
 - **Decision:** opsx-apply-git, 2026-12-02: run stopped waiting for the merge of PR #310 (owner chose the small PR).
-- **Status:** open
+- **Status:** resolved (pre-deploy-security-hardening, group 12: the owner merged PR #310 on 2026-12-02, and the analysis was seen on it; see task 12.3)
