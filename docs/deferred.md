@@ -299,3 +299,15 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 - **Verified instead:** once PR #310 was merged: PR #310 and the `main` commit show the status `SonarCloud Code Analysis` (success), and PR #311 (a group branch into its parent) was not analysed; the settings took effect (798 analysed files, no tests, no `.d.ts`); the first report holds 6 open issues, none high (task 12.3 lists them). Before that: the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
 - **Decision:** opsx-apply-git, 2026-12-02: run stopped waiting for the merge of PR #310 (owner chose the small PR).
 - **Status:** resolved (pre-deploy-security-hardening, group 12: the owner merged PR #310 on 2026-12-02, and the analysis was seen on it; see task 12.3)
+
+## assistant-mcp-reports
+
+### assistant-mcp-reports · 1.4 — unset-variable behaviour of `.mcp.json` not checked
+
+- **State:** obsolete
+- **Requirement:** NFR-1
+- **What is missing:** how Claude Code treats a `${VAR}` that is not set (one server disabled, or the whole `.mcp.json`), and the symptom and fix for `docs/assistant-reports.md`.
+- **Why:** the task applied only if task 1.2 chose a Sentry bearer token. The owner saw no choice of permissions at the Sentry sign-in, and task 1.2 chose OAuth with deny rules, so `.mcp.json` holds no `${VAR}` reference.
+- **Verified instead:** nothing; the question cannot arise with the chosen setup.
+- **Decision:** owner, 2026-12-02 (no consent choice at the Sentry sign-in); the OAuth choice follows design D3.
+- **Status:** open. To close it: if a bearer token or any `${NAME}` reference is added to `.mcp.json` later, do this check first and add the symptom to `docs/assistant-reports.md`.
