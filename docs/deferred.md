@@ -268,6 +268,8 @@ Archived at `openspec/changes/archive/2026-11-24-home-contentful-content/`.
 
 ## pre-deploy-security-hardening
 
+Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`.
+
 ### pre-deploy-security-hardening · 4.5 — refresh of a Google session not checked with captcha on
 
 - **State:** skipped
