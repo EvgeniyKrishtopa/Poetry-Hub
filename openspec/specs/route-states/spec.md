@@ -26,18 +26,25 @@ When a page or component inside the root layout throws during rendering, the app
 - **THEN** the `h1` "Что-то пошло не так" and the generic explanation are visible
 
 ### Requirement: No internal detail on the error screen (FR-3)
-The error screen SHALL NOT render the thrown error's `message` or stack. When the error carries a `digest`, it SHALL show "Код ошибки: <digest>"; otherwise no reference line is shown.
+The error screen SHALL show a reader no technical detail: not the thrown error's `message`, stack or `digest`, and no error code or reference of any kind. It SHALL show its text message, with an icon that is hidden from screen readers. The root layout's own error screen follows the same rule. (pre-deploy-security-hardening FR-18)
 
 #### Scenario: Error with message and digest
 - **GIVEN** an error with message "secret internal detail" and digest "abc123"
 - **WHEN** the error screen renders
-- **THEN** the text "secret internal detail" is absent
-- **AND** "Код ошибки: abc123" is present
+- **THEN** neither "secret internal detail" nor "abc123" is present
+- **AND** no "Код ошибки" text is present
+- **AND** the heading, the explanation and the "Повторить" button are shown
 
 #### Scenario: Error without digest
 - **GIVEN** an error with no `digest`
 - **WHEN** the error screen renders
 - **THEN** no "Код ошибки" text is present
+- **AND** the same message, icon and button are shown
+
+#### Scenario: Root layout error
+- **GIVEN** the root layout throws an error that carries a `digest`
+- **WHEN** the app's last-resort error screen renders
+- **THEN** it shows the same message and icon, and no code
 
 ### Requirement: Retry from the error screen (FR-4)
 The error screen SHALL offer a "Повторить" button that, exactly once per activation, re-requests the current route (the page and its parallel slots, such as the breadcrumb trail, together) and resets the boundary. Only one retry attempt SHALL run at a time (add-author-poems FR-11): from an activation until that attempt finishes, the button SHALL be disabled and further activations SHALL NOT refresh the route or reset the boundary again. When the attempt finishes and the error screen is still shown, the button SHALL be enabled again. Its label SHALL stay "Повторить" throughout.

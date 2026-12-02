@@ -17,7 +17,7 @@ TBD - created by archiving change add-supabase-auth. Update Purpose after archiv
 - **THEN** the page shows an enabled button "Войти через Google" below the sign-in form's "Войти" button
 
 ### Requirement: Sign-in submission (FR-2)
-The sign-in form SHALL call `signInAction`. The action SHALL validate input on the server against `signInSchema` (a valid email and a non-empty password) before any Supabase call. Invalid input SHALL return field errors, which the form shows. Valid input SHALL call Supabase `signInWithPassword`. On success the action SHALL set the session cookies and redirect to `/`. On failure the form SHALL show one form-level message chosen by failure kind. The wrong-credentials message SHALL be the same whether or not the email is registered, and after it the form SHALL show the password recovery offer (password-recovery FR-1); no other failure kind shows it.
+The sign-in form SHALL call `signInAction`. The action SHALL validate input on the server against `signInSchema` (a valid email, a non-empty password and a non-empty captcha token) before any Supabase call. Invalid input SHALL return field errors, which the form shows. Valid input SHALL call Supabase `signInWithPassword` with the token as `captchaToken`; Auth's `captcha_failed` SHALL show the captcha failure message «Не удалось пройти проверку. Попробуйте ещё раз.», in a danger alert directly above the check block. On success the action SHALL set the session cookies and redirect to `/`. On failure the form SHALL show one form-level message chosen by failure kind. The wrong-credentials message SHALL be the same whether or not the email is registered, and after it the form SHALL show the password recovery offer (password-recovery FR-1); no other failure kind shows it.
 
 #### Scenario: Invalid input is rejected on the server
 - **GIVEN** `signInAction` is called with email "not-an-email" and an empty password
@@ -58,6 +58,11 @@ The sign-in form SHALL call `signInAction`. The action SHALL validate input on t
 - **WHEN** the form is submitted
 - **THEN** the alert reads "Что-то пошло не так. Попробуйте ещё раз."
 
+#### Scenario: Captcha rejected
+- **GIVEN** `signInWithPassword` returns error code `captcha_failed`
+- **WHEN** the form is submitted
+- **THEN** the alert reads the captcha failure message and the password recovery offer is not shown
+
 ### Requirement: Sign-up page (FR-3)
 `/signup` SHALL render a sign-up form with a labelled email field, a labelled password field, a "Зарегистрироваться" submit button, and a link to `/login`. Below the form it SHALL render a "Зарегистрироваться через Google" button (google-sign-in FR-G1), separated from the form by the word "или". `/signup` SHALL show the google-sign-in notice above the Google button for its `error` parameter (`google-cancelled`, `google-failed`, `google-blocked`) and no alert for any other value.
 
@@ -77,12 +82,12 @@ The sign-in form SHALL call `signInAction`. The action SHALL validate input on t
 - **THEN** no alert is shown
 
 ### Requirement: Sign-up submission (FR-4)
-The sign-up form SHALL call `signUpAction`. The action SHALL validate on the server against `signUpSchema` (a valid email and a password of at least 8 characters, `MIN_PASSWORD_LENGTH`). Valid input SHALL call Supabase `signUp`. Success SHALL replace the form with a "Проверьте почту" message naming the address, and the message SHALL be identical whether or not the address was already registered. A `weak_password` error SHALL show on the password field. Rate limit, missing config, other failures, and server errors SHALL show form-level messages.
+The sign-up form SHALL call `signUpAction`. The action SHALL validate on the server against `signUpSchema` (a valid email, a password that meets the password rules of «Hardened password policy», and a non-empty captcha token). Valid input SHALL call Supabase `signUp` with the token as `captchaToken`; Auth's `captcha_failed` SHALL show the captcha failure message as a form-level message. Success SHALL replace the form with a "Проверьте почту" message naming the address, and the message SHALL be identical whether or not the address was already registered. A `weak_password` error SHALL show on the password field. Rate limit, missing config, other failures, and server errors SHALL show form-level messages.
 
 #### Scenario: Short password is rejected on the server
-- **GIVEN** `signUpAction` is called with a valid email and a 7-character password
+- **GIVEN** `signUpAction` is called with a valid email and an 11-character password
 - **WHEN** it runs
-- **THEN** the result has a password `validationErrors` entry mentioning the 8-character minimum
+- **THEN** the result has a password `validationErrors` entry mentioning the 12-character minimum
 - **AND** `signUp` has not been called
 
 #### Scenario: Successful sign-up
@@ -110,6 +115,11 @@ The sign-up form SHALL call `signUpAction`. The action SHALL validate on the ser
   - "Слишком много попыток. Попробуйте через несколько минут."
   - "Регистрация сейчас недоступна."
   - "Что-то пошло не так. Попробуйте ещё раз."
+
+#### Scenario: Captcha rejected at sign-up
+- **GIVEN** `signUp` returns error code `captcha_failed`
+- **WHEN** the form is submitted
+- **THEN** the alert reads the captcha failure message and no account results
 
 ### Requirement: Email confirmation route (FR-5)
 `GET /auth/confirm` SHALL verify `token_hash` with Supabase `verifyOtp` when `type` is `email` or `recovery`.
@@ -455,4 +465,27 @@ A sign-up whose trimmed, lower-cased email hashes into `public.banned_emails` SH
 - **GIVEN** an address that is tied to a Google account, and an address with no account
 - **WHEN** each is used on the sign-in form with a wrong password, and on the sign-up form
 - **THEN** the sign-in alert is the same wrong-credentials text for both, and the sign-up answer is the same check-email notice for both
+
+### Requirement: Hardened password policy (pre-deploy-security-hardening FR-4)
+Supabase Auth SHALL require reauthentication for a password change on a session older than 24 hours (`secure_password_change`), locally and hosted. The hosted plan (Free) has no leaked-password protection, so a new password (sign-up and recovery) SHALL have at least 12 characters (`MIN_PASSWORD_LENGTH`) and at least one lowercase Latin letter, one uppercase Latin letter, one digit and one special character from Supabase's set ``!@#$%^&*()_+-=[]{};'\:"|<>?,./`~``. Other characters, Cyrillic and spaces included, MAY appear besides these. The same rules SHALL apply in the app's schema, the local stack (`minimum_password_length`, `password_requirements`) and the hosted project. A short password SHALL show «Не менее 12 символов.»; a long enough password missing a required kind SHALL show «Добавьте строчную и заглавную латинские буквы, цифру и спецсимвол.» Sign-in SHALL keep accepting any password.
+
+#### Scenario: Recovery still works with reauthentication on
+- **GIVEN** `secure_password_change` is on
+- **WHEN** a reader sets a new password from a fresh recovery link
+- **THEN** the password changes
+
+#### Scenario: Short password
+- **GIVEN** the sign-up form
+- **WHEN** a visitor signs up with an 11-character password
+- **THEN** the field shows «Не менее 12 символов.» and no account is created
+
+#### Scenario: A required kind of character is missing
+- **GIVEN** the sign-up or new-password form
+- **WHEN** a 12-character password lacks a lowercase letter, an uppercase letter, a digit or a special character
+- **THEN** the field shows the composition message and Supabase is not called
+
+#### Scenario: Existing weaker password
+- **GIVEN** an account with an 8-character password
+- **WHEN** its owner signs in
+- **THEN** the sign-in succeeds
 

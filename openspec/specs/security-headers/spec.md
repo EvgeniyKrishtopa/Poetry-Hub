@@ -33,3 +33,29 @@ The header-setting step SHALL NOT run for Next.js static build assets (`/_next/s
 - **WHEN** a browser requests `/poems/some-poem`
 - **THEN** the header-setting step runs for that request
 
+### Requirement: Baseline Content-Security-Policy (pre-deploy-security-hardening FR-2)
+Every response that carries the security headers SHALL also carry `Content-Security-Policy` with `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` and `form-action 'self' <Supabase origin> https://accounts.google.com`, and no `script-src` or `default-src`. When the Supabase configuration is invalid the policy SHALL omit only the Supabase origin.
+
+#### Scenario: Page response
+- **GIVEN** a configured application
+- **WHEN** a browser requests `/`
+- **THEN** the response carries the four directives with the configured Supabase origin
+
+#### Scenario: Invalid configuration
+- **GIVEN** the Supabase URL is missing
+- **WHEN** a browser requests `/`
+- **THEN** the policy has `form-action 'self' https://accounts.google.com` and the page still answers
+
+#### Scenario: Google sign-in under the policy
+- **GIVEN** the policy is sent
+- **WHEN** a reader starts a Google sign-in
+- **THEN** the browser reaches Google and no CSP violation is reported
+
+### Requirement: Responses do not name the framework (pre-deploy-security-hardening FR-15)
+Responses SHALL NOT carry an `X-Powered-By` header.
+
+#### Scenario: Production server
+- **GIVEN** a production build is running
+- **WHEN** a browser requests `/`
+- **THEN** the response has no `X-Powered-By` header
+
