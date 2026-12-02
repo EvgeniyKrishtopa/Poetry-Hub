@@ -79,6 +79,7 @@ Read before adding, renaming, or reading an environment variable.
   - It is report-only: its status shows on a pull request into `main` and is not a required check, so a finding never blocks a merge. Pull requests between other branches (a group branch into its parent) are not analysed on the free plan.
   - Its settings are in `.sonarcloud.properties`, read from `main` only: a change to the file takes effect once it is merged there. Sources are `src` and `scripts`; tests (every `tests/` folder and `*.test.*` file) are not counted as production code. Add a new top-level source folder to `sonar.sources` there.
   - Setup (done once, by the owner, 2026-12-02): sign in to SonarQube Cloud with GitHub, import the repository on the free plan, keep automatic analysis on (Administration → Analysis Method). Do not add a CI-based analysis or a `SONAR_TOKEN`.
+  - The assistant reads these findings, Sentry's errors and Core Web Vitals through MCP servers declared in `.mcp.json` ([`docs/assistant-reports.md`](assistant-reports.md); [ADR 0032](decisions/0032-assistant-connected-services-are-read-only.md)). That connection uses a browser sign-in, so it still needs no environment variable and no secret, and it reads only.
 
 ## Deploy checklist
 
@@ -304,6 +305,12 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
         address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
   - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
+- **Assistant connection** (`assistant-mcp-reports`, `docs/deferred.md` 4.2): before the first deploy.
+  - [ ] Check that SonarQube's read-only header is honoured: in `.mcp.json` temporarily remove the `SONARQUBE_READ_ONLY`
+        and `SONARQUBE_TOOLSETS` headers, sign in to `sonarqube` again with `/mcp`, and compare the tool list with the
+        11 read tools allowed for `sonarqube` in `.claude/settings.json`. A write tool in the list means the header is not honoured.
+        Restore the headers afterwards, then record the outcome in `docs/deferred.md` 4.2 and replace "not confirmed"
+        in ADR 0032 and `docs/assistant-reports.md`.
 - **Hosted config check** (`pre-deploy-security-hardening`): mandatory, the last step **right before every deploy**,
   after the items above.
   - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables).

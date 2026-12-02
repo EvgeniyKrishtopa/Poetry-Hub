@@ -14,7 +14,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
-    // `scripts/tests` holds the hosted config check's tests; each sets the node environment itself.
+    // `scripts/tests` holds the tests of the hosted config check and of the assistant's MCP config guard; each sets the node environment itself.
     include: ["src/**/*.test.{ts,tsx}", "scripts/tests/**/*.test.mjs"],
     css: { modules: { classNameStrategy: "non-scoped" } },
     coverage: {

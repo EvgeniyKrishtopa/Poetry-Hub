@@ -299,3 +299,27 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 - **Verified instead:** once PR #310 was merged: PR #310 and the `main` commit show the status `SonarCloud Code Analysis` (success), and PR #311 (a group branch into its parent) was not analysed; the settings took effect (798 analysed files, no tests, no `.d.ts`); the first report holds 6 open issues, none high (task 12.3 lists them). Before that: the file's name and keys were confirmed in the SonarQube Cloud docs, no workflow mentions a secret, and the `main` ruleset requires no analysis check.
 - **Decision:** opsx-apply-git, 2026-12-02: run stopped waiting for the merge of PR #310 (owner chose the small PR).
 - **Status:** resolved (pre-deploy-security-hardening, group 12: the owner merged PR #310 on 2026-12-02, and the analysis was seen on it; see task 12.3)
+
+## assistant-mcp-reports
+
+Archived at `openspec/changes/archive/2026-12-02-assistant-mcp-reports/`.
+
+### assistant-mcp-reports · 1.4 — unset-variable behaviour of `.mcp.json` not checked
+
+- **State:** obsolete
+- **Requirement:** NFR-1
+- **What is missing:** how Claude Code treats a `${VAR}` that is not set (one server disabled, or the whole `.mcp.json`), and the symptom and fix for `docs/assistant-reports.md`.
+- **Why:** the task applied only if task 1.2 chose a Sentry bearer token. The owner saw no choice of permissions at the Sentry sign-in, and task 1.2 chose OAuth with deny rules, so `.mcp.json` holds no `${VAR}` reference.
+- **Verified instead:** nothing; the question cannot arise with the chosen setup.
+- **Decision:** owner, 2026-12-02 (no consent choice at the Sentry sign-in); the OAuth choice follows design D3.
+- **Status:** open. To close it: if a bearer token or any `${NAME}` reference is added to `.mcp.json` later, do this check first and add the symptom to `docs/assistant-reports.md`.
+
+### assistant-mcp-reports · 4.2 — SonarQube read-only header not compared without the headers
+
+- **State:** skipped
+- **Requirement:** FR-2, FR-3, FR-4
+- **What is missing:** one connection to SonarQube Cloud without the `SONARQUBE_READ_ONLY` and `SONARQUBE_TOOLSETS` headers, and a comparison of its tool list with the 11 tools of task 1.1, to confirm the read-only header is honoured. Also the whole of 4.2 was run in a session that already had the servers approved, not a fresh one.
+- **Why:** the comparison needs the owner to remove the headers from `.mcp.json` for a moment and sign in again in a browser; the owner chose to do it right before the deploy.
+- **Verified instead:** with the headers set, the live tool list holds no write tool; the three SonarQube write tools are denied by name, so the assistant cannot call them whether or not the header is honoured. Live reads of all three services work; the denied Sentry and SonarQube write tools answered "No such tool available".
+- **Decision:** owner, 2026-12-02: first to do it right before the deploy; then moved to the Deploy checklist in `docs/environment.md` ("Assistant connection") so that it does not hold back archiving the change.
+- **Status:** open. To close it: connect without the headers, compare the lists, write the outcome here, and replace "not confirmed" in ADR 0032 and `docs/assistant-reports.md`. Restore the headers afterwards; the guard test fails if they are missing. Tick the item in the Deploy checklist.
