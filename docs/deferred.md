@@ -326,6 +326,8 @@ Archived at `openspec/changes/archive/2026-12-02-assistant-mcp-reports/`.
 
 ## sonar-regex-backtracking
 
+Archived at `openspec/changes/archive/2026-12-02-sonar-regex-backtracking/`.
+
 ### sonar-regex-backtracking · 4.2 — SonarQube S8786 findings not read yet
 
 - **State:** skipped
