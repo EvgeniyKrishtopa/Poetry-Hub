@@ -76,12 +76,29 @@ function prefixLines(text: string, { start, end }: TextSelection, prefix: (lineI
 }
 
 /**
+ * The text without the whole blank lines at its end: a line break plus the spaces and tabs after it, repeated.
+ * Trailing spaces that no line break precedes stay. A loop and not a pattern, because the pattern for this
+ * backtracks quadratically on a long run of line breaks (SonarQube S8786).
+ */
+function trimTrailingBlankLines(text: string): string {
+  let end = text.length;
+  while (end > 0) {
+    let lineStart = end;
+    while (lineStart > 0 && (text[lineStart - 1] === " " || text[lineStart - 1] === "\t")) lineStart -= 1;
+    if (lineStart === 0 || text[lineStart - 1] !== "\n") break;
+    end = lineStart - 1;
+  }
+  return text.slice(0, end);
+}
+
+/**
  * Replaces the selection with the separator, dropping the blank lines already around it so the
  * stanza break stays one empty line on each side; the cursor lands after it. Only whole blank lines
  * are dropped: the next stanza's first line keeps its indent.
  */
 function insertSeparator(text: string, { start, end }: TextSelection): FormattedText {
-  const before = text.slice(0, start).replace(/(?:\n[ \t]*)*$/, "");
+  const textBeforeSelection = text.slice(0, start);
+  const before = trimTrailingBlankLines(textBeforeSelection);
   const after = text.slice(end).replace(/^(?:[ \t]*\n)*/, "");
   const inserted = before === "" ? SEPARATOR_BLOCK.trimStart() : SEPARATOR_BLOCK;
   const cursor = before.length + inserted.length;

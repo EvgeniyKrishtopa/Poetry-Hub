@@ -12,8 +12,8 @@
 
 ## 3. Markdown: the stanza separator <!-- isolated -->
 
-- [ ] 3.1 In a new file `src/shared/lib/markdown/tests/markdown-separator.equivalence.test.ts`, write the tests first: the old `insertSeparator` pattern as the reference; a comparison on every string up to length 8 over `\n`, `\r`, a space, a tab and `a` as the text before the cursor; the scenarios of FR-5 through `applyFormat(..., "separator")`; and the bound test of FR-6 (100 000 line breaks followed by one letter before the cursor, cursor at the end, within 250 ms; not line breaks alternating with letters, which are fast on the old code). Put `implements FR-5, FR-6 of sonar-regex-backtracking` on them. Run them once against the old code on purpose (the bound test takes about 20 s there) and confirm the comparison passes and the bound test fails. (FR-5, FR-6)
-- [ ] 3.2 In `markdown-format.ts`, replace the first `replace` in `insertSeparator` by a named function `trimTrailingBlankLines`; leave the second `replace` (`^(?:[ \t]*\n)*`, not flagged) as it is. (FR-5, NFR-2)
+- [x] 3.1 In a new file `src/shared/lib/markdown/tests/markdown-separator.equivalence.test.ts`, write the tests first: the old `insertSeparator` pattern as the reference; a comparison on every string up to length 8 over `\n`, `\r`, a space, a tab and `a` as the text before the cursor; the scenarios of FR-5 through `applyFormat(..., "separator")`; and the bound test of FR-6 (100 000 line breaks followed by one letter before the cursor, cursor at the end, within 250 ms; not line breaks alternating with letters, which are fast on the old code). Put `implements FR-5, FR-6 of sonar-regex-backtracking` on them. Run them once against the old code on purpose (the bound test takes about 20 s there) and confirm the comparison passes and the bound test fails. (FR-5, FR-6)
+- [x] 3.2 In `markdown-format.ts`, replace the first `replace` in `insertSeparator` by a named function `trimTrailingBlankLines`; leave the second `replace` (`^(?:[ \t]*\n)*`, not flagged) as it is. (FR-5, NFR-2)
 
 ## 4. Verification <!-- judgement-heavy -->
 
