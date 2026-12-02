@@ -12,6 +12,7 @@
     "test:coverage": "vitest run --coverage",
     "deps:audit": "node scripts/deps-audit.mjs",
     "deps:outdated": "ncu --errorLevel 2",
+    "check:hosted": "node scripts/check-hosted-config.mjs",
     "prepare": "husky",
     "knip": "knip"
   },

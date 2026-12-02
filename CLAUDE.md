@@ -27,6 +27,7 @@ npm run test:coverage  # single run with coverage (80% statements/lines/function
 npm run knip           # dead code: unused files, exports, dependencies (ignores need a reason comment in knip.jsonc)
 npm run deps:audit     # npm audit, fails on high/critical advisories not in scripts/audit-allowlist.json (each entry needs a reason + expiry)
 npm run deps:outdated  # ncu, fails on any available upgrade; held majors and why live in .ncurc.cjs
+npm run check:hosted   # compares the hosted Supabase project with the expected setup; by hand right before a deploy (docs/environment.md)
 ```
 
 Validate with `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` before finishing a task.

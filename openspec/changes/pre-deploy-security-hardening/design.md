@@ -230,7 +230,7 @@ sequenceDiagram
 
 ### D10. Hosted check script
 
-`scripts/check-hosted-config.mjs` with a pure comparison module beside it. Reads `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and the expected site address from the shell. Runs `supabase migration list --linked`, reads `GET /v1/projects/{ref}/config/auth`, and exits non-zero listing each mismatch. It checks the minimum length of 12 and the required characters (D4). Redirect URLs and migrations are compared for equality. Anything unreadable or unparseable is a failure, never a pass.
+`scripts/check-hosted-config.mjs` with a pure comparison module beside it. Reads `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and the expected site address from the shell. Runs `supabase migration list --linked`, reads `GET /v1/projects/{ref}/config/auth`, and exits non-zero listing each mismatch. It checks the minimum length of 12 and the required characters (D4). The Site URL (added 2026-12-01, owner), Redirect URLs and migrations are compared for equality. The linked project is read the way the CLI reads it: `SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`. The site address comes from `EXPECTED_SITE_URL`, an `https` address. Anything unreadable or unparseable is a failure, never a pass.
 
 Two guards: it fails when the CLI's linked project differs from `SUPABASE_PROJECT_REF`, so migrations and settings are read from one project; and it fails when the hosted project holds any `example.test` account (one read-only count through the Management API), so a seeded admin, whose password and TOTP secret are public, cannot pass the gate. The comparison module and its tests live under `scripts/`, and `vitest.config.mts` includes `scripts/tests/**` so CI runs them.
 
