@@ -323,3 +323,15 @@ Archived at `openspec/changes/archive/2026-12-02-assistant-mcp-reports/`.
 - **Verified instead:** with the headers set, the live tool list holds no write tool; the three SonarQube write tools are denied by name, so the assistant cannot call them whether or not the header is honoured. Live reads of all three services work; the denied Sentry and SonarQube write tools answered "No such tool available".
 - **Decision:** owner, 2026-12-02: first to do it right before the deploy; then moved to the Deploy checklist in `docs/environment.md` ("Assistant connection") so that it does not hold back archiving the change.
 - **Status:** open. To close it: connect without the headers, compare the lists, write the outcome here, and replace "not confirmed" in ADR 0032 and `docs/assistant-reports.md`. Restore the headers afterwards; the guard test fails if they are missing. Tick the item in the Deploy checklist.
+
+## sonar-regex-backtracking
+
+### sonar-regex-backtracking · 4.2 — SonarQube S8786 findings not read yet
+
+- **State:** skipped
+- **Requirement:** NFR-3
+- **What is missing:** the read of every S8786 finding in SonarQube Cloud's analysis of the pull request into `main`: none may be in the source files this change rewrote (`mask-error-message.ts`, `scrub-error-event.ts`, `email.constants.ts`, `markdown-format.ts`); a finding in a `tests/` file is expected and goes to the owner.
+- **Why:** a group's pull request into its parent branch is not analysed on the free plan, so the analysis exists only once the pull request into `main` is open.
+- **Verified instead:** each rewritten path is compared with the old code on generated strings, and the two patterns that took seconds now answer within 250 ms on the crafted input (group 1 to 3 tests); typecheck, lint, coverage, build and knip pass.
+- **Decision:** owner, 2026-12-02: read only after the pull request into `main`; the group does not wait for it.
+- **Status:** open. To close it: once the pull request into `main` is analysed, read its S8786 findings through the MCP connection (`list_pull_requests`, then the issues of that pull request), write the outcome here (findings in `tests/` files named for the owner), and do not change any finding's status.
