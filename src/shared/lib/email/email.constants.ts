@@ -29,5 +29,10 @@ export const TIMEOUT_ERROR_NAME = "TimeoutError";
 /** An API key as Resend issues it: the `re_` prefix, then characters with no whitespace. */
 export const EMAIL_API_KEY_PATTERN = /^re_\S+$/;
 
-/** A sender as `name@host.tld` or `Display Name <name@host.tld>`; a line break would end the header early. */
-export const EMAIL_FROM_PATTERN = /^(?:[^<>\r\n]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/;
+/**
+ * A sender as `name@host.tld` or `Display Name <name@host.tld>`; a line break would end the header early. The host
+ * splits at its first dot (`[^\s<>@.]*` before it, `[^\s<>@]+` after), so no two parts can claim the same dot and
+ * the match time grows in step with the input.
+ */
+export const EMAIL_FROM_PATTERN =
+  /^(?:[^<>\r\n]+<[^\s<>@]+@[^\s<>@][^\s<>@.]*\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@][^\s<>@.]*\.[^\s<>@]+)$/;

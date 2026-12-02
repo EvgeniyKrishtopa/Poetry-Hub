@@ -7,8 +7,8 @@
 
 ## 2. Email: the sender pattern <!-- judgement-heavy -->
 
-- [ ] 2.1 In a new file `src/shared/lib/email/tests/email-from-pattern.test.ts`, write the tests first: the old `EMAIL_FROM_PATTERN` as the reference; a comparison on every string up to length 8 over `a`, `.`, `@`, `<`, `>`, a space and a line break; the scenarios of FR-4 through `readEmailConfig` (both accepted forms, a line break, two `@`, no dot, no host, and the three empty-label senders accepted); and the bound test of FR-6 (`a@b` followed by `.b` repeated and a trailing space, 100 000 characters, within 250 ms). Put `implements FR-4, FR-6 of sonar-regex-backtracking` on them. Run them once against the old code on purpose (the bound test takes seconds there) and confirm the comparison passes and the bound test fails. (FR-4, FR-6)
-- [ ] 2.2 In `email.constants.ts`, rewrite the host part of both branches of `EMAIL_FROM_PATTERN` as `[^\s<>@][^\s<>@.]*\.[^\s<>@]+`, keeping the export a `RegExp`. (FR-4, NFR-2)
+- [x] 2.1 In a new file `src/shared/lib/email/tests/email-from-pattern.test.ts`, write the tests first: the old `EMAIL_FROM_PATTERN` as the reference; a comparison on every string up to length 8 over `a`, `.`, `@`, `<`, `>`, a space and a line break; the scenarios of FR-4 through `readEmailConfig` (both accepted forms, a line break, two `@`, no dot, no host, and the three empty-label senders accepted); and the bound test of FR-6 (`a@b` followed by `.b` repeated and a trailing space, 100 000 characters, within 250 ms). Put `implements FR-4, FR-6 of sonar-regex-backtracking` on them. Run them once against the old code on purpose (the bound test takes seconds there) and confirm the comparison passes and the bound test fails. (FR-4, FR-6)
+- [x] 2.2 In `email.constants.ts`, rewrite the host part of both branches of `EMAIL_FROM_PATTERN` as `[^\s<>@][^\s<>@.]*\.[^\s<>@]+`, keeping the export a `RegExp`. (FR-4, NFR-2)
 
 ## 3. Markdown: the stanza separator <!-- isolated -->
 
