@@ -315,7 +315,7 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 ### assistant-mcp-reports · 4.2 — SonarQube read-only header not compared without the headers
 
 - **State:** blocked
-- **Requirement:** FR-2
+- **Requirement:** FR-2, FR-3, FR-4
 - **What is missing:** one connection to SonarQube Cloud without the `SONARQUBE_READ_ONLY` and `SONARQUBE_TOOLSETS` headers, and a comparison of its tool list with the 11 tools of task 1.1, to confirm the read-only header is honoured. Also the whole of 4.2 was run in a session that already had the servers approved, not a fresh one.
 - **Why:** the comparison needs the owner to remove the headers from `.mcp.json` for a moment and sign in again in a browser; the owner chose to do it right before the deploy.
 - **Verified instead:** with the headers set, the live tool list holds no write tool; the three SonarQube write tools are denied by name, so the assistant cannot call them whether or not the header is honoured. Live reads of all three services work; the denied Sentry and SonarQube write tools answered "No such tool available".
