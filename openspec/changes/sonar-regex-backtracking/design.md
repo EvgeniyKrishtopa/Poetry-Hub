@@ -65,8 +65,9 @@ dependency for six lines, and laziness ladder rung 4 is not met).
   fails. Excluding `=` from the first class alone does not remove that (the architecture review measured the same time).
   The pattern becomes `/[?#][^\s"'«»)=]*(?:=[^\s"'«»)]*)?/g`: the `=` part is optional, so a token is read once whether or
   not it has an `=`. A private replacer function masks a match only when it contains `=` and returns it unchanged
-  otherwise, which is what the old pattern did by not matching. Only the private type of `MASKS` changes, from a
-  replacement string to a string or a function.
+  otherwise, which is what the old pattern did by not matching. `String.replace` has no overload for a value that is
+  a string or a function, so the type of `MASKS` stays as it is and this mask runs as its own first step, before the
+  loop over `MASKS`: the order, which the comment on `MASKS` explains, does not change.
 - Finding 3: `/«[^»]*»?/g`. The old alternative `(?:»|$)` always succeeded, because `[^»]*` stops only at `»` or at the
   end, so an optional `»` matches the same span. Matches never overlap, so a run of `«` with no `»` is read once.
 
@@ -93,10 +94,11 @@ generated strings, asserting equal output.
 
 - Masking: the reference is the whole old `maskErrorMessage`, copied verbatim (the cut, all eight masks and the final
   slice), because the new patterns and the new helper stay private (NFR-2) and so the only thing two runs can be
-  compared through is the public function. Inputs of 5000 characters or less never reach the cut, so each generated
-  string is preceded by a filler that the masks collapse to a short text (a run of Cyrillic letters becomes one `[text]`),
-so that the 5000-character cut lands at every position inside the string while the part of the output that is compared,
-the first 500 characters, is made of the string's own masked text and not of the filler. The alphabet has
+  compared through is the public function. Inputs of 5000 characters or less never reach the cut, so a second kind of
+  message is preceded by a filler that the masks collapse to a short text (Russian words with spaces between them
+  become one `[text]`; words, because the old cut pattern is quadratic on one 5000-character word),
+  so that the 5000-character cut lands at every position inside the string while the part of the output that is compared,
+  the first 500 characters, is made of the string's own masked text and not of the filler. The alphabet has
   `?`, `#`, `=`, `«`, `»`, `"`, a letter, a digit, `@`, `.`, a space, a tab and a line break, so the whitespace set
   of `\s` is exercised and not only the space.
 - Address cleaning, sender check and separator: the reference is the old pattern in a named constant, wrapped in a copy of
@@ -104,8 +106,11 @@ the first 500 characters, is made of the string's own masked text and not of the
   `scrubErrorEvent`; for the separator the `after` trim, the choice of separator block and the cursor, compared through
   `applyFormat`; for the sender check the pattern itself, through `readEmailConfig`); the alphabets are
   the characters each pattern cares about (for the separator `\n`, a space, a tab, `\r` and a letter).
-- The generator loops over all strings up to a small length in the alphabet (6 for masking, 8 for the sender), which is
-  deterministic and needs no seed.
+- The generator loops over all strings up to a small length in the alphabet, which is deterministic and needs no seed:
+  length 6 for masking without a cut (13 symbols, about 5 million strings, a few seconds), length 3 for masking with
+  the cut at every position (each such message is 5000 characters and costs about 80 µs a run in each implementation,
+  so length 4 would take about half a minute), and 8 for the sender. The cuts inside longer pieces of data (an email
+  address, an id, a token, an address, a parameter, a quotation) are listed by hand.
 
 The old code lives only in tests; production code has none of it. Alternative: a property-testing library (rejected: a
 new dependency for what a bounded loop does).

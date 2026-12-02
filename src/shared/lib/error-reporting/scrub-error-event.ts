@@ -9,11 +9,14 @@ import { maskErrorMessage } from "./mask-error-message";
 type ExceptionValue = NonNullable<NonNullable<ErrorEvent["exception"]>["values"]>[number];
 type StackFrame = NonNullable<NonNullable<ExceptionValue["stacktrace"]>["frames"]>[number];
 
-/** A query string or a fragment: either can hold a token, such as the one in an `/auth/confirm` link. */
-const QUERY_OR_FRAGMENT_PATTERN = /[?#][\s\S]*$/;
+/** Where a query string or a fragment starts: either can hold a token, such as the one in an `/auth/confirm` link. */
+const QUERY_OR_FRAGMENT_START = /[?#]/;
+
+const NOT_FOUND = -1;
 
 function stripQuery(url: string): string {
-  return url.replace(QUERY_OR_FRAGMENT_PATTERN, "");
+  const start = url.search(QUERY_OR_FRAGMENT_START);
+  return start === NOT_FOUND ? url : url.slice(0, start);
 }
 
 function stripOptionalQuery(url: string | undefined): string | undefined {
