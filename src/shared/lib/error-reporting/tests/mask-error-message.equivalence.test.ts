@@ -47,10 +47,16 @@ const FILLER_PLACEHOLDER = "[text]";
 const LONG_INPUT_LENGTH = 100_000;
 const GUARD_LIMIT_MS = 2000;
 
-function* stringsUpTo(maxLength: number, prefix = ""): Generator<string> {
+// Whitespace beyond the ASCII kind: both implementations rely on `\s`, which also covers these.
+const NO_BREAK_SPACE = String.fromCodePoint(0x00a0);
+const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
+const EM_SPACE = String.fromCodePoint(0x2003);
+const UNICODE_WHITESPACE_SYMBOLS = [NO_BREAK_SPACE, BYTE_ORDER_MARK, EM_SPACE, "a", "?", "="];
+
+function* stringsUpTo(maxLength: number, symbols: readonly string[] = SYMBOLS, prefix = ""): Generator<string> {
   yield prefix;
   if (maxLength === 0) return;
-  for (const symbol of SYMBOLS) yield* stringsUpTo(maxLength - 1, prefix + symbol);
+  for (const symbol of symbols) yield* stringsUpTo(maxLength - 1, symbols, prefix + symbol);
 }
 
 /** A message whose 5000-character cut lands after `cutOffset` characters of `text`. */
@@ -126,6 +132,13 @@ describe("maskErrorMessage compared with the masking before the rewrite", () => 
     },
     SLOW_TEST_TIMEOUT_MS,
   );
+
+  // implements FR-1 of sonar-regex-backtracking: whitespace that is not ASCII is still whitespace for the cut
+  it("gives the same output when the cut lands among no-break and other Unicode whitespace", () => {
+    const strings = stringsUpTo(PADDED_MAX_LENGTH, UNICODE_WHITESPACE_SYMBOLS);
+
+    expect(differences(cutsInsideEvery(strings))).toEqual([]);
+  });
 
   // implements FR-1 of sonar-regex-backtracking: the cut lands inside a piece of data a later mask recognises
   it("gives the same output when the cut lands inside an address, an id, a token, a parameter or a quotation", () => {
