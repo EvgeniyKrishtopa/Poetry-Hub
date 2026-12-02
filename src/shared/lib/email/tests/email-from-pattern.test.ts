@@ -24,7 +24,11 @@ const BOUND_LIMIT_MS = 250;
 function forEachStringUpTo(maxLength: number, visit: (text: string) => void, prefix = ""): void {
   visit(prefix);
   if (maxLength === 0) return;
-  for (const symbol of SYMBOLS) forEachStringUpTo(maxLength - 1, visit, prefix + symbol);
+  const shorterLength = maxLength - 1;
+  for (const symbol of SYMBOLS) {
+    const longerPrefix = prefix + symbol;
+    forEachStringUpTo(shorterLength, visit, longerPrefix);
+  }
 }
 
 function craftedSender(): string {
