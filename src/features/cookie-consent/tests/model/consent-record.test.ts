@@ -35,7 +35,8 @@ describe("parseConsentRecord", () => {
   });
 
   it.each([
-    ["another version", { ...VALID_RECORD, version: CONSENT_VERSION + 1 }],
+    ["an older version", { ...VALID_RECORD, version: CONSENT_VERSION - 1 }],
+    ["a newer version", { ...VALID_RECORD, version: CONSENT_VERSION + 1 }],
     ["a version that is text", { ...VALID_RECORD, version: String(CONSENT_VERSION) }],
     ["a decision that is text", { ...VALID_RECORD, analytics: "true" }],
     ["a time that is not a date", { ...VALID_RECORD, decidedAt: "x" }],
