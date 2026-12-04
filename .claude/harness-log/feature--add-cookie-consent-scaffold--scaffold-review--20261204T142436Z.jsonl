@@ -1,0 +1,1 @@
+{"ts":"2026-12-04T14:24:36Z","change":"add-cookie-consent","group":"full","gate":"scaffold-review","verdict":"plausible","skipReason":"","durationMs":null,"tokensTotal":null,"tokensNote":"the usage block had not arrived when the scaffold was committed","model":"opus","reviewConfidence":"high","fixIterations":0,"escalatedToHuman":false}
