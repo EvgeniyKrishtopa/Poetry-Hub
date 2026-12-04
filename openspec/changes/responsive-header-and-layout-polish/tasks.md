@@ -12,7 +12,7 @@
 ## 3. Header and mobile menu <!-- judgement-heavy -->
 
 - [ ] 3.1 Create `features/site-header` with `SiteHeader` and `HeaderMenu`, compose it in the root layout with the existing nav items as direct children of the `nav` (`AuthStatus` returns a fragment; nav items drop `text-sm`) (site-header NFR-1); verify with tests and `npm run build`
-- [ ] 3.2 Collapsed layout below 40em and the open and close rules, including closing on a pathname change and ignoring Escape and presses inside a dialog; icon button, full-width panel, and closing after a successful sign-out through the `shared/lib/header-menu` context, and the sign-out failure shown under the header row through the same context (site-header FR-2, site-header FR-3); verify with component tests
+- [ ] 3.2 Collapsed layout below 40em and the open and close rules, including closing on a pathname change and ignoring Escape and presses inside a dialog; icon button, full-width panel, and closing after a successful sign-out through the `shared/lib/header-menu` context, and the sign-out failure shown under the header row through the same context (site-header FR-2, site-header FR-3); verify with component tests; remove the two scaffold ignores from knip.jsonc
 - [ ] 3.3 Fluid header sizes and one-line labels (site-header FR-1); verify in a browser at 320, 390, 640 (admin session), 896 and 1440 px
 - [ ] 3.4 Leave-guard behaviour inside the menu; both guards focus the link they block (site-header FR-4); verify with tests on both leave guards, covering both edit forms and the collection poems form, and a browser check
 - [ ] 3.5 Add the «open menu» step to existing browser scenarios that need it and run them (site-header FR-2); verify they pass
