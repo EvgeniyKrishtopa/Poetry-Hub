@@ -4,7 +4,7 @@ The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supab
 **what to do and in which order**; the exact values and the reasons are in `docs/environment.md`. Where the two
 disagree, `docs/environment.md` wins: fix this file.
 
-Written 2026-11-28, updated 2026-11-30 (error tracker, group 7). Items marked **[hardening]** belong to the change
+Written 2026-11-28, updated 2026-11-30 (error tracker, group 7) and 2026-12-04 (owner decisions). Items marked **[hardening]** belong to the change
 `pre-deploy-security-hardening`, which is not yet in `main`; their details reach `docs/environment.md` when it is
 merged.
 
@@ -183,8 +183,10 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
       `home-contentful-content`).
 - [x] The production address (`seo-metadata`): Vercel's `*.vercel.app` one, so `SITE_URL` is not set (owner,
-      2026-12-04; a custom domain, if ever, not soon). If one is added, set `SITE_URL` then. The address check in
-      section 7 still applies.
+      2026-12-04; a custom domain, if ever, not soon). If one is added, redeploy, set `SITE_URL` if the pages do
+      not show the new address, and update the settings tied to the host: Supabase's Site URL and Redirect URLs,
+      the Turnstile widget, the Contentful webhook, Sentry's "Allowed Domains" and `EXPECTED_SITE_URL` of the
+      hosted configuration check. The address check in section 7 still applies.
 - [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
       `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
       `action-notice-copy.ts` and `admin-messages.ts`.
