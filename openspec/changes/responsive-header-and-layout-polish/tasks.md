@@ -1,0 +1,31 @@
+# Tasks
+
+## 1. Upright poem text <!-- isolated -->
+
+- [ ] 1.1 Set poem text upright, emphasis italic, epigraph italic by its own rule with upright emphasis inside (author-poems FR-7); verify with tests on the style rules and a browser check of a poem page and the editor preview
+
+## 2. Fluid sizes and label-wide buttons <!-- judgement-heavy -->
+
+- [ ] 2.1 Fluid text, page-title, padding, gap and home display tokens in `globals.css` with their floors; switch `SectionHeading`, `HomeHero`, `MarkdownText` headings, arbitrary heading sizes and the `text-3xl sm:text-4xl` pairs to them (layout-consistency FR-8, layout-consistency NFR-2); verify with tests on the token values and a browser check at 320, 896 and 1440 px
+- [ ] 2.2 `width: fit-content`, relative fluid font, em padding, 40 px minimum height and an `edge` prop in `Button` and `ButtonLink`, replacing the `-ml-4` classes; remove full-width overrides aimed at buttons (home hero, Google button, cookie panel, stacked dialog actions) and fix their layouts (layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); regular buttons 14 px, cookie panel to the mockup sizes and its row from 47.5em with a 360 px actions column; make dialog actions and cookie answers one wrapping right-aligned row; verify with updated component tests and a browser width check at 320, 390 and 1440 px
+
+## 3. Header and mobile menu <!-- judgement-heavy -->
+
+- [ ] 3.1 Create `features/site-header` with `SiteHeader` and `HeaderMenu`, compose it in the root layout with the existing nav items as direct children of the `nav` (`AuthStatus` returns a fragment; nav items drop `text-sm`) (site-header NFR-1); verify with tests and `npm run build`
+- [ ] 3.2 Collapsed layout below 40em and the open and close rules, including closing on a pathname change and ignoring Escape and presses inside a dialog; icon button, full-width panel, and closing after a successful sign-out through the `shared/lib/header-menu` context, and the sign-out failure shown under the header row through the same context (site-header FR-2, site-header FR-3); verify with component tests
+- [ ] 3.3 Fluid header sizes and one-line labels (site-header FR-1); verify in a browser at 320, 390, 640 (admin session), 896 and 1440 px
+- [ ] 3.4 Leave-guard behaviour inside the menu; both guards focus the link they block (site-header FR-4); verify with tests on both leave guards, covering both edit forms and the collection poems form, and a browser check
+- [ ] 3.5 Add the «open menu» step to existing browser scenarios that need it and run them (site-header FR-2); verify they pass
+
+## 4. One page column <!-- judgement-heavy -->
+
+- [ ] 4.1 Align header, breadcrumbs and their placeholder, pages, loading and error screens, skeletons, home sections, cookie panel and footer to one column; narrow forms left-aligned in it; home card grids at most two columns; borderless controls aligned by text (layout-consistency FR-6, layout-consistency NFR-2); verify by measuring left and right edges in a browser at 390, 896 and 1440 px
+
+## 5. Every page <!-- judgement-heavy -->
+
+- [ ] 5.1 Check every route in each session role at 320, 390, 640, 896 and 1440 px, record the table in the change folder and fix what breaks the rules (layout-consistency FR-9, layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); verify with the completed table
+
+## 6. Documents and verification <!-- isolated -->
+
+- [ ] 6.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens and poem style (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
+- [ ] 6.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
