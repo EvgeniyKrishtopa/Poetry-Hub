@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, useTransition, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactElement } from "react";
 
 import { PRIVACY_PATH } from "@/shared/config/constants";
 import { Alert, Button } from "@/shared/ui";
@@ -23,8 +23,18 @@ export function CookieConsentPanel(): ReactElement {
   const [saving, startSave] = useTransition();
   const [saveFailed, setSaveFailed] = useState(false);
   const headingId = useId();
+  const pressedRef = useRef<HTMLButtonElement | null>(null);
 
-  function save(choice: ConsentChoice): void {
+  // The disabled button dropped the focus while saving: after a failure give it back, unless it has moved elsewhere.
+  // No scrolling: the panel is already on screen.
+  useEffect(() => {
+    if (saving || !saveFailed) return;
+    const focusWasDropped = document.activeElement === document.body;
+    if (focusWasDropped) pressedRef.current?.focus({ preventScroll: true });
+  }, [saving, saveFailed]);
+
+  function save(choice: ConsentChoice, pressed: HTMLButtonElement): void {
+    pressedRef.current = pressed;
     setSaveFailed(false);
     startSave(async () => {
       const saved = await submitConsent(choice);
@@ -48,10 +58,10 @@ export function CookieConsentPanel(): ReactElement {
         <div className={`${styles.actions} flex flex-col gap-2`}>
           {saveFailed && <Alert tone="danger">{COOKIE_CONSENT_COPY.saveFailed}</Alert>}
           <div className={`${styles.buttons} flex`}>
-            <Button className={answerClass} disabled={saving} onClick={() => save(CONSENT_CHOICE.all)}>
+            <Button className={answerClass} disabled={saving} onClick={(event) => save(CONSENT_CHOICE.all, event.currentTarget)}>
               {COOKIE_CONSENT_COPY.acceptAll}
             </Button>
-            <Button className={answerClass} disabled={saving} onClick={() => save(CONSENT_CHOICE.necessary)}>
+            <Button className={answerClass} disabled={saving} onClick={(event) => save(CONSENT_CHOICE.necessary, event.currentTarget)}>
               {COOKIE_CONSENT_COPY.necessaryOnly}
             </Button>
           </div>
