@@ -182,12 +182,15 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [ ] The Russian wording of the recovery letter and of the recovery notices (`password-recovery`).
 - [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
       `home-contentful-content`).
-- [ ] The production address: custom domain or `*.vercel.app` (`seo-metadata`).
+- [x] The production address (`seo-metadata`): Vercel's `*.vercel.app` one, so `SITE_URL` is not set (owner,
+      2026-12-04; a custom domain, if ever, not soon). If one is added, set `SITE_URL` then. The address check in
+      section 7 still applies.
 - [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
       `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
       `action-notice-copy.ts` and `admin-messages.ts`.
 - [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
-      2026-11-30; no lawyer consulted).
+      2026-11-30; no lawyer consulted). Extended on 2026-12-04 to the assistant reading production error events
+      ([ADR 0032](decisions/0032-assistant-connected-services-are-read-only.md)).
 
 ## Recommended, not blocking
 

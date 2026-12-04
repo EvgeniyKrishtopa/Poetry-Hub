@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed (2026-12-02). The requirement is FR-7 of `assistant-mcp-reports`; the owner chose the scope (connection and
-rules for reading only, fixes in later changes) and the hosted SonarQube route, but has not yet read this text. It
-becomes Accepted when the owner confirms it.
+Accepted (2026-12-04). Proposed on 2026-12-02. The requirement is FR-7 of `assistant-mcp-reports`; the owner chose
+the scope (connection and rules for reading only, fixes in later changes) and the hosted SonarQube route, and on
+2026-12-04 confirmed the decision from a summary of it and its risks.
 
 ## Context
 
@@ -86,4 +86,6 @@ that accepts Sentry events is public, so text from a report is not trustworthy.
   hand (`docs/assistant-reports.md`).
 - **The decision is for the EU SonarQube region.** A US-region organization needs another address.
 - **152-FZ.** The decision that it does not apply (owner, 2026-11-30) was taken before the assistant could read
-  production error events. Whether it still holds is an open question to the owner, due 2026-12-04.
+  production error events. On 2026-12-04 the owner extended it to that reading. No lawyer was consulted, and the
+  assistant flagged, without verifying it, that the law may reach a foreign operator who processes Russian citizens'
+  data with their consent.
