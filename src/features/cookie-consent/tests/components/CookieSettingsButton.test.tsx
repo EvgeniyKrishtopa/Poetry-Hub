@@ -200,6 +200,8 @@ describe("CookieSettingsButton", () => {
     await waitForSettled();
 
     expect(screen.getByRole("alert")).toHaveTextContent(FAILURE_TEXT);
+    const buttonItem = settingsButton().closest("li");
+    expect(buttonItem?.nextElementSibling).toContainElement(screen.getByRole("alert"));
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[cookie-consent] reset call rejected", lost);
   });
 
