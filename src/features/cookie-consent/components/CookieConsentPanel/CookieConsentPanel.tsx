@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, useTransition, type ReactElement } from "react";
+import { useId, useRef, useState, useTransition, type ReactElement } from "react";
 
 import { PRIVACY_PATH } from "@/shared/config/constants";
 import { Alert, Button } from "@/shared/ui";
@@ -9,6 +9,7 @@ import { Alert, Button } from "@/shared/ui";
 import type { ConsentChoice } from "../../model/consent-record";
 import { CONSENT_CHOICE, CONSENT_PANEL_ID } from "../../model/cookie-consent.constants";
 import { COOKIE_CONSENT_COPY } from "../../model/cookie-consent-messages";
+import { focusSettingsButton, wasReachedFromSettings } from "../consent-focus";
 
 import styles from "./CookieConsentPanel.module.css";
 import { submitConsent } from "./submit-consent";
@@ -23,12 +24,20 @@ export function CookieConsentPanel(): ReactElement {
   const [saving, startSave] = useTransition();
   const [saveFailed, setSaveFailed] = useState(false);
   const headingId = useId();
+  const panelRef = useRef<HTMLElement>(null);
 
   function save(choice: ConsentChoice): void {
+    // The element, not the ref: the ref is empty once the saved answer has removed the panel.
+    const panel = panelRef.current;
     setSaveFailed(false);
     startSave(async () => {
       const saved = await submitConsent(choice);
-      if (!saved) setSaveFailed(true);
+      if (!saved) {
+        setSaveFailed(true);
+        return;
+      }
+      // Read after the save: the settings button may have been used while it ran.
+      if (panel && wasReachedFromSettings(panel)) focusSettingsButton();
     });
   }
 
@@ -42,7 +51,14 @@ export function CookieConsentPanel(): ReactElement {
 
   return (
     // Focusable by script only: the footer's settings button sends focus here.
-    <section id={CONSENT_PANEL_ID} tabIndex={-1} aria-labelledby={headingId} aria-busy={saving} className={styles.panel}>
+    <section
+      ref={panelRef}
+      id={CONSENT_PANEL_ID}
+      tabIndex={-1}
+      aria-labelledby={headingId}
+      aria-busy={saving}
+      className={styles.panel}
+    >
       <div className={`${styles.layout} mx-auto flex w-full max-w-4xl px-6 py-4`}>
         <div className="flex flex-1 flex-col items-start gap-2">
           <h2 id={headingId} className={`${styles.title} font-semibold`}>

@@ -3,9 +3,7 @@
   "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
   "ignore": [
     // npm-check-updates loads this config at runtime (`npm run deps:outdated`); knip has no ncu plugin to see it.
-    ".ncurc.cjs",
-    // Scaffold stubs of add-cookie-consent that nothing imports yet; task 3.2 removes this line.
-    "src/features/cookie-consent/**"
+    ".ncurc.cjs"
   ],
   "ignoreDependencies": [
     // OpenSpec CLI, invoked only as `npx openspec` by the spec workflow, never imported or referenced in a script.

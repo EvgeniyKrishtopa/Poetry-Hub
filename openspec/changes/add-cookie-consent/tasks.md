@@ -16,8 +16,8 @@
 
 ## 3. Footer settings button <!-- judgement-heavy -->
 
-- [ ] 3.1 Settings button with reset, focus move to the panel and back after the answer (cookie-consent FR-2), and failure alert (rejected call through `reportRejectedCall`) (cookie-consent FR-4, cookie-consent FR-5); verify with component tests
-- [ ] 3.2 Render it in `SiteFooter` after the contact button, stack the navigation items one per line below 600 px (approved mockup), and widen the client-side import exception in docs/architecture.md to both footer buttons, noting cookie-consent never imports site-footer; remove the scaffold ignore from knip.jsonc (site-footer FR-3, cookie-consent FR-4); verify with the footer tests and the doc text
+- [x] 3.1 Settings button with reset, focus move to the panel and back after the answer (cookie-consent FR-2), and failure alert (rejected call through `reportRejectedCall`) (cookie-consent FR-4, cookie-consent FR-5); verify with component tests
+- [x] 3.2 Render it in `SiteFooter` after the contact button, stack the navigation items one per line below 600 px (approved mockup), and widen the client-side import exception in docs/architecture.md to both footer buttons, noting cookie-consent never imports site-footer; remove the scaffold ignore from knip.jsonc (site-footer FR-3, cookie-consent FR-4); verify with the footer tests and the doc text
 
 ## 4. Integration check <!-- isolated -->
 

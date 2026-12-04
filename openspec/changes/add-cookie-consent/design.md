@@ -118,8 +118,10 @@ that `SiteFooter` places in the navigation list, so the alert's placement is the
 
 If the panel is in the document (found by its id), the button only focuses it and calls nothing. Otherwise it runs the reset inside a transition and, once the transition has settled (the re-rendered tree is
 committed), focuses the panel by its id (`tabIndex={-1}`). No store or timer. After the answer to a panel the visitor reached
-through the button (reappeared after a reset, or already on screen and only focused), focus returns to that button; the settings button and the panel share the means to tell (no store: both
-live in cookie-consent, and task 3.1 picks the smallest one). A first-visit answer moves no focus.
+through the button (reappeared after a reset, or already on screen and only focused), focus returns to that button; a first-visit answer moves no focus.
+The two tell each other apart through `components/consent-focus.ts`: focusing the panel from the button marks the
+panel's element, so the mark goes away with the panel; after a saved answer to a marked panel, the panel focuses the
+button by its id. The button renders its own list items, so its failure alert takes a row under the whole navigation.
 
 ## Risks / Trade-offs
 
@@ -148,7 +150,7 @@ Paths are under `src/features/cookie-consent/`. The privacy link uses `PRIVACY_P
 | index.ts | Public API | CookieConsent, CookieSettingsButton |
 | model/cookie-consent.constants.ts | Cookie name, version, lifetime, panel id, choices | CONSENT_COOKIE_NAME, CONSENT_VERSION, CONSENT_MAX_AGE_SECONDS, CONSENT_PANEL_ID, CONSENT_CHOICE |
 | model/cookie-consent-messages.ts | User-facing texts | COOKIE_CONSENT_COPY |
-| model/consent-record.ts | Record schema, types, parse and build | consentRecordSchema, ConsentRecord, ConsentChoice, CookieConsentActionResult, parseConsentRecord, buildConsentRecord |
+| model/consent-record.ts | Record schema, types, parse and build | ConsentRecord, ConsentChoice, CookieConsentActionResult, parseConsentRecord, buildConsentRecord |
 | dal/consent-cookie.ts | Server-only access to the cookie | readConsent, writeConsent, removeConsent |
 | actions/action-client.ts | The feature's action client | cookieConsentActionClient |
 | actions/cookie-consent.actions.ts | Save and reset Server Actions | saveConsentAction, resetConsentAction |

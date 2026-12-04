@@ -11,6 +11,9 @@ export const CONSENT_MAX_AGE_SECONDS = CONSENT_LIFETIME_DAYS * SECONDS_PER_DAY;
 /** The panel's element id: the footer button finds and focuses the panel by it. */
 export const CONSENT_PANEL_ID = "cookie-consent-panel";
 
+/** The footer button's element id: after an answer the panel sends focus back to it. */
+export const CONSENT_SETTINGS_BUTTON_ID = "cookie-consent-settings";
+
 export const CONSENT_CHOICE = {
   all: "all",
   necessary: "necessary",
