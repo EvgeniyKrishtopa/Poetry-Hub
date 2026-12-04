@@ -21,5 +21,5 @@
 
 ## 4. Integration check <!-- isolated -->
 
-- [ ] 4.1 Browser check on a running app: first visit, both answers, reload, settings reset, offline save and offline reset failure, no scroll or focus move on a first-visit answer, 390px width, no analytics request, existing replay scenarios still pass (only those the panel breaks get a step that answers it), the panel at most half of a 390×844 viewport (cookie-consent FR-1, cookie-consent FR-2, cookie-consent FR-4, cookie-consent FR-5, cookie-consent NFR-2); verify with web-qa results
-- [ ] 4.2 Full validation: typecheck, lint, test:coverage, build, knip (cookie-consent NFR-3); verify all pass
+- [x] 4.1 Browser check on a running app: first visit, both answers, reload, settings reset, offline save and offline reset failure, no scroll or focus move on a first-visit answer, 390px width, no analytics request, existing replay scenarios still pass (only those the panel breaks get a step that answers it), the panel at most half of a 390×844 viewport (cookie-consent FR-1, cookie-consent FR-2, cookie-consent FR-4, cookie-consent FR-5, cookie-consent NFR-2); verify with web-qa results
+- [x] 4.2 Full validation: typecheck, lint, test:coverage, build, knip (cookie-consent NFR-3); verify all pass
