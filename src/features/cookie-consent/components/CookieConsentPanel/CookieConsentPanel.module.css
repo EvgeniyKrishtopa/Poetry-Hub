@@ -14,6 +14,27 @@
   border-top: 1px solid var(--color-border);
 }
 
+/*
+ * While the panel is on screen, anything scrolled into view (a field reached by Tab) stops above it. The room is a
+ * little more than the panel's height in each layout.
+ */
+:global(html):has(.panel) {
+  --cookie-panel-room: 17.5rem;
+  scroll-padding-bottom: var(--cookie-panel-room);
+}
+
+@media (min-width: 37.5em) {
+  :global(html):has(.panel) {
+    --cookie-panel-room: 15rem;
+  }
+}
+
+/* The panel and its controls sit inside that room: cancel it, or focusing one would scroll the page. */
+.panel,
+.panel .control {
+  scroll-margin-bottom: calc(-1 * var(--cookie-panel-room));
+}
+
 /* Inset: an outer outline would fall outside the viewport. */
 .panel:focus-visible {
   outline: 2px solid var(--color-accent);
