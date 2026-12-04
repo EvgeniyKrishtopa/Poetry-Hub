@@ -22,6 +22,11 @@ The consent text SHALL be: «Мы используем cookie. Необходи�
 - **WHEN** a page is opened
 - **THEN** the panel is at most 422 px tall
 
+#### Scenario: Larger browser text (added by defect fix)
+- **GIVEN** no answer, a browser default text size of 24 px or 32 px, and a viewport 600, 768 or 900 px wide
+- **WHEN** a page is opened
+- **THEN** nothing in the panel reaches past the viewport's width, and each button label is on one line
+
 #### Scenario: Page stays usable
 - **GIVEN** the panel is shown
 - **WHEN** the visitor follows «Политика конфиденциальности» in the panel
