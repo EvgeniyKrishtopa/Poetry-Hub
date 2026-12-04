@@ -94,6 +94,25 @@ describe("GroundChoiceDialog", () => {
     expect(radio("harmful-content")).toBeChecked();
   });
 
+  it.each(["harmful-content", "malicious-activity"] as const)(
+    "names the %s radio by its title and describes it by its explanation",
+    async (ground) => {
+      await renderOpen();
+
+      const option = screen.getByRole("radio", { name: GROUND_COPY[ground].label });
+
+      expect(option).toHaveAccessibleDescription(GROUND_COPY[ground].description);
+    },
+  );
+
+  it("selects a ground when the admin clicks its explanation", async () => {
+    await renderOpen();
+
+    await userEvent.click(screen.getByText(GROUND_COPY["malicious-activity"].description));
+
+    expect(radio("malicious-activity")).toBeChecked();
+  });
+
   // implements FR-2 of admin-violations-feedback
   it.each([
     ["poem", GROUND_CHOICE_COPY.contentNote.poem("Осенний сад")],
