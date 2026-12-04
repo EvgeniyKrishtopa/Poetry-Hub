@@ -4,9 +4,9 @@ The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supab
 **what to do and in which order**; the exact values and the reasons are in `docs/environment.md`. Where the two
 disagree, `docs/environment.md` wins: fix this file.
 
-Written 2026-11-28, updated 2026-11-30 (error tracker, group 7) and 2026-12-04 (owner decisions). Items marked **[hardening]** belong to the change
-`pre-deploy-security-hardening`, which is not yet in `main`; their details reach `docs/environment.md` when it is
-merged.
+Written 2026-11-28, updated 2026-11-30 (error tracker, group 7) and 2026-12-04 (owner decisions; the security
+change is merged). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main`
+since 2026-12-02; their details are in `docs/environment.md`.
 
 | When | Sections |
 | --- | --- |
@@ -31,12 +31,13 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 ## 0. Finish the code
 
 - [x] **[hardening]** Security event logs and the error tracker written (group 7).
-- [ ] **[hardening]** Merge group 7 (PR #302).
+- [x] **[hardening]** Merge group 7 (PR #302).
 - [x] **[hardening]** ADR 0029 (what the error tracker may receive) accepted by the owner: the error message is
       sent, masked.
-- [ ] **[hardening]** Finish the change: error screens without a code (group 8), handled failures reaching the error
-      tracker (groups 9 and 10), the hosted configuration check (group 11), static analysis (group 12).
-- [ ] **[hardening]** Merge the change into `main`.
+- [x] **[hardening]** Finish the change: error screens without a code (group 8), handled failures reaching the error
+      tracker (groups 9 and 10), the hosted configuration check (group 11; its run is step 9 of section 6), static
+      analysis (group 12).
+- [x] **[hardening]** Merge the change into `main` (PR #314).
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
 ## 1. Accounts and services to create
