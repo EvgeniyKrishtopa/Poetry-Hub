@@ -142,6 +142,29 @@ describe("CookieSettingsButton", () => {
     expect(resetConsentAction).not.toHaveBeenCalled();
   });
 
+  // implements FR-2, FR-5 of add-cookie-consent
+  it("gets focus back only once the answer is saved, not after a failed save", async () => {
+    vi.mocked(saveConsentAction).mockResolvedValueOnce(SERVER_ERROR).mockResolvedValue(DONE);
+    render(
+      <>
+        <ul>
+          <CookieSettingsButton triggerClassName={LINK_CLASS} />
+        </ul>
+        <CookieConsentPanel />
+      </>,
+    );
+    const accept = screen.getByRole("button", { name: ACCEPT_ALL });
+    fireEvent.click(settingsButton());
+
+    fireEvent.click(accept);
+    await screen.findByRole("alert");
+    await vi.waitFor(() => expect(accept).toBeEnabled());
+    expect(settingsButton()).not.toHaveFocus();
+
+    fireEvent.click(accept);
+    await vi.waitFor(() => expect(settingsButton()).toHaveFocus());
+  });
+
   // implements FR-2 of add-cookie-consent
   it("gets no focus after an answer to a panel it was not used for", async () => {
     render(<Page answered={false} />);
