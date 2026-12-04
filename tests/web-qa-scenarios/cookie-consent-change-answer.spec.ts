@@ -13,8 +13,12 @@ test("the cookie settings button withdraws the answer and takes focus back after
 
   const settings = page.getByRole("contentinfo").getByRole("button", { name: "Настройки cookie" });
   const panel = consentPanel(page);
+  // A marker on the window survives only while the page is not reloaded.
+  await page.evaluate(() => Object.assign(window, { consentMarker: true }));
   await settings.click();
   await expect(panel).toBeFocused();
+  const markerKept = await page.evaluate(() => "consentMarker" in window);
+  expect(markerKept).toBe(true);
   const withdrawn = await storedAnalytics(page);
   expect(withdrawn).toBeUndefined();
 

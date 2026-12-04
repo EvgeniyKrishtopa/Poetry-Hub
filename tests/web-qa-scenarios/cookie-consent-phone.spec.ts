@@ -25,7 +25,12 @@ test("on a phone the panel takes at most half the screen and the footer items ar
 
   const items = page.getByRole("contentinfo").getByRole("listitem");
   await expect(items).toHaveCount(FOOTER_ITEM_COUNT);
-  const boxes = await items.evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().toJSON() as DOMRect));
+  const boxes = await items.evaluateAll((elements) =>
+    elements.map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { left: rect.left, top: rect.top, bottom: rect.bottom };
+    }),
+  );
   for (const [index, box] of boxes.entries()) {
     expect(box.left).toBe(boxes[0].left);
     if (index > 0) expect(box.top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
