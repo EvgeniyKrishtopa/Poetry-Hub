@@ -39,7 +39,7 @@ Feature `src/features/cookie-consent/`:
 - `components/CookieConsent/`: the exported Server Component, a plain wrapper
   `<Suspense fallback={null}><CookieConsentContent /></Suspense>` (the shape of auth's `SignedOutOnly`): the
   boundary belongs to the feature, not to the route file.
-- `components/CookieConsentContent/`: Server Component; reads the answer and renders the panel only when there is none.
+- `components/CookieConsent/CookieConsentContent.tsx`: Server Component; reads the answer and renders the panel only when there is none.
 - `components/CookieConsentPanel/`: Client Component; the two buttons, pending and failure states.
 - `components/CookieSettingsButton/`: Client Component; the footer trigger, takes `triggerClassName` like
   `ContactDialog`.
@@ -132,3 +132,22 @@ live in cookie-consent, and task 3.1 picks the smallest one). A first-visit answ
 
 No data migration. Rollback is a revert; a leftover cookie is ignored. Before deploy the owner adds the cookie section
 to the privacy policy in Contentful.
+
+## Scaffold map
+
+Paths are under `src/features/cookie-consent/`. The privacy link uses `PRIVACY_PATH` from `shared/config/constants`.
+
+| File | Responsibility | Exports |
+| --- | --- | --- |
+| index.ts | Public API | CookieConsent, CookieSettingsButton |
+| model/cookie-consent.constants.ts | Cookie name, version, lifetime, panel id, choices | CONSENT_COOKIE_NAME, CONSENT_VERSION, CONSENT_MAX_AGE_SECONDS, CONSENT_PANEL_ID, CONSENT_CHOICE |
+| model/cookie-consent-messages.ts | User-facing texts | COOKIE_CONSENT_COPY |
+| model/consent-record.ts | Record schema, types, parse and build | consentRecordSchema, ConsentRecord, ConsentChoice, CookieConsentActionResult, parseConsentRecord, buildConsentRecord |
+| dal/consent-cookie.ts | Server-only access to the cookie | readConsent, writeConsent, removeConsent |
+| actions/action-client.ts | The feature's action client | cookieConsentActionClient |
+| actions/cookie-consent.actions.ts | Save and reset Server Actions | saveConsentAction, resetConsentAction |
+| components/CookieConsent/CookieConsent.tsx | Wrapper owning the Suspense boundary | CookieConsent |
+| components/CookieConsent/CookieConsentContent.tsx | Panel only without a valid answer | CookieConsentContent |
+| components/CookieConsentPanel/CookieConsentPanel.tsx | The bottom panel (client) | CookieConsentPanel |
+| components/CookieSettingsButton/CookieSettingsButton.tsx | Footer button (client) | CookieSettingsButton |
+| components/CookieSettingsButton/CookieSettingsButton.types.ts | Button props | CookieSettingsButtonProps |
