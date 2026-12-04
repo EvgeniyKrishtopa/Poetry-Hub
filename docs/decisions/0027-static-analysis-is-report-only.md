@@ -2,9 +2,9 @@
 
 ## Status
 
-Proposed (2026-12-02). The requirement is FR-17 of `pre-deploy-security-hardening`; the owner set the project up
-and chose to send the settings file to `main` on its own, but has not yet read this text. It becomes Accepted when
-the owner confirms it.
+Accepted (2026-12-04). Proposed on 2026-12-02. The requirement is FR-17 of `pre-deploy-security-hardening`; the owner
+set the project up, chose to send the settings file to `main` on its own, and on 2026-12-04 confirmed the decision
+from a summary of it and its consequences.
 
 ## Context
 

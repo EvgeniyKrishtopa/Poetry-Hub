@@ -4,9 +4,9 @@ The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supab
 **what to do and in which order**; the exact values and the reasons are in `docs/environment.md`. Where the two
 disagree, `docs/environment.md` wins: fix this file.
 
-Written 2026-11-28, updated 2026-11-30 (error tracker, group 7). Items marked **[hardening]** belong to the change
-`pre-deploy-security-hardening`, which is not yet in `main`; their details reach `docs/environment.md` when it is
-merged.
+Written 2026-11-28, updated 2026-11-30 (error tracker, group 7) and 2026-12-04 (owner decisions; the security
+change is merged). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main`
+since 2026-12-02; their details are in `docs/environment.md`.
 
 | When | Sections |
 | --- | --- |
@@ -31,12 +31,13 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 ## 0. Finish the code
 
 - [x] **[hardening]** Security event logs and the error tracker written (group 7).
-- [ ] **[hardening]** Merge group 7 (PR #302).
+- [x] **[hardening]** Merge group 7 (PR #302).
 - [x] **[hardening]** ADR 0029 (what the error tracker may receive) accepted by the owner: the error message is
       sent, masked.
-- [ ] **[hardening]** Finish the change: error screens without a code (group 8), handled failures reaching the error
-      tracker (groups 9 and 10), the hosted configuration check (group 11), static analysis (group 12).
-- [ ] **[hardening]** Merge the change into `main`.
+- [x] **[hardening]** Finish the change: error screens without a code (group 8), handled failures reaching the error
+      tracker (groups 9 and 10), the hosted configuration check (group 11; its run is step 9 of section 6), static
+      analysis (group 12).
+- [x] **[hardening]** Merge the change into `main` (PR #314).
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
 ## 1. Accounts and services to create
@@ -128,6 +129,10 @@ No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in
 
 ## 6. Deploy and the first hour
 
+- [ ] **[hardening]** Right before step 1, run `npm run check:hosted` (`docs/environment.md`, "Hosted config
+      check") and fix every mismatch. On the first deploy the only one to expect is the captcha, if it is not on
+      yet (section 4). Step 9 runs the check again with the captcha on.
+
 In this order:
 
 1. [ ] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
@@ -182,12 +187,17 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [ ] The Russian wording of the recovery letter and of the recovery notices (`password-recovery`).
 - [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
       `home-contentful-content`).
-- [ ] The production address: custom domain or `*.vercel.app` (`seo-metadata`).
+- [x] The production address (`seo-metadata`): Vercel's `*.vercel.app` one, so `SITE_URL` is not set (owner,
+      2026-12-04; a custom domain, if ever, not soon). If one is added, redeploy, set `SITE_URL` if the pages do
+      not show the new address, and update the settings tied to the host: Supabase's Site URL and Redirect URLs,
+      the Turnstile widget, the Contentful webhook, Sentry's "Allowed Domains" and `EXPECTED_SITE_URL` of the
+      hosted configuration check. The address check in section 7 still applies.
 - [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
       `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
       `action-notice-copy.ts` and `admin-messages.ts`.
 - [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
-      2026-11-30; no lawyer consulted).
+      2026-11-30; no lawyer consulted). Extended on 2026-12-04 to the assistant reading production error events
+      ([ADR 0032](decisions/0032-assistant-connected-services-are-read-only.md)).
 
 ## Recommended, not blocking
 
