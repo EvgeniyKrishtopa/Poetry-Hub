@@ -1,0 +1,10 @@
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"focus after answering the panel","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"settings button when panel already shown or offline","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"button variant of the two panel buttons","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"visible panel heading","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"panel height on a phone","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"when the failure alert clears","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"disabled look of the footer button","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"validationErrors shows the failure alert","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"what counts as a valid cookie value","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T13:41:01Z","change":"add-cookie-consent","kind":"finding","gate":"spec-clarify","finding":"which replay scenarios get changed","outcome":"fixed","ruleNumber":""}
