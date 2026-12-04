@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T14:05:05Z","change":"add-cookie-consent","group":"full","gate":"spec-review","verdict":"confirmed","skipReason":"","durationMs":252706,"tokensTotal":75792,"tokensNote":"","model":"opus","reviewConfidence":"low","fixIterations":0,"escalatedToHuman":false}
+{"ts":"2026-12-04T14:05:05Z","change":"add-cookie-consent","kind":"finding","gate":"spec-review","finding":"traceability unavailable: proposal.md carried no requirement identifiers","outcome":"fixed","ruleNumber":""}

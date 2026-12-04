@@ -1,0 +1,2 @@
+yes
+# new module: yes (src/features/cookie-consent/); new boundary crossing: yes (new Server Actions that write a cookie)

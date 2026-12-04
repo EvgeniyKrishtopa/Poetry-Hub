@@ -5,8 +5,8 @@ The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supab
 disagree, `docs/environment.md` wins: fix this file.
 
 Written 2026-11-28, updated 2026-11-30 (error tracker, group 7) and 2026-12-04 (owner decisions; the security
-change is merged). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main`
-since 2026-12-02; their details are in `docs/environment.md`.
+change is merged; the cookie section of the privacy policy). Items marked **[hardening]** belong to the change
+`pre-deploy-security-hardening`, in `main` since 2026-12-02; their details are in `docs/environment.md`.
 
 | When | Sections |
 | --- | --- |
@@ -69,6 +69,11 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [ ] The privacy policy's text (the `privacy_policy` entry): cover the use of an account's address for moderation
       email. **[hardening]** Also name Sentry (receives error reports) and Cloudflare Turnstile (the bot check on
       the sign-in, sign-up, recovery and contact forms), and say that data is processed abroad.
+- [ ] **[cookie-consent]** Once `add-cookie-consent` is in `main`: add a cookie section to the privacy policy (the
+      `privacy_policy` entry). Say which cookies are necessary (sign-in, protection of the forms) and need no
+      permission, that analytics cookies are used only with the visitor's permission, that the answer is kept for
+      180 days in the `cookie_consent` cookie, and that it can be changed with «Настройки cookie» in the footer.
+      Name the analytics service when one is connected.
 
 ## 3. Database
 
