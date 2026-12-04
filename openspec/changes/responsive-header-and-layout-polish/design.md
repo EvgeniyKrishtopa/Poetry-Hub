@@ -171,3 +171,17 @@ UI only; deploy as usual, revert by reverting the merge.
 ## Open Questions
 
 None.
+
+## Scaffold map
+
+| File | Responsibility | Exports |
+| --- | --- | --- |
+| src/features/site-header/index.ts | Public API of the feature | SiteHeader |
+| src/features/site-header/components/SiteHeader/SiteHeader.tsx | Server wrapper: builds the wordmark and passes the items to the menu | SiteHeader |
+| src/features/site-header/components/SiteHeader/SiteHeader.types.ts | Props of the header | SiteHeaderProps |
+| src/features/site-header/components/HeaderMenu/HeaderMenu.tsx | Client: header row, navigation, menu button and panel, error slot under the row | HeaderMenu |
+| src/features/site-header/components/HeaderMenu/HeaderMenu.types.ts | Props of the menu | HeaderMenuProps |
+| src/features/site-header/components/HeaderMenu/use-menu-dismiss.ts | Escape and outside-press dismissal | useMenuDismiss, MenuDismissOptions |
+| src/features/site-header/components/HeaderMenu/CloseOnPathChange.tsx | Reports pathname changes, under its own Suspense boundary | CloseOnPathChange, CloseOnPathChangeProps |
+| src/features/site-header/model/site-header-messages.ts | UI copy of the header | MENU_BUTTON_LABEL |
+| src/shared/lib/header-menu/header-menu-context.ts | What the menu offers a control inside it: close, error slot | HeaderMenuContext, HeaderMenuControls, useHeaderMenu |
