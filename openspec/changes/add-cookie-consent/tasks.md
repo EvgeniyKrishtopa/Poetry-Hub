@@ -9,10 +9,10 @@
 
 ## 2. Consent panel <!-- judgement-heavy -->
 
-- [ ] 2.1 Messages, panel Client Component with pending and failure states, anything but an explicit success handled as failure (`serverError`, `validationErrors`, rejected call), the latter through `reportRejectedCall` (cookie-consent FR-1, cookie-consent FR-2, cookie-consent FR-5); verify with component tests
-- [ ] 2.2 `CookieConsent` wrapper owning the `<Suspense>` boundary, `CookieConsentContent` that renders the panel only without a valid answer, public API, placement after `SiteFooter` in the root layout (cookie-consent FR-1, cookie-consent FR-3, cookie-consent NFR-3); verify with tests and `npm run build`
-- [ ] 2.3 Document the feature in docs/architecture.md and docs/state-management.md, add ADR 0033, and list the panel in docs/design-system.md (cookie-consent FR-1, cookie-consent NFR-1); verify the files name the real paths
-- [ ] 2.4 Add the Contentful cookie section of the privacy policy to docs/pre-deploy-checklist.md and docs/environment.md Deploy checklist (cookie-consent FR-1); verify both list it (the pre-deploy checklist item was written on 2026-12-04, at the owner's request)
+- [x] 2.1 Messages, panel Client Component with pending and failure states, anything but an explicit success handled as failure (`serverError`, `validationErrors`, rejected call), the latter through `reportRejectedCall` (cookie-consent FR-1, cookie-consent FR-2, cookie-consent FR-5); verify with component tests
+- [x] 2.2 `CookieConsent` wrapper owning the `<Suspense>` boundary, `CookieConsentContent` that renders the panel only without a valid answer, public API, placement after `SiteFooter` in the root layout (cookie-consent FR-1, cookie-consent FR-3, cookie-consent NFR-3); verify with tests and `npm run build`
+- [x] 2.3 Document the feature in docs/architecture.md and docs/state-management.md, add ADR 0033, and list the panel in docs/design-system.md (cookie-consent FR-1, cookie-consent NFR-1); verify the files name the real paths
+- [x] 2.4 Add the Contentful cookie section of the privacy policy to docs/pre-deploy-checklist.md and docs/environment.md Deploy checklist (cookie-consent FR-1); verify both list it (the pre-deploy checklist item was written on 2026-12-04, at the owner's request)
 
 ## 3. Footer settings button <!-- judgement-heavy -->
 

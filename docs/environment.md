@@ -305,6 +305,13 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
         address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
   - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
+- **Cookie consent** (`add-cookie-consent`; ADR 0033): no variable and no migration.
+  - [ ] Add a cookie section to the privacy policy page in Contentful (owner; the `privacy_policy` entry): which
+        cookies are necessary (sign-in, protection of the forms) and need no permission, that analytics cookies are
+        used only with the visitor's permission, that the answer is kept for 180 days in the `cookie_consent`
+        cookie, and that it can be changed with «Настройки cookie» in the footer. Name the analytics service when
+        one is connected.
+  - Rollback: revert the change; a leftover cookie is ignored.
 - **Assistant connection** (`assistant-mcp-reports`, `docs/deferred.md` 4.2): before the first deploy.
   - [ ] Check that SonarQube's read-only header is honoured: in `.mcp.json` temporarily remove the `SONARQUBE_READ_ONLY`
         and `SONARQUBE_TOOLSETS` headers, sign in to `sonarqube` again with `/mcp`, and compare the tool list with the

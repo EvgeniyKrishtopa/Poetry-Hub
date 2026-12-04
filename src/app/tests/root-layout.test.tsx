@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminNavLink } from "@/features/admin";
 import { HeaderAuthLinks } from "@/features/auth";
 import { AuthorsNavLink } from "@/features/authors";
+import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE } from "@/shared/lib/seo";
@@ -76,7 +77,8 @@ describe("RootLayout header", () => {
   });
 
   // implements FR-1 of add-breadcrumbs
-  it("renders the breadcrumbs slot between the header and the page", () => {
+  // implements FR-1 of add-cookie-consent: the panel comes after the footer, so it can rest below it
+  it("renders the breadcrumbs slot between the header and the page, and the consent panel last", () => {
     const breadcrumbs = <nav data-slot="breadcrumbs" />;
     const page = <main data-slot="page" />;
     const tree = RootLayout({ children: page, breadcrumbs, params: Promise.resolve({}) });
@@ -87,9 +89,10 @@ describe("RootLayout header", () => {
     const order = siblings.map((element) => {
       if (element.type === "header") return "header";
       if (element.type === SiteFooter) return "footer";
+      if (element.type === CookieConsent) return "cookie-consent";
       return element.props["data-slot"];
     });
-    expect(order).toEqual(["header", "breadcrumbs", "page", "footer"]);
+    expect(order).toEqual(["header", "breadcrumbs", "page", "footer", "cookie-consent"]);
   });
 
   // implements FR-3, NFR-8 of add-author-profiles
