@@ -1,0 +1,4 @@
+{"ts":"2026-12-02T15:40:23Z","change":"sonar-regex-backtracking","group":"full","gate":"spec-review","verdict":"confirmed","skipReason":"","durationMs":416565,"tokensTotal":96943,"tokensNote":"","model":"opus","reviewConfidence":"low","fixIterations":0,"escalatedToHuman":false}
+{"ts":"2026-12-02T15:40:23Z","change":"sonar-regex-backtracking","kind":"finding","gate":"spec-review","finding":"SR-03: five source files vs four (fixed to four)","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-02T15:40:23Z","change":"sonar-regex-backtracking","kind":"finding","gate":"spec-review","finding":"SR-03: FR-6 sender input differed between proposal and spec (aligned)","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-02T15:40:23Z","change":"sonar-regex-backtracking","kind":"finding","gate":"spec-review","finding":"P1: separator bound input was not slow on old code; measured, now a run of line breaks before one letter (fixed)","outcome":"fixed","ruleNumber":""}
