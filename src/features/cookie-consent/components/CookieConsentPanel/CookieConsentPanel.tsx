@@ -35,7 +35,7 @@ export function CookieConsentPanel(): ReactElement {
   return (
     // Focusable by script only: the footer's settings button sends focus here.
     <section id={CONSENT_PANEL_ID} tabIndex={-1} aria-labelledby={headingId} aria-busy={saving} className={styles.panel}>
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-6 py-4 min-[600px]:flex-row min-[600px]:items-end min-[600px]:gap-6">
+      <div className={`${styles.layout} mx-auto flex w-full max-w-4xl px-6 py-4`}>
         <div className="flex flex-1 flex-col items-start gap-2">
           <h2 id={headingId} className={`${styles.title} font-semibold`}>
             {COOKIE_CONSENT_COPY.title}
@@ -47,7 +47,7 @@ export function CookieConsentPanel(): ReactElement {
         </div>
         <div className={`${styles.actions} flex flex-col gap-2`}>
           {saveFailed && <Alert tone="danger">{COOKIE_CONSENT_COPY.saveFailed}</Alert>}
-          <div className={`${styles.buttons} flex flex-col min-[600px]:flex-row min-[600px]:justify-end`}>
+          <div className={`${styles.buttons} flex`}>
             <Button className={answerClass} disabled={saving} onClick={() => save(CONSENT_CHOICE.all)}>
               {COOKIE_CONSENT_COPY.acceptAll}
             </Button>

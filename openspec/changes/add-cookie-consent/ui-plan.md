@@ -16,6 +16,8 @@ Value source: Claude Design, links in `proposal.md` `## Mockups`. Existing token
   900px, heading 14 to 16px, text and link 13 to 14px, buttons 13 to 16px; the buttons' padding (0.5em 1em), their
   gap and their column are in em, so they shrink with the type. A button label never wraps. The sizes in the next
   lines are the full-size ones.
+- The row layout's breakpoint is 37.5em (600px at the default text size), so larger browser text keeps the buttons
+  under the text (defect fix, 2026-12-04). "600px" below means this breakpoint.
 - Below 600px: one column, 12px gap; buttons stacked full width, 8px apart.
 - Heading 16/24 semibold; text 14/20; privacy link 14/20 `accent`, underline on hover.
 - Buttons: 8x16 padding, 16/24 text.
