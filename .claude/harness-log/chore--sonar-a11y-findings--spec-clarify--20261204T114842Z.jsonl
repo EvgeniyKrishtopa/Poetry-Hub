@@ -1,0 +1,2 @@
+{"ts":"2026-12-04T11:48:42Z","change":"sonar-a11y-findings","kind":"finding","gate":"spec-clarify","finding":"design D1: which kind of effect the focus hook uses","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T11:48:42Z","change":"sonar-a11y-findings","kind":"finding","gate":"spec-clarify","finding":"design Risks: what happens if SonarQube still reports one of the three findings","outcome":"fixed","ruleNumber":""}
