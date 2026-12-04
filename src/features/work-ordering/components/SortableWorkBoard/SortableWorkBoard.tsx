@@ -4,6 +4,7 @@ import { DndContext } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useId } from "react";
 
+import { useConnection } from "@/shared/lib/network/use-connection";
 import { Alert, ConnectionNotice } from "@/shared/ui";
 
 import type { Arrangement } from "../../model/work-ordering.types";
@@ -13,7 +14,6 @@ import { BoardPoemList } from "../BoardPoemList/BoardPoemList";
 import { BoardSectionHeading } from "../BoardSectionHeading/BoardSectionHeading";
 
 import type { SortableWorkBoardProps } from "./SortableWorkBoard.types";
-import { useBoardConnection } from "./use-board-connection";
 import { useBoardDrag } from "./use-board-drag";
 import { useMoveSubmit } from "./use-move-submit";
 
@@ -23,7 +23,7 @@ import { useMoveSubmit } from "./use-move-submit";
  */
 export function SortableWorkBoard({ collections: storedCollections, freePoems: storedFreePoems }: SortableWorkBoardProps) {
   const headingId = useId();
-  const { status: connectionStatus, isOnline } = useBoardConnection();
+  const { status: connectionStatus, isOnline } = useConnection();
 
   const storedArrangement: Arrangement = { collections: storedCollections, freePoems: storedFreePoems };
   const { arrangement: shown, isPending, stored, alert, alertRef, submitMove } = useMoveSubmit(storedArrangement);
