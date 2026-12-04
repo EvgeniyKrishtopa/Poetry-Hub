@@ -129,6 +129,10 @@ No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in
 
 ## 6. Deploy and the first hour
 
+- [ ] **[hardening]** Right before step 1, run `npm run check:hosted` (`docs/environment.md`, "Hosted config
+      check") and fix every mismatch. On the first deploy the only one to expect is the captcha, if it is not on
+      yet (section 4). Step 9 runs the check again with the captcha on.
+
 In this order:
 
 1. [ ] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
