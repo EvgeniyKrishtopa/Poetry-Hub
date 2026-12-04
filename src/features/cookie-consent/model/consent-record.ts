@@ -4,7 +4,7 @@ import { CONSENT_CHOICE, CONSENT_VERSION } from "./cookie-consent.constants";
 
 /** The stored answer, exactly as the cookie holds it: no extra field, and nothing that identifies the visitor. */
 export const consentRecordSchema = z.strictObject({
-  version: z.number().int(),
+  version: z.literal(CONSENT_VERSION),
   analytics: z.boolean(),
   decidedAt: z.iso.datetime(),
 });
@@ -32,9 +32,7 @@ export function parseConsentRecord(value: string | undefined): ConsentRecord | n
   if (!value) return null;
   const json = parseJson(value);
   const parsed = consentRecordSchema.safeParse(json);
-  if (!parsed.success) return null;
-  const isCurrentVersion = parsed.data.version === CONSENT_VERSION;
-  return isCurrentVersion ? parsed.data : null;
+  return parsed.success ? parsed.data : null;
 }
 
 export function buildConsentRecord(choice: ConsentChoice, decidedAt: Date): ConsentRecord {

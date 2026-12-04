@@ -3,11 +3,12 @@ import { cookies } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readConsent, removeConsent, writeConsent } from "../../dal/consent-cookie";
+import type { ConsentRecord } from "../../model/consent-record";
 import { CONSENT_COOKIE_NAME, CONSENT_VERSION } from "../../model/cookie-consent.constants";
 
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
-const RECORD = { version: CONSENT_VERSION, analytics: false, decidedAt: "2026-12-04T10:20:30.400Z" };
+const RECORD: ConsentRecord = { version: CONSENT_VERSION, analytics: false, decidedAt: "2026-12-04T10:20:30.400Z" };
 const LIFETIME_SECONDS = 180 * 24 * 60 * 60;
 
 const store = { get: vi.fn(), set: vi.fn(), delete: vi.fn() };
