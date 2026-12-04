@@ -7,3 +7,4 @@
 {"ts":"2026-12-04T15:16:22Z","change":"add-cookie-consent","kind":"finding","gate":"code-review","finding":"Consent panel overflowed horizontally with 150-200% browser text from 600px up","outcome":"fixed","ruleNumber":"CR-01"}
 {"ts":"2026-12-04T15:16:22Z","change":"add-cookie-consent","kind":"finding","gate":"code-review","finding":"Keyboard focus dropped after a failed save","outcome":"fixed","ruleNumber":"CR-01"}
 {"ts":"2026-12-04T15:16:22Z","change":"add-cookie-consent","kind":"finding","gate":"code-review","finding":"Sticky panel could cover a control reached by Tab","outcome":"fixed","ruleNumber":"CR-01"}
+{"ts":"2026-12-04T15:34:54Z","change":"add-cookie-consent","kind":"finding","gate":"code-review","finding":"Keyboard focus dropped after a failed save: fix reverted by the owner","outcome":"rejected","ruleNumber":"CR-01"}
