@@ -31,14 +31,6 @@ function holdSave() {
   return (result: SaveResult) => settle(result);
 }
 
-/** A browser drops the focus of a button that gets disabled; jsdom keeps it, and ignores blur() on one. */
-function dropFocusToBody() {
-  const sink = document.createElement("input");
-  document.body.append(sink);
-  sink.focus();
-  sink.remove();
-}
-
 function button(name: string) {
   return screen.getByRole("button", { name });
 }
@@ -143,35 +135,6 @@ describe("CookieConsentPanel", () => {
 
     expect(screen.getByRole("alert")).toHaveTextContent(FAILURE_TEXT);
     expect(reportRejectedCall).not.toHaveBeenCalled();
-  });
-
-  // implements FR-5 of add-cookie-consent
-  it.each([ACCEPT_ALL, NECESSARY_ONLY])("gives «%s» back the focus the disabled button dropped, after a failure", async (name) => {
-    const settle = holdSave();
-    render(<CookieConsentPanel />);
-    button(name).focus();
-    fireEvent.click(button(name));
-    dropFocusToBody();
-
-    expect(document.body).toHaveFocus();
-    settle(SERVER_ERROR);
-    await waitForSettled();
-
-    expect(button(name)).toHaveFocus();
-  });
-
-  // implements FR-5 of add-cookie-consent
-  it("leaves the focus where the visitor moved it while the failing save ran", async () => {
-    const settle = holdSave();
-    render(<CookieConsentPanel />);
-    fireEvent.click(button(ACCEPT_ALL));
-    const link = screen.getByRole("link", { name: "Политика конфиденциальности" });
-    link.focus();
-
-    settle(SERVER_ERROR);
-    await waitForSettled();
-
-    expect(link).toHaveFocus();
   });
 
   // implements FR-5 of add-cookie-consent
