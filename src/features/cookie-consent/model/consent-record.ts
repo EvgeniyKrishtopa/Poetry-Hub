@@ -3,7 +3,7 @@ import { z } from "zod";
 import { CONSENT_CHOICE, CONSENT_VERSION } from "./cookie-consent.constants";
 
 /** The stored answer, exactly as the cookie holds it: no extra field, and nothing that identifies the visitor. */
-export const consentRecordSchema = z.strictObject({
+const consentRecordSchema = z.strictObject({
   version: z.literal(CONSENT_VERSION),
   analytics: z.boolean(),
   decidedAt: z.iso.datetime(),
