@@ -57,7 +57,14 @@ input (`validationErrors`) is not reported: anyone can send it at will.
 
 `HttpOnly` is possible because nothing in the browser reads the answer. Setting or deleting a cookie in a Server Action
 makes Next re-render the current route in the same response, so the panel appears or disappears with no client state
-and no `refresh()` call. Task 1.1 confirms this and that client state on the page survives it.
+and no `refresh()` call.
+
+Confirmed by the task 1.1 spike (2026-12-04, Next 16.4.6; Next's docs, then a throwaway probe: a cookie-reading
+Suspense part in the root layout, driven by Playwright against `next dev` and a production build). Both setting and
+deleting a cookie re-rendered that part in the action's response. Text typed on `/login` stayed in the same DOM node.
+An unsaved edit-page draft stayed, on the page itself and while the page was hidden (return by link and by Back), for
+both a set and a delete. Within the request that deletes it, the cookie is still in the store with an empty value, so
+"no answer" must be decided by parsing the value, never by `has()`.
 
 Rejected: a Zustand `isOpen` flag shared by footer and panel. It adds a second source of truth next to the cookie.
 
@@ -123,8 +130,7 @@ live in cookie-consent, and task 3.1 picks the smallest one). A first-visit answ
 - [The sticky panel can cover controls in existing browser replay scenarios at narrow widths] → web-qa checks; only the
   scenarios the panel breaks get a step that answers it.
 - [An answer or a reset re-renders the current route, and might drop hidden pages Next keeps mounted, with an unsaved
-  edit-page draft] → task 1.1 checks both typed input and a hidden draft. If the draft is lost, the design is revisited
-  with the user before group 2.
+  edit-page draft] → checked by task 1.1: both typed input and a hidden draft survive (D2).
 - [The panel mentions analytics before any tool exists] → user decision; the change that adds a tool raises the version
   and names the vendor.
 

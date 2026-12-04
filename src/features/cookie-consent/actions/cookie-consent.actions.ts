@@ -2,8 +2,9 @@
 
 import { z } from "zod";
 
+import { removeConsent, writeConsent } from "../dal/consent-cookie";
+import { buildConsentRecord, type CookieConsentActionResult } from "../model/consent-record";
 import { CONSENT_CHOICE } from "../model/cookie-consent.constants";
-import type { CookieConsentActionResult } from "../model/consent-record";
 
 import { cookieConsentActionClient } from "./action-client";
 
@@ -13,12 +14,15 @@ const saveConsentSchema = z.object({ choice: z.enum(CONSENT_CHOICE) });
 export const saveConsentAction = cookieConsentActionClient
   .inputSchema(saveConsentSchema)
   .action(async ({ parsedInput }): Promise<CookieConsentActionResult> => {
-    void parsedInput;
-    throw new Error("not implemented");
+    const decidedAt = new Date();
+    const record = buildConsentRecord(parsedInput.choice, decidedAt);
+    await writeConsent(record);
+    return { ok: true };
   });
 
 export const resetConsentAction = cookieConsentActionClient.action(
   async (): Promise<CookieConsentActionResult> => {
-    throw new Error("not implemented");
+    await removeConsent();
+    return { ok: true };
   },
 );

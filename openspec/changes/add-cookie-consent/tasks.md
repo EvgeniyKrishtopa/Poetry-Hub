@@ -2,10 +2,10 @@
 
 ## 1. Consent record and server write path <!-- judgement-heavy -->
 
-- [ ] 1.1 Spike (cookie-consent FR-2, cookie-consent NFR-3): confirm with current Next.js docs (context7) and a throwaway probe that a cookie set or deleted in a Server Action re-renders a root-layout Suspense part and keeps client form state, including the unsaved draft of an edit page kept hidden while another page is shown (both for a save and for a reset); verify by recording the result in design.md D2
-- [ ] 1.2 Consent record model: constants, choice type, Zod schema, parse and build functions (cookie-consent FR-3, cookie-consent NFR-1); verify with unit tests for valid, junk, other-version, malformed-time, and extra-field values
-- [ ] 1.3 Server-only cookie dal: read, write, remove with the cookie attributes (cookie-consent FR-3, cookie-consent NFR-1); verify with tests on the options passed to the cookie store, in production and not
-- [ ] 1.4 Save and reset Server Actions with the feature's action client (cookie-consent FR-2, cookie-consent FR-4, cookie-consent NFR-1); verify with tests, including a rejected unknown choice
+- [x] 1.1 Spike (cookie-consent FR-2, cookie-consent NFR-3): confirm with current Next.js docs (context7) and a throwaway probe that a cookie set or deleted in a Server Action re-renders a root-layout Suspense part and keeps client form state, including the unsaved draft of an edit page kept hidden while another page is shown (both for a save and for a reset); verify by recording the result in design.md D2
+- [x] 1.2 Consent record model: constants, choice type, Zod schema, parse and build functions (cookie-consent FR-3, cookie-consent NFR-1); verify with unit tests for valid, junk, other-version, malformed-time, and extra-field values
+- [x] 1.3 Server-only cookie dal: read, write, remove with the cookie attributes (cookie-consent FR-3, cookie-consent NFR-1); verify with tests on the options passed to the cookie store, in production and not
+- [x] 1.4 Save and reset Server Actions with the feature's action client (cookie-consent FR-2, cookie-consent FR-4, cookie-consent NFR-1); verify with tests, including a rejected unknown choice
 
 ## 2. Consent panel <!-- judgement-heavy -->
 
