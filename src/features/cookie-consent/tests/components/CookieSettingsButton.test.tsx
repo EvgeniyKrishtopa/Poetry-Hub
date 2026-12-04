@@ -119,6 +119,30 @@ describe("CookieSettingsButton", () => {
   });
 
   // implements FR-2 of add-cookie-consent
+  it("gets focus back when it was used while the panel's save was still running", async () => {
+    type SaveResult = Awaited<ReturnType<typeof saveConsentAction>>;
+    let settle: (result: SaveResult) => void = () => {};
+    const pending = new Promise<SaveResult>((resolve) => (settle = resolve));
+    vi.mocked(saveConsentAction).mockReturnValueOnce(pending);
+    render(
+      <>
+        <ul>
+          <CookieSettingsButton triggerClassName={LINK_CLASS} />
+        </ul>
+        <CookieConsentPanel />
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: ACCEPT_ALL }));
+
+    fireEvent.click(settingsButton());
+    expect(panel()).toHaveFocus();
+    await act(async () => settle({ data: { ok: true } } as SaveResult));
+
+    await vi.waitFor(() => expect(settingsButton()).toHaveFocus());
+    expect(resetConsentAction).not.toHaveBeenCalled();
+  });
+
+  // implements FR-2 of add-cookie-consent
   it("gets no focus after an answer to a panel it was not used for", async () => {
     render(<Page answered={false} />);
 

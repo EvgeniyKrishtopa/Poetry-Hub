@@ -13,10 +13,13 @@ const FOOTER_LINKS = [
   ["Политика конфиденциальности", "/privacy"],
 ] as const;
 const CONTACT_BUTTON_NAME = "Связаться с нами";
+const SETTINGS_BUTTON_NAME = "Настройки cookie";
+const FOOTER_BUTTON_COUNT = 2;
 
-// implements FR-1, FR-3, NFR-1 of add-site-footer and FR-1 of add-contact-form: one footer after the page
-// content on every page, with the copyright notice, the two links in order, then the contact button.
-test("the site footer appears once, after main, on every page", { tag: ["@add-site-footer"] }, async ({ page }) => {
+// implements FR-1, FR-3, NFR-1 of add-site-footer, FR-1 of add-contact-form and FR-3, FR-4 of add-cookie-consent:
+// one footer after the page content on every page, with the copyright notice, the two links in order, then the
+// contact and cookie settings buttons.
+test("the site footer appears once, after main, on every page", { tag: ["@add-site-footer", "@add-cookie-consent"] }, async ({ page }) => {
   await page.context().clearCookies();
 
   for (const path of SIGNED_OUT_PATHS) {
@@ -41,8 +44,9 @@ test("the site footer appears once, after main, on every page", { tag: ["@add-si
     }
 
     const items = nav.getByRole("listitem");
-    await expect(items).toHaveCount(FOOTER_LINKS.length + 1);
-    const contactButton = items.last().getByRole("button", { name: CONTACT_BUTTON_NAME });
+    await expect(items).toHaveCount(FOOTER_LINKS.length + FOOTER_BUTTON_COUNT);
+    const contactButton = items.nth(FOOTER_LINKS.length).getByRole("button", { name: CONTACT_BUTTON_NAME });
     await expect(contactButton).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(items.last().getByRole("button", { name: SETTINGS_BUTTON_NAME })).toBeVisible();
   }
 });
