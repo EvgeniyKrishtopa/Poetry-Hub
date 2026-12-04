@@ -10,8 +10,12 @@ Value source: Claude Design, links in `proposal.md` `## Mockups`. Existing token
 ## Values
 
 - Panel: `surface` fill, 1px `border` top line, no radius, no close button. Inner column: 896px, `px-6 py-4`.
-- From 600px: text block left (flexible, 8px gaps), actions right in a 332px column, bottom-aligned, 24px apart;
+- From 600px: text block left (flexible, 8px gaps), actions right in a column of 21.25em of the button type (340px at full size), bottom-aligned, 24px apart;
   the two buttons in a row, 12px apart; the error above them, 8px gap.
+- Fluid type (owner, 2026-12-04; replaces the mockup's fixed sizes below): linear with the viewport from 320px to
+  900px, heading 14 to 16px, text and link 13 to 14px, buttons 13 to 16px; the buttons' padding (0.5em 1em), their
+  gap and their column are in em, so they shrink with the type. A button label never wraps. The sizes in the next
+  lines are the full-size ones.
 - Below 600px: one column, 12px gap; buttons stacked full width, 8px apart.
 - Heading 16/24 semibold; text 14/20; privacy link 14/20 `accent`, underline on hover.
 - Buttons: 8x16 padding, 16/24 text.

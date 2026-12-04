@@ -1,0 +1,67 @@
+/*
+ * Sticky, not fixed: at the end of the page the panel rests below the footer, so it never hides content for good.
+ * The type shrinks with the viewport, from its full size at 900px to its floor at 320px. Each value keeps a rem
+ * part, so it still follows the reader's own text size.
+ */
+.panel {
+  --title-size: clamp(0.875rem, 0.806rem + 0.345vw, 1rem); /* 14px to 16px */
+  --text-size: clamp(0.8125rem, 0.778rem + 0.172vw, 0.875rem); /* 13px to 14px */
+  --answer-size: clamp(0.8125rem, 0.709rem + 0.517vw, 1rem); /* 13px to 16px */
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Inset: an outer outline would fall outside the viewport. */
+.panel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.title {
+  font-size: var(--title-size);
+  line-height: 1.5;
+}
+
+.text {
+  font-size: var(--text-size);
+  line-height: 1.43;
+}
+
+/* Everything in the column is sized in em, so the buttons, their gap and the column shrink as one. */
+.actions {
+  font-size: var(--answer-size);
+}
+
+.buttons {
+  gap: 0.5em;
+}
+
+/* Two classes, to outrank the shared button's own padding. A label never breaks onto a second line. */
+.panel .answer {
+  padding: 0.5em 1em;
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) {
+  /* The two buttons side by side take 21.1em. */
+  .actions {
+    flex-shrink: 0;
+    width: 21.25em;
+  }
+
+  .buttons {
+    gap: 0.75em;
+  }
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.privacyLink:hover {
+  text-decoration: underline;
+}
