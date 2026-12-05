@@ -10,6 +10,14 @@ function work(index: number): LatestWork {
 }
 
 describe("HomeLatestWorks", () => {
+  // implements FR-8 of responsive-header-and-layout-polish
+  it("keeps the small gap under its heading", () => {
+    render(<HomeLatestWorks result={{ ok: true, items: [work(1)] }} />);
+
+    const column = screen.getByRole("heading", { level: 2 }).parentElement;
+    expect(column).toHaveClass("gap-stack");
+  });
+
   // implements FR-5 of home-page-sections
   it("lists the rows in the given order with the title as the link and the author's name beside it", () => {
     render(<HomeLatestWorks result={{ ok: true, items: [work(1), work(2), work(3)] }} />);

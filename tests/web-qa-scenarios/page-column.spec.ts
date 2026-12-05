@@ -104,6 +104,13 @@ test("the home page's bands share the header's and the footer's edges", CHANGE_T
     expectSameEdge(footer.left, mark.left, `footer at ${viewport.width}px`);
     expect(column.right - column.left).toBeLessThanOrEqual(COLUMN_PX);
     expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
+    // Only the wide layout sets header and footer items against the right side; the cards' edges are pinned in home-sections.spec.ts.
+    if (viewport !== DESKTOP) continue;
+    const headerLast = await textEdges(page.getByRole("banner").getByRole("link", { name: "Войти" }));
+    const footerLast = await textEdges(page.getByRole("contentinfo").getByRole("button", { name: "Настройки cookie" }));
+    const columnRight = column.right - FULL_PADDING_PX;
+    expectSameEdge(headerLast.right, columnRight, "last header item");
+    expectSameEdge(footerLast.right, columnRight, "last footer item");
   }
 });
 
