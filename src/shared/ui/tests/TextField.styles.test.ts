@@ -23,6 +23,7 @@ describe("email and password field motion", () => {
       /\.control\[aria-invalid="true"\]\s*{[^}]*animation:\s*shake var\(--spring-shake-time\) var\(--spring-shake\);/,
     );
     expect(motionStyles).toMatch(/@keyframes shake\s*{[^@]*translateX\(var\(--spring-shake-reach\)\)/);
+    expect(motionStyles.match(/animation:/g)).toHaveLength(1);
     expect(motionStyles).not.toContain("infinite");
   });
 });

@@ -83,10 +83,16 @@ describe("ContactForm", () => {
   });
 
   // implements FR-1 of responsive-header-and-layout-polish: jsdom keeps the module's class names, not its motion
-  it("gives all three fields and their labels the moving classes", () => {
-    renderForm();
+  it("keeps the moving classes on all three fields a submit marks invalid", async () => {
+    const { user } = renderForm();
+    await user.click(messageInput());
+    await user.paste("б".repeat(MESSAGE_MAX_LENGTH + 1));
 
+    await submit(user);
+
+    await waitFor(() => expect(messageInput()).toHaveAttribute("aria-invalid", "true"));
     for (const field of [nameInput(), emailInput(), messageInput()]) {
+      expect(field).toHaveAttribute("aria-invalid", "true");
       expect(field).toHaveClass(motionStyles.control);
       expect(field.previousElementSibling).toHaveClass(motionStyles.label);
     }
