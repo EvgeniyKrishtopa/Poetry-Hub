@@ -6,8 +6,8 @@ import { getMyAuthorProfile } from "../../dal/my-author-profile";
 import { PROFILE_LOAD_FAILED_MESSAGE } from "../../model/author-messages";
 import { AuthorProfileEditor } from "../AuthorProfileEditor/AuthorProfileEditor";
 
-// mt-6 on top of the panel's 8 px gap: the mockup's 32 px between the heading and the content.
-const CONTENT_OFFSET_CLASS = "mt-6";
+// On top of the panel's 8 px gap: the mockup's 32 px between the heading and the content, 24 px at 320 px.
+const CONTENT_OFFSET_CLASS = "mt-stack";
 
 /** Session gate, then the owner read: the editor, the load-failure alert, or the outage alert (FR-2, FR-18, FR-20). */
 export async function AuthorEditorLoader() {

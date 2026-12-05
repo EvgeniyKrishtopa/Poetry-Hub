@@ -35,9 +35,9 @@ export const PHOTO_HEIGHT = 400;
 
 /**
  * `next/image` sizes for the photo (FR-16): 300 px from a 460 px viewport up, below that the
- * content column's width (the viewport minus the `px-6` gutters on both sides).
+ * content column's width (the viewport minus the page's side padding, 16 to 24 px each side).
  */
-export const PHOTO_SIZES = "(min-width: 460px) 300px, calc(100vw - 3rem)";
+export const PHOTO_SIZES = "(min-width: 460px) 300px, calc(100vw - 2rem)";
 
 /** A profile action's result status (`ProfileActionResult`). */
 export const ACTION_STATUS = { saved: "saved", failed: "failed" } as const;

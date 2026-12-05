@@ -17,7 +17,7 @@ import type { PoemViewProps } from "./PoemView.types";
  */
 export function PoemView({ poem, genre }: PoemViewProps) {
   return (
-    <article lang={CONTENT_LANG} className="flex flex-col gap-8">
+    <article lang={CONTENT_LANG} className="flex flex-col gap-block">
       {poem.illustrationUrl !== null && (
         <Image
           // A 16:9 frame the image fills, cropped at its edges when its own proportions differ.

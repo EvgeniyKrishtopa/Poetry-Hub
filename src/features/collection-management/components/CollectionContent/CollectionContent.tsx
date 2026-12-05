@@ -45,7 +45,7 @@ export async function CollectionContent({ collectionId }: CollectionContentProps
 
   const { title, description } = result.collection;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       {/* Above the heading (artboard 32). */}
       <SavedCollectionNotice collectionId={id} />
       <h1 className="text-page-title font-bold tracking-tight">{title}</h1>

@@ -85,6 +85,13 @@ afterEach(() => {
 });
 
 describe("SignInForm: the recovery offer", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("aligns the offer button's label with the form's edge", async () => {
+    await renderWithOffer();
+
+    expect(offerButton()).toHaveClass("edgeStart");
+  });
+
   // implements FR-1 of password-recovery
   it("shows the offer and its button under the wrong-credentials alert", async () => {
     await renderWithOffer();

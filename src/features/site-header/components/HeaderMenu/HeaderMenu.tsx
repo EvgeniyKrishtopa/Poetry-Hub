@@ -10,7 +10,7 @@ import styles from "./HeaderMenu.module.css";
 import type { HeaderMenuProps } from "./HeaderMenu.types";
 import { useMenuDismiss } from "./use-menu-dismiss";
 
-const COLUMN_CLASS = "mx-auto w-full max-w-4xl px-page-x";
+const COLUMN_CLASS = "mx-auto w-full max-w-measure-text px-page-x";
 const MENU_PHASE = { closed: "closed", open: "open", closing: "closing" } as const;
 type MenuPhase = (typeof MENU_PHASE)[keyof typeof MENU_PHASE];
 /** The property whose transition ends last when the menu closes. */

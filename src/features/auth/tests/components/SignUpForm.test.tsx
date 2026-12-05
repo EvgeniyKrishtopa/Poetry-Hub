@@ -70,6 +70,14 @@ describe("SignUpForm", () => {
     vi.clearAllMocks();
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("centres the submit button and the line under it", () => {
+    render(<SignUpForm />);
+
+    expect(screen.getByRole("button", { name: "Зарегистрироваться" })).toHaveClass("self-center");
+    expect(screen.getByRole("link", { name: "Войти" }).parentElement).toHaveClass("text-center");
+  });
+
   // implements FR-3 of add-supabase-auth
   // implements NFR-3 of add-supabase-auth
   it("renders labelled inputs with the right autocomplete, a submit button, and a sign-in link", async () => {

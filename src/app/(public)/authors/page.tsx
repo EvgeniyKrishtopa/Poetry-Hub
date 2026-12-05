@@ -4,7 +4,7 @@ export const metadata = getAuthorsPageMetadata();
 
 export default function AuthorsPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
+    <main className="mx-auto flex w-full max-w-measure-text flex-1 flex-col gap-block px-page-x py-page-y">
       <AuthorDirectory />
     </main>
   );

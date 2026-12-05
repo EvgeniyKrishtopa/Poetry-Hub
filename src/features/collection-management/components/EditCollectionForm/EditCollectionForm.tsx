@@ -40,7 +40,7 @@ export function EditCollectionForm({ collectionId, stored }: EditCollectionFormP
               </Button>
             </div>
           ) : (
-            <ButtonLink ref={backLinkRef} variant="ghost" href={collectionPath(collectionId)} className="self-start">
+            <ButtonLink ref={backLinkRef} variant="ghost" edge="start" href={collectionPath(collectionId)} className="self-start">
               {EDIT_COLLECTION_COPY.backToCollection}
             </ButtonLink>
           )}

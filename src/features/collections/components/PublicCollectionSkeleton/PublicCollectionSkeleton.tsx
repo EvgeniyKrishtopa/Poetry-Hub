@@ -9,7 +9,7 @@ const POEM_BAR_WIDTHS = ["w-1/2", "w-2/5", "w-3/5"] as const;
 /** The public collection page's loading state, built like `PoemPageSkeleton` (public-collections D7). */
 export function PublicCollectionSkeleton() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {PUBLIC_COLLECTIONS_LOADING_LABEL}

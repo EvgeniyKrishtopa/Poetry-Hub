@@ -40,7 +40,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
   including the places that are full width today: the home hero and the cookie panel on phones, the Google
   button, and dialog actions stacked on phones.
 - Header, breadcrumbs, page content, home sections, cookie panel and footer share one column, so their left and
-  right edges line up. Narrow forms keep their width but start at the column's left edge.
+  right edges line up. Narrow forms keep their width but start at the column's left edge; the sign-in and sign-up
+  forms stand in the middle of the page instead (owner's decision, 2026-12-05).
 - The phone menu opens on springs, and email and password fields lift their label on focus and shake on an
   error (owner's request, 2026-12-05).
 - Poem text (page and editor preview) is upright. Emphasis an author marks with «Курсив» becomes italic. The
@@ -108,7 +109,11 @@ accessible name stays «Меню» (the board says «Открыть меню»).
 cookie answers are stacked at the left edge with equal widths (the board draws them label-wide, on the right), and the failed-save notice stands at the top of the panel across its
 column (the board draws it above the answers). The header follows board 71 in the two looks the requirements do
 not name (owner's decision, 2026-12-05): a hairline under it, and «Войти» in the text colour like the other
-items, the accent colour on hover only.
+items, the accent colour on hover only. The sign-in and sign-up forms are centred on the page with their buttons
+and the texts under them centred (owner's decision, 2026-12-05; board 73 draws them at the column's left edge).
+Spacing follows the boards where it differs from the earlier site (owner's decision, 2026-12-05): 24 px above the
+breadcrumb trail, 24 px under the headings of the home's about and latest sections, and 64 by 32 px inside the
+closing invitation's frame, all shrinking on narrow screens.
 
 Motion (owner's request and decisions, 2026-12-05) comes from https://designbookmark.com/motion/dynamic-menu and
 https://designbookmark.com/motion/springy-input, movement only: the header and the fields keep the approved look,

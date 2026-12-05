@@ -42,7 +42,7 @@ export function AuthorProfileEditor({ profile }: AuthorProfileEditorProps) {
   const fullName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ");
 
   return (
-    <div lang={CONTENT_LANG} className="flex flex-col gap-8">
+    <div lang={CONTENT_LANG} className="flex flex-col gap-block">
       <div className="flex flex-col items-start gap-2">
         {isPublic && (
           <Link href={authorPagePath(profile.id)} className="font-medium text-accent underline-offset-4 hover:underline">

@@ -39,7 +39,7 @@ export async function PublicCollectionContent({ authorId, collectionId, renderMo
     : null;
 
   return (
-    <article lang={CONTENT_LANG} className="flex flex-col gap-8">
+    <article lang={CONTENT_LANG} className="flex flex-col gap-block">
       <h1 className="text-page-title font-bold tracking-tight">{title}</h1>
       {description !== null && (
         <div className="flex flex-col gap-3">

@@ -65,7 +65,7 @@ export function ViolationCaseRow({ violationCase, renderedAt }: ViolationCaseRow
         )}
       </p>
       {!row.isClosed && (
-        <div className="-ml-3 flex flex-wrap gap-2">
+        <div className="-ml-4 flex flex-wrap gap-2">
           {canWarn && (
             <Button variant="ghost" aria-haspopup="dialog" disabled={buttonsDisabled} onClick={row.openWarnDialog}>
               {CASE_ACTION_LABELS.warn}

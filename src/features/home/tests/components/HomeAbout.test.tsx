@@ -7,6 +7,14 @@ import { ABOUT_COPY } from "../../model/home-messages";
 const CMS_COPY = { heading: "About from the CMS", text: "Text from the CMS." };
 
 describe("HomeAbout", () => {
+  // implements FR-8 of responsive-header-and-layout-polish
+  it("keeps the small gap under its heading", () => {
+    render(<HomeAbout copy={CMS_COPY} />);
+
+    const column = screen.getByRole("heading", { level: 2 }).parentElement;
+    expect(column).toHaveClass("gap-stack");
+  });
+
   // implements FR-3 of home-contentful-content
   it("shows the CMS heading and text, and its link leads to /about", () => {
     render(<HomeAbout copy={CMS_COPY} />);

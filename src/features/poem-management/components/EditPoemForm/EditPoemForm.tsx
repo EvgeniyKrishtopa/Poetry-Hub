@@ -35,7 +35,7 @@ export function EditPoemForm({ poemId, stored, genres }: EditPoemFormProps) {
   return (
     <>
       {/* noValidate: the schema is the only validation, so its messages are what the author sees. */}
-      <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-stack">
         <ConnectionNotice status={connection} />
         {failure !== null && (
           // Focusable by script only: focus lands here when the failure names no field (NFR-4).
@@ -55,7 +55,7 @@ export function EditPoemForm({ poemId, stored, genres }: EditPoemFormProps) {
               </Button>
             </div>
           ) : (
-            <ButtonLink ref={backLinkRef} variant="ghost" href={ownPoemPath(poemId)} className="self-start">
+            <ButtonLink ref={backLinkRef} variant="ghost" edge="start" href={ownPoemPath(poemId)} className="self-start">
               {EDIT_POEM_COPY.backToPoem}
             </ButtonLink>
           )}

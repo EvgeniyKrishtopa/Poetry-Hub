@@ -16,13 +16,14 @@ function renderSection(props: Partial<Parameters<typeof HomeSection>[0]> = {}) {
 
 describe("HomeSection", () => {
   // implements NFR-4 of home-page-sections
-  it("sits on the page background in the wide column by default", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("sits on the page background in the page column by default", () => {
     const { section, column } = renderSection();
 
     expect(section).not.toHaveClass("bg-surface");
     expect(section).not.toHaveClass("border-t");
     expect(section).toHaveClass("py-(--section-y)");
-    expect(column).toHaveClass("max-w-measure-wide");
+    expect(column).toHaveClass("max-w-measure-text", "px-page-x", "gap-block");
   });
 
   // implements NFR-4 of home-page-sections
@@ -33,10 +34,10 @@ describe("HomeSection", () => {
   });
 
   // implements NFR-4 of home-page-sections
-  it("puts the content in the reading column for the text width", () => {
-    const { column } = renderSection({ width: "text" });
+  it("keeps the same column with the smaller gap above running text", () => {
+    const { column } = renderSection({ spacing: "stack" });
 
-    expect(column).toHaveClass("max-w-measure-text");
-    expect(column).not.toHaveClass("max-w-measure-wide");
+    expect(column).toHaveClass("max-w-measure-text", "gap-stack");
+    expect(column).not.toHaveClass("gap-block");
   });
 });

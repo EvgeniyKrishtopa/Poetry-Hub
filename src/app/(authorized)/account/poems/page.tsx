@@ -5,7 +5,7 @@ import { WorkBoard } from "@/features/work-ordering";
 // The three features never import each other: the route composes them through MyPoemsPage's slots (drag-and-drop-ordering D3).
 export default function MyPoemsRoutePage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
+    <main className="mx-auto flex w-full max-w-measure-text flex-1 flex-col gap-block px-page-x py-page-y">
       <MyPoemsPage notices={<CollectionListNotice />} actions={<CreateCollectionLink />} board={<WorkBoard />} />
     </main>
   );

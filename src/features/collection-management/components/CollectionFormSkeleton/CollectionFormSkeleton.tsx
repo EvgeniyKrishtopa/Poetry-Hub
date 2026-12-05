@@ -11,7 +11,7 @@ const FIELD_BLOCKS = [
 /** Both forms' loading state: two field bars and a button bar (ui-plan). */
 export function CollectionFormSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-stack">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {COLLECTION_FORM_COPY.loading}

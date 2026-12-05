@@ -13,7 +13,7 @@ export function ContentPageArticle({ entry }: ContentPageArticleProps) {
   return (
     <>
       <h1 className="text-page-title font-bold tracking-tight">{entry.title}</h1>
-      <article className="flex max-w-prose flex-col gap-6 text-prose-compact leading-relaxed text-foreground sm:text-lg">
+      <article className="flex max-w-prose flex-col gap-stack text-prose-compact leading-relaxed text-foreground sm:text-lg">
         {blocks.map((block, index) => {
           switch (block.kind) {
             case "section":

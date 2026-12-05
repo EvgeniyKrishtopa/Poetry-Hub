@@ -15,7 +15,7 @@ export function HomeAuthors({ result }: HomeAuthorsProps) {
   return (
     <HomeSection>
       <SectionHeading>{SECTION_HEADINGS.authors}</SectionHeading>
-      <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-stack sm:grid-cols-2">
         {result.items.map((author) => (
           <li key={author.id}>
             <AuthorCard author={author} />

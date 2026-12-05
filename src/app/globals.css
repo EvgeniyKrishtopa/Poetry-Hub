@@ -31,9 +31,8 @@
   --card-bg-hover: var(--surface);
   /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
   --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
-  /* Reading column and the wide column of the home sections */
+  /* The page column every page, the header, the footer and the cookie panel share, side padding included. */
   --measure-text: 896px;
-  --measure-wide: 1152px;
   /* Springs of the phone menu (site-header FR-5): linear() curves of a spring's stiffness and damping, from rest,
      with the time each takes to settle. A test recomputes them. */
   /* stiffness 240, damping 22 */
@@ -83,7 +82,6 @@
   --color-card-bg-hover: var(--card-bg-hover);
   --radius-card: var(--card-radius);
   --container-measure-text: var(--measure-text);
-  --container-measure-wide: var(--measure-wide);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   /* Section headings of the home page: Literata, Georgia while it loads or when it cannot. */

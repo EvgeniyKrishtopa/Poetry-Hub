@@ -20,7 +20,7 @@
 
 ## 4. One page column <!-- judgement-heavy -->
 
-- [ ] 4.1 Align header, breadcrumbs and their placeholder, pages, loading and error screens, skeletons, home sections, cookie panel and footer to one column, switching their paddings and 24/32 px gaps to the `page-x`, `page-y`, `stack` and `block` spacing tokens; narrow forms left-aligned in it; home card grids at most two columns; borderless controls aligned by text (layout-consistency FR-6, layout-consistency NFR-2); verify by measuring left and right edges in a browser at 390, 896 and 1440 px
+- [x] 4.1 Align header, breadcrumbs and their placeholder, pages, loading and error screens, skeletons, home sections, cookie panel and footer to one column, switching their paddings and 24/32 px gaps to the `page-x`, `page-y`, `stack` and `block` spacing tokens; narrow forms left-aligned in it, except sign-in and sign-up, centred with their buttons and the texts under them; home card grids at most two columns; borderless controls aligned by text (layout-consistency FR-6, layout-consistency NFR-2); verify by measuring left and right edges in a browser at 390, 896 and 1440 px
 
 ## 5. Field motion <!-- judgement-heavy -->
 

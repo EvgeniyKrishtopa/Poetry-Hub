@@ -28,7 +28,7 @@ export async function SiteFooter(): Promise<ReactElement> {
 
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex w-full max-w-4xl flex-col items-start gap-x-6 gap-y-2 p-6 text-sm text-muted min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between">
+      <div className="mx-auto flex w-full max-w-measure-text flex-col items-start gap-x-stack gap-y-2 px-page-x py-stack text-sm text-muted min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between">
         {/* Never squeezed: the navigation wraps its items instead, also when the cookie alert widens it. */}
         <p className="shrink-0">
           {COPYRIGHT_SIGN} {years} {siteConfig.name}

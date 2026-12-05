@@ -35,7 +35,7 @@ export function HomeHero({ banner }: HomeHeroProps) {
         preload
       />
       <div className={styles.scrim} />
-      <div className="mx-auto flex w-full max-w-measure-wide flex-col items-center gap-block px-page-x">
+      <div className="mx-auto flex w-full max-w-measure-text flex-col items-center gap-block px-page-x">
         <div className="flex max-w-180 flex-col gap-stack">
           <h1 className={styles.title}>{banner.title}</h1>
           <div className="flex flex-col gap-4">

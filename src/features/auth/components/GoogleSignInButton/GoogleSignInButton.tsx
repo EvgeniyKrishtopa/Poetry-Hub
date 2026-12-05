@@ -34,7 +34,7 @@ export function GoogleSignInButton({ from, initialError }: GoogleSignInButtonPro
     <form action={formAction} className="flex w-full flex-col gap-4">
       {alert && <Alert tone="danger">{alert}</Alert>}
       <ConnectionNotice status={status} messages={GOOGLE_CONNECTION_MESSAGES} />
-      <Button type="submit" variant="ghost" edge="start" disabled={pending || !isOnline} aria-busy={pending}>
+      <Button type="submit" variant="ghost" className="self-center" disabled={pending || !isOnline} aria-busy={pending}>
         {/* Decorative: the label already names Google. A local SVG needs no optimisation. */}
         <Image src={GOOGLE_MARK_SRC} alt="" width={GOOGLE_MARK_SIZE_PX} height={GOOGLE_MARK_SIZE_PX} unoptimized />
         {GOOGLE_BUTTON_LABEL[from]}
