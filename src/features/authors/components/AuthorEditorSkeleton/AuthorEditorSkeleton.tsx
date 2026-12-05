@@ -1,6 +1,6 @@
 const SKELETON_BLOCK = "bg-surface animate-pulse motion-reduce:animate-none rounded";
 
-const ROW_CLASS = "grid gap-y-3 border-t border-border py-6 min-[600px]:grid-cols-[10rem_minmax(0,1fr)] min-[600px]:gap-x-6";
+const ROW_CLASS = "grid gap-y-3 border-t border-border py-6 min-[600px]:grid-cols-[10rem_minmax(0,1fr)] min-[600px]:gap-x-stack";
 
 /** `AuthorEditorLoader` while it loads: four field rows of label and value skeletons (the mockup's loading state). */
 export function AuthorEditorSkeleton() {
