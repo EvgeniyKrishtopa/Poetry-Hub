@@ -34,6 +34,17 @@
   /* Reading column and the wide column of the home sections */
   --measure-text: 896px;
   --measure-wide: 1152px;
+  /* Springs of the phone menu (site-header FR-5): linear() curves of a spring's stiffness and damping, from rest,
+     with the time each takes to settle. A test recomputes them. */
+  /* stiffness 240, damping 22 */
+  --spring-panel: linear(0, 0.075, 0.24, 0.432, 0.613, 0.764, 0.878, 0.956, 1.005, 1.031, 1.041, 1.041, 1.035, 1.028, 1.02, 1.013, 1.007, 1.003, 1.001, 0.999, 0.998, 0.998, 0.998, 0.999, 1);
+  --spring-panel-time: 0.66s;
+  /* stiffness 260, damping 22 */
+  --spring-item: linear(0, 0.078, 0.253, 0.454, 0.642, 0.797, 0.91, 0.985, 1.029, 1.049, 1.053, 1.047, 1.038, 1.027, 1.017, 1.01, 1.004, 1, 0.998, 0.997, 0.997, 0.998, 0.998, 0.999, 1);
+  --spring-item-time: 0.65s;
+  /* stiffness 380, damping 24 */
+  --spring-bars: linear(0, 0.089, 0.286, 0.512, 0.718, 0.88, 0.99, 1.054, 1.082, 1.084, 1.072, 1.053, 1.034, 1.018, 1.006, 0.998, 0.994, 0.993, 0.993, 0.994, 0.996, 0.998, 0.999, 1, 1);
+  --spring-bars-time: 0.57s;
 }
 
 @media (prefers-color-scheme: dark) {

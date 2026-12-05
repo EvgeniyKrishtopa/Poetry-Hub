@@ -1,6 +1,5 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
 import { Suspense, useId, useRef, useState, type MouseEvent, type ReactElement } from "react";
 
 import { HeaderMenuContext } from "@/shared/lib/header-menu/header-menu-context";
@@ -13,7 +12,6 @@ import { isLinkActivation } from "./is-link-activation";
 import { useMenuDismiss } from "./use-menu-dismiss";
 
 const COLUMN_CLASS = "mx-auto w-full max-w-4xl px-page-x";
-const ICON_SIZE_PX = 20;
 
 /**
  * The header row, its navigation (a row on wide screens, a panel behind the menu button on narrow ones) and the
@@ -47,7 +45,6 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
   useMenuDismiss({ open, headerRef, onOutsidePress: close, onEscape: closeAndFocusButton });
 
   const controls = { closeMenu: closeAndFocusButton, errorSlot };
-  const Icon = open ? X : Menu;
 
   return (
     <header ref={headerRef} className={styles.header}>
@@ -63,7 +60,11 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
           onClick={toggle}
           className={styles.menuButton}
         >
-          <Icon aria-hidden="true" size={ICON_SIZE_PX} />
+          {/* Two bars the stylesheet turns into a cross while the menu is open. */}
+          <span aria-hidden="true" className={styles.bars}>
+            <span />
+            <span />
+          </span>
         </button>
         <nav id={navId} data-open={open} className={styles.nav}>
           <HeaderMenuContext value={controls}>{children}</HeaderMenuContext>

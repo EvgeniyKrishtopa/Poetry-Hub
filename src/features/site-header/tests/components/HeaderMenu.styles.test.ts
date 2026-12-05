@@ -13,7 +13,7 @@ const rowStyles = stylesheet.slice(rowStart);
 
 /** The declarations of the first rule whose selector ends with `selector` in `css`. */
 function ruleBody(css: string, selector: string): string {
-  const escaped = selector.replace(/[*.[\]]/g, "\\$&");
+  const escaped = selector.replace(/[*.[\]()]/g, "\\$&");
   const rule = new RegExp(`${escaped}\\s*{([^}]*)}`);
   const match = css.match(rule);
   if (!match) throw new Error(`${STYLESHEET_PATH}: no rule for ${selector}`);
@@ -39,7 +39,7 @@ describe("header sizes", () => {
 describe("collapsed navigation", () => {
   it("hides the closed panel and its empty placeholder, with rows of at least 44px", () => {
     expect(rowStart).toBeGreaterThan(0);
-    expect(ruleBody(panelStyles, ".nav")).toMatch(/display:\s*none/);
+    expect(ruleBody(panelStyles, ".nav")).toMatch(/visibility:\s*hidden/);
     expect(ruleBody(panelStyles, ".nav > :empty")).toMatch(/display:\s*none/);
     expect(ruleBody(panelStyles, ".nav > *")).toMatch(/min-height:\s*2\.75rem/);
   });
@@ -52,5 +52,39 @@ describe("collapsed navigation", () => {
   it("shows the navigation and no menu button from 40em", () => {
     expect(ruleBody(rowStyles, ".menuButton")).toMatch(/display:\s*none/);
     expect(ruleBody(rowStyles, '.nav[data-open="true"]')).toMatch(/display:\s*flex/);
+  });
+});
+
+// implements FR-5 of responsive-header-and-layout-polish
+describe("menu motion", () => {
+  const motionStyles = stylesheet.slice(stylesheet.indexOf("@media (prefers-reduced-motion: reduce)"));
+
+  it("grows the panel, moves the items and turns the bars on the spring tokens", () => {
+    expect(ruleBody(panelStyles, ".nav::before")).toContain("height var(--spring-panel-time) var(--spring-panel)");
+    expect(ruleBody(panelStyles, '.nav[data-open="true"]::before')).toMatch(/height:\s*100%/);
+    expect(ruleBody(panelStyles, ".nav > *")).toContain("transform var(--spring-item-time) var(--spring-item)");
+    expect(ruleBody(panelStyles, ".bars > span")).toContain("var(--spring-bars-time) var(--spring-bars)");
+    expect(ruleBody(panelStyles, '.menuButton[aria-expanded="true"] .bars > span:first-child')).toContain(
+      "rotate(45deg)",
+    );
+  });
+
+  it("starts the items 80ms after the press and 50ms apart, and takes them away 30ms apart, last first", () => {
+    expect(ruleBody(panelStyles, '.nav[data-open="true"] > *')).toContain("calc(80ms + var(--enter-order, 0) * 50ms)");
+    expect(ruleBody(panelStyles, ".nav > *")).toContain("calc(var(--leave-order, 0) * 30ms)");
+    expect(ruleBody(panelStyles, ".nav > :nth-child(4)")).toContain("--enter-order: 3");
+    expect(ruleBody(panelStyles, ".nav > :nth-last-child(4)")).toContain("--leave-order: 3");
+  });
+
+  it("hides the closing menu only after it has moved", () => {
+    expect(ruleBody(panelStyles, ".nav")).toContain("visibility 0s linear var(--menu-leave-time)");
+    expect(ruleBody(panelStyles, '.nav[data-open="true"]')).toContain("transition-delay: 0s");
+  });
+
+  it("moves nothing from 40em or with reduced motion asked for", () => {
+    expect(ruleBody(rowStyles, '.nav[data-open="true"] > *')).toMatch(/transition:\s*none/);
+    expect(ruleBody(motionStyles, '.nav[data-open="true"] > *')).toMatch(/transition:\s*none/);
+    expect(motionStyles).toContain(".nav::before");
+    expect(motionStyles).toContain(".bars > span");
   });
 });
