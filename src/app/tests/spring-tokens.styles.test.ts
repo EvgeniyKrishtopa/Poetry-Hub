@@ -17,25 +17,55 @@ interface SpringCurve {
   readonly points: readonly number[];
 }
 
-/** A unit spring released from rest: how long it takes to settle, and where it is at equal steps of that time. */
-function springCurve(stiffness: number, damping: number): SpringCurve {
+interface SpringStart {
+  readonly stiffness: number;
+  readonly damping: number;
+  /** Where the spring is pulled to; it starts at 0. */
+  readonly target: number;
+  readonly startSpeed: number;
+  readonly isSettled: (offset: number, speed: number) => boolean;
+  readonly steps: number;
+}
+
+interface SampledSpring {
+  readonly seconds: number;
+  /** Every simulated position, one per time step. */
+  readonly trace: readonly number[];
+  /** The positions at equal steps of the settle time, the last one included. */
+  readonly samples: readonly number[];
+}
+
+/** Runs a spring until it settles, rounds that time up to hundredths and samples it in equal steps. */
+function sampleSpring({ stiffness, damping, target, startSpeed, isSettled, steps }: SpringStart): SampledSpring {
   let position = 0;
-  let speed = 0;
+  let speed = startSpeed;
   const trace = [position];
   function advance() {
-    speed += (-stiffness * (position - 1) - damping * speed) * STEP_SECONDS;
+    speed += (-stiffness * (position - target) - damping * speed) * STEP_SECONDS;
     position += speed * STEP_SECONDS;
     trace.push(position);
   }
-  while (Math.abs(position - 1) >= REST_DISTANCE || Math.abs(speed) >= REST_SPEED) advance();
+  while (!isSettled(position - target, speed)) advance();
   const settledSeconds = (trace.length - 1) * STEP_SECONDS;
   const seconds = Math.ceil(settledSeconds * 100) / 100;
   const sampleCount = Math.round(seconds / STEP_SECONDS);
   while (trace.length <= sampleCount) advance();
-  const points = Array.from({ length: CURVE_STEPS + 1 }, (_, step) => {
-    const index = Math.round((step * sampleCount) / CURVE_STEPS);
-    return step === CURVE_STEPS ? 1 : trace[index];
+  const samples = Array.from({ length: steps + 1 }, (_, step) => {
+    const index = Math.round((step * sampleCount) / steps);
+    return trace[index];
   });
+  return { seconds, trace, samples };
+}
+
+/** A unit spring released from rest: how long it takes to settle, and where it is at equal steps of that time. */
+function springCurve(stiffness: number, damping: number): SpringCurve {
+  function isSettled(offset: number, speed: number): boolean {
+    return Math.abs(offset) < REST_DISTANCE && Math.abs(speed) < REST_SPEED;
+  }
+  const spring = { stiffness, damping, target: 1, startSpeed: 0, isSettled, steps: CURVE_STEPS };
+  const { seconds, samples } = sampleSpring(spring);
+  // The written curve ends exactly on its target.
+  const points = samples.with(CURVE_STEPS, 1);
   return { seconds, points };
 }
 
@@ -51,27 +81,16 @@ interface ShakeCurve extends SpringCurve {
 
 /** A spring pushed from its resting place: how long it swings, how far, and where it is at equal steps. */
 function shakeCurve(): ShakeCurve {
-  let position = 0;
-  let speed = SHAKE.startSpeed;
-  const trace = [position];
-  function advance() {
-    speed += (-SHAKE.stiffness * position - SHAKE.damping * speed) * STEP_SECONDS;
-    position += speed * STEP_SECONDS;
-    trace.push(position);
+  function isSettled(offset: number, speed: number): boolean {
+    const swing = Math.hypot(offset, speed / Math.sqrt(SHAKE.stiffness));
+    return swing < SHAKE_REST_PX;
   }
-  function swing(): number {
-    return Math.hypot(position, speed / Math.sqrt(SHAKE.stiffness));
-  }
-  while (swing() >= SHAKE_REST_PX) advance();
-  const settledSeconds = (trace.length - 1) * STEP_SECONDS;
-  const seconds = Math.ceil(settledSeconds * 100) / 100;
-  const sampleCount = Math.round(seconds / STEP_SECONDS);
-  while (trace.length <= sampleCount) advance();
-  const reach = Math.max(...trace.map(Math.abs));
-  const points = Array.from({ length: SHAKE_STEPS + 1 }, (_, step) => {
-    const index = Math.round((step * sampleCount) / SHAKE_STEPS);
-    return step === SHAKE_STEPS ? 0 : trace[index] / reach;
-  });
+  const { seconds, trace, samples } = sampleSpring({ ...SHAKE, target: 0, isSettled, steps: SHAKE_STEPS });
+  const distances = trace.map(Math.abs);
+  const reach = Math.max(...distances);
+  const shares = samples.map((position) => position / reach);
+  // The written curve ends exactly where it began.
+  const points = shares.with(SHAKE_STEPS, 0);
   return { seconds, points, reach };
 }
 
