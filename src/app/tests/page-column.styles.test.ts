@@ -12,7 +12,9 @@ const PAGE_FILE = /(^|\/)(page|loading|not-found)\.tsx$/;
 const MAIN_CLASS = /<main[^>]*className="([^"]*)"/;
 const COLUMN_CLASSES = ["mx-auto", "w-full", "max-w-measure-text", "px-page-x", "py-page-y"];
 /** The column's older spellings: its width in rem, the second wide column, and the fixed paddings and gaps. */
-const FIXED_COLUMN_VALUE = /(?<![\w-])(max-w-4xl|max-w-measure-wide|px-6|py-16|gap-6|gap-8|mt-6)(?![\w-])/;
+const FIXED_COLUMN_VALUE = /(?<![\w-])(max-w-4xl|max-w-measure-wide|px-6|py-16|gap(-[xy])?-(6|8)|mt-6|pt-6)(?![\w-])/;
+/** Every page, loading and error screen that draws its own main, the full-width home page aside. A new one raises it. */
+const PAGES_WITH_MAIN = 25;
 
 const OTHER_COLUMN_FILES = [
   "src/shared/ui/ErrorScreen/ErrorScreen.tsx",
@@ -52,7 +54,7 @@ function mainClasses(path: string): string[] {
 
 describe("one page column", () => {
   it("finds the pages that draw a main landmark", () => {
-    expect(pagesWithMain.length).toBeGreaterThan(20);
+    expect(pagesWithMain).toHaveLength(PAGES_WITH_MAIN);
   });
 
   // implements FR-6 and NFR-2 of responsive-header-and-layout-polish
