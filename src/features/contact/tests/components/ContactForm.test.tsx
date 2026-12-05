@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installFakeTurnstile } from "@/shared/ui/tests/fake-turnstile";
+import motionStyles from "@/shared/ui/TextField/TextField.module.css";
 import { TURNSTILE_GROUP_LABEL } from "@/shared/ui/ui-messages";
 
 import { sendContactMessageAction } from "../../actions/contact.actions";
@@ -79,6 +80,22 @@ describe("ContactForm", () => {
     expect(nameInput().closest("form")).toHaveAttribute("novalidate");
     await waitFor(() => expect(submitButton()).toBeEnabled());
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  // implements FR-1 of responsive-header-and-layout-polish: jsdom keeps the module's class names, not its motion
+  it("keeps the moving classes on all three fields a submit marks invalid", async () => {
+    const { user } = renderForm();
+    await user.click(messageInput());
+    await user.paste("б".repeat(MESSAGE_MAX_LENGTH + 1));
+
+    await submit(user);
+
+    await waitFor(() => expect(messageInput()).toHaveAttribute("aria-invalid", "true"));
+    for (const field of [nameInput(), emailInput(), messageInput()]) {
+      expect(field).toHaveAttribute("aria-invalid", "true");
+      expect(field).toHaveClass(motionStyles.control);
+      expect(field.previousElementSibling).toHaveClass(motionStyles.label);
+    }
   });
 
   // implements FR-6 of pre-deploy-security-hardening

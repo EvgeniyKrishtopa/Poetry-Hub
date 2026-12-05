@@ -1,3 +1,4 @@
+import styles from "./TextField.module.css";
 import type { TextFieldLayout } from "./TextField.types";
 
 interface TextFieldClasses {
@@ -10,6 +11,12 @@ interface TextFieldClasses {
 /** The text input look: also used by inputs `TextField` can't render, such as the author editor's textarea. */
 export const FIELD_INPUT_CLASS =
   "rounded-md border border-border bg-background px-3 py-2 outline-none focus:border-accent aria-invalid:border-danger aria-invalid:focus:border-danger";
+
+/**
+ * A field's movement on focus and on error, also for controls `TextField` can't render. The label must stand right
+ * before its control.
+ */
+export const FIELD_MOTION_CLASSES = { label: styles.label, control: styles.control } as const;
 
 const ERROR_BASE = "text-sm font-medium text-danger";
 

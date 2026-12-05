@@ -17,4 +17,6 @@ export interface TextFieldProps extends NativeInputProps {
   readonly label: string;
   readonly error?: string;
   readonly layout?: TextFieldLayout;
+  /** Moves on focus and on error although its type is neither email nor password. */
+  readonly moves?: boolean;
 }

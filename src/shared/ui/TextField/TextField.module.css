@@ -1,0 +1,42 @@
+/*
+ * Movement of the fields that move (form-motion FR-1): `.control` is an input or a textarea, `.label` the label
+ * right before it. The control stays the browser's own: nothing here touches its text. Transforms take no room, so
+ * no layout size changes.
+ */
+.label {
+  transition: transform var(--spring-lift-time) var(--spring-lift);
+}
+
+.label:has(+ .control:focus) {
+  transform: translateY(-3px);
+}
+
+/* Runs once each time the control starts to match: a field that stays invalid does not shake again. */
+.control[aria-invalid="true"] {
+  animation: shake var(--spring-shake-time) var(--spring-shake);
+}
+
+/* The spring's curve swings both sides of the start and ends on it, so the far keyframe is its farthest swing. */
+@keyframes shake {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(var(--spring-shake-reach));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label {
+    transition: none;
+  }
+
+  .label:has(+ .control:focus) {
+    transform: none;
+  }
+
+  .control[aria-invalid="true"] {
+    animation: none;
+  }
+}

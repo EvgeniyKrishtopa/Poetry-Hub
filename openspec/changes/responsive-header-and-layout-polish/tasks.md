@@ -24,7 +24,7 @@
 
 ## 5. Field motion <!-- judgement-heavy -->
 
-- [ ] 5.1 Label lift on focus and one shake on becoming invalid for editable email and password fields, with spring tokens and reduced motion; the input itself untouched (form-motion FR-1, form-motion NFR-1); verify with tests and a browser check of the sign-in, sign-up and contact forms at 320 and 1440 px
+- [x] 5.1 Label lift on focus and one shake on becoming invalid for editable email and password fields and the contact form's name and message, with spring tokens and reduced motion; the input itself untouched (form-motion FR-1, form-motion NFR-1); verify with tests and a browser check of the sign-in, sign-up and contact forms at 320 and 1440 px
 
 ## 6. Every page <!-- judgement-heavy -->
 

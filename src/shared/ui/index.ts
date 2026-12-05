@@ -11,6 +11,6 @@ export { MarkdownText } from "./MarkdownText/MarkdownText";
 export { SessionUnavailableAlert } from "./SessionUnavailableAlert/SessionUnavailableAlert";
 export { TextAreaField } from "./TextAreaField/TextAreaField";
 export { TextField } from "./TextField/TextField";
-export { FIELD_INPUT_CLASS } from "./TextField/text-field-classes";
+export { FIELD_INPUT_CLASS, FIELD_MOTION_CLASSES } from "./TextField/text-field-classes";
 export { TurnstileField } from "./TurnstileField/TurnstileField";
 export type { TurnstileFieldHandle } from "./TurnstileField/TurnstileField.types";

@@ -52,6 +52,7 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | site-header FR-5 — Reduced motion | a stylesheet test finds transitions removed under reduced motion; browser check with it emulated | unit, end-to-end |
 | form-motion FR-1 — Focus | a stylesheet test finds the label lift on focus for email and password fields only; browser check of `/login` | unit, end-to-end |
 | form-motion FR-1 — Error | a component test finds the moving class on an invalid email or password input; browser check of a failed submit | integration, end-to-end |
+| form-motion FR-1 — Contact form | a component test finds the moving classes on the name and message fields; browser check of the contact dialog | integration, end-to-end |
 | form-motion FR-1 — Other fields | a component test finds no moving class on a text field | integration |
 | form-motion NFR-1 — Reduced motion | a stylesheet test finds the movement removed under reduced motion | unit |
 | site-header NFR-1 — Build | `npm run build` succeeds with unchanged route rendering modes; a component test finds one `nav` | integration |
