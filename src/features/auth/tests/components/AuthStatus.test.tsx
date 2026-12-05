@@ -26,6 +26,21 @@ describe("AuthStatus", () => {
     expect(container).not.toHaveTextContent("@");
   });
 
+  // implements NFR-1 of responsive-header-and-layout-polish: the header styles the nav's direct children
+  it("puts the signed-in items straight into the navigation, with no wrapper of their own", () => {
+    const { container } = render(
+      <nav>
+        <AuthStatus session="signed-in" adminLink={<a href="/admin">Админка</a>} />
+      </nav>,
+    );
+
+    const nav = container.querySelector("nav");
+    expect(screen.getByRole("link", { name: "Мастерская поэта" }).parentElement).toBe(nav);
+    expect(screen.getByRole("link", { name: "Админка" }).parentElement).toBe(nav);
+    expect(screen.getByRole("button", { name: "Выйти" }).closest("nav > *")?.parentElement).toBe(nav);
+    expect(nav?.children).toHaveLength(3);
+  });
+
   // implements FR-20 of admin-moderation
   it("renders the admin slot between the account link and Sign out for a signed-in reader only", () => {
     const { container, rerender } = render(<AuthStatus session="signed-in" adminLink={<a href="/admin">Админка</a>} />);
