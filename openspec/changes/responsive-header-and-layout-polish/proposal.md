@@ -125,7 +125,9 @@ items, the accent colour on hover only. The sign-in and sign-up forms are centre
 and the texts under them centred (owner's decision, 2026-12-05; board 73 draws them at the column's left edge).
 Spacing follows the boards where it differs from the earlier site (owner's decision, 2026-12-05): 24 px above the
 breadcrumb trail, 24 px under the headings of the home's about and latest sections, and 64 by 32 px inside the
-closing invitation's frame, all shrinking on narrow screens.
+closing invitation's frame, all shrinking on narrow screens. Below 896 px the closing invitation's frame spans the
+screen's full width, without side borders or rounded corners (owner's decision, 2026-12-05; board 72 draws it
+inside the column).
 
 Motion (owner's request and decisions, 2026-12-05) comes from https://designbookmark.com/motion/dynamic-menu and
 https://designbookmark.com/motion/springy-input, movement only: the header and the fields keep the approved look,

@@ -22,7 +22,8 @@ export async function HomeJoinCta() {
 
   return (
     <HomeSection>
-      <div className="flex flex-col items-center gap-stack rounded-card border border-card-border bg-surface px-block py-page-y text-center">
+      {/* Narrower than the 896 px page column, the frame leaves the column's side padding and spans the screen. */}
+      <div className="flex flex-col items-center gap-stack rounded-card border border-card-border bg-surface px-block py-page-y text-center max-[896px]:-mx-page-x max-[896px]:rounded-none max-[896px]:border-x-0">
         <SectionHeading size="large">{copy.heading}</SectionHeading>
         <div className="flex flex-col gap-4">
           {paragraphs.map((paragraph, index) => (

@@ -124,7 +124,9 @@ the button out by its own side padding, replacing the fixed `-ml-4` classes. Â«Ð
 each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those margins at
 the 40em breakpoint instead of the prop. In the row it pulls the start side too, so the gaps between labels stay
 the header's 12 to 16 px; its side padding is capped at the page padding, so it never leaves a 320 px screen.
-The hero photo stays full bleed. `--measure-wide` is removed if nothing
+The hero photo stays full bleed. Below 896 px the closing invitation's frame bleeds too: it pulls out by the
+column's side padding and drops its side borders and corners. The breakpoint is in px, like `--measure-text`.
+`--measure-wide` is removed if nothing
 reads it afterwards. The home card grids go to at most two columns, so cards stay large in the narrower
 column. Alternative: widen everything to 1152 px; rejected, since text pages would need their own
 narrower inner column and the edges would differ again.

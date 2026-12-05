@@ -19,6 +19,8 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | layout-consistency FR-6 — Borderless button | at 390 px the text of «Подробнее о проекте» starts at its heading's x | end-to-end |
 | layout-consistency FR-6 — Header's right edge | signed in at 1440 px the text of «Выйти» ends at the column's right edge | end-to-end |
 | layout-consistency FR-6 — Home cards | at 1440 px both grids show two cards per row spanning the column | end-to-end |
+| layout-consistency FR-6 — Invitation on a narrow screen | a component test finds the bleed classes; browser check of the frame's edges at 320 and 768 px | integration, end-to-end |
+| layout-consistency FR-6 — Invitation on a wide screen | at 1440 px the frame spans the column inside its side padding | end-to-end |
 | layout-consistency FR-8 — Heading on a phone | heading size and side padding at 320 px are the listed minimums and below the 896 px values | end-to-end |
 | layout-consistency FR-8 — Button on a phone | at 320 px the hero button is smaller than at 896 px, at least 40 px tall, one line | end-to-end |
 | layout-consistency FR-8 — Inputs | at 320 px the `/login` fields compute at least 16 px | end-to-end |
