@@ -53,7 +53,7 @@ Closing:
   inside the header or is `body`, so it ignores an open `dialog` (which treats Escape as «stay») and a keyboard
   drag on the work board;
 - a pointer press outside the header, except inside an open `dialog`;
-- activating a link in the panel (a click handler on the panel, plain clicks only);
+- activating a link of the header, the wordmark too (a native listener on the header, plain clicks only);
 - any change of pathname: the wordmark, Back/Forward, a `router.push` from a leave dialog, a redirect after
   sign-out. A client child of `HeaderMenu` that renders nothing reads `usePathname()` inside its own
   `<Suspense fallback={null}>`, so the prerendered shell does not change under Cache Components.
@@ -67,9 +67,9 @@ Neither feature imports the other. The same context offers an element under the 
 
 ### D4. The leave guard and the menu
 
-A blocked link is stopped in the capture phase, so the panel's click handler never runs and the menu stays
-open; closing the dialog returns focus to a visible link. An allowed link reaches the handler (after
-`next/link` calls `preventDefault`) and closes the menu, so the handler must not skip default-prevented clicks.
+A blocked link is stopped in the capture phase, so the header's click listener never runs and the menu stays
+open; closing the dialog returns focus to a visible link. An allowed link reaches the listener and closes the
+menu; `next/link` cancels the clicks it navigates itself, so the listener must not skip default-prevented ones.
 The outside-press and Escape rules skip `dialog` content for the same focus reason.
 
 Safari does not focus a tapped link, and the prompt returns focus to `document.activeElement`. So both guards
@@ -169,7 +169,7 @@ sequenceDiagram
         G-->>R: leave dialog, click stopped, menu stays open
     else
         G->>L: click passes
-        L-->>M: bubbles to the panel handler
+        L-->>M: bubbles to the header listener
         M-->>R: menu closed, page navigates
     end
     opt author leaves from the dialog (router.push, sign-out redirect)
@@ -202,7 +202,7 @@ None.
 | src/features/site-header/components/SiteHeader/SiteHeader.types.ts | Props of the header | SiteHeaderProps |
 | src/features/site-header/components/HeaderMenu/HeaderMenu.tsx | Client: header row, navigation, menu button and panel, error slot under the row | HeaderMenu |
 | src/features/site-header/components/HeaderMenu/HeaderMenu.types.ts | Props of the menu | HeaderMenuProps |
-| src/features/site-header/components/HeaderMenu/use-menu-dismiss.ts | Escape and outside-press dismissal | useMenuDismiss, MenuDismissOptions |
+| src/features/site-header/components/HeaderMenu/use-menu-dismiss.ts | Escape, outside-press and followed-link dismissal | useMenuDismiss, MenuDismissOptions |
 | src/features/site-header/components/HeaderMenu/CloseOnPathChange.tsx | Reports pathname changes, under its own Suspense boundary | CloseOnPathChange |
 | src/features/site-header/components/HeaderMenu/CloseOnPathChange.types.ts | Props of the pathname watcher | CloseOnPathChangeProps |
 | src/features/site-header/model/site-header-messages.ts | UI copy of the header | MENU_BUTTON_LABEL |

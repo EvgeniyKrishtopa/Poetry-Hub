@@ -1,5 +1,3 @@
-import type { MouseEvent } from "react";
-
 const PRIMARY_BUTTON = 0;
 
 /**

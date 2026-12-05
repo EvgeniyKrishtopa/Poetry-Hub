@@ -1,5 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
+import { isLinkActivation } from "./is-link-activation";
+
 export interface MenuDismissOptions {
   readonly open: boolean;
   /** The whole header: a press inside it does not dismiss. */
@@ -8,13 +10,20 @@ export interface MenuDismissOptions {
   readonly onOutsidePress: () => void;
   /** Closes the menu and returns focus to the menu button. */
   readonly onEscape: () => void;
+  /** Closes the menu after a link of the header was followed. */
+  readonly onLinkFollowed: () => void;
 }
 
 const ESCAPE_KEY = "Escape";
 const OPEN_DIALOG_SELECTOR = "dialog[open]";
 
-/** Escape and outside presses close the open menu; both leave an open dialog to answer for itself. */
-export function useMenuDismiss({ open, headerRef, onOutsidePress, onEscape }: MenuDismissOptions): void {
+/**
+ * Escape, outside presses and followed header links close the open menu; the first two leave an open dialog to answer
+ * for itself.
+ */
+export function useMenuDismiss(options: MenuDismissOptions): void {
+  const { open, headerRef, onOutsidePress, onEscape, onLinkFollowed } = options;
+
   useEffect(() => {
     if (!open) return;
 
@@ -37,11 +46,20 @@ export function useMenuDismiss({ open, headerRef, onOutsidePress, onEscape }: Me
       if (!inHeader && !inDialog) onOutsidePress();
     }
 
+    // The whole header, so the wordmark too: on `/` it changes no pathname. A link the leave guard blocks is stopped
+    // in the capture phase and never gets here, so the menu stays open.
+    function handleLinkClick(event: MouseEvent) {
+      if (isLinkActivation(event)) onLinkFollowed();
+    }
+
+    const header = headerRef.current;
+    header?.addEventListener("click", handleLinkClick);
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("pointerdown", handlePointerDown, { capture: true });
     return () => {
+      header?.removeEventListener("click", handleLinkClick);
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("pointerdown", handlePointerDown, { capture: true });
     };
-  }, [open, headerRef, onOutsidePress, onEscape]);
+  }, [open, headerRef, onOutsidePress, onEscape, onLinkFollowed]);
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useId, useRef, useState, type MouseEvent, type ReactElement, type TransitionEvent } from "react";
+import { Suspense, useId, useRef, useState, type ReactElement, type TransitionEvent } from "react";
 
 import { HeaderMenuContext } from "@/shared/lib/header-menu/header-menu-context";
 
@@ -8,7 +8,6 @@ import { MENU_BUTTON_LABEL } from "../../model/site-header-messages";
 import { CloseOnPathChange } from "./CloseOnPathChange";
 import styles from "./HeaderMenu.module.css";
 import type { HeaderMenuProps } from "./HeaderMenu.types";
-import { isLinkActivation } from "./is-link-activation";
 import { useMenuDismiss } from "./use-menu-dismiss";
 
 const COLUMN_CLASS = "mx-auto w-full max-w-4xl px-page-x";
@@ -55,12 +54,7 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
     buttonRef.current?.focus();
   }
 
-  // A link the leave guard blocks is stopped in the capture phase and never gets here, so the menu stays open.
-  function handleRowClick(event: MouseEvent<HTMLElement>) {
-    if (isLinkActivation(event)) close();
-  }
-
-  useMenuDismiss({ open, headerRef, onOutsidePress: close, onEscape: closeAndFocusButton });
+  useMenuDismiss({ open, headerRef, onOutsidePress: close, onEscape: closeAndFocusButton, onLinkFollowed: close });
 
   // The stylesheet animates only a menu in use, so resizing the window never replays a closing.
   const moving = phase !== MENU_PHASE.closed;
@@ -68,8 +62,7 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
 
   return (
     <header ref={headerRef} className={styles.header}>
-      {/* The row holds every link of the header: the wordmark too, which on `/` changes no pathname. */}
-      <div onClick={handleRowClick} className={`${COLUMN_CLASS} ${styles.row}`}>
+      <div className={`${COLUMN_CLASS} ${styles.row}`}>
         {wordmark}
         <button
           ref={buttonRef}
