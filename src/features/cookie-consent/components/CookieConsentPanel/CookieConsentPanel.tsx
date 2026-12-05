@@ -63,16 +63,16 @@ export function CookieConsentPanel(): ReactElement {
         {/* First in the panel and across the whole column: on a wide screen it reads on one line. */}
         {saveFailed && <Alert tone="danger">{COOKIE_CONSENT_COPY.saveFailed}</Alert>}
         <div className={`${styles.layout} flex`}>
-          <div className="flex flex-1 flex-col items-start gap-2">
+          <div className="flex flex-col gap-2">
             <h2 id={headingId} className="text-base font-semibold">
               {COOKIE_CONSENT_COPY.title}
             </h2>
             <p className="text-sm">{COOKIE_CONSENT_COPY.text}</p>
-            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm text-accent`}>
+            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} self-start text-sm text-accent`}>
               {COOKIE_CONSENT_COPY.privacyLink}
             </Link>
           </div>
-          <div className={`${styles.actions} ${styles.buttons}`}>
+          <div className={styles.buttons}>
             <Button className={answerClass} disabled={saving} onClick={handleAcceptAll}>
               {COOKIE_CONSENT_COPY.acceptAll}
             </Button>

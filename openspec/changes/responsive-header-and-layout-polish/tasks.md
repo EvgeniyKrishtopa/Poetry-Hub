@@ -28,7 +28,7 @@
 
 ## 6. Cookie panel in one column <!-- isolated -->
 
-- [ ] 6.1 Keep the cookie panel one column at every width: text across, answers under it, in a right-aligned wrapping row from 47.5em; measure the free room under the panel again (layout-consistency FR-10, layout-consistency FR-5, cookie-consent FR-5); verify with tests on the stylesheet and a browser check at 390, 768 and 1440 px, also at a 32 px default text size
+- [x] 6.1 Keep the cookie panel one column at every width: text across, answers under it, in a right-aligned wrapping row from 47.5em; measure the free room under the panel again (layout-consistency FR-10, layout-consistency FR-5, cookie-consent FR-5); verify with tests on the stylesheet and a browser check at 390, 768 and 1440 px, also at a 32 px default text size
 
 ## 7. Heading wave <!-- judgement-heavy -->
 
