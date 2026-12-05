@@ -37,6 +37,24 @@ afterEach(() => {
 });
 
 describe("FieldActions", () => {
+  // implements FR-6 of responsive-header-and-layout-polish: only the row's first button is pulled to the edge
+  it("aligns «Изменить» with the value above and leaves «Удалить» in the row", () => {
+    render(<FieldActions {...props()} />);
+
+    expect(screen.getByRole("button", { name: "Изменить" })).toHaveClass("edgeStart");
+    expect(screen.getByRole("button", { name: "Удалить" })).not.toHaveClass("edgeStart");
+  });
+
+  // implements FR-6 of responsive-header-and-layout-polish
+  it.each([
+    ["the add prompt", { hasValue: false }],
+    ["the pending delete", { pendingKind: "delete" }],
+  ] as const)("aligns %s with the text above", (_case, overrides) => {
+    render(<FieldActions {...props(overrides)} />);
+
+    expect(screen.getByRole("button")).toHaveClass("edgeStart");
+  });
+
   // implements FR-11 of edit-poem
   it.each(["offline", "slow"] as const)("disables «Удалить» while %s and keeps «Изменить» enabled", (status) => {
     setConnection(status);

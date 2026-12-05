@@ -23,6 +23,19 @@ describe("ButtonLink", () => {
     expect(screen.getByRole("link", { name: "Open" })).toHaveClass("button", "ghost", "w-full");
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("pulls a link at the start edge out and keeps `edge` off the anchor", () => {
+    render(
+      <ButtonLink href="/authors" variant="ghost" edge="start">
+        Back
+      </ButtonLink>,
+    );
+    const link = screen.getByRole("link", { name: "Back" });
+
+    expect(link).toHaveClass("edgeStart");
+    expect(link).not.toHaveAttribute("edge");
+  });
+
   // implements NFR-4 of home-page-sections: the new size and variant reach the link, not the DOM as attributes
   it("applies the lg size and the onImage variant", () => {
     render(
