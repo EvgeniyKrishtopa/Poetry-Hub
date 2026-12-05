@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext } from "react";
+import { createContext, useContext } from "react";
 
 /**
  * What the header's menu offers a control another feature puts inside it (the sign-out button), so neither
@@ -14,7 +14,11 @@ export interface HeaderMenuControls {
 
 export const HeaderMenuContext = createContext<HeaderMenuControls | null>(null);
 
+const NO_MENU: HeaderMenuControls = { closeMenu: () => {}, errorSlot: null };
+
 /** The surrounding menu's controls; outside a menu, controls that do nothing and offer no slot. */
 export function useHeaderMenu(): HeaderMenuControls {
-  throw new Error("not implemented");
+  const controls = useContext(HeaderMenuContext);
+  if (controls === null) return NO_MENU;
+  return controls;
 }

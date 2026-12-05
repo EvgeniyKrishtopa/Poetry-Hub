@@ -167,6 +167,17 @@ describe("CollectionPoemsForm: the link form", () => {
     expect(box("Осенний сад")).toBeChecked();
   });
 
+  // implements FR-4 of site-header
+  it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
+    const { user } = renderPage();
+    await changeSelection(user);
+
+    fireEvent.click(link("Наши авторы"));
+    await user.click(button(COPY.stay));
+
+    expect(link("Наши авторы")).toHaveFocus();
+  });
+
   // implements FR-10, NFR-4 of add-poems-to-collections
   it("closes on the corner button and on Escape, focus back on the link each time", async () => {
     const { user } = renderPage();

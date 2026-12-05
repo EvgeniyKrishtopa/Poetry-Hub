@@ -161,6 +161,17 @@ describe("EditCollectionForm: leave guard", () => {
     expect(titleInput()).toHaveValue(CHANGED_TITLE);
   });
 
+  // implements FR-4 of site-header
+  it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
+    const { user } = renderPage();
+    await changeTitle(user);
+
+    fireEvent.click(link("Наши авторы"));
+    await user.click(screen.getByRole("button", { name: STAY }));
+
+    expect(link("Наши авторы")).toHaveFocus();
+  });
+
   // implements FR-12, NFR-4 of add-poem-collections: the corner button and Escape close the link form too
   it("closes the link form on the corner button and on Escape, focus back on the link each time", async () => {
     const { user } = renderPage();

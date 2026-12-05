@@ -166,6 +166,17 @@ describe("EditPoemForm: leave guard", () => {
     expect(titleInput()).toHaveValue("Первый снег.");
   });
 
+  // implements FR-4 of site-header; NFR-4 of edit-poem
+  it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
+    const { user } = renderPage();
+    await changeTitle(user);
+
+    fireEvent.click(link("Наши авторы"));
+    await user.click(screen.getByRole("button", { name: STAY }));
+
+    expect(link("Наши авторы")).toHaveFocus();
+  });
+
   // implements FR-13, NFR-4 of edit-poem: CR-07, the corner button and Escape close the link form too
   it("closes the link form on the corner button and on Escape, focus back on the link each time", async () => {
     const { user } = renderPage();

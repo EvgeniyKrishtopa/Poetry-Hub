@@ -84,6 +84,20 @@ describe("useLeaveGuard", () => {
       expect(onBlocked).toHaveBeenCalledTimes(1);
     });
 
+    // implements FR-4 of site-header; NFR-4 of edit-poem
+    it("focuses the blocked link before the prompt opens, though the click did not focus it", () => {
+      let focusedAtPrompt: Element | null = null;
+      const onBlocked = vi.fn(() => {
+        focusedAtPrompt = document.activeElement;
+      });
+      renderGuard(true, onBlocked);
+      const label = addLink(BLOCKED_PATH);
+
+      click(label);
+
+      expect(focusedAtPrompt).toBe(label.parentElement);
+    });
+
     it("lets a link to an allowed path through", () => {
       const { onBlocked } = renderGuard(true);
 

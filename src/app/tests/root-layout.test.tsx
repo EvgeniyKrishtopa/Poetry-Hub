@@ -7,6 +7,7 @@ import { HeaderAuthLinks } from "@/features/auth";
 import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
+import { SiteHeader } from "@/features/site-header";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE } from "@/shared/lib/seo";
 import { SITE_URL_ENV } from "@/shared/lib/seo/seo.constants";
@@ -49,11 +50,11 @@ function renderLayoutTree(): ReactNode {
 
 describe("RootLayout header", () => {
   // implements FR-3 of add-author-profiles
-  it("puts «Наши авторы» before the session part in a nav", () => {
-    const nav = pathTo(renderLayoutTree(), "nav")?.at(-1);
-    expect(nav).toBeDefined();
+  it("puts «Наши авторы» before the session part among the header's items", () => {
+    const header = pathTo(renderLayoutTree(), SiteHeader)?.at(-1);
+    expect(header).toBeDefined();
 
-    const items = Children.toArray(nav?.props.children) as AnyElement[];
+    const items = Children.toArray(header?.props.children) as AnyElement[];
     expect(items.map((item) => item.type)).toEqual([AuthorsNavLink, HeaderAuthLinks]);
   });
 
@@ -83,11 +84,11 @@ describe("RootLayout header", () => {
     const page = <main data-slot="page" />;
     const tree = RootLayout({ children: page, breadcrumbs, params: Promise.resolve({}) });
 
-    const shell = pathTo(tree, "header")?.at(-2);
+    const shell = pathTo(tree, SiteHeader)?.at(-2);
     expect(shell).toBeDefined();
     const siblings = Children.toArray(shell?.props.children) as ReactElement<{ "data-slot"?: string }>[];
     const order = siblings.map((element) => {
-      if (element.type === "header") return "header";
+      if (element.type === SiteHeader) return "header";
       if (element.type === SiteFooter) return "footer";
       if (element.type === CookieConsent) return "cookie-consent";
       return element.props["data-slot"];

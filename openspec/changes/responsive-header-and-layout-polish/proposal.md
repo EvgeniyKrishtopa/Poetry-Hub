@@ -99,7 +99,9 @@ Where the code deliberately differs from the boards (owner's decisions, 2026-12-
 760 px); «Выйти без сохранения» stays a `danger` button (the board draws it `ghost`). The menu button's
 accessible name stays «Меню» (the board says «Открыть меню»). Owner's decision, 2026-12-05: below 760 px the two
 cookie answers are stacked at the left edge with equal widths (the board draws them label-wide, on the right), and the failed-save notice stands at the top of the panel across its
-column (the board draws it above the answers).
+column (the board draws it above the answers). The header follows board 71 in the two looks the requirements do
+not name (owner's decision, 2026-12-05): a hairline under it, and «Войти» in the text colour like the other
+items, the accent colour on hover only.
 
 ## Open Questions
 

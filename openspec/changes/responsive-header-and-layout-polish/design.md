@@ -120,8 +120,10 @@ Header, breadcrumbs, every `main`, home sections, footer and cookie panel use th
 at the column's left edge. A `ghost` button or link that starts or ends a row aligns its label, not its
 padding box, with the column edge: `Button` and `ButtonLink` get an `edge` prop (`start` or `end`) that pulls
 the button out by its own side padding, replacing the fixed `-ml-4` classes. «Выйти» needs the other edge in
-each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those two margins at
-the 40em breakpoint instead of the prop. The hero photo stays full bleed. `--measure-wide` is removed if nothing
+each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those margins at
+the 40em breakpoint instead of the prop. In the row it pulls the start side too, so the gaps between labels stay
+the header's 12 to 16 px; its side padding is capped at the page padding, so it never leaves a 320 px screen.
+The hero photo stays full bleed. `--measure-wide` is removed if nothing
 reads it afterwards. The home card grids go to at most two columns, so cards stay large in the narrower
 column. Alternative: widen everything to 1152 px; rejected, since text pages would need their own
 narrower inner column and the edges would differ again.

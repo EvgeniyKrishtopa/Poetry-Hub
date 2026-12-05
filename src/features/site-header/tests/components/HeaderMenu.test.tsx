@@ -1,0 +1,216 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { useHeaderMenu } from "@/shared/lib/header-menu/header-menu-context";
+
+import { HeaderMenu } from "../../components/HeaderMenu/HeaderMenu";
+
+const navigation = vi.hoisted(() => ({ pathname: "/authors" }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
+
+/** Stands in for a control another feature puts in the menu, as the sign-out button does. */
+function MenuControl() {
+  const { closeMenu } = useHeaderMenu();
+  return (
+    <button type="button" onClick={closeMenu}>
+      Done
+    </button>
+  );
+}
+
+function menu() {
+  return (
+    <HeaderMenu wordmark={<a href="#home">Wordmark</a>}>
+      <a href="#authors">
+        <span>Authors</span>
+      </a>
+      <button type="button">Plain button</button>
+      <MenuControl />
+    </HeaderMenu>
+  );
+}
+
+function menuButton() {
+  return screen.getByRole("button", { name: "Меню" });
+}
+
+async function renderOpenMenu() {
+  const user = userEvent.setup();
+  const view = render(
+    <>
+      {menu()}
+      <p>Page content</p>
+      <dialog open>
+        <button type="button">In dialog</button>
+      </dialog>
+    </>,
+  );
+  await user.click(menuButton());
+  expect(menuButton()).toHaveAttribute("aria-expanded", "true");
+  return { user, ...view };
+}
+
+function expectClosed() {
+  expect(menuButton()).toHaveAttribute("aria-expanded", "false");
+}
+
+function expectOpen() {
+  expect(menuButton()).toHaveAttribute("aria-expanded", "true");
+}
+
+describe("HeaderMenu", () => {
+  afterEach(() => {
+    navigation.pathname = "/authors";
+  });
+
+  // implements FR-2, NFR-1 of site-header
+  it("starts closed, with one nav that the button controls and the items as its direct children", () => {
+    const { container } = render(menu());
+
+    const navs = container.querySelectorAll("nav");
+    expect(navs).toHaveLength(1);
+    const [nav] = navs;
+    expectClosed();
+    expect(menuButton()).toHaveAttribute("aria-controls", nav.id);
+    expect(nav).toHaveAttribute("data-open", "false");
+    expect(screen.getByRole("link", { name: "Authors" }).parentElement).toBe(nav);
+  });
+
+  // implements FR-3 of site-header
+  it("opens on the button and closes on a second press", async () => {
+    const { user, container } = await renderOpenMenu();
+    expect(container.querySelector("nav")).toHaveAttribute("data-open", "true");
+
+    await user.click(menuButton());
+
+    expectClosed();
+  });
+
+  // implements FR-3 of site-header
+  it("closes on Escape from the header and focuses «Меню»", async () => {
+    const { user } = await renderOpenMenu();
+    screen.getByRole("link", { name: "Authors" }).focus();
+
+    await user.keyboard("{Escape}");
+
+    expectClosed();
+    expect(menuButton()).toHaveFocus();
+  });
+
+  // implements FR-3 of site-header
+  it("closes on Escape while focus is on no element", async () => {
+    await renderOpenMenu();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expectClosed();
+  });
+
+  // implements FR-3 of site-header
+  it("stays open on Escape elsewhere, in a dialog, and on other keys", async () => {
+    await renderOpenMenu();
+
+    fireEvent.keyDown(screen.getByText("Page content"), { key: "Escape" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "In dialog" }), { key: "Escape" });
+    fireEvent.keyDown(menuButton(), { key: "a" });
+
+    expectOpen();
+  });
+
+  // implements FR-3 of site-header
+  it("closes on a press on page content", async () => {
+    const { user } = await renderOpenMenu();
+
+    await user.click(screen.getByText("Page content"));
+
+    expectClosed();
+  });
+
+  // implements FR-3 of site-header
+  it("stays open on a press inside the header or inside an open dialog", async () => {
+    const { user } = await renderOpenMenu();
+
+    await user.click(screen.getByRole("button", { name: "Plain button" }));
+    await user.click(screen.getByRole("button", { name: "In dialog" }));
+
+    expectOpen();
+  });
+
+  // implements FR-3 of site-header
+  it("closes on a followed link, also when the link cancelled the click itself", async () => {
+    await renderOpenMenu();
+    const link = screen.getByRole("link", { name: "Authors" });
+    // As `next/link` does before navigating on the client.
+    link.addEventListener("click", (event) => event.preventDefault());
+
+    fireEvent.click(screen.getByText("Authors"));
+
+    expectClosed();
+  });
+
+  // implements FR-3 of site-header
+  it.each([{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }])(
+    "stays open on a click that opens the link elsewhere: %o",
+    async (init) => {
+      await renderOpenMenu();
+      const link = screen.getByRole("link", { name: "Authors" });
+      link.addEventListener("click", (event) => event.preventDefault());
+
+      fireEvent.click(link, init);
+
+      expectOpen();
+    },
+  );
+
+  // implements FR-4 of site-header
+  it("stays open when a capture listener stops the click, as the leave guard does", async () => {
+    await renderOpenMenu();
+    function block(event: Event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    document.addEventListener("click", block, { capture: true });
+
+    fireEvent.click(screen.getByRole("link", { name: "Authors" }));
+
+    document.removeEventListener("click", block, { capture: true });
+    expectOpen();
+  });
+
+  // implements FR-3 of site-header
+  it("closes when the pathname changes by any other way", async () => {
+    const { rerender } = await renderOpenMenu();
+
+    navigation.pathname = "/";
+    rerender(menu());
+
+    expectClosed();
+  });
+
+  // implements FR-3 of site-header: a successful sign-out closes the menu through this callback
+  it("closes and focuses «Меню» when a control inside asks it to", async () => {
+    await renderOpenMenu();
+
+    act(() => screen.getByRole("button", { name: "Done" }).click());
+
+    expectClosed();
+    expect(menuButton()).toHaveFocus();
+  });
+
+  // implements FR-3 of site-header
+  it("offers an element under the header row, outside the nav, for a failure message", () => {
+    function SlotProbe() {
+      const { errorSlot } = useHeaderMenu();
+      return <span data-testid="probe">{errorSlot === null ? "none" : String(errorSlot.closest("nav"))}</span>;
+    }
+    render(
+      <HeaderMenu wordmark="Wordmark">
+        <SlotProbe />
+      </HeaderMenu>,
+    );
+
+    expect(screen.getByTestId("probe")).toHaveTextContent("null");
+  });
+});
