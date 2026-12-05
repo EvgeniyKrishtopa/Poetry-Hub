@@ -50,6 +50,13 @@ async function confirm() {
 }
 
 describe("AddToViolationsButton", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("aligns its label with the edge of the row it starts", () => {
+    renderButton();
+
+    expect(screen.getByRole("button", { name: ADD_TO_VIOLATIONS_COPY.button })).toHaveClass("edgeStart");
+  });
+
   // implements FR-2 of admin-violations-feedback
   it("opens the ground choice naming the author and adds nobody until it is confirmed", async () => {
     renderButton();
