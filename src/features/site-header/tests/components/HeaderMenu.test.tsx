@@ -234,6 +234,32 @@ describe("HeaderMenu", () => {
     expect(menuButton()).not.toHaveFocus();
   });
 
+  // implements FR-5 of responsive-header-and-layout-polish: only a menu in use may animate
+  it("is marked as moving from the opening until its own closing transition ends", async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(menu());
+    const nav = container.querySelector("nav") as HTMLElement;
+    function endTransition(target: Element, propertyName: string) {
+      const event = new Event("transitionend", { bubbles: true });
+      fireEvent(target, Object.assign(event, { propertyName }));
+    }
+    navigation.pathname = "/";
+    rerender(menu());
+    expect(nav).toHaveAttribute("data-moving", "false");
+
+    await user.click(menuButton());
+    endTransition(nav, "visibility");
+    expect(nav).toHaveAttribute("data-moving", "true");
+
+    await user.click(menuButton());
+    endTransition(screen.getByRole("link", { name: "Authors" }), "visibility");
+    endTransition(nav, "opacity");
+    expect(nav).toHaveAttribute("data-moving", "true");
+    endTransition(nav, "visibility");
+
+    expect(nav).toHaveAttribute("data-moving", "false");
+  });
+
   // implements FR-3 of responsive-header-and-layout-polish
   it("closes on the wordmark, also on the page it leads to", async () => {
     const { user } = await renderOpenMenu();

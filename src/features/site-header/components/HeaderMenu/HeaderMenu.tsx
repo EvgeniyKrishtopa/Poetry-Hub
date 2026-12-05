@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useId, useRef, useState, type MouseEvent, type ReactElement } from "react";
+import { Suspense, useId, useRef, useState, type MouseEvent, type ReactElement, type TransitionEvent } from "react";
 
 import { HeaderMenuContext } from "@/shared/lib/header-menu/header-menu-context";
 
@@ -12,24 +12,42 @@ import { isLinkActivation } from "./is-link-activation";
 import { useMenuDismiss } from "./use-menu-dismiss";
 
 const COLUMN_CLASS = "mx-auto w-full max-w-4xl px-page-x";
+const MENU_PHASE = { closed: "closed", open: "open", closing: "closing" } as const;
+type MenuPhase = (typeof MENU_PHASE)[keyof typeof MENU_PHASE];
+/** The property whose transition ends last when the menu closes. */
+const LAST_CLOSING_PROPERTY = "visibility";
+
+/** A menu that is not open stays as it is: only an open one has a closing movement ahead. */
+function closingPhase(phase: MenuPhase): MenuPhase {
+  return phase === MENU_PHASE.open ? MENU_PHASE.closing : phase;
+}
 
 /**
  * The header row, its navigation (a row on wide screens, a panel behind the menu button on narrow ones) and the
  * place under the row for a failure message.
  */
 export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElement {
-  const [open, setOpen] = useState(false);
+  const [phase, setPhase] = useState<MenuPhase>(MENU_PHASE.closed);
   const [errorSlot, setErrorSlot] = useState<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const navId = useId();
 
+  const open = phase === MENU_PHASE.open;
+
   function toggle() {
-    setOpen((wasOpen) => !wasOpen);
+    setPhase((current) => (current === MENU_PHASE.open ? MENU_PHASE.closing : MENU_PHASE.open));
   }
 
   function close() {
-    setOpen(false);
+    setPhase(closingPhase);
+  }
+
+  // The items' own transitions bubble up here; only the nav's last one ends the closing.
+  function handleNavTransitionEnd(event: TransitionEvent<HTMLElement>) {
+    const ofNav = event.target === event.currentTarget;
+    if (!ofNav || event.propertyName !== LAST_CLOSING_PROPERTY) return;
+    setPhase((current) => (current === MENU_PHASE.closing ? MENU_PHASE.closed : current));
   }
 
   function closeAndFocusButton() {
@@ -44,6 +62,8 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
 
   useMenuDismiss({ open, headerRef, onOutsidePress: close, onEscape: closeAndFocusButton });
 
+  // The stylesheet animates only a menu in use, so resizing the window never replays a closing.
+  const moving = phase !== MENU_PHASE.closed;
   const controls = { closeMenu: closeAndFocusButton, errorSlot };
 
   return (
@@ -66,7 +86,13 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
             <span />
           </span>
         </button>
-        <nav id={navId} data-open={open} className={styles.nav}>
+        <nav
+          id={navId}
+          data-open={open}
+          data-moving={moving}
+          onTransitionEnd={handleNavTransitionEnd}
+          className={styles.nav}
+        >
           <HeaderMenuContext value={controls}>{children}</HeaderMenuContext>
         </nav>
       </div>

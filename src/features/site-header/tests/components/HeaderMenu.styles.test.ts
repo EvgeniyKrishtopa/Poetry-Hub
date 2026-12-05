@@ -60,9 +60,13 @@ describe("menu motion", () => {
   const motionStyles = stylesheet.slice(stylesheet.indexOf("@media (prefers-reduced-motion: reduce)"));
 
   it("grows the panel, moves the items and turns the bars on the spring tokens", () => {
-    expect(ruleBody(panelStyles, ".nav::before")).toContain("height var(--spring-panel-time) var(--spring-panel)");
+    expect(ruleBody(panelStyles, '.nav[data-moving="true"]::before')).toContain(
+      "height var(--spring-panel-time) var(--spring-panel)",
+    );
     expect(ruleBody(panelStyles, '.nav[data-open="true"]::before')).toMatch(/height:\s*100%/);
-    expect(ruleBody(panelStyles, ".nav > *")).toContain("transform var(--spring-item-time) var(--spring-item)");
+    expect(ruleBody(panelStyles, '.nav[data-moving="true"] > *')).toContain(
+      "transform var(--spring-item-time) var(--spring-item)",
+    );
     expect(ruleBody(panelStyles, ".bars > span")).toContain("var(--spring-bars-time) var(--spring-bars)");
     expect(ruleBody(panelStyles, '.menuButton[aria-expanded="true"] .bars > span:first-child')).toContain(
       "rotate(45deg)",
@@ -71,20 +75,28 @@ describe("menu motion", () => {
 
   it("starts the items 80ms after the press and 50ms apart, and takes them away 30ms apart, last first", () => {
     expect(ruleBody(panelStyles, '.nav[data-open="true"] > *')).toContain("calc(80ms + var(--enter-order, 0) * 50ms)");
-    expect(ruleBody(panelStyles, ".nav > *")).toContain("calc(var(--leave-order, 0) * 30ms)");
+    expect(ruleBody(panelStyles, '.nav[data-moving="true"] > *')).toContain("calc(var(--leave-order, 0) * 30ms)");
     expect(ruleBody(panelStyles, ".nav > :nth-child(4)")).toContain("--enter-order: 3");
     expect(ruleBody(panelStyles, ".nav > :nth-last-child(4)")).toContain("--leave-order: 3");
   });
 
   it("hides the closing menu only after it has moved", () => {
-    expect(ruleBody(panelStyles, ".nav")).toContain("visibility 0s linear var(--menu-leave-time)");
+    expect(ruleBody(panelStyles, ".nav")).toContain("--menu-leave-time: calc(5 * 30ms + var(--spring-item-time))");
+    expect(ruleBody(panelStyles, '.nav[data-moving="true"]')).toContain("visibility 0s linear var(--menu-leave-time)");
     expect(ruleBody(panelStyles, '.nav[data-open="true"]')).toContain("transition-delay: 0s");
   });
 
+  it("gives a menu at rest no transition, so a resized window replays nothing", () => {
+    expect(ruleBody(panelStyles, ".nav")).not.toMatch(/transition:/);
+    expect(ruleBody(panelStyles, ".nav > *")).not.toMatch(/transition:/);
+    expect(ruleBody(panelStyles, ".nav::before")).not.toMatch(/transition:/);
+  });
+
   it("moves nothing from 40em or with reduced motion asked for", () => {
+    expect(ruleBody(rowStyles, '.nav[data-moving="true"],\n  .nav[data-open="true"]')).toMatch(/transition:\s*none/);
     expect(ruleBody(rowStyles, '.nav[data-open="true"] > *')).toMatch(/transition:\s*none/);
     expect(ruleBody(motionStyles, '.nav[data-open="true"] > *')).toMatch(/transition:\s*none/);
-    expect(motionStyles).toContain(".nav::before");
+    expect(motionStyles).toContain('.nav[data-moving="true"]::before');
     expect(motionStyles).toContain(".bars > span");
   });
 });

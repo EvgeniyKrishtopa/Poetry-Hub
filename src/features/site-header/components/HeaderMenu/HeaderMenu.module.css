@@ -76,10 +76,12 @@
 
 /*
  * The panel: positioned against the header, so it spans the viewport and starts below a failure message. Closed, it
- * is hidden (out of the tab order) once the last item has left.
+ * is hidden (out of the tab order) once the last item has left. Transitions apply only while it is open or closing
+ * (`data-moving`): a menu at rest must not animate when a resized window brings these rules back.
  */
 .nav {
-  --menu-leave-time: calc(0.15s + var(--spring-item-time));
+  /* The last of six items leaves 5 x 30ms after the first, then moves on its spring. */
+  --menu-leave-time: calc(5 * 30ms + var(--spring-item-time));
   display: flex;
   position: absolute;
   top: 100%;
@@ -92,6 +94,9 @@
   line-height: 1.5rem;
   visibility: hidden;
   pointer-events: none;
+}
+
+.nav[data-moving="true"] {
   transition: visibility 0s linear var(--menu-leave-time);
 }
 
@@ -111,6 +116,9 @@
   height: 0;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-background);
+}
+
+.nav[data-moving="true"]::before {
   transition: height var(--spring-panel-time) var(--spring-panel);
 }
 
@@ -125,6 +133,9 @@
   white-space: nowrap;
   opacity: 0;
   transform: translateY(18px);
+}
+
+.nav[data-moving="true"] > * {
   transition:
     opacity var(--spring-item-time) var(--spring-item),
     transform var(--spring-item-time) var(--spring-item);
@@ -199,6 +210,7 @@
   }
 
   .nav,
+  .nav[data-moving="true"],
   .nav[data-open="true"] {
     display: flex;
     position: static;
@@ -220,6 +232,7 @@
 
   /* In the row nothing moves. */
   .nav > *,
+  .nav[data-moving="true"] > *,
   .nav[data-open="true"] > * {
     min-height: 2.5rem;
     opacity: 1;
@@ -239,10 +252,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bars > span,
-  .nav,
+  .nav[data-moving="true"],
   .nav[data-open="true"],
-  .nav::before,
-  .nav > *,
+  .nav[data-moving="true"]::before,
+  .nav[data-moving="true"] > *,
   .nav[data-open="true"] > * {
     transition: none;
   }
