@@ -26,12 +26,14 @@ describe("cookie panel answers", () => {
     const grid = ruleBody(stackedStyles, ".buttons");
 
     expect(rowLayoutStart).toBeGreaterThan(0);
+    expect(grid).toMatch(/display:\s*grid/);
     expect(grid).toMatch(/grid-template-columns:\s*max-content/);
     expect(grid).toMatch(/justify-content:\s*start/);
     expect(ruleBody(stackedStyles, ".buttons .answer")).toMatch(/width:\s*100%/);
   });
 
   it("makes each answer as wide as its own label in the row layout, against the right edge", () => {
+    expect(ruleBody(rowStyles, ".buttons")).toMatch(/display:\s*flex/);
     expect(ruleBody(rowStyles, ".buttons")).toMatch(/flex-wrap:\s*wrap/);
     expect(ruleBody(rowStyles, ".buttons")).toMatch(/justify-content:\s*flex-end/);
     expect(ruleBody(rowStyles, ".buttons .answer")).toMatch(/width:\s*fit-content/);

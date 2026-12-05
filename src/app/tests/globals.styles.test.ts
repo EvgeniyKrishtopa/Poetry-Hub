@@ -1,9 +1,18 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 const CSS_PATH = new URL("../globals.css", import.meta.url);
+const SOURCE_DIR = "src";
+const TOKENS_FILE = "src/app/globals.css";
+/** A ramp only one component uses stays in its stylesheet; the header is that component. */
+const OWN_RAMP_DIR = "src/features/site-header/";
+const STYLED_SOURCE = /\.(css|tsx?)$/;
+const TEST_FOLDER = /\/tests\//;
+const OWN_FLUID_RAMP = /clamp\(/;
+const STEPPED_TITLE = /\bsm:text-4xl\b/;
 const REM_PX = 16;
 const NARROW_PX = 320;
 const TEXT_FULL_PX = 896;
@@ -74,5 +83,29 @@ describe("fluid size tokens", () => {
 
   it("leaves body and small text at their default sizes", () => {
     expect(css).not.toMatch(/--text-(base|sm|xs):/);
+  });
+});
+
+// implements NFR-2 of responsive-header-and-layout-polish
+describe("shared sizes are defined once", () => {
+  const sources = readdirSync(SOURCE_DIR, { recursive: true, encoding: "utf8" })
+    .map((path) => join(SOURCE_DIR, path))
+    .filter((path) => STYLED_SOURCE.test(path) && !TEST_FOLDER.test(path))
+    .filter((path) => path !== TOKENS_FILE && !path.startsWith(OWN_RAMP_DIR));
+
+  function filesMatching(pattern: RegExp): string[] {
+    return sources.filter((path) => pattern.test(readFileSync(path, "utf8")));
+  }
+
+  it("finds the styled sources", () => {
+    expect(sources.length).toBeGreaterThan(0);
+  });
+
+  it("writes no fluid ramp outside globals.css and the header's own stylesheet", () => {
+    expect(filesMatching(OWN_FLUID_RAMP)).toEqual([]);
+  });
+
+  it("steps no page title at a breakpoint", () => {
+    expect(filesMatching(STEPPED_TITLE)).toEqual([]);
   });
 });
