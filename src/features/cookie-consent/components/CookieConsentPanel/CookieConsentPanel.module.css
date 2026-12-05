@@ -22,6 +22,17 @@
   }
 }
 
+/* The failed-save notice makes the panel taller. */
+:global(html):has(.panel [role="alert"]) {
+  --cookie-panel-room: 27rem;
+}
+
+@media (min-width: 47.5em) {
+  :global(html):has(.panel [role="alert"]) {
+    --cookie-panel-room: 18rem;
+  }
+}
+
 /* The panel and its controls sit inside that room: cancel it, or focusing one would scroll the page. */
 .panel,
 .panel .control {

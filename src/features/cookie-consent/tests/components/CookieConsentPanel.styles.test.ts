@@ -20,6 +20,24 @@ function ruleBody(css: string, selector: string): string {
   return match[1];
 }
 
+// The panel hides nothing, with the failed-save notice too.
+describe("cookie panel scroll room", () => {
+  const ROOM = /--cookie-panel-room:\s*([\d.]+)rem/;
+  const NOTICE_SELECTOR = ':global(html):has(.panel [role="alert"])';
+  const PANEL_SELECTOR = ":global(html):has(.panel)";
+
+  function roomRem(selector: string): number {
+    const escaped = selector.replace(/[()[\].]/g, "\\$&");
+    const rule = new RegExp(`${escaped}\\s*{([^}]*)}`);
+    const body = stackedStyles.match(rule)?.[1];
+    return Number(body?.match(ROOM)?.[1]);
+  }
+
+  it("leaves more room under the page when the notice makes the panel taller", () => {
+    expect(roomRem(NOTICE_SELECTOR)).toBeGreaterThan(roomRem(PANEL_SELECTOR));
+  });
+});
+
 // implements FR-5 of responsive-header-and-layout-polish
 describe("cookie panel answers", () => {
   it("stacks them below the row layout in one column as wide as the longer label, at the left edge", () => {
