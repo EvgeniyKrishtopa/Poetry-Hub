@@ -33,7 +33,7 @@ and `app/` is routing only.
 The same `<nav>` is a row from 40em and a collapsible panel below it; only CSS decides which. The server slots
 are never rendered twice, so the session is read once, `is_admin()` is called once, and «Выйти» keeps one
 failure state. A JavaScript media query is not used: it would differ between the prerendered shell and the
-client. The closed panel is `display: none`, so its items are out of the tab order. An empty nav child (the
+client. The closed panel is `visibility: hidden` (D10), so its items are out of the tab order. An empty nav child (the
 session placeholder) takes no row in the panel.
 
 Each item must be a direct child of the `<nav>`, and the header's size must reach it. So `AuthStatus`'s
@@ -43,7 +43,7 @@ the nav and its direct children, never another feature's inner markup.
 
 ### D3. A disclosure, not a modal drawer
 
-An icon `button` (lucide `Menu` / `X`, accessible name «Меню») with `aria-expanded` and `aria-controls`
+An icon `button` (two bars that cross, D10; accessible name «Меню») with `aria-expanded` and `aria-controls`
 toggles the panel, a full-width sheet that overlays the page under the header, its items starting at the column's
 left edge. No focus trap, scroll lock or backdrop: the menu holds at most four items. State is a local
 `useState`; no store.
@@ -53,7 +53,7 @@ Closing:
   inside the header or is `body`, so it ignores an open `dialog` (which treats Escape as «stay») and a keyboard
   drag on the work board;
 - a pointer press outside the header, except inside an open `dialog`;
-- activating a link in the panel (a click handler on the panel, plain clicks only);
+- activating a link of the header, the wordmark too (a native listener on the header, plain clicks only);
 - any change of pathname: the wordmark, Back/Forward, a `router.push` from a leave dialog, a redirect after
   sign-out. A client child of `HeaderMenu` that renders nothing reads `usePathname()` inside its own
   `<Suspense fallback={null}>`, so the prerendered shell does not change under Cache Components.
@@ -67,9 +67,9 @@ Neither feature imports the other. The same context offers an element under the 
 
 ### D4. The leave guard and the menu
 
-A blocked link is stopped in the capture phase, so the panel's click handler never runs and the menu stays
-open; closing the dialog returns focus to a visible link. An allowed link reaches the handler (after
-`next/link` calls `preventDefault`) and closes the menu, so the handler must not skip default-prevented clicks.
+A blocked link is stopped in the capture phase, so the header's click listener never runs and the menu stays
+open; closing the dialog returns focus to a visible link. An allowed link reaches the listener and closes the
+menu; `next/link` cancels the clicks it navigates itself, so the listener must not skip default-prevented ones.
 The outside-press and Escape rules skip `dialog` content for the same focus reason.
 
 Safari does not focus a tapped link, and the prompt returns focus to `document.activeElement`. So both guards
@@ -120,8 +120,10 @@ Header, breadcrumbs, every `main`, home sections, footer and cookie panel use th
 at the column's left edge. A `ghost` button or link that starts or ends a row aligns its label, not its
 padding box, with the column edge: `Button` and `ButtonLink` get an `edge` prop (`start` or `end`) that pulls
 the button out by its own side padding, replacing the fixed `-ml-4` classes. «Выйти» needs the other edge in
-each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those two margins at
-the 40em breakpoint instead of the prop. The hero photo stays full bleed. `--measure-wide` is removed if nothing
+each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those margins at
+the 40em breakpoint instead of the prop. In the row it pulls the start side too, so the gaps between labels stay
+the header's 12 to 16 px; its side padding is capped at the page padding, so it never leaves a 320 px screen.
+The hero photo stays full bleed. `--measure-wide` is removed if nothing
 reads it afterwards. The home card grids go to at most two columns, so cards stay large in the narrower
 column. Alternative: widen everything to 1152 px; rejected, since text pages would need their own
 narrower inner column and the edges would differ again.
@@ -138,6 +140,20 @@ A table in the change folder lists every route with the session role that sees i
 clipped or overlapping. Each finding is fixed in this change if it breaks one of these rules; anything else is
 recorded in `docs/deferred.md` for the owner.
 
+### D10. Motion in CSS
+
+The menu and the fields take their movement from two components of designbookmark.com («Dynamic menu», «Springy
+input»), movement only: our layout, colours and type stay (owner's decisions, 2026-12-05). Each spring is written
+once in `globals.css` as a `linear()` easing and its duration, computed from the stiffness and damping; a test
+recomputes them. CSS transitions replace the samples' animation loop: no timers, no inline styles, nothing left
+behind when the window is resized. The panel's background and hairline are the nav's `::before`, whose height can
+overshoot; the closed panel is `visibility: hidden`, switched after the closing movement. The icon is two spans.
+Transitions apply only while the menu is open or closing (`data-moving`, cleared when the nav's closing
+transition ends), so a window resized across 40em replays nothing. The fields keep the real input: the sample hides the text and draws a copy letter by letter, which is rejected for
+sign-in fields (autofill, selection, mobile keyboards, password managers). Alternative: the samples' spring loop
+in React; rejected, since it adds a frame loop and timers for the same curves. An interrupted transition restarts
+from the current value without its speed; accepted.
+
 ## Menu flow
 
 ```mermaid
@@ -153,7 +169,7 @@ sequenceDiagram
         G-->>R: leave dialog, click stopped, menu stays open
     else
         G->>L: click passes
-        L-->>M: bubbles to the panel handler
+        L-->>M: bubbles to the header listener
         M-->>R: menu closed, page navigates
     end
     opt author leaves from the dialog (router.push, sign-out redirect)
@@ -186,7 +202,7 @@ None.
 | src/features/site-header/components/SiteHeader/SiteHeader.types.ts | Props of the header | SiteHeaderProps |
 | src/features/site-header/components/HeaderMenu/HeaderMenu.tsx | Client: header row, navigation, menu button and panel, error slot under the row | HeaderMenu |
 | src/features/site-header/components/HeaderMenu/HeaderMenu.types.ts | Props of the menu | HeaderMenuProps |
-| src/features/site-header/components/HeaderMenu/use-menu-dismiss.ts | Escape and outside-press dismissal | useMenuDismiss, MenuDismissOptions |
+| src/features/site-header/components/HeaderMenu/use-menu-dismiss.ts | Escape, outside-press and followed-link dismissal | useMenuDismiss, MenuDismissOptions |
 | src/features/site-header/components/HeaderMenu/CloseOnPathChange.tsx | Reports pathname changes, under its own Suspense boundary | CloseOnPathChange |
 | src/features/site-header/components/HeaderMenu/CloseOnPathChange.types.ts | Props of the pathname watcher | CloseOnPathChangeProps |
 | src/features/site-header/model/site-header-messages.ts | UI copy of the header | MENU_BUTTON_LABEL |

@@ -47,4 +47,11 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | site-header FR-3 — Sign-out fails | after a failure the menu stays open and the alert under the header row survives closing it | integration |
 | site-header FR-4 — Blocked link | on a changed edit form the blocked menu link keeps the menu open and regains focus | integration |
 | site-header FR-4 — Stay instead of signing out | no sign-out request, menu open, «Выйти» focused | integration |
+| site-header FR-5 — Opening | a test recomputes the spring tokens; a stylesheet test finds the panel, item and bar transitions and their delays; browser check at 390 px | unit, end-to-end |
+| site-header FR-5 — Closed after moving | at 390 px after closing no nav item is visible or tabbable | end-to-end |
+| site-header FR-5 — Reduced motion | a stylesheet test finds transitions removed under reduced motion; browser check with it emulated | unit, end-to-end |
+| form-motion FR-1 — Focus | a stylesheet test finds the label lift on focus for email and password fields only; browser check of `/login` | unit, end-to-end |
+| form-motion FR-1 — Error | a component test finds the moving class on an invalid email or password input; browser check of a failed submit | integration, end-to-end |
+| form-motion FR-1 — Other fields | a component test finds no moving class on a text field | integration |
+| form-motion NFR-1 — Reduced motion | a stylesheet test finds the movement removed under reduced motion | unit |
 | site-header NFR-1 — Build | `npm run build` succeeds with unchanged route rendering modes; a component test finds one `nav` | integration |

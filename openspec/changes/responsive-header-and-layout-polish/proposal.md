@@ -19,7 +19,10 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 | site-header FR-2 | Below 640 px the navigation collapses into a menu button |
 | site-header FR-3 | Opening and closing the menu |
 | site-header FR-4 | The menu and the leave guard |
+| site-header FR-5 | The menu moves on springs |
 | site-header NFR-1 | One server-rendered navigation; pages stay prerendered |
+| form-motion FR-1 | Email and password fields move on springs |
+| form-motion NFR-1 | Movement is optional |
 | layout-consistency FR-5 | A button is as wide as its label |
 | layout-consistency FR-6 | One page column: shared left and right edges |
 | layout-consistency FR-8 | Headings, text, buttons and spacing shrink on narrow screens |
@@ -38,6 +41,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
   button, and dialog actions stacked on phones.
 - Header, breadcrumbs, page content, home sections, cookie panel and footer share one column, so their left and
   right edges line up. Narrow forms keep their width but start at the column's left edge.
+- The phone menu opens on springs, and email and password fields lift their label on focus and shake on an
+  error (owner's request, 2026-12-05).
 - Poem text (page and editor preview) is upright. Emphasis an author marks with «Курсив» becomes italic. The
   epigraph stays italic.
 - Every page, in every session role, is checked in a browser at fixed widths, and what breaks the rules above is
@@ -56,6 +61,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 
 - `site-header`: the header's layout, scaling and mobile menu.
 - `layout-consistency`: button width, the shared page column, fluid sizes and the page check.
+- `form-motion`: the movement of email and password fields.
 
 ### Modified Capabilities
 
@@ -66,7 +72,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 ## Impact
 
 - New `src/features/site-header/`; `src/app/layout.tsx` composes it.
-- `src/app/globals.css` (fluid text and spacing tokens).
+- `src/app/globals.css` (fluid text and spacing tokens, spring tokens).
+- `shared/ui/TextField` (email and password movement).
 - `AuthStatus`, `AccountLink`, `SignOutButton` (auth), `AuthorsNavLink` (authors), `AdminNavLink` (admin): nav
   items become direct children of the header's `nav` and inherit its size.
 - `shared/lib/header-menu`: the close-menu context `HeaderMenu` provides and `SignOutButton` calls.
@@ -99,7 +106,13 @@ Where the code deliberately differs from the boards (owner's decisions, 2026-12-
 760 px); «Выйти без сохранения» stays a `danger` button (the board draws it `ghost`). The menu button's
 accessible name stays «Меню» (the board says «Открыть меню»). Owner's decision, 2026-12-05: below 760 px the two
 cookie answers are stacked at the left edge with equal widths (the board draws them label-wide, on the right), and the failed-save notice stands at the top of the panel across its
-column (the board draws it above the answers).
+column (the board draws it above the answers). The header follows board 71 in the two looks the requirements do
+not name (owner's decision, 2026-12-05): a hairline under it, and «Войти» in the text colour like the other
+items, the accent colour on hover only.
+
+Motion (owner's request and decisions, 2026-12-05) comes from https://designbookmark.com/motion/dynamic-menu and
+https://designbookmark.com/motion/springy-input, movement only: the header and the fields keep the approved look,
+the menu icon becomes the sample's two bars, and no field's text is hidden or redrawn.
 
 ## Open Questions
 

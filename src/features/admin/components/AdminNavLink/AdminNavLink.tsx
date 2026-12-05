@@ -10,7 +10,7 @@ import { AdminOnly } from "../AdminOnly/AdminOnly";
 export function AdminNavLink() {
   return (
     <AdminOnly includeBeforeSecondFactor>
-      <Link lang={CONTENT_LANG} href={ADMIN_PATH} className="text-sm font-medium text-foreground hover:text-accent">
+      <Link lang={CONTENT_LANG} href={ADMIN_PATH} className="font-medium text-foreground hover:text-accent">
         {ADMIN_NAV_LABEL}
       </Link>
     </AdminOnly>
