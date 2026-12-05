@@ -222,7 +222,12 @@ describe("SignOutButton", () => {
 
   // implements FR-4 of responsive-header-and-layout-polish: with the real header menu
   it("keeps the header menu open and «Выйти» focused when the author stays", async () => {
-    useLeaveBlock.getState().setAskToLeave(() => Promise.resolve(LEAVE_ANSWER.stay));
+    // As a dialog does, the question takes the focus away before it is answered.
+    useLeaveBlock.getState().setAskToLeave(() => {
+      const focused = document.activeElement as HTMLElement;
+      focused.blur();
+      return Promise.resolve(LEAVE_ANSWER.stay);
+    });
     const user = userEvent.setup();
     render(
       <SiteHeader>
