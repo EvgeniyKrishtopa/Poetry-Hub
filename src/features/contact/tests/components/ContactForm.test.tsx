@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installFakeTurnstile } from "@/shared/ui/tests/fake-turnstile";
+import motionStyles from "@/shared/ui/TextField/TextField.module.css";
 import { TURNSTILE_GROUP_LABEL } from "@/shared/ui/ui-messages";
 
 import { sendContactMessageAction } from "../../actions/contact.actions";
@@ -79,6 +80,16 @@ describe("ContactForm", () => {
     expect(nameInput().closest("form")).toHaveAttribute("novalidate");
     await waitFor(() => expect(submitButton()).toBeEnabled());
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  // implements FR-1 of responsive-header-and-layout-polish: jsdom keeps the module's class names, not its motion
+  it("gives all three fields and their labels the moving classes", () => {
+    renderForm();
+
+    for (const field of [nameInput(), emailInput(), messageInput()]) {
+      expect(field).toHaveClass(motionStyles.control);
+      expect(field.previousElementSibling).toHaveClass(motionStyles.label);
+    }
   });
 
   // implements FR-6 of pre-deploy-security-hardening

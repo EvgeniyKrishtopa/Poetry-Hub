@@ -2,7 +2,15 @@
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 
-import { Alert, Button, FIELD_INPUT_CLASS, TextField, TurnstileField, type TurnstileFieldHandle } from "@/shared/ui";
+import {
+  Alert,
+  Button,
+  FIELD_INPUT_CLASS,
+  FIELD_MOTION_CLASSES,
+  TextField,
+  TurnstileField,
+  type TurnstileFieldHandle,
+} from "@/shared/ui";
 
 import { CONTACT_STATUS, HONEYPOT_FIELD } from "../../model/contact.constants";
 import { CONTACT_COPY } from "../../model/contact-messages";
@@ -88,6 +96,7 @@ export function ContactForm({ isDialogOpen, onClose, onSent }: ContactFormProps)
           label={CONTACT_COPY.nameLabel}
           name="name"
           type="text"
+          moves
           autoComplete="name"
           autoFocus
           defaultValue={values.name}
@@ -102,9 +111,10 @@ export function ContactForm({ isDialogOpen, onClose, onSent }: ContactFormProps)
           error={fieldErrors.email}
         />
         <div className="flex flex-col gap-1">
-          <label htmlFor={messageId} className="text-sm font-medium">
+          <label htmlFor={messageId} className={`text-sm font-medium ${FIELD_MOTION_CLASSES.label}`}>
             {CONTACT_COPY.messageLabel}
           </label>
+          {/* The label's lift selects the textarea right after it: nothing goes between the two. */}
           <textarea
             id={messageId}
             name="message"
@@ -112,7 +122,7 @@ export function ContactForm({ isDialogOpen, onClose, onSent }: ContactFormProps)
             defaultValue={values.message}
             aria-invalid={fieldErrors.message ? true : undefined}
             aria-describedby={fieldErrors.message ? messageErrorId : undefined}
-            className={`${FIELD_INPUT_CLASS} resize-y disabled:opacity-50`}
+            className={`${FIELD_INPUT_CLASS} ${FIELD_MOTION_CLASSES.control} resize-y disabled:opacity-50`}
           />
           {fieldErrors.message && (
             <p id={messageErrorId} className="text-sm font-medium text-danger">

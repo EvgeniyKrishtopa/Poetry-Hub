@@ -21,7 +21,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 | site-header FR-4 | The menu and the leave guard |
 | site-header FR-5 | The menu moves on springs |
 | site-header NFR-1 | One server-rendered navigation; pages stay prerendered |
-| form-motion FR-1 | Email and password fields move on springs |
+| form-motion FR-1 | Email, password and contact form fields move on springs |
 | form-motion NFR-1 | Movement is optional |
 | layout-consistency FR-5 | A button is as wide as its label |
 | layout-consistency FR-6 | One page column: shared left and right edges |
@@ -42,8 +42,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 - Header, breadcrumbs, page content, home sections, cookie panel and footer share one column, so their left and
   right edges line up. Narrow forms keep their width but start at the column's left edge; the sign-in and sign-up
   forms stand in the middle of the page instead (owner's decision, 2026-12-05).
-- The phone menu opens on springs, and email and password fields lift their label on focus and shake on an
-  error (owner's request, 2026-12-05).
+- The phone menu opens on springs, and email, password and all contact form fields lift their label on focus and
+  shake their input box on an error (owner's request, 2026-12-05).
 - Poem text (page and editor preview) is upright. Emphasis an author marks with «Курсив» becomes italic. The
   epigraph stays italic.
 - Every page, in every session role, is checked in a browser at fixed widths, and what breaks the rules above is
@@ -62,7 +62,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 
 - `site-header`: the header's layout, scaling and mobile menu.
 - `layout-consistency`: button width, the shared page column, fluid sizes and the page check.
-- `form-motion`: the movement of email and password fields.
+- `form-motion`: the movement of email, password and contact form fields.
 
 ### Modified Capabilities
 

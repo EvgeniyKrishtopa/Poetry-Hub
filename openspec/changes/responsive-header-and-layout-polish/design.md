@@ -153,7 +153,10 @@ Transitions apply only while the menu is open or closing (`data-moving`, cleared
 transition ends), so a window resized across 40em replays nothing. The fields keep the real input: the sample hides the text and draws a copy letter by letter, which is rejected for
 sign-in fields (autofill, selection, mobile keyboards, password managers). Alternative: the samples' spring loop
 in React; rejected, since it adds a frame loop and timers for the same curves. An interrupted transition restarts
-from the current value without its speed; accepted.
+from the current value without its speed; accepted. The field shake starts with a speed instead of a
+displacement, so its token is a `linear()` curve normalised to the spring's farthest swing, with that swing as its
+own length token; one keyframe pair uses both. It runs whenever the input starts to match `aria-invalid`, so no
+script watches the field.
 
 ## Menu flow
 

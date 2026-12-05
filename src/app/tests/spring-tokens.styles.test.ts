@@ -39,11 +39,53 @@ function springCurve(stiffness: number, damping: number): SpringCurve {
   return { seconds, points };
 }
 
+const SHAKE = { stiffness: 700, damping: 10, startSpeed: 420 };
+const SHAKE_STEPS = 48;
+/** The shake is over once the spring would swing no farther than this, in px. */
+const SHAKE_REST_PX = 0.5;
+
+interface ShakeCurve extends SpringCurve {
+  /** The farthest swing in px, which the curve's points are shares of. */
+  readonly reach: number;
+}
+
+/** A spring pushed from its resting place: how long it swings, how far, and where it is at equal steps. */
+function shakeCurve(): ShakeCurve {
+  let position = 0;
+  let speed = SHAKE.startSpeed;
+  const trace = [position];
+  function advance() {
+    speed += (-SHAKE.stiffness * position - SHAKE.damping * speed) * STEP_SECONDS;
+    position += speed * STEP_SECONDS;
+    trace.push(position);
+  }
+  function swing(): number {
+    return Math.hypot(position, speed / Math.sqrt(SHAKE.stiffness));
+  }
+  while (swing() >= SHAKE_REST_PX) advance();
+  const settledSeconds = (trace.length - 1) * STEP_SECONDS;
+  const seconds = Math.ceil(settledSeconds * 100) / 100;
+  const sampleCount = Math.round(seconds / STEP_SECONDS);
+  while (trace.length <= sampleCount) advance();
+  const reach = Math.max(...trace.map(Math.abs));
+  const points = Array.from({ length: SHAKE_STEPS + 1 }, (_, step) => {
+    const index = Math.round((step * sampleCount) / SHAKE_STEPS);
+    return step === SHAKE_STEPS ? 0 : trace[index] / reach;
+  });
+  return { seconds, points, reach };
+}
+
 function declaredCurve(name: string): SpringCurve {
   const curve = stylesheet.match(new RegExp(`--spring-${name}: linear\\(([^)]+)\\);`));
   const time = stylesheet.match(new RegExp(`--spring-${name}-time: ([\\d.]+)s;`));
   if (!curve || !time) throw new Error(`globals.css: no spring token ${name}`);
   return { seconds: Number(time[1]), points: curve[1].split(",").map(Number) };
+}
+
+function expectSameCurve(declared: SpringCurve, expected: SpringCurve): void {
+  expect(declared.seconds).toBeCloseTo(expected.seconds, CURVE_DIGITS);
+  expect(declared.points).toHaveLength(expected.points.length);
+  declared.points.forEach((point, step) => expect(point).toBeCloseTo(expected.points[step], CURVE_DIGITS));
 }
 
 // implements FR-5 of responsive-header-and-layout-polish
@@ -52,13 +94,23 @@ describe("spring tokens", () => {
     { name: "panel", stiffness: 240, damping: 22 },
     { name: "item", stiffness: 260, damping: 22 },
     { name: "bars", stiffness: 380, damping: 24 },
+    { name: "lift", stiffness: 420, damping: 26 },
   ])("writes the $name spring as the curve of stiffness $stiffness, damping $damping", (spring) => {
     const expected = springCurve(spring.stiffness, spring.damping);
 
     const declared = declaredCurve(spring.name);
 
-    expect(declared.seconds).toBeCloseTo(expected.seconds, CURVE_DIGITS);
-    expect(declared.points).toHaveLength(expected.points.length);
-    declared.points.forEach((point, step) => expect(point).toBeCloseTo(expected.points[step], CURVE_DIGITS));
+    expectSameCurve(declared, expected);
+  });
+
+  // implements FR-1 of responsive-header-and-layout-polish
+  it("writes the field shake as a pushed spring's curve and its farthest swing", () => {
+    const expected = shakeCurve();
+
+    const declared = declaredCurve("shake");
+    const reach = stylesheet.match(/--spring-shake-reach: ([\d.]+)px;/);
+
+    expectSameCurve(declared, expected);
+    expect(Number(reach?.[1])).toBeCloseTo(expected.reach, 1);
   });
 });
