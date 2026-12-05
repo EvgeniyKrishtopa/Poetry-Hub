@@ -109,7 +109,9 @@ and is 16 px in the panel.
 `w-full` and `items-stretch` aimed at a button is removed rather than left dead. Dialog actions become one
 wrapping, right-aligned row at every width, and so do the cookie answers from 47.5em. Below it the answers are a
 left-aligned, one-column grid of `max-content` width with both buttons filling it, so they are equal (owner's
-decisions, 2026-12-05): side by side they would not fit a 320 px screen with one-line labels.
+decisions, 2026-12-05): side by side they would not fit a 320 px screen with one-line labels. The failed-save notice is the panel column's
+first child, above both the text and the answers (owner's decision, 2026-12-05); it reads on one line where the
+column is wide enough and wraps on a phone. While it shows, the page keeps more scroll room under the panel.
 
 ### D7. One column
 

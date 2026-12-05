@@ -107,6 +107,19 @@ describe("CookieConsentPanel", () => {
     expect(screen.getByRole("region", { name: TITLE })).toHaveAttribute("aria-busy", "false");
   });
 
+  // implements FR-5 of responsive-header-and-layout-polish
+  it("puts the failed-save alert at the top of the panel, above the heading", async () => {
+    vi.mocked(saveConsentAction).mockResolvedValue(SERVER_ERROR);
+    render(<CookieConsentPanel />);
+
+    fireEvent.click(button(ACCEPT_ALL));
+    const alert = await screen.findByRole("alert");
+
+    const heading = screen.getByRole("heading", { name: TITLE });
+    const order = alert.compareDocumentPosition(heading);
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   // implements FR-5 of add-cookie-consent
   it("keeps the panel with the alert and reports a rejected call", async () => {
     const lost = new TypeError("Failed to fetch");
