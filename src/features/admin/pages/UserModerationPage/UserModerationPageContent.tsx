@@ -30,7 +30,7 @@ export async function UserModerationPageContent({ query }: UserModerationPageCon
   const listQuery = readListQuery(rawQuery);
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight">{ADMIN_LIST_COPY.title}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{ADMIN_LIST_COPY.title}</h1>
       <ViolationDndArea>
         <Suspense fallback={<AdminListSkeleton />}>
           <AdminUserList query={listQuery} />

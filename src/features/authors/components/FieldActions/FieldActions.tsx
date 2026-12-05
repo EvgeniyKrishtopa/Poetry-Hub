@@ -6,8 +6,8 @@ import { FIELD_ACTION_LABELS } from "../../model/author-messages";
 
 import type { FieldActionsProps } from "./FieldActions.types";
 
-// Ghost buttons sit flush with the value text: their own 1rem padding is pulled back.
-const VIEW_ACTIONS_CLASS = "-ml-4 flex flex-wrap gap-2";
+// The first ghost button takes `edge="start"`, so its text sits flush with the value above.
+const VIEW_ACTIONS_CLASS = "flex flex-wrap gap-2";
 
 // Each button gets its own key. Without one, React would reuse the pending button's node for the
 // first button after the action (the same type at the same position), and `autoFocus` only acts on
@@ -43,7 +43,7 @@ export function FieldActions({
   if (pendingKind === FIELD_ACTION.delete) {
     return (
       <div className={VIEW_ACTIONS_CLASS}>
-        <Button key={BUTTON_KEYS.deleting} variant="ghost" disabled>
+        <Button key={BUTTON_KEYS.deleting} variant="ghost" edge="start" disabled>
           {FIELD_ACTION_LABELS.deleting}
         </Button>
       </div>
@@ -55,6 +55,7 @@ export function FieldActions({
         <Button
           key={BUTTON_KEYS.add}
           variant="ghost"
+          edge="start"
           disabled={disabled}
           aria-describedby={describedBy}
           autoFocus={focusOnMount}
@@ -70,6 +71,7 @@ export function FieldActions({
       <Button
         key={BUTTON_KEYS.edit}
         variant="ghost"
+        edge="start"
         disabled={disabled}
         aria-describedby={describedBy}
         autoFocus={focusOnMount}

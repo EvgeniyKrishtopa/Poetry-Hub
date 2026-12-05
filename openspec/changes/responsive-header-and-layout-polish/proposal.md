@@ -60,6 +60,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 ### Modified Capabilities
 
 - `author-poems`: how a poem's text is set.
+- `cookie-consent`: the failed-save notice stands at the top of the panel.
 - `poem-management`: the edit page's leave dialog returns focus to the blocked link in every browser.
 
 ## Impact
@@ -96,7 +97,9 @@ version 1796407618-143e). Each screen has a light and a dark board with frames a
 Where the code deliberately differs from the boards (owner's decisions, 2026-12-04): the footer stays as today
 (`site-footer` FR-3: one item per line below 600 px, a row from 600 px; the boards wrap the items and switch at
 760 px); «Выйти без сохранения» stays a `danger` button (the board draws it `ghost`). The menu button's
-accessible name stays «Меню» (the board says «Открыть меню»).
+accessible name stays «Меню» (the board says «Открыть меню»). Owner's decision, 2026-12-05: below 760 px the two
+cookie answers are stacked at the left edge with equal widths (the board draws them label-wide, on the right), and the failed-save notice stands at the top of the panel across its
+column (the board draws it above the answers).
 
 ## Open Questions
 

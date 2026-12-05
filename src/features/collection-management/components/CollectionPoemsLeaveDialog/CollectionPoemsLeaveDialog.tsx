@@ -5,8 +5,8 @@ import { COLLECTION_POEMS_LEAVE_COPY } from "../../model/collection-management-m
 
 import type { CollectionPoemsLeaveDialogProps } from "./CollectionPoemsLeaveDialog.types";
 
-// Right-aligned and wrapping; below 600 px the three buttons stack full width, in the same order (artboard 36).
-const ACTIONS_CLASS = "flex flex-wrap justify-end gap-2 max-[600px]:flex-col max-[600px]:items-stretch";
+// Right-aligned and wrapping at every width.
+const ACTIONS_CLASS = "flex flex-wrap justify-end gap-2";
 
 /** The save / leave / stay dialog over the shared `Dialog`, link and sign-out forms (add-poems-to-collections D7). */
 export function CollectionPoemsLeaveDialog({

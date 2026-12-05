@@ -1,12 +1,5 @@
-/*
- * Sticky, not fixed: at the end of the page the panel rests below the footer, so it never hides content for good.
- * The type shrinks with the viewport, from its full size at 900px to its floor at 320px. Each value keeps a rem
- * part, so it still follows the reader's own text size.
- */
+/* Sticky, not fixed: at the end of the page the panel rests below the footer, so it never hides content for good. */
 .panel {
-  --title-size: clamp(0.875rem, 0.806rem + 0.345vw, 1rem); /* 14px to 16px */
-  --text-size: clamp(0.8125rem, 0.778rem + 0.172vw, 0.875rem); /* 13px to 14px */
-  --answer-size: clamp(0.8125rem, 0.709rem + 0.517vw, 1rem); /* 13px to 16px */
   position: sticky;
   bottom: 0;
   z-index: 10;
@@ -19,13 +12,24 @@
  * little more than the panel's height in each layout.
  */
 :global(html):has(.panel) {
-  --cookie-panel-room: 17.5rem;
+  --cookie-panel-room: 21rem;
   scroll-padding-bottom: var(--cookie-panel-room);
 }
 
-@media (min-width: 37.5em) {
+@media (min-width: 47.5em) {
   :global(html):has(.panel) {
     --cookie-panel-room: 15rem;
+  }
+}
+
+/* The failed-save notice makes the panel taller. */
+:global(html):has(.panel [role="alert"]) {
+  --cookie-panel-room: 27rem;
+}
+
+@media (min-width: 47.5em) {
+  :global(html):has(.panel [role="alert"]) {
+    --cookie-panel-room: 18rem;
   }
 }
 
@@ -41,58 +45,48 @@
   outline-offset: -2px;
 }
 
-.title {
-  font-size: var(--title-size);
-  line-height: 1.5;
-}
-
-.text {
-  font-size: var(--text-size);
-  line-height: 1.43;
-}
-
-/* Everything in the column is sized in em, so the buttons, their gap and the column shrink as one. */
-.actions {
-  font-size: var(--answer-size);
-}
-
 .layout {
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--spacing-stack);
 }
 
+/* Stacked at the left edge, under the text, both answers as wide as the longer label. */
 .buttons {
-  flex-direction: column;
-  gap: 0.5em;
+  display: grid;
+  grid-template-columns: max-content;
+  justify-content: start;
+  gap: 0.5rem;
 }
 
-/* Two classes, to outrank the shared button's own padding. A label never breaks onto a second line. */
-.panel .answer {
-  padding: 0.5em 1em;
-  white-space: nowrap;
+/* Two classes, to outrank the shared button's own width. */
+.buttons .answer {
+  width: 100%;
 }
 
 /*
- * The row layout starts at 37.5em: 600px at the default text size. In em, so that with larger text the buttons stay
+ * The row layout starts at 47.5em: 760px at the default text size. In em, so that with larger text the buttons stay
  * under the text instead of running off the screen.
  */
-@media (min-width: 37.5em) {
+@media (min-width: 47.5em) {
   .layout {
     flex-direction: row;
     align-items: flex-end;
-    gap: 1.5rem;
   }
 
-  /* The two buttons side by side take 21.1em. */
   .actions {
     flex-shrink: 0;
-    width: 21.25em;
+    width: 22.5rem;
   }
 
   .buttons {
-    flex-direction: row;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.75em;
+    column-gap: 0.75rem;
+  }
+
+  .buttons .answer {
+    width: fit-content;
   }
 }
 

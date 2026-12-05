@@ -29,24 +29,11 @@
   --card-border: var(--border);
   --card-bg: var(--background);
   --card-bg-hover: var(--surface);
-  /* Vertical rhythm between home sections; narrower screens below */
-  --section-y: 64px;
+  /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
+  --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
   /* Reading column and the wide column of the home sections */
   --measure-text: 896px;
   --measure-wide: 1152px;
-}
-
-/* Section rhythm by width: 64 px (mobile), 80 px from the tablet breakpoint, 96 px from the desktop one. */
-@media (min-width: 768px) {
-  :root {
-    --section-y: 80px;
-  }
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --section-y: 96px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -92,6 +79,39 @@
   --font-serif: var(--font-literata), Georgia, serif;
   /* Long prose on phones (below 640 px): one step under text-base, the about page. */
   --text-prose-compact: 0.9375rem;
+}
+
+/*
+ * Fluid sizes. Each is a rem part (follows the reader's text size) plus a vw part, from its floor at 320 px to its
+ * full size at 896 px; the home display sizes grow up to 1024 px. Body and small text do not shrink.
+ * `static`: CSS Modules read these variables, so they are emitted even when no utility uses them.
+ */
+@theme static {
+  --text-lg: clamp(1rem, 0.9306rem + 0.3472vw, 1.125rem); /* 16px to 18px */
+  --text-xl: clamp(1.125rem, 1.0556rem + 0.3472vw, 1.25rem); /* 18px to 20px */
+  --text-2xl: clamp(1.25rem, 1.1111rem + 0.6944vw, 1.5rem); /* 20px to 24px */
+  --text-3xl: clamp(1.5rem, 1.2917rem + 1.0417vw, 1.875rem); /* 24px to 30px */
+  --text-4xl: clamp(1.75rem, 1.4722rem + 1.3889vw, 2.25rem); /* 28px to 36px */
+
+  --text-page-title: clamp(1.5rem, 1.0833rem + 2.0833vw, 2.25rem); /* 24px to 36px */
+  --text-page-title--line-height: 1.1111;
+  --text-button-lg: clamp(0.875rem, 0.8056rem + 0.3472vw, 1rem); /* 14px to 16px */
+  --text-button-lg--line-height: 1.5;
+
+  /* Home page display sizes: floor at 320 px, full size from 1024 px. */
+  --text-section-title: clamp(1.5rem, 1.1591rem + 1.7045vw, 2.25rem); /* 24px to 36px */
+  --text-section-title--line-height: 1.2222;
+  --text-section-title-large: clamp(1.75rem, 1.4091rem + 1.7045vw, 2.5rem); /* 28px to 40px */
+  --text-section-title-large--line-height: 1.2;
+  --text-hero-title: clamp(1.875rem, 0.9091rem + 4.8295vw, 4rem); /* 30px to 64px */
+  --text-hero-title--line-height: 1.0625;
+  --spacing-hero-y: clamp(3rem, 0.7273rem + 11.3636vw, 8rem); /* 48px to 128px */
+
+  /* Page side and vertical padding, the gap between page blocks and the smaller gap inside one. */
+  --spacing-page-x: clamp(1rem, 0.7222rem + 1.3889vw, 1.5rem); /* 16px to 24px */
+  --spacing-page-y: clamp(2rem, 0.8889rem + 5.5556vw, 4rem); /* 32px to 64px */
+  --spacing-block: clamp(1.25rem, 0.8333rem + 2.0833vw, 2rem); /* 20px to 32px */
+  --spacing-stack: clamp(1rem, 0.7222rem + 1.3889vw, 1.5rem); /* 16px to 24px */
 }
 
 body {

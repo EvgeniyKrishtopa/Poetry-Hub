@@ -13,7 +13,7 @@ import { AuthorEditorSkeleton } from "../AuthorEditorSkeleton/AuthorEditorSkelet
 export function AuthorEditorPanel() {
   return (
     <div lang={CONTENT_LANG} className="flex flex-col gap-2">
-      <h1 className="text-4xl font-bold tracking-tight">{PAGE_TITLES.authorEditor}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{PAGE_TITLES.authorEditor}</h1>
       <Suspense fallback={<AuthorEditorSkeleton />}>
         <AuthorEditorLoader />
       </Suspense>

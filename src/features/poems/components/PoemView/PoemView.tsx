@@ -33,7 +33,7 @@ export function PoemView({ poem, genre }: PoemViewProps) {
           preload
         />
       )}
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{poem.title}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{poem.title}</h1>
       <MarkdownText markdown={poem.text} variant="poem" />
       <footer className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <time dateTime={poem.publishedAt}>{formatPublishedDate(poem.publishedAt)}</time>

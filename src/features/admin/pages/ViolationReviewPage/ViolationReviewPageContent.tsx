@@ -28,7 +28,7 @@ export async function ViolationReviewPageContent() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight">{VIOLATIONS_PAGE_COPY.title}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{VIOLATIONS_PAGE_COPY.title}</h1>
       {!result.ok && <Alert tone="danger">{VIOLATIONS_PAGE_COPY.loadFailed}</Alert>}
       {result.ok && result.cases.length === 0 && <p className="text-muted">{VIOLATIONS_PAGE_COPY.empty}</p>}
       {result.ok && result.cases.length > 0 && (
