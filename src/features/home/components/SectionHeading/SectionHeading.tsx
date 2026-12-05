@@ -1,3 +1,5 @@
+import { WaveText } from "../WaveText/WaveText";
+
 import styles from "./SectionHeading.module.css";
 import type { SectionHeadingProps } from "./SectionHeading.types";
 
@@ -5,5 +7,5 @@ import type { SectionHeadingProps } from "./SectionHeading.types";
 export function SectionHeading({ size = "regular", children }: SectionHeadingProps) {
   const classes = size === "large" ? `${styles.heading} ${styles.large}` : styles.heading;
 
-  return <h2 className={classes}>{children}</h2>;
+  return <WaveText className={classes} text={children} />;
 }

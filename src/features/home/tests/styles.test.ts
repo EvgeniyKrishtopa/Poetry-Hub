@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { WAVE_REST_WEIGHT } from "../model/home.constants";
+
 const COMPONENTS_DIR = "src/features/home/components";
 const COLOUR_LITERAL = /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/;
 
@@ -32,6 +34,15 @@ describe("home styles", () => {
 
     expect(headingCss).toMatch(/\.heading\s*{[^}]*font-family:\s*var\(--font-serif\)/);
     expect(heroCss).toMatch(/\.title\s*{[^}]*font-family:\s*var\(--font-serif\)/);
+  });
+});
+
+describe("section heading weight", () => {
+  // implements FR-11 of responsive-header-and-layout-polish: no jump when the wave starts or ends
+  it("is the weight the wave's letters rest at", () => {
+    const headingCss = read(join(COMPONENTS_DIR, "SectionHeading/SectionHeading.module.css"));
+
+    expect(headingCss).toMatch(new RegExp(`\\.heading\\s*{[^}]*font-weight:\\s*${WAVE_REST_WEIGHT};`));
   });
 });
 

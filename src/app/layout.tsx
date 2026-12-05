@@ -16,11 +16,11 @@ import { geistMono, geistSans } from "./fonts";
 import { Providers } from "./providers";
 import "./globals.css";
 
-// The home sections' heading face: only the two weights the headings use, with Georgia as the fallback in `--font-serif`.
+// The home page's heading face, with Georgia as the fallback in `--font-serif`. No `weight` list: the variable
+// file carries every weight the section headings' wave passes through.
 const literata = Literata({
   variable: "--font-literata",
   subsets: ["latin", "cyrillic"],
-  weight: ["500", "600"],
 });
 
 // Only the base and the title template live here: a field set on the root is inherited by every page, the

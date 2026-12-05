@@ -32,7 +32,7 @@
 
 ## 7. Heading wave <!-- judgement-heavy -->
 
-- [ ] 7.1 Add the weight wave to the home page's section headings: pure spring model, client component, observer and frame loop, variable Literata, nothing under reduced motion (heading-motion FR-11, heading-motion NFR-3); verify with tests, `npm run build`, the size of the font files in `.next/static/media` before and after (reported, no limit) and a browser check of `/` at 320 and 1440 px, with the hero title and a return by Back
+- [x] 7.1 Add the weight wave to the home page's section headings: pure spring model, client component, observer and frame loop, variable Literata, nothing under reduced motion (heading-motion FR-11, heading-motion NFR-3); verify with tests, `npm run build`, the size of the font files in `.next/static/media` before and after (reported, no limit) and a browser check of `/` at 320 and 1440 px, with the hero title and a return by Back
 
 ## 8. Every page <!-- judgement-heavy -->
 
