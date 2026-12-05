@@ -18,7 +18,7 @@ export const FIELD_INPUT_CLASS =
  */
 export const FIELD_MOTION_CLASSES = { label: styles.label, control: styles.control } as const;
 
-const ERROR_BASE ="text-sm font-medium text-danger";
+const ERROR_BASE = "text-sm font-medium text-danger";
 
 /**
  * `columns` places its parts in the caller's grid: from 600 px wide the label sits in the first
