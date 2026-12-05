@@ -44,6 +44,11 @@ describe("collapsed navigation", () => {
     expect(ruleBody(panelStyles, ".nav > *")).toMatch(/min-height:\s*2\.75rem/);
   });
 
+  it("never shows the template React's stream leaves before a pending item", () => {
+    expect(ruleBody(panelStyles, ".nav > template:empty")).toMatch(/display:\s*none/);
+    expect(rowStyles).not.toContain("template");
+  });
+
   it("shows the navigation and no menu button from 40em", () => {
     expect(ruleBody(rowStyles, ".menuButton")).toMatch(/display:\s*none/);
     expect(ruleBody(rowStyles, '.nav[data-open="true"]')).toMatch(/display:\s*flex/);

@@ -72,6 +72,11 @@
   display: none;
 }
 
+/* React's stream leaves a <template> before a pending item; shown, it would add a row or a gap. */
+.nav > template:empty {
+  display: none;
+}
+
 .errorSlot > * {
   padding-bottom: var(--header-space);
 }
