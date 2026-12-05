@@ -166,7 +166,7 @@ describe("EditPoemForm: leave guard", () => {
     expect(titleInput()).toHaveValue("Первый снег.");
   });
 
-  // implements FR-4 of site-header; NFR-4 of edit-poem
+  // implements FR-4 of responsive-header-and-layout-polish; NFR-4 of edit-poem
   it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
     const { user } = renderPage();
     await changeTitle(user);

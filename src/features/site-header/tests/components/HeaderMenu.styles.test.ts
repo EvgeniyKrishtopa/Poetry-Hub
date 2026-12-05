@@ -1,0 +1,51 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+const STYLESHEET_PATH = "src/features/site-header/components/HeaderMenu/HeaderMenu.module.css";
+const ROW_QUERY = "@media (min-width: 40em)";
+
+const stylesheet = readFileSync(STYLESHEET_PATH, "utf8");
+const rowStart = stylesheet.indexOf(ROW_QUERY);
+const panelStyles = stylesheet.slice(0, rowStart);
+const rowStyles = stylesheet.slice(rowStart);
+
+/** The declarations of the first rule whose selector ends with `selector` in `css`. */
+function ruleBody(css: string, selector: string): string {
+  const escaped = selector.replace(/[*.[\]]/g, "\\$&");
+  const rule = new RegExp(`${escaped}\\s*{([^}]*)}`);
+  const match = css.match(rule);
+  if (!match) throw new Error(`${STYLESHEET_PATH}: no rule for ${selector}`);
+  return match[1];
+}
+
+// implements FR-1 of responsive-header-and-layout-polish: the layout itself is checked in a browser
+describe("header sizes", () => {
+  it("grows the header's padding and gaps from 12px to 16px", () => {
+    expect(ruleBody(panelStyles, ".header")).toContain("--header-space: clamp(0.75rem, 0.6111rem + 0.6944vw, 1rem)");
+  });
+
+  it("sets the row's labels from 13px to 14px and the panel's at 16px, none wrapping", () => {
+    expect(ruleBody(rowStyles, '.nav[data-open="true"]')).toContain(
+      "font-size: clamp(0.8125rem, 0.7778rem + 0.1736vw, 0.875rem)",
+    );
+    expect(ruleBody(panelStyles, ".nav")).toMatch(/font-size:\s*1rem/);
+    expect(ruleBody(panelStyles, ".nav > *")).toMatch(/white-space:\s*nowrap/);
+  });
+});
+
+// implements FR-2 of responsive-header-and-layout-polish
+describe("collapsed navigation", () => {
+  it("hides the closed panel and its empty placeholder, with rows of at least 44px", () => {
+    expect(rowStart).toBeGreaterThan(0);
+    expect(ruleBody(panelStyles, ".nav")).toMatch(/display:\s*none/);
+    expect(ruleBody(panelStyles, ".nav > :empty")).toMatch(/display:\s*none/);
+    expect(ruleBody(panelStyles, ".nav > *")).toMatch(/min-height:\s*2\.75rem/);
+  });
+
+  it("shows the navigation and no menu button from 40em", () => {
+    expect(ruleBody(rowStyles, ".menuButton")).toMatch(/display:\s*none/);
+    expect(ruleBody(rowStyles, '.nav[data-open="true"]')).toMatch(/display:\s*flex/);
+  });
+});

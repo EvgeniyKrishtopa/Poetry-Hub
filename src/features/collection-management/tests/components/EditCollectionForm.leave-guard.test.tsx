@@ -161,7 +161,7 @@ describe("EditCollectionForm: leave guard", () => {
     expect(titleInput()).toHaveValue(CHANGED_TITLE);
   });
 
-  // implements FR-4 of site-header
+  // implements FR-4 of responsive-header-and-layout-polish
   it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
     const { user } = renderPage();
     await changeTitle(user);

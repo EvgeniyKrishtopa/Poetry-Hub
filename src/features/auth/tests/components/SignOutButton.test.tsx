@@ -180,7 +180,7 @@ describe("SignOutButton", () => {
       document.body.replaceChildren();
     });
 
-    // implements FR-3 of site-header
+    // implements FR-3 of responsive-header-and-layout-polish
     it("closes the menu after a successful sign-out", async () => {
       vi.mocked(signOutAction).mockResolvedValue({ data: { ok: true } } as SignOutResult);
       const menu = renderInMenu();
@@ -191,7 +191,7 @@ describe("SignOutButton", () => {
       expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
-    // implements FR-3 of site-header
+    // implements FR-3 of responsive-header-and-layout-polish
     it("leaves the menu open on a failure and shows it in the menu's slot", async () => {
       vi.mocked(signOutAction).mockResolvedValue({ data: { ok: false } } as SignOutResult);
       const menu = renderInMenu();
@@ -205,7 +205,7 @@ describe("SignOutButton", () => {
       expect(menu.closeMenu).not.toHaveBeenCalled();
     });
 
-    // implements FR-4 of site-header
+    // implements FR-4 of responsive-header-and-layout-polish
     it("neither signs out nor closes the menu when the author stays", async () => {
       useLeaveBlock.getState().setAskToLeave(() => Promise.resolve(LEAVE_ANSWER.stay));
       const menu = renderInMenu();

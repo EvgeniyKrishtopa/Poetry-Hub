@@ -8,7 +8,7 @@ import { SiteHeader } from "../../components/SiteHeader/SiteHeader";
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 describe("SiteHeader", () => {
-  // implements NFR-1 of site-header
+  // implements NFR-1 of responsive-header-and-layout-polish
   it("puts the home link before the menu button and the items in the one nav", () => {
     render(
       <SiteHeader>

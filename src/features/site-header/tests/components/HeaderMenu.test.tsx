@@ -65,7 +65,7 @@ describe("HeaderMenu", () => {
     navigation.pathname = "/authors";
   });
 
-  // implements FR-2, NFR-1 of site-header
+  // implements FR-2, NFR-1 of responsive-header-and-layout-polish
   it("starts closed, with one nav that the button controls and the items as its direct children", () => {
     const { container } = render(menu());
 
@@ -78,7 +78,7 @@ describe("HeaderMenu", () => {
     expect(screen.getByRole("link", { name: "Authors" }).parentElement).toBe(nav);
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("opens on the button and closes on a second press", async () => {
     const { user, container } = await renderOpenMenu();
     expect(container.querySelector("nav")).toHaveAttribute("data-open", "true");
@@ -88,7 +88,7 @@ describe("HeaderMenu", () => {
     expectClosed();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("closes on Escape from the header and focuses «Меню»", async () => {
     const { user } = await renderOpenMenu();
     screen.getByRole("link", { name: "Authors" }).focus();
@@ -99,7 +99,7 @@ describe("HeaderMenu", () => {
     expect(menuButton()).toHaveFocus();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("closes on Escape while focus is on no element", async () => {
     await renderOpenMenu();
 
@@ -108,7 +108,7 @@ describe("HeaderMenu", () => {
     expectClosed();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("stays open on Escape elsewhere, in a dialog, and on other keys", async () => {
     await renderOpenMenu();
 
@@ -119,7 +119,7 @@ describe("HeaderMenu", () => {
     expectOpen();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("closes on a press on page content", async () => {
     const { user } = await renderOpenMenu();
 
@@ -128,7 +128,7 @@ describe("HeaderMenu", () => {
     expectClosed();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("stays open on a press inside the header or inside an open dialog", async () => {
     const { user } = await renderOpenMenu();
 
@@ -138,7 +138,7 @@ describe("HeaderMenu", () => {
     expectOpen();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("closes on a followed link, also when the link cancelled the click itself", async () => {
     await renderOpenMenu();
     const link = screen.getByRole("link", { name: "Authors" });
@@ -150,7 +150,7 @@ describe("HeaderMenu", () => {
     expectClosed();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it.each([{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }])(
     "stays open on a click that opens the link elsewhere: %o",
     async (init) => {
@@ -164,7 +164,7 @@ describe("HeaderMenu", () => {
     },
   );
 
-  // implements FR-4 of site-header
+  // implements FR-4 of responsive-header-and-layout-polish
   it("stays open when a capture listener stops the click, as the leave guard does", async () => {
     await renderOpenMenu();
     function block(event: Event) {
@@ -179,7 +179,7 @@ describe("HeaderMenu", () => {
     expectOpen();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("closes when the pathname changes by any other way", async () => {
     const { rerender } = await renderOpenMenu();
 
@@ -189,7 +189,7 @@ describe("HeaderMenu", () => {
     expectClosed();
   });
 
-  // implements FR-3 of site-header: a successful sign-out closes the menu through this callback
+  // implements FR-3 of responsive-header-and-layout-polish: a successful sign-out closes the menu through this callback
   it("closes and focuses «Меню» when a control inside asks it to", async () => {
     await renderOpenMenu();
 
@@ -199,7 +199,7 @@ describe("HeaderMenu", () => {
     expect(menuButton()).toHaveFocus();
   });
 
-  // implements FR-3 of site-header
+  // implements FR-3 of responsive-header-and-layout-polish
   it("offers an element under the header row, outside the nav, for a failure message", () => {
     function SlotProbe() {
       const { errorSlot } = useHeaderMenu();
