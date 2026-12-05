@@ -53,11 +53,10 @@
   margin-bottom: 0;
 }
 
-/* A poem (add-poem-creation design D6, Claude Design artboard 14): italic stanzas 24 px apart. */
+/* A poem (add-poem-creation design D6, Claude Design artboard 14): upright stanzas 24 px apart. */
 .poem {
   font-size: 1rem;
   line-height: 1.7;
-  font-style: italic;
 }
 
 @media (min-width: 40rem) {
@@ -75,9 +74,9 @@
   white-space: pre-line;
 }
 
-/* Emphasis inside the italic text stands out upright. */
+/* Emphasis the author marked stands out from the upright text. */
 .poem em {
-  font-style: normal;
+  font-style: italic;
 }
 
 .poem > :first-child {
@@ -88,14 +87,20 @@
   margin-bottom: 0;
 }
 
-/* Each line right-aligned, the block pushed to the right edge; italic is inherited. */
+/* Each line right-aligned, the block pushed to the right edge. */
 .epigraph {
   max-width: 28em;
   margin: 0 0 1.5rem auto;
   font-size: 0.875rem;
+  font-style: italic;
   line-height: 1.6;
   text-align: right;
   color: var(--color-muted);
+}
+
+/* Declared after `.poem em`, which has the same specificity: emphasis inside the italic epigraph is upright. */
+.epigraph em {
+  font-style: normal;
 }
 
 .epigraph > :last-child {
