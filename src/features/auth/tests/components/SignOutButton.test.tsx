@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SiteHeader } from "@/features/site-header";
 import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { HeaderMenuContext } from "@/shared/lib/header-menu/header-menu-context";
 import { useLeaveBlock } from "@/shared/lib/leave-guard/leave-block.store";
@@ -10,6 +11,7 @@ import { LEAVE_ANSWER, type LeaveAnswer } from "@/shared/lib/leave-guard/leave-g
 import { signOutAction } from "../../actions/auth.actions";
 import { SignOutButton } from "../../components/SignOutButton/SignOutButton";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("../../actions/auth.actions", () => ({ signOutAction: vi.fn() }));
 vi.mock("@/shared/lib/error-reporting/report-rejected-call", () => ({ reportRejectedCall: vi.fn() }));
 
@@ -216,6 +218,25 @@ describe("SignOutButton", () => {
       expect(signOutAction).not.toHaveBeenCalled();
       expect(menu.closeMenu).not.toHaveBeenCalled();
     });
+  });
+
+  // implements FR-4 of responsive-header-and-layout-polish: with the real header menu
+  it("keeps the header menu open and «Выйти» focused when the author stays", async () => {
+    useLeaveBlock.getState().setAskToLeave(() => Promise.resolve(LEAVE_ANSWER.stay));
+    const user = userEvent.setup();
+    render(
+      <SiteHeader>
+        <SignOutButton />
+      </SiteHeader>,
+    );
+    const menuButton = screen.getByRole("button", { name: "Меню" });
+    await user.click(menuButton);
+
+    await user.click(screen.getByRole("button", { name: "Выйти" }));
+
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Выйти" })).toHaveFocus());
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(signOutAction).not.toHaveBeenCalled();
   });
 
   it("clears the alert when a retry succeeds", async () => {
