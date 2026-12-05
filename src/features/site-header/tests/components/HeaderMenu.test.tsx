@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useHeaderMenu } from "@/shared/lib/header-menu/header-menu-context";
@@ -200,17 +201,45 @@ describe("HeaderMenu", () => {
   });
 
   // implements FR-3 of responsive-header-and-layout-polish
-  it("offers an element under the header row, outside the nav, for a failure message", () => {
-    function SlotProbe() {
+  it("offers an element under the header row, outside the nav, whose message survives closing the menu", async () => {
+    function Failure() {
       const { errorSlot } = useHeaderMenu();
-      return <span data-testid="probe">{errorSlot === null ? "none" : String(errorSlot.closest("nav"))}</span>;
+      return errorSlot === null ? null : createPortal(<p role="alert">Failed</p>, errorSlot);
     }
-    render(
-      <HeaderMenu wordmark="Wordmark">
-        <SlotProbe />
+    const user = userEvent.setup();
+    const { container } = render(
+      <HeaderMenu wordmark={<a href="#home">Wordmark</a>}>
+        <Failure />
       </HeaderMenu>,
     );
 
-    expect(screen.getByTestId("probe")).toHaveTextContent("null");
+    await user.click(menuButton());
+    await user.click(menuButton());
+
+    expectClosed();
+    const alert = screen.getByRole("alert");
+    const row = menuButton().parentElement;
+    expect(screen.getByRole("banner")).toContainElement(alert);
+    expect(container.querySelector("nav")).not.toContainElement(alert);
+    expect(row).not.toContainElement(alert);
+    expect(row?.nextElementSibling).toContainElement(alert);
+  });
+
+  // implements FR-3 of responsive-header-and-layout-polish
+  it("leaves focus alone on Escape while the menu is closed", () => {
+    render(menu());
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    expect(menuButton()).not.toHaveFocus();
+  });
+
+  // implements FR-3 of responsive-header-and-layout-polish
+  it("closes on the wordmark, also on the page it leads to", async () => {
+    const { user } = await renderOpenMenu();
+
+    await user.click(screen.getByRole("link", { name: "Wordmark" }));
+
+    expectClosed();
   });
 });

@@ -40,7 +40,7 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
   }
 
   // A link the leave guard blocks is stopped in the capture phase and never gets here, so the menu stays open.
-  function handleNavClick(event: MouseEvent<HTMLElement>) {
+  function handleRowClick(event: MouseEvent<HTMLElement>) {
     if (isLinkActivation(event)) close();
   }
 
@@ -51,7 +51,8 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
 
   return (
     <header ref={headerRef} className={styles.header}>
-      <div className={`${COLUMN_CLASS} ${styles.row}`}>
+      {/* The row holds every link of the header: the wordmark too, which on `/` changes no pathname. */}
+      <div onClick={handleRowClick} className={`${COLUMN_CLASS} ${styles.row}`}>
         {wordmark}
         <button
           ref={buttonRef}
@@ -64,7 +65,7 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
         >
           <Icon aria-hidden="true" size={ICON_SIZE_PX} />
         </button>
-        <nav id={navId} data-open={open} onClick={handleNavClick} className={styles.nav}>
+        <nav id={navId} data-open={open} className={styles.nav}>
           <HeaderMenuContext value={controls}>{children}</HeaderMenuContext>
         </nav>
       </div>
