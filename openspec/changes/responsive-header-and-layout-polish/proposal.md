@@ -97,7 +97,7 @@ Where the code deliberately differs from the boards (owner's decisions, 2026-12-
 (`site-footer` FR-3: one item per line below 600 px, a row from 600 px; the boards wrap the items and switch at
 760 px); «Выйти без сохранения» stays a `danger` button (the board draws it `ghost`). The menu button's
 accessible name stays «Меню» (the board says «Открыть меню»). Owner's decision, 2026-12-05: below 760 px the two
-cookie answers are stacked with equal widths (the board draws them label-wide).
+cookie answers are stacked at the left edge with equal widths (the board draws them label-wide, on the right).
 
 ## Open Questions
 

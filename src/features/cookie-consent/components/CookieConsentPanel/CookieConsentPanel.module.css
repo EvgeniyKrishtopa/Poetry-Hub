@@ -39,11 +39,11 @@
   gap: var(--spacing-stack);
 }
 
-/* Stacked and set against the right edge, both answers as wide as the longer label. */
+/* Stacked at the left edge, under the text, both answers as wide as the longer label. */
 .buttons {
   display: grid;
   grid-template-columns: max-content;
-  justify-content: end;
+  justify-content: start;
   gap: 0.5rem;
 }
 
@@ -70,6 +70,7 @@
   .buttons {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     column-gap: 0.75rem;
   }
 

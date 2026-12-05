@@ -22,17 +22,18 @@ function ruleBody(css: string, selector: string): string {
 
 // implements FR-5 of responsive-header-and-layout-polish
 describe("cookie panel answers", () => {
-  it("stacks them below the row layout in one column as wide as the longer label, against the right edge", () => {
+  it("stacks them below the row layout in one column as wide as the longer label, at the left edge", () => {
     const grid = ruleBody(stackedStyles, ".buttons");
 
     expect(rowLayoutStart).toBeGreaterThan(0);
     expect(grid).toMatch(/grid-template-columns:\s*max-content/);
-    expect(grid).toMatch(/justify-content:\s*end/);
+    expect(grid).toMatch(/justify-content:\s*start/);
     expect(ruleBody(stackedStyles, ".buttons .answer")).toMatch(/width:\s*100%/);
   });
 
-  it("makes each answer as wide as its own label in the row layout", () => {
+  it("makes each answer as wide as its own label in the row layout, against the right edge", () => {
     expect(ruleBody(rowStyles, ".buttons")).toMatch(/flex-wrap:\s*wrap/);
+    expect(ruleBody(rowStyles, ".buttons")).toMatch(/justify-content:\s*flex-end/);
     expect(ruleBody(rowStyles, ".buttons .answer")).toMatch(/width:\s*fit-content/);
   });
 });

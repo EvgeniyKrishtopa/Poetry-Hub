@@ -108,8 +108,8 @@ and is 16 px in the panel.
 `items-center` / `self-end` still place it. The CSS Module outranks Tailwind's layered utilities, so every
 `w-full` and `items-stretch` aimed at a button is removed rather than left dead. Dialog actions become one
 wrapping, right-aligned row at every width, and so do the cookie answers from 47.5em. Below it the answers are a
-right-aligned, one-column grid of `max-content` width with both buttons filling it, so they are equal (owner's
-decision, 2026-12-05): side by side they would not fit a 320 px screen with one-line labels.
+left-aligned, one-column grid of `max-content` width with both buttons filling it, so they are equal (owner's
+decisions, 2026-12-05): side by side they would not fit a 320 px screen with one-line labels.
 
 ### D7. One column
 
