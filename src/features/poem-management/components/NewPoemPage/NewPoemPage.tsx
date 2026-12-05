@@ -10,7 +10,7 @@ import { PoemFormSkeleton } from "../PoemFormSkeleton/PoemFormSkeleton";
 export function NewPoemPage() {
   return (
     <div lang={CONTENT_LANG} className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{POEM_MANAGEMENT_COPY.addHeading}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{POEM_MANAGEMENT_COPY.addHeading}</h1>
       <Suspense fallback={<PoemFormSkeleton />}>
         <NewPoemContent />
       </Suspense>

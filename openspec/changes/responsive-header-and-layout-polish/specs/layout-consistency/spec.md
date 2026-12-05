@@ -5,7 +5,13 @@
 Every button and button-styled link SHALL be only as wide as its content and padding, at every viewport width.
 It SHALL NOT stretch to the width of its container. Form inputs keep their width. The action buttons of a
 dialog and the cookie panel's answers SHALL stand in a row that wraps when they do not fit, set against the right
-edge at every width.
+edge at every width. One exception: below 760 px the cookie panel's two answers SHALL stand one above the other,
+set against the right edge, both as wide as the longer of the two.
+
+#### Scenario: Equal cookie answers on a phone
+- **GIVEN** `/` at 390 px and no stored cookie answer
+- **WHEN** the cookie panel renders
+- **THEN** «Принять все» and «Только необходимые» have the same width, narrower than the panel, and end at the same right edge
 
 #### Scenario: Sign-in form
 - **GIVEN** `/login` at 1440 px

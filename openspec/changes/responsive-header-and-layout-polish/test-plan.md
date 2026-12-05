@@ -11,6 +11,7 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | author-poems FR-7 — Emphasis in the epigraph | in an epigraph «тихий» computes italic and «вечер» upright | end-to-end |
 | layout-consistency FR-5 — Sign-in form | at 1440 px both `/login` buttons are narrower than the form | end-to-end |
 | layout-consistency FR-5 — Phone | at 390 px the hero and cookie buttons are each narrower than their column | end-to-end |
+| layout-consistency FR-5 — Equal cookie answers on a phone | a test reads the panel's stylesheet for the one-column grid; at 390 px both answers measure the same width and right edge | unit, end-to-end |
 | layout-consistency FR-5 — Stacked dialog actions | at 390 px the sign-out dialog's buttons are label-wide and every line ends at the right content edge | end-to-end |
 | layout-consistency FR-6 — Sign-in page | at 1440 px wordmark, trail, heading, fields and first footer item share the left x position | end-to-end |
 | layout-consistency FR-6 — Home page | at 1440 px left and right edges of header, sections, cards and footer match | end-to-end |

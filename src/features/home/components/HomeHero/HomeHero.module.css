@@ -1,8 +1,8 @@
-/* Hero type and rhythm from the mockups (HomeHero board). Breakpoints are the page's: tablet 768 px, desktop 1024 px. */
+/* Hero type and rhythm: fluid sizes from `globals.css`. */
 .hero {
   position: relative;
   isolation: isolate;
-  padding-block: 4rem;
+  padding-block: var(--spacing-hero-y);
   color: var(--color-on-hero);
 }
 
@@ -23,40 +23,13 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   text-align: center;
-  font-size: 2.25rem;
-  line-height: 2.5rem;
+  font-size: var(--text-hero-title);
+  line-height: var(--text-hero-title--line-height);
 }
 
 .message {
   text-align: center;
-  font-size: 1.125rem;
-  line-height: 1.75rem;
+  font-size: var(--text-xl);
+  line-height: 1.5;
   white-space: pre-line;
-}
-
-@media (min-width: 768px) {
-  .hero {
-    padding-block: 6rem;
-  }
-
-  .title {
-    font-size: 3rem;
-    line-height: 3.25rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .hero {
-    padding-block: 8rem;
-  }
-
-  .title {
-    font-size: 4rem;
-    line-height: 4.25rem;
-  }
-
-  .message {
-    font-size: 1.25rem;
-    line-height: 1.875rem;
-  }
 }

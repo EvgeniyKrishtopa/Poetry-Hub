@@ -84,7 +84,7 @@ export function IllustrationField({
           {errorText}
           {previewImage}
           {removable && (
-            <Button variant="ghost" onClick={onRemove} className="-ml-4 self-start">
+            <Button variant="ghost" edge="start" onClick={onRemove} className="self-start">
               {labels.remove}
             </Button>
           )}

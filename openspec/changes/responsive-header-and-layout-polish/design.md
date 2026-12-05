@@ -89,7 +89,8 @@ focus the link they block before calling `onBlocked`. «Выйти» already foc
 Header values live in `site-header`'s CSS Module.
 
 Buttons: `md` is 14 px at every width and `lg` uses a token (16 to 14 px), as the approved mockup shows.
-Padding is fixed per size and a button is at least 40 px tall. The header's «Выйти» takes the navigation's size
+Padding is in em, so `md` keeps the mockup's 8/16 px and `lg` goes from its 12/20 px down with its type (owner's
+decision, 2026-12-05). A button is at least 40 px tall. The header's «Выйти» takes the navigation's size
 instead (`SignOutButton`'s own CSS Module, two classes, since a conflict between two modules is decided by
 specificity). The cookie panel drops its own ramp for the mockup's fixed 16 px title, 14 px text and 14 px
 answers, in rem so they follow the reader's text size.
@@ -105,8 +106,10 @@ and is 16 px in the panel.
 
 `width: fit-content` on `.button`. A flex or grid item with that width is not stretched, and the parent's
 `items-center` / `self-end` still place it. The CSS Module outranks Tailwind's layered utilities, so every
-`w-full` and `items-stretch` aimed at a button is removed rather than left dead. Dialog actions and the cookie
-answers become one wrapping, right-aligned row at every width.
+`w-full` and `items-stretch` aimed at a button is removed rather than left dead. Dialog actions become one
+wrapping, right-aligned row at every width, and so do the cookie answers from 47.5em. Below it the answers are a
+right-aligned, one-column grid of `max-content` width with both buttons filling it, so they are equal (owner's
+decision, 2026-12-05): side by side they would not fit a 320 px screen with one-line labels.
 
 ### D7. One column
 

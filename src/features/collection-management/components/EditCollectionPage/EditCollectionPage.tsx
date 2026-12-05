@@ -12,7 +12,7 @@ import type { EditCollectionPageProps } from "./EditCollectionPage.types";
 export function EditCollectionPage({ collectionId }: EditCollectionPageProps) {
   return (
     <div lang={CONTENT_LANG} className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{EDIT_COLLECTION_COPY.heading}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{EDIT_COLLECTION_COPY.heading}</h1>
       <Suspense fallback={<CollectionFormSkeleton />}>
         <EditCollectionContent collectionId={collectionId} />
       </Suspense>

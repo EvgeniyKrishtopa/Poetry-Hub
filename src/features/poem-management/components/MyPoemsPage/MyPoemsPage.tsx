@@ -13,7 +13,7 @@ import type { MyPoemsPageProps } from "./MyPoemsPage.types";
 export function MyPoemsPage({ notices, actions, board }: MyPoemsPageProps) {
   return (
     <div lang={CONTENT_LANG} className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{POEM_MANAGEMENT_COPY.listHeading}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{POEM_MANAGEMENT_COPY.listHeading}</h1>
       {/* Outside the boundary, so they show at once and stay above a failed list read (design D5). */}
       <DeletedPoemNotice />
       {notices}

@@ -3,11 +3,18 @@ import type { ComponentPropsWithRef } from "react";
 /** `onImage` is the white outline for a button over a photo (the home hero); it is never used on a plain page. */
 export type ButtonVariant = "primary" | "ghost" | "danger" | "onImage";
 
-/** `lg` is the 16/24 hero and call-to-action size; `md` is the size every other button uses. */
+/** `lg` is the hero and call-to-action size (14 to 16 px type); `md`, at 14 px, is the size every other button uses. */
 export type ButtonSize = "md" | "lg";
+
+/**
+ * For a borderless button that starts or ends a row: it is pulled out by its own side padding, so its label,
+ * not its padding box, sits on the column's edge.
+ */
+export type ButtonEdge = "start" | "end";
 
 /** The native button's props, `ref` included (a plain prop in React 19). */
 export interface ButtonProps extends ComponentPropsWithRef<"button"> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  edge?: ButtonEdge;
 }

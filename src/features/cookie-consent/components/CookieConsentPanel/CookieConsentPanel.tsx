@@ -59,19 +59,19 @@ export function CookieConsentPanel(): ReactElement {
       aria-busy={saving}
       className={styles.panel}
     >
-      <div className={`${styles.layout} mx-auto flex w-full max-w-4xl px-6 py-4`}>
+      <div className={`${styles.layout} mx-auto flex w-full max-w-4xl px-page-x py-stack`}>
         <div className="flex flex-1 flex-col items-start gap-2">
-          <h2 id={headingId} className={`${styles.title} font-semibold`}>
+          <h2 id={headingId} className="text-base font-semibold">
             {COOKIE_CONSENT_COPY.title}
           </h2>
-          <p className={styles.text}>{COOKIE_CONSENT_COPY.text}</p>
-          <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} ${styles.text} text-accent`}>
+          <p className="text-sm">{COOKIE_CONSENT_COPY.text}</p>
+          <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm text-accent`}>
             {COOKIE_CONSENT_COPY.privacyLink}
           </Link>
         </div>
-        <div className={`${styles.actions} flex flex-col gap-2`}>
+        <div className={`${styles.actions} flex flex-col gap-3`}>
           {saveFailed && <Alert tone="danger">{COOKIE_CONSENT_COPY.saveFailed}</Alert>}
-          <div className={`${styles.buttons} flex`}>
+          <div className={styles.buttons}>
             <Button className={answerClass} disabled={saving} onClick={handleAcceptAll}>
               {COOKIE_CONSENT_COPY.acceptAll}
             </Button>

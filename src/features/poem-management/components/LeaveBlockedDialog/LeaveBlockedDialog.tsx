@@ -5,8 +5,8 @@ import { LEAVE_DIALOG_REASON } from "../../model/poem-management.constants";
 
 import type { LeaveBlockedDialogProps } from "./LeaveBlockedDialog.types";
 
-// Below 600 px the sign-out form's two buttons stack full width, in the same order (artboard 27).
-const SIGN_OUT_ACTIONS_CLASS = "flex flex-wrap justify-end gap-2 max-[600px]:flex-col max-[600px]:items-stretch";
+// Right-aligned and wrapping at every width.
+const SIGN_OUT_ACTIONS_CLASS = "flex flex-wrap justify-end gap-2";
 
 /** The unsaved-changes dialog a blocked leave opens, in its link or sign-out form (edit-poem design D10). */
 export function LeaveBlockedDialog({ ref, stayRef, reason, onStay, onLeave, onClose }: LeaveBlockedDialogProps) {

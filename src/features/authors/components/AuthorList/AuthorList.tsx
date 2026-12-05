@@ -9,7 +9,7 @@ import type { AuthorListProps } from "./AuthorList.types";
 export function AuthorList({ result }: AuthorListProps) {
   return (
     <section lang={CONTENT_LANG} className="flex flex-col gap-8">
-      <h1 className="text-4xl font-bold tracking-tight">{PAGE_TITLES.authors}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{PAGE_TITLES.authors}</h1>
       <AuthorListContent result={result} />
     </section>
   );

@@ -54,7 +54,9 @@ describe("home hero layout and overlay", () => {
   // implements FR-B6 of home-contentful-content
   it("centres the hero's content block and its button row", () => {
     expect(heroSource).toMatch(/flex w-full max-w-measure-wide flex-col items-center/);
-    expect(heroSource).toMatch(/flex w-full flex-col justify-center[^"]*sm:flex-row/);
+    // implements FR-5 of responsive-header-and-layout-polish: a wrapping row, no full-width buttons
+    expect(heroSource).toMatch(/flex flex-wrap items-center justify-center/);
+    expect(heroSource).not.toMatch(/<ButtonLink[^>]*className/);
   });
 
   // implements FR-B7 of home-contentful-content

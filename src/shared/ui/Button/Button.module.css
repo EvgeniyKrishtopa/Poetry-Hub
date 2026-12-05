@@ -1,11 +1,22 @@
+/*
+ * As wide as its label in every layout: a flex or grid parent does not stretch an explicit width. The label stays on
+ * one line. Padding is in em, so it follows the type: 8/16 px at 14 px.
+ */
 .button {
+  --button-pad-x: 1.1429em;
+  --button-pad-y: 0.5714em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  width: fit-content;
+  min-height: 2.5rem;
+  padding: var(--button-pad-y) var(--button-pad-x);
   border-radius: 9999px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 500;
+  white-space: nowrap;
   transition:
     background-color 150ms ease,
     transform 150ms ease;
@@ -58,9 +69,18 @@
   background: color-mix(in srgb, var(--color-on-hero) 15%, transparent);
 }
 
-/* 16/24 text with px-5 py-3; `md` is the base size above. */
+/* Type 14 to 16 px with the padding following it, 12/20 px at full size; `md` is the base size above. */
 .lg {
-  padding: 0.75rem 1.25rem;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  --button-pad-x: 1.25em;
+  --button-pad-y: 0.75em;
+  font-size: var(--text-button-lg);
+  line-height: var(--text-button-lg--line-height);
+}
+
+.edgeStart {
+  margin-inline-start: calc(-1 * var(--button-pad-x));
+}
+
+.edgeEnd {
+  margin-inline-end: calc(-1 * var(--button-pad-x));
 }
