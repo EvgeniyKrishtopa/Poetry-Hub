@@ -27,7 +27,7 @@ have no horizontal scroll from 320 px.
 ### Requirement: Collapsed navigation on narrow screens (FR-2)
 
 Below 640 px (40em) the header SHALL show the wordmark at the left and a menu button at the right, and SHALL
-hide the navigation until the button opens it. The button SHALL show only an icon (three bars; a cross while the
+hide the navigation until the button opens it. The button SHALL show only an icon (two bars; a cross while the
 menu is open) and have the accessible name «Меню». The opened panel SHALL span the full viewport width under the
 header and hold the same items as the wide header, in the same order, one per line from the page column's left
 edge, each row at least 44 px tall. A link SHALL be activatable across its whole row; «Выйти» stays as wide as
@@ -127,6 +127,31 @@ Closing the leave dialog SHALL leave the menu open and return focus to the item 
 - **GIVEN** a changed edit form at 390 px and an open menu
 - **WHEN** the author presses «Выйти» and then «Продолжить редактирование»
 - **THEN** no sign-out request is sent, the menu is open and «Выйти» has focus
+
+### Requirement: Menu motion (FR-5)
+
+Below 40em the menu SHALL move on springs: the panel's background grows down from the header and settles after one
+small overshoot, the items rise into place one after another, and the button's two bars meet and turn into a
+cross. Closing plays it back, the last item leaving first. The springs (stiffness, damping) SHALL be: panel 240,
+22; items 260, 22, starting 80 ms after the press and 50 ms apart on opening and 30 ms apart on closing; bars 380,
+24. Opening and closing SHALL take effect at once for assistive technology and the keyboard when the menu opens;
+a closing menu SHALL leave the tab order once it has finished moving. With reduced motion asked for, the menu and
+its icon SHALL change at once. From 40em nothing moves.
+
+#### Scenario: Opening
+- **GIVEN** a closed menu at 390 px
+- **WHEN** the reader presses «Меню»
+- **THEN** the panel grows from under the header, the items rise in one after another and the bars become a cross
+
+#### Scenario: Closed after moving
+- **GIVEN** an open menu at 390 px
+- **WHEN** the reader closes it and the movement ends
+- **THEN** no navigation item is visible or reachable by Tab
+
+#### Scenario: Reduced motion
+- **GIVEN** a reader who asked for reduced motion
+- **WHEN** they open or close the menu
+- **THEN** it appears or disappears at once
 
 ### Requirement: One server-rendered navigation (NFR-1)
 

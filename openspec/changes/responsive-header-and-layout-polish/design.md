@@ -33,7 +33,7 @@ and `app/` is routing only.
 The same `<nav>` is a row from 40em and a collapsible panel below it; only CSS decides which. The server slots
 are never rendered twice, so the session is read once, `is_admin()` is called once, and «Выйти» keeps one
 failure state. A JavaScript media query is not used: it would differ between the prerendered shell and the
-client. The closed panel is `display: none`, so its items are out of the tab order. An empty nav child (the
+client. The closed panel is `visibility: hidden` (D10), so its items are out of the tab order. An empty nav child (the
 session placeholder) takes no row in the panel.
 
 Each item must be a direct child of the `<nav>`, and the header's size must reach it. So `AuthStatus`'s
@@ -43,7 +43,7 @@ the nav and its direct children, never another feature's inner markup.
 
 ### D3. A disclosure, not a modal drawer
 
-An icon `button` (lucide `Menu` / `X`, accessible name «Меню») with `aria-expanded` and `aria-controls`
+An icon `button` (two bars that cross, D10; accessible name «Меню») with `aria-expanded` and `aria-controls`
 toggles the panel, a full-width sheet that overlays the page under the header, its items starting at the column's
 left edge. No focus trap, scroll lock or backdrop: the menu holds at most four items. State is a local
 `useState`; no store.
@@ -139,6 +139,19 @@ A table in the change folder lists every route with the session role that sees i
 896 and 1440 px against: no horizontal scroll, one column's edges, label-wide buttons, scaled headings, nothing
 clipped or overlapping. Each finding is fixed in this change if it breaks one of these rules; anything else is
 recorded in `docs/deferred.md` for the owner.
+
+### D10. Motion in CSS
+
+The menu and the fields take their movement from two components of designbookmark.com («Dynamic menu», «Springy
+input»), movement only: our layout, colours and type stay (owner's decisions, 2026-12-05). Each spring is written
+once in `globals.css` as a `linear()` easing and its duration, computed from the stiffness and damping; a test
+recomputes them. CSS transitions replace the samples' animation loop: no timers, no inline styles, nothing left
+behind when the window is resized. The panel's background and hairline are the nav's `::before`, whose height can
+overshoot; the closed panel is `visibility: hidden`, switched after the closing movement. The icon is two spans.
+The fields keep the real input: the sample hides the text and draws a copy letter by letter, which is rejected for
+sign-in fields (autofill, selection, mobile keyboards, password managers). Alternative: the samples' spring loop
+in React; rejected, since it adds a frame loop and timers for the same curves. An interrupted transition restarts
+from the current value without its speed; accepted.
 
 ## Menu flow
 
