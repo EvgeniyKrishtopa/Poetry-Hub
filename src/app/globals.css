@@ -81,7 +81,8 @@
   --color-card-bg: var(--card-bg);
   --color-card-bg-hover: var(--card-bg-hover);
   --radius-card: var(--card-radius);
-  --container-measure-text: var(--measure-text);  --font-sans: var(--font-geist-sans);
+  --container-measure-text: var(--measure-text);
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   /* Section headings of the home page: Literata, Georgia while it loads or when it cannot. */
   --font-serif: var(--font-literata), Georgia, serif;
