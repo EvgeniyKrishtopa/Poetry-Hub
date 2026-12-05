@@ -28,6 +28,11 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 | layout-consistency FR-8 | Headings, text, buttons and spacing shrink on narrow screens |
 | layout-consistency FR-9 | Every page is checked against these rules |
 | layout-consistency NFR-2 | Sizes are defined once, as shared tokens |
+| layout-consistency FR-10 | The cookie panel's answers stand under its text |
+| heading-motion FR-11 | A weight wave on the home page's section headings |
+| heading-motion NFR-3 | The wave is optional and free |
+| cookie-consent FR-5 | Failed save (modified) |
+| poem-management edit-poem NFR-4 | Accessible edit flow (modified) |
 | author-poems FR-7 | Poem text is upright |
 
 ## What Changes
@@ -44,6 +49,10 @@ Full text and Given/When/Then scenarios are in the spec deltas.
   forms stand in the middle of the page instead (owner's decision, 2026-12-05).
 - The phone menu opens on springs, and email, password and all contact form fields lift their label on focus and
   shake their input box on an error (owner's request, 2026-12-05).
+- The cookie panel's text spans its column and the two answers stand under it, in a row at the right edge from
+  760 px (owner's request and decision, 2026-12-05).
+- Each section heading of the home page runs one weight wave when it comes into view (owner's request and decisions,
+  2026-12-05).
 - Poem text (page and editor preview) is upright. Emphasis an author marks with «Курсив» becomes italic. The
   epigraph stays italic.
 - Every page, in every session role, is checked in a browser at fixed widths, and what breaks the rules above is
@@ -63,6 +72,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 - `site-header`: the header's layout, scaling and mobile menu.
 - `layout-consistency`: button width, the shared page column, fluid sizes and the page check.
 - `form-motion`: the movement of email, password and contact form fields.
+- `heading-motion`: the weight wave on the home page's section headings.
 
 ### Modified Capabilities
 
@@ -84,6 +94,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 - `src/shared/ui/Button/Button.module.css` (also `ButtonLink`), and the callers that force full width.
 - Layout classes of pages, skeletons, home sections, breadcrumbs, footer, cookie panel.
 - `src/shared/ui/MarkdownText/MarkdownText.module.css`.
+- `features/home` (`SectionHeading` and the wave), the Literata font in the root layout (the variable file in place
+  of two fixed weights), `features/cookie-consent` (`CookieConsentPanel` layout).
 - `docs/design-system.md`, `docs/architecture.md`. No data, API, auth or dependency changes.
 
 ## Mockups
@@ -118,6 +130,11 @@ closing invitation's frame, all shrinking on narrow screens.
 Motion (owner's request and decisions, 2026-12-05) comes from https://designbookmark.com/motion/dynamic-menu and
 https://designbookmark.com/motion/springy-input, movement only: the header and the fields keep the approved look,
 the menu icon becomes the sample's two bars, and no field's text is hidden or redrawn.
+
+The cookie panel with its answers under the text and the heading wave have no board of their own: the owner
+described both (2026-12-05). The wave's movement comes from https://designbookmark.com/motion/weight-wave, with our
+font, colours and resting weight; the sample's endless sweep and pointer following become one pass on coming into
+view, and its dimming of the letters outside the swell is left out.
 
 ## Open Questions
 

@@ -64,20 +64,10 @@
 }
 
 /*
- * The row layout starts at 47.5em: 760px at the default text size. In em, so that with larger text the buttons stay
- * under the text instead of running off the screen.
+ * From 47.5em (760px at the default text size) the answers stand in a row under the text, against the right edge.
+ * In em, so that with larger text they stay stacked instead of running off the screen.
  */
 @media (min-width: 47.5em) {
-  .layout {
-    flex-direction: row;
-    align-items: flex-end;
-  }
-
-  .actions {
-    flex-shrink: 0;
-    width: 22.5rem;
-  }
-
   .buttons {
     display: flex;
     flex-wrap: wrap;

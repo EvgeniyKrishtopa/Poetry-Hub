@@ -25,6 +25,13 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | layout-consistency FR-8 — Desktop | at 1440 px heading and large button font sizes equal the pre-change values; regular buttons are 14 px | end-to-end |
 | layout-consistency FR-8 — Home headings | hero title and section headings grow across 320, 768 and 1024 px | end-to-end |
 | layout-consistency FR-9 — Page check | the route table in the change folder: every route, role and width, with a pass or a recorded finding | end-to-end |
+| layout-consistency FR-10 — Wide panel | a stylesheet test finds one column at every width and the right-aligned wrapping row from 47.5em; at 1440 px the text spans the column and both answers stand in one row under the link, ending at its right edge | unit, end-to-end |
+| layout-consistency FR-10 — Narrow panel | at 390 px the answers stand under the link, one above the other, equal widths; at 32 px default text and 1440 px they stay stacked | end-to-end |
+| heading-motion FR-11 — Scrolled into view | model tests of the springs, the bell and the end at 600; a component test with a fake observer and frames finds letters heavier in reading order, then the plain heading; browser check of `/` | unit, integration, end-to-end |
+| heading-motion FR-11 — Only once | a component test finds no second wave after leaving and re-entering view, and the plain heading after the effect's cleanup runs mid-wave; browser check of scroll back and of Back | integration, end-to-end |
+| heading-motion FR-11 — Name during the wave | a component test reads the heading by its text while letters are split, including a letter stored with a separate accent | integration |
+| heading-motion FR-11 — Other headings | a component test finds the wave only in the section headings; browser check of the hero and `/authors` | integration, end-to-end |
+| heading-motion NFR-3 — Reduced motion | a component test with reduced motion finds the plain heading after it comes into view; a server render holds the text | integration |
 | layout-consistency NFR-2 — Token source | a test reads `globals.css` for the token values and floors and finds no repeated fluid value in page containers | unit |
 | poem-management edit-poem NFR-4 — Dialog focus | guard test: a blocked link gets focus before the prompt, and has it again after «Продолжить редактирование», also when the click did not focus it | integration |
 | poem-management edit-poem NFR-4 — Sign-out dialog focus | existing sign-out dialog focus tests stay green | integration |

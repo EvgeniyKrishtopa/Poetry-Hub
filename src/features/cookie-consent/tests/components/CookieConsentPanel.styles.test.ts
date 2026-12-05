@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const STYLESHEET_PATH = "src/features/cookie-consent/components/CookieConsentPanel/CookieConsentPanel.module.css";
-const ROW_LAYOUT_QUERY = "@media (min-width: 47.5em) {\n  .layout";
+const ROW_LAYOUT_QUERY = "@media (min-width: 47.5em) {\n  .buttons";
 
 const stylesheet = readFileSync(STYLESHEET_PATH, "utf8");
 const rowLayoutStart = stylesheet.indexOf(ROW_LAYOUT_QUERY);
@@ -38,7 +38,16 @@ describe("cookie panel scroll room", () => {
   });
 });
 
-// implements FR-5 of responsive-header-and-layout-polish
+// implements FR-10 of responsive-header-and-layout-polish: the widths themselves are checked in a browser
+describe("cookie panel column", () => {
+  it("keeps the text and the answers in one column at every width", () => {
+    expect(ruleBody(stylesheet, ".layout")).toMatch(/flex-direction:\s*column/);
+    expect(stylesheet).not.toMatch(/flex-direction:\s*row/);
+    expect(stylesheet).not.toContain(".actions");
+  });
+});
+
+// implements FR-5 and FR-10 of responsive-header-and-layout-polish
 describe("cookie panel answers", () => {
   it("stacks them below the row layout in one column as wide as the longer label, at the left edge", () => {
     const grid = ruleBody(stackedStyles, ".buttons");

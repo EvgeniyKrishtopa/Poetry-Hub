@@ -14,7 +14,7 @@
 - [x] 3.1 Create `features/site-header` with `SiteHeader` and `HeaderMenu`, compose it in the root layout with the existing nav items as direct children of the `nav` (`AuthStatus` returns a fragment; nav items drop `text-sm`) (site-header NFR-1); verify with tests and `npm run build`
 - [x] 3.2 Collapsed layout below 40em and the open and close rules, including closing on a pathname change and ignoring Escape and presses inside a dialog; icon button, full-width panel, and closing after a successful sign-out through the `shared/lib/header-menu` context, and the sign-out failure shown under the header row through the same context (site-header FR-2, site-header FR-3); verify with component tests; remove the two scaffold ignores from knip.jsonc
 - [x] 3.3 Fluid header sizes and one-line labels (site-header FR-1); verify in a browser at 320, 390, 640 (admin session), 896 and 1440 px
-- [x] 3.4 Leave-guard behaviour inside the menu; both guards focus the link they block (site-header FR-4); verify with tests on both leave guards, covering both edit forms and the collection poems form, and a browser check
+- [x] 3.4 Leave-guard behaviour inside the menu; both guards focus the link they block (site-header FR-4, poem-management edit-poem NFR-4); verify with tests on both leave guards, covering both edit forms and the collection poems form, and a browser check
 - [x] 3.5 Add the «open menu» step to existing browser scenarios that need it and run them (site-header FR-2); verify they pass
 - [x] 3.6 Menu motion: spring tokens in `globals.css`, the growing panel, rising items, two bars into a cross, reduced motion (site-header FR-5); verify with tests on the tokens and the stylesheet and a browser check at 390 and 1024 px
 
@@ -26,11 +26,19 @@
 
 - [x] 5.1 Label lift on focus and one shake on becoming invalid for editable email and password fields and the contact form's name and message, with spring tokens and reduced motion; the input itself untouched (form-motion FR-1, form-motion NFR-1); verify with tests and a browser check of the sign-in, sign-up and contact forms at 320 and 1440 px
 
-## 6. Every page <!-- judgement-heavy -->
+## 6. Cookie panel in one column <!-- isolated -->
 
-- [ ] 6.1 Check every route in each session role at 320, 390, 640, 896 and 1440 px, record the table in the change folder and fix what breaks the rules (layout-consistency FR-9, layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); include the two longest one-line button labels at 320 px, the Google sign-up button and the poem edit form's return-to-poem button, which overflowed their column after group 2; verify with the completed table
+- [x] 6.1 Keep the cookie panel one column at every width: text across, answers under it, in a right-aligned wrapping row from 47.5em; measure the free room under the panel again (layout-consistency FR-10, layout-consistency FR-5, cookie-consent FR-5); verify with tests on the stylesheet and a browser check at 390, 768 and 1440 px, also at a 32 px default text size
 
-## 7. Documents and verification <!-- isolated -->
+## 7. Heading wave <!-- judgement-heavy -->
 
-- [ ] 7.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens and poem style (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
-- [ ] 7.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
+- [ ] 7.1 Add the weight wave to the home page's section headings: pure spring model, client component, observer and frame loop, variable Literata, nothing under reduced motion (heading-motion FR-11, heading-motion NFR-3); verify with tests, `npm run build`, the size of the font files in `.next/static/media` before and after (reported, no limit) and a browser check of `/` at 320 and 1440 px, with the hero title and a return by Back
+
+## 8. Every page <!-- judgement-heavy -->
+
+- [ ] 8.1 Check every route in each session role at 320, 390, 640, 896 and 1440 px, record the table in the change folder and fix what breaks the rules (layout-consistency FR-9, layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); include the two longest one-line button labels at 320 px, the Google sign-up button and the poem edit form's return-to-poem button, which overflowed their column after group 2; verify with the completed table
+
+## 9. Documents and verification <!-- isolated -->
+
+- [ ] 9.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, cookie panel and heading wave (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
+- [ ] 9.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
