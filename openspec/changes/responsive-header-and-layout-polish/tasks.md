@@ -2,7 +2,7 @@
 
 ## 1. Upright poem text <!-- isolated -->
 
-- [ ] 1.1 Set poem text upright, emphasis italic, epigraph italic by its own rule with upright emphasis inside (author-poems FR-7); verify with tests on the style rules and a browser check of a poem page and the editor preview
+- [x] 1.1 Set poem text upright, emphasis italic, epigraph italic by its own rule with upright emphasis inside (author-poems FR-7); verify with tests on the style rules and a browser check of a poem page and the editor preview
 
 ## 2. Fluid sizes and label-wide buttons <!-- judgement-heavy -->
 
