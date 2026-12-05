@@ -33,14 +33,18 @@ at the panel's left edge, both as wide as the longer of the two.
 On every page the header, the breadcrumb trail, the page content, the home page's sections, the cookie panel
 and the footer SHALL share one column, at most 896 px wide including its side padding: their leftmost content
 SHALL start at the same horizontal position, and content set against the right side SHALL end at the same
-position. A narrow form SHALL start at the column's left edge. A borderless button or link at a column edge
+position. A narrow form SHALL start at the column's left edge, except the sign-in and sign-up forms: they stand in
+the middle of the page, with their submit button, the line under it, the Google button and the text under that
+centred in the form (owner's decision, 2026-12-05). A borderless button or link at a column edge
 SHALL align its text with that edge. The hero photo stays full width, and blocks designed as centred (the hero
-text and buttons, the closing invitation) stay centred in the column.
+text and buttons, the closing invitation, the sign-in and sign-up forms) stay centred in the column.
 
 #### Scenario: Sign-in page
 - **GIVEN** `/login` at 1440 px
 - **WHEN** it renders
-- **THEN** the wordmark, the trail, the heading «Вход», the fields and the footer's first item share one left edge
+- **THEN** the wordmark, the trail and the footer's first item share one left edge
+- **AND** the form, with its heading «Вход» and fields starting at one left edge, stands in the middle of the page
+- **AND** «Войти», «Войти через Google» and the texts under them are centred in the form
 
 #### Scenario: Home page
 - **GIVEN** `/` at 1440 px with featured poems and authors
@@ -68,7 +72,10 @@ Headings, large text, button text and padding, page paddings and the gaps betwee
 as the viewport narrows from 896 px to 320 px, and SHALL keep today's sizes from 896 px up, except button text:
 a regular button's type SHALL be 14 px at every width (approved mockup). The home page's
 section headings, hero and section gaps, whose largest sizes start at 1024 px, SHALL shrink from 1024 px
-instead. Body text and small text SHALL NOT shrink, a text input's type SHALL stay at least 16 px, and a button
+instead. Three spacings follow the approved mockup instead of the earlier sizes (owner's decision, 2026-12-05):
+the space above the breadcrumb trail and under the headings of the home's about and latest sections is 24 px
+from 896 px up, and the closing invitation's frame is padded 64 px above and below and 32 px at the sides.
+Body text and small text SHALL NOT shrink, a text input's type SHALL stay at least 16 px, and a button
 SHALL be at least 40 px tall.
 
 At 320 px the sizes SHALL be, from today's largest: page title 36 to 24 px; the `text-4xl`, `text-3xl`,

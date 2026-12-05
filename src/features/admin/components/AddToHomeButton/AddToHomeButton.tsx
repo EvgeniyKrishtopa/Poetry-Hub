@@ -13,12 +13,14 @@ import type { AddToHomeButtonProps } from "./AddToHomeButton.types";
 export function AddToHomeButton({ id, kind }: AddToHomeButtonProps) {
   const { isPending, result, add, connectionStatus, isOnline } = useAddToHome(kind, id);
   const notice = result === null ? null : describeAddToHomeResult(result, kind);
+  // On the author page it starts its own line; on the poem page it ends a row of moderation buttons.
+  const edge = kind === "author" ? "start" : undefined;
 
   return (
     <div lang={CONTENT_LANG} className="flex flex-col items-start gap-3">
       <ConnectionNotice status={connectionStatus} />
       {notice !== null && <Alert tone={notice.tone}>{notice.text}</Alert>}
-      <Button variant="ghost" disabled={isPending || !isOnline} aria-busy={isPending} onClick={add}>
+      <Button variant="ghost" edge={edge} disabled={isPending || !isOnline} aria-busy={isPending} onClick={add}>
         {ADD_TO_HOME_COPY.button}
       </Button>
     </div>

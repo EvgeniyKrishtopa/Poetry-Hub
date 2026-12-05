@@ -117,7 +117,8 @@ column is wide enough and wraps on a phone. While it shows, the page keeps more 
 
 Header, breadcrumbs, every `main`, home sections, footer and cookie panel use the 896 px column
 (`--measure-text`) with the same fluid side padding. Pages with a 384 px form keep that width as an inner block
-at the column's left edge. A `ghost` button or link that starts or ends a row aligns its label, not its
+at the column's left edge; on sign-in and sign-up that block is centred instead, with its buttons and the texts
+under them centred in it, so the Google button takes no `edge` (owner's decision, 2026-12-05). A `ghost` button or link that starts or ends a row aligns its label, not its
 padding box, with the column edge: `Button` and `ButtonLink` get an `edge` prop (`start` or `end`) that pulls
 the button out by its own side padding, replacing the fixed `-ml-4` classes. «Выйти» needs the other edge in
 each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those margins at

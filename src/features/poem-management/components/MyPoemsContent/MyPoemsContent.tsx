@@ -24,7 +24,7 @@ export async function MyPoemsContent({ actions, board }: MyPoemsContentProps) {
   if (own.status === "not-public") return <NotPublicNotice />;
 
   return (
-    <div className="flex flex-col items-start gap-8">
+    <div className="flex flex-col items-start gap-block">
       <div className="flex flex-wrap gap-2">
         <ButtonLink href={NEW_POEM_PATH}>{POEM_MANAGEMENT_COPY.addLink}</ButtonLink>
         {actions}

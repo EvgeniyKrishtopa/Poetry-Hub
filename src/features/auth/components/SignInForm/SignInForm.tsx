@@ -100,10 +100,10 @@ export function SignInForm({ initialError, offerOnLoad = false }: SignInFormProp
       />
       {view.captchaAlert && <Alert tone="danger">{view.captchaAlert}</Alert>}
       <TurnstileField ref={captchaRef} onTokenChange={setCaptchaToken} />
-      <Button type="submit" disabled={busy || !captchaReady}>
+      <Button type="submit" className="self-center" disabled={busy || !captchaReady}>
         Войти
       </Button>
-      <p className="text-sm text-muted">
+      <p className="text-center text-sm text-muted">
         Впервые здесь?{" "}
         <Link href={SIGN_UP_PATH} className="text-accent underline">
           Создать аккаунт

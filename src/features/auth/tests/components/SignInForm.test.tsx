@@ -55,6 +55,14 @@ describe("SignInForm", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("centres the submit button and the line under it", () => {
+    render(<SignInForm />);
+
+    expect(screen.getByRole("button", { name: "Войти" })).toHaveClass("self-center");
+    expect(screen.getByRole("link", { name: "Создать аккаунт" }).parentElement).toHaveClass("text-center");
+  });
+
   // implements FR-2 of add-supabase-auth
   it("sends the typed credentials to signInAction", async () => {
     mockResult({ data: { status: "failed", failure: "invalid-credentials" } });

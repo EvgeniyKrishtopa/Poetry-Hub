@@ -14,13 +14,13 @@ export function HomeLatestWorks({ result }: HomeLatestWorksProps) {
   if (!result.ok || result.items.length === 0) return null;
 
   return (
-    <HomeSection tone="surface" width="text">
+    <HomeSection tone="surface" spacing="stack">
       <SectionHeading>{SECTION_HEADINGS.latestWorks}</SectionHeading>
       <ul className="flex flex-col">
         {result.items.map((work) => (
           <li
             key={work.id}
-            className="flex flex-col gap-1 border-t border-border py-4 first:border-t-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+            className="flex flex-col gap-1 border-t border-border py-4 first:border-t-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-stack"
           >
             <Link href={work.href} className="text-lg/7 font-medium hover:text-accent">
               {work.title}

@@ -12,13 +12,13 @@ import type { AuthorCardProps } from "./AuthorCard.types";
 
 /**
  * One project author: a single link with the round photo (or the muted user icon), the name and, when there is
- * one, the short description; the photo is decorative. A row on narrow screens, a centred column from the tablet.
+ * one, the short description; the photo is decorative. A row in the one-column grid, a centred column from 640 px.
  */
 export function AuthorCard({ author }: AuthorCardProps) {
   return (
     <Link
       href={author.href}
-      className="flex h-full items-center gap-4 rounded-card border border-card-border bg-card-bg p-6 transition-colors hover:bg-card-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:flex-col md:text-center"
+      className="flex h-full items-center gap-4 rounded-card border border-card-border bg-card-bg p-6 transition-colors hover:bg-card-bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-col sm:text-center"
     >
       {/* The box and the image's `sizes` hint both come from AUTHOR_PHOTO_SIZE, so they cannot drift apart. */}
       <div

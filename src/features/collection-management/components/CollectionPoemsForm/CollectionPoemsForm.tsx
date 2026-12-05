@@ -37,7 +37,7 @@ export function CollectionPoemsForm({ collectionId, choices }: CollectionPoemsFo
     leaveDialog,
   } = useCollectionPoemsForm({ collectionId, choices });
   const backLink = (
-    <ButtonLink variant="ghost" href={collectionPath(collectionId)}>
+    <ButtonLink variant="ghost" edge="start" href={collectionPath(collectionId)}>
       {COLLECTION_POEMS_PAGE_COPY.backToCollection}
     </ButtonLink>
   );
@@ -55,12 +55,12 @@ export function CollectionPoemsForm({ collectionId, choices }: CollectionPoemsFo
       {showSavedNotice && <Alert tone="success">{COLLECTION_POEMS_PAGE_COPY.saved}</Alert>}
       {choices.length === 0 ? (
         // Rendered here, not by the page: a stale save that empties the list keeps its alert above this (FR-8).
-        <div className="flex flex-col items-start gap-6">
+        <div className="flex flex-col items-start gap-stack">
           <p className="text-muted">{COLLECTION_POEMS_PAGE_COPY.empty}</p>
           {backLink}
         </div>
       ) : (
-        <div className="flex flex-col items-start gap-6">
+        <div className="flex flex-col items-start gap-stack">
           {/* Native `disabled` freezes every box at once while offline, slow, or sending (FR-6, FR-9). */}
           <fieldset disabled={!canEdit} className="flex flex-col gap-3 disabled:opacity-50">
             <legend className="sr-only">{COLLECTION_POEMS_PAGE_COPY.legend}</legend>

@@ -8,7 +8,7 @@ const TITLE_LINE_WIDTHS = ["w-42", "w-52", "w-36"] as const;
 /** `MyPoemsContent` while it loads: the add-link pill (252 × 36) and three title lines (design D11). */
 export function MyPoemsSkeleton() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {POEM_MANAGEMENT_COPY.loading}

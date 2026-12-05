@@ -21,8 +21,8 @@ export async function HomeJoinCta() {
   const paragraphs = splitParagraphs(copy.text);
 
   return (
-    <HomeSection width="text">
-      <div className="flex flex-col items-center gap-6 rounded-card border border-card-border bg-surface p-8 text-center md:p-12">
+    <HomeSection>
+      <div className="flex flex-col items-center gap-stack rounded-card border border-card-border bg-surface px-block py-page-y text-center">
         <SectionHeading size="large">{copy.heading}</SectionHeading>
         <div className="flex flex-col gap-4">
           {paragraphs.map((paragraph, index) => (

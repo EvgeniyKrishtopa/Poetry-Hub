@@ -72,7 +72,7 @@ export function ViolationDndArea({ children }: ViolationDndAreaProps) {
 
   return (
     <ViolationAddContext value={{ requestAdd, disabled: !isOnline }}>
-      <div className="flex flex-col gap-8 self-stretch">
+      <div className="flex flex-col gap-block self-stretch">
         <DndContext
           id={dndId}
           sensors={sensors}

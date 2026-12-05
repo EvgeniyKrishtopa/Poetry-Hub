@@ -11,7 +11,7 @@ const BUTTON_WIDTHS = ["w-49", "w-37"] as const;
 /** The collection page's loading state: a heading bar, two text bars, two button bars (ui-plan). */
 export function CollectionPageSkeleton() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {COLLECTION_FORM_COPY.loading}

@@ -39,7 +39,7 @@ export function RecoveryOffer({ showText, busy, captchaReady, onRequest }: Recov
     <div className="flex flex-col items-start gap-3 self-stretch">
       {showText && <p className="text-sm text-muted">{RECOVERY_OFFER_TEXT}</p>}
       <ConnectionNotice status={status} />
-      <Button ref={buttonRef} type="button" variant="ghost" disabled={disabled} onClick={requestLetter}>
+      <Button ref={buttonRef} type="button" variant="ghost" edge="start" disabled={disabled} onClick={requestLetter}>
         {RECOVERY_OFFER_BUTTON_LABEL}
       </Button>
     </div>

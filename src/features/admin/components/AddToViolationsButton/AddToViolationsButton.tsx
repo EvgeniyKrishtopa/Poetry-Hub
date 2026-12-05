@@ -45,7 +45,7 @@ export function AddToViolationsButton({ authorProfileId, authorName, content }: 
   return (
     <div lang={CONTENT_LANG} className="flex flex-col items-start gap-3">
       {notice !== null && <Alert tone={notice.tone}>{notice.text}</Alert>}
-      <Button variant="ghost" aria-haspopup="dialog" onClick={openDialog}>
+      <Button variant="ghost" edge="start" aria-haspopup="dialog" onClick={openDialog}>
         {ADD_TO_VIOLATIONS_COPY.button}
       </Button>
       <GroundChoiceDialog

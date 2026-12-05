@@ -12,7 +12,7 @@ import { AccountAuthorSectionSkeleton } from "../AccountAuthorSectionSkeleton/Ac
  */
 export function AccountPage() {
   return (
-    <div lang={CONTENT_LANG} className="flex flex-col gap-8">
+    <div lang={CONTENT_LANG} className="flex flex-col gap-block">
       <h1 className="text-page-title font-bold tracking-tight">{PAGE_TITLES.account}</h1>
       <Suspense fallback={<AccountAuthorSectionSkeleton />}>
         <AccountAuthorSection />
