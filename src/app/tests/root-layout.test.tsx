@@ -14,15 +14,10 @@ import { SITE_URL_ENV } from "@/shared/lib/seo/seo.constants";
 
 import RootLayout, { generateMetadata } from "../layout";
 
-// A plain list, not a mock's call history: the font is loaded once, when the layout is imported.
-const { literataOptions } = vi.hoisted(() => ({ literataOptions: [] as object[] }));
 vi.mock("next/font/google", () => ({
   Geist: () => ({ variable: "font-sans" }),
   Geist_Mono: () => ({ variable: "font-mono" }),
-  Literata: (options: object) => {
-    literataOptions.push(options);
-    return { variable: "font-serif" };
-  },
+  Literata: () => ({ variable: "font-serif" }),
 }));
 // The real authors index loads here (server-only is stubbed in Vitest); only auth's session part is
 // replaced, since the authors loaders import their session accessors from it.
@@ -108,14 +103,6 @@ describe("RootLayout header", () => {
     const link = screen.getByRole("link", { name: "Наши авторы" });
     expect(link).toHaveAttribute("href", "/authors");
     expect(link).toHaveAttribute("lang", "ru");
-  });
-});
-
-describe("RootLayout fonts", () => {
-  // implements FR-11 of responsive-header-and-layout-polish: the wave needs weights up to 900
-  it("loads the heading face as its variable file, with no list of weights", () => {
-    expect(literataOptions).toHaveLength(1);
-    expect(literataOptions[0]).not.toHaveProperty("weight");
   });
 });
 

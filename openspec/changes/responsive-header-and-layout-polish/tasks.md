@@ -30,10 +30,9 @@
 
 - [x] 6.1 Keep the cookie panel one column at every width: text across, answers under it, in a right-aligned wrapping row from 47.5em; measure the free room under the panel again (layout-consistency FR-10, layout-consistency FR-5, cookie-consent FR-5); verify with tests on the stylesheet and a browser check at 390, 768 and 1440 px, also at a 32 px default text size
 
-## 7. Heading wave <!-- judgement-heavy -->
+## 7. Closing invitation width <!-- judgement-heavy -->
 
-- [x] 7.1 Add the weight wave to the home page's section headings: pure spring model, client component, observer and frame loop, variable Literata, nothing under reduced motion (heading-motion FR-11, heading-motion NFR-3); verify with tests, `npm run build`, the size of the font files in `.next/static/media` before and after (reported, no limit) and a browser check of `/` at 320 and 1440 px, with the hero title and a return by Back
-- [x] 7.2 Below 896 px let the closing invitation's frame span the screen's full width, without side borders or corners (layout-consistency FR-6; asked for by the owner on 2026-12-05); verify with a component test and a browser check at 320, 768 and 1440 px
+- [x] 7.1 Below 896 px let the closing invitation's frame span the screen's full width, without side borders or corners (layout-consistency FR-6; asked for by the owner on 2026-12-05); verify with a component test and a browser check at 320, 768 and 1440 px
 
 ## 8. Every page <!-- judgement-heavy -->
 
@@ -41,5 +40,5 @@
 
 ## 9. Documents and verification <!-- isolated -->
 
-- [ ] 9.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, cookie panel and heading wave (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
+- [ ] 9.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, and cookie panel (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
 - [ ] 9.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
