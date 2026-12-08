@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, ButtonLink, ConnectionNotice } from "@/shared/ui";
+import { Alert, Button, ButtonLink, ConnectionNotice, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import { EDIT_COLLECTION_COPY, UPDATE_COLLECTION_FAILURE_MESSAGES } from "../../model/collection-management-messages";
 import { collectionPath } from "../../model/collection-paths";
@@ -31,16 +31,16 @@ export function EditCollectionForm({ collectionId, stored }: EditCollectionFormP
         <fieldset disabled={isPending} className={COLLECTION_FIELDSET_CLASS}>
           <CollectionFormFields form={form} />
           {form.isChanged ? (
-            <div className="flex flex-wrap items-start gap-2">
+            <div className={`flex flex-wrap items-start gap-2 ${STACKED_ROW_CLASS}`}>
               <Button type="submit" disabled={!canSave}>
                 {isPending ? EDIT_COLLECTION_COPY.submitPending : EDIT_COLLECTION_COPY.submit}
               </Button>
-              <Button variant="ghost" onClick={onDiscard}>
+              <Button variant="ghost" edge="stacked" onClick={onDiscard}>
                 {EDIT_COLLECTION_COPY.discard}
               </Button>
             </div>
           ) : (
-            <ButtonLink ref={backLinkRef} variant="ghost" href={collectionPath(collectionId)} className="self-start">
+            <ButtonLink ref={backLinkRef} variant="ghost" edge="start" href={collectionPath(collectionId)} className="self-start">
               {EDIT_COLLECTION_COPY.backToCollection}
             </ButtonLink>
           )}

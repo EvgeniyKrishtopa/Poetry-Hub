@@ -8,7 +8,7 @@ const SKELETON_BLOCK = "rounded bg-surface animate-pulse motion-reduce:animate-n
 /** The poem page's loading state, shared by the public and the owner's poem page (design D11). */
 export function PoemPageSkeleton() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {POEMS_LOADING_LABEL}

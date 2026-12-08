@@ -26,6 +26,12 @@ const INVITATION_BUTTON = "Присоединиться к проекту";
 
 const VIEWPORT_HEIGHT = 900;
 const VIEWPORTS = [360, 768, 1280] as const;
+const COLUMN_VIEWPORT = { width: 1440, height: VIEWPORT_HEIGHT };
+/** The 896 px page column less its 24 px side padding. */
+const COLUMN_CONTENT_PX = 848;
+/** The featured poems and the project authors. */
+const CARD_GRIDS = 2;
+const CARDS_PER_ROW = 2;
 
 /** Presses «Показать на главной» on a public page and waits for the result line. */
 async function addFrom(page: Page, path: string): Promise<void> {
@@ -96,6 +102,19 @@ test(
         `/authors/${AUTHOR_ID}/poems/${POEM_ID}`,
       );
       await expect(guestMain.getByRole("link", { name: new RegExp(AUTHOR_NAME) }).first()).toBeVisible();
+
+      // implements FR-6 of responsive-header-and-layout-polish: two cards per row, edge to edge of the column.
+      await guest.setViewportSize(COLUMN_VIEWPORT);
+      const headingBox = await guestMain.getByRole("heading", { level: 2, name: SHARED_HEADINGS[0] }).boundingBox();
+      const grids = await guestMain.locator("ul.grid").evaluateAll((lists) =>
+        lists.map((list) => {
+          const box = list.getBoundingClientRect();
+          const tracks = getComputedStyle(list).gridTemplateColumns.split(" ");
+          return { left: box.left, width: box.width, tracks: tracks.length };
+        }),
+      );
+      expect(grids).toHaveLength(CARD_GRIDS);
+      for (const grid of grids) expect(grid).toEqual({ left: headingBox?.x, width: COLUMN_CONTENT_PX, tracks: CARDS_PER_ROW });
 
       // NFR-2: no sideways scroll at a phone, a tablet and a desktop width.
       for (const width of VIEWPORTS) {

@@ -2,13 +2,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { SiteHeader } from "@/features/site-header";
 import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
+import { HeaderMenuContext } from "@/shared/lib/header-menu/header-menu-context";
 import { useLeaveBlock } from "@/shared/lib/leave-guard/leave-block.store";
 import { LEAVE_ANSWER, type LeaveAnswer } from "@/shared/lib/leave-guard/leave-guard.constants";
 
 import { signOutAction } from "../../actions/auth.actions";
 import { SignOutButton } from "../../components/SignOutButton/SignOutButton";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("../../actions/auth.actions", () => ({ signOutAction: vi.fn() }));
 vi.mock("@/shared/lib/error-reporting/report-rejected-call", () => ({ reportRejectedCall: vi.fn() }));
 
@@ -160,6 +163,85 @@ describe("SignOutButton", () => {
       // The alert renders before the transition settles, so the button re-enables a moment later.
       await vi.waitFor(() => expect(screen.getByRole("button", { name: "Выйти" })).toBeEnabled());
     });
+  });
+
+  describe("inside the header menu", () => {
+    function renderInMenu() {
+      const closeMenu = vi.fn();
+      const errorSlot = document.createElement("div");
+      document.body.append(errorSlot);
+      const view = render(
+        <HeaderMenuContext value={{ closeMenu, errorSlot }}>
+          <SignOutButton />
+        </HeaderMenuContext>,
+      );
+      return { closeMenu, errorSlot, ...view };
+    }
+
+    afterEach(() => {
+      document.body.replaceChildren();
+    });
+
+    // implements FR-3 of responsive-header-and-layout-polish
+    it("closes the menu after a successful sign-out", async () => {
+      vi.mocked(signOutAction).mockResolvedValue({ data: { ok: true } } as SignOutResult);
+      const menu = renderInMenu();
+
+      await userEvent.setup().click(screen.getByRole("button", { name: "Выйти" }));
+
+      await vi.waitFor(() => expect(menu.closeMenu).toHaveBeenCalledTimes(1));
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    // implements FR-3 of responsive-header-and-layout-polish
+    it("leaves the menu open on a failure and shows it in the menu's slot", async () => {
+      vi.mocked(signOutAction).mockResolvedValue({ data: { ok: false } } as SignOutResult);
+      const menu = renderInMenu();
+
+      await userEvent.setup().click(screen.getByRole("button", { name: "Выйти" }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(FAILURE_TEXT);
+      expect(menu.errorSlot).toContainElement(alert);
+      expect(menu.container).not.toContainElement(alert);
+      expect(menu.closeMenu).not.toHaveBeenCalled();
+    });
+
+    // implements FR-4 of responsive-header-and-layout-polish
+    it("neither signs out nor closes the menu when the author stays", async () => {
+      useLeaveBlock.getState().setAskToLeave(() => Promise.resolve(LEAVE_ANSWER.stay));
+      const menu = renderInMenu();
+
+      await userEvent.setup().click(screen.getByRole("button", { name: "Выйти" }));
+
+      await vi.waitFor(() => expect(screen.getByRole("button", { name: "Выйти" })).toHaveFocus());
+      expect(signOutAction).not.toHaveBeenCalled();
+      expect(menu.closeMenu).not.toHaveBeenCalled();
+    });
+  });
+
+  // implements FR-4 of responsive-header-and-layout-polish: with the real header menu
+  it("keeps the header menu open and «Выйти» focused when the author stays", async () => {
+    // As a dialog does, the question takes the focus away before it is answered.
+    useLeaveBlock.getState().setAskToLeave(() => {
+      const focused = document.activeElement as HTMLElement;
+      focused.blur();
+      return Promise.resolve(LEAVE_ANSWER.stay);
+    });
+    const user = userEvent.setup();
+    render(
+      <SiteHeader>
+        <SignOutButton />
+      </SiteHeader>,
+    );
+    const menuButton = screen.getByRole("button", { name: "Меню" });
+    await user.click(menuButton);
+
+    await user.click(screen.getByRole("button", { name: "Выйти" }));
+
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Выйти" })).toHaveFocus());
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(signOutAction).not.toHaveBeenCalled();
   });
 
   it("clears the alert when a retry succeeds", async () => {

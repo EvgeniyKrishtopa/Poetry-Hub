@@ -10,7 +10,8 @@ import { ADMIN_HOME_PAGE_COPY } from "../../model/admin-messages";
 
 import type { HomeEntryRowProps } from "./HomeEntryRow.types";
 
-const ROW_CLASSES = "flex items-center gap-2 rounded-md border px-2 py-2";
+// Pulled out by its frame and side padding, the padding in rem so it follows the reader's text size, so the row's content, not its box, sits on the column's edges.
+const ROW_CLASSES = "-mx-[calc(0.5rem+1px)] flex items-center gap-2 rounded-md border px-2 py-2";
 const LIFTED_CLASSES = "border-accent bg-surface";
 const RESTING_CLASSES = "border-transparent";
 const HANDLE_CLASSES =
@@ -48,6 +49,7 @@ export function HomeEntryRow({ entry, controlsDisabled, onRemove }: HomeEntryRow
       {!entry.shown && <span className={NOT_SHOWN_PILL_CLASSES}>{ADMIN_HOME_PAGE_COPY.notShown}</span>}
       <Button
         variant="ghost"
+        edge="end"
         disabled={controlsDisabled}
         aria-label={ADMIN_HOME_PAGE_COPY.removeLabel(entry.label)}
         onClick={() => onRemove(entry)}

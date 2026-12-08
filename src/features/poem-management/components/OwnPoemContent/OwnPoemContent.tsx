@@ -26,7 +26,7 @@ export async function OwnPoemContent({ poemId }: OwnPoemContentProps) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       <CreatedPoemNotice poemId={id} />
       <PoemArticle poem={result.poem} />
       <div className="flex flex-wrap items-start gap-2">

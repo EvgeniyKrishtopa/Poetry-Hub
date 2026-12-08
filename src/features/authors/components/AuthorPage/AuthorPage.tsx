@@ -14,7 +14,7 @@ export function AuthorPage({ id, poems, renderModeration }: AuthorPageProps) {
   return (
     <Suspense
       fallback={
-        <div aria-hidden="true" className="flex flex-col gap-8">
+        <div aria-hidden="true" className="flex flex-col gap-block">
           <div data-skeleton className={`${SKELETON_BLOCK} h-10 w-80 max-w-full`} />
           <div data-skeleton className={`${SKELETON_BLOCK} aspect-[3/4] w-full rounded-2xl min-[460px]:w-75`} />
           <div className="flex flex-col gap-4">

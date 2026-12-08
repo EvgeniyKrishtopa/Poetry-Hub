@@ -1,7 +1,7 @@
 import { requireSession } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
 import { SESSION_STATE } from "@/shared/config/constants";
-import { Alert, ButtonLink, SessionUnavailableAlert } from "@/shared/ui";
+import { Alert, ButtonLink, SessionUnavailableAlert, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import { POEM_MANAGEMENT_COPY } from "../../model/poem-management-messages";
 import { NEW_POEM_PATH } from "../../model/poem-paths";
@@ -24,8 +24,8 @@ export async function MyPoemsContent({ actions, board }: MyPoemsContentProps) {
   if (own.status === "not-public") return <NotPublicNotice />;
 
   return (
-    <div className="flex flex-col items-start gap-8">
-      <div className="flex flex-wrap gap-2">
+    <div className="flex flex-col items-start gap-block">
+      <div className={`flex flex-wrap gap-2 ${STACKED_ROW_CLASS}`}>
         <ButtonLink href={NEW_POEM_PATH}>{POEM_MANAGEMENT_COPY.addLink}</ButtonLink>
         {actions}
       </div>

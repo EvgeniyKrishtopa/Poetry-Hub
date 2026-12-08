@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Literata } from "next/font/google";
-import Link from "next/link";
 
 import { AdminNavLink } from "@/features/admin";
 import { HeaderAuthLinks } from "@/features/auth";
 import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
+import { SiteHeader } from "@/features/site-header";
 import { CONTENT_LANG } from "@/shared/config/constants";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE, getSiteUrl } from "@/shared/lib/seo";
@@ -43,17 +43,10 @@ export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) 
       <body className="flex min-h-full flex-col">
         <HydrationMarker />
         <Providers>
-          {/* Below 600 px the wordmark takes the first row and the nav a right-aligned second one. */}
-          <header className="mx-auto flex w-full max-w-4xl flex-col gap-2 px-6 py-4 min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between">
-            <Link href="/" className="text-lg font-semibold">
-              {siteConfig.name}
-            </Link>
-            {/* An admin's three links don't fit one row below 600 px, so the session block wraps to its own row. */}
-            <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-              <AuthorsNavLink />
-              <HeaderAuthLinks adminLink={<AdminNavLink />} />
-            </nav>
-          </header>
+          <SiteHeader>
+            <AuthorsNavLink />
+            <HeaderAuthLinks adminLink={<AdminNavLink />} />
+          </SiteHeader>
           {breadcrumbs}
           {children}
           <SiteFooter />

@@ -1,0 +1,18 @@
+/*
+ * In the header «Выйти» is a navigation item: the navigation's type size, and its label (not its padding box) on
+ * the column's edge. Two classes, so these win over the button's own module whatever the load order.
+ */
+.wrapper .signOut {
+  /* Never wider than the page's side padding, or the pulled-out pill and its focus ring leave a narrow screen. */
+  --button-pad-x: min(1.1429em, var(--spacing-page-x));
+  font-size: inherit;
+  line-height: inherit;
+  margin-inline-start: calc(-1 * var(--button-pad-x));
+}
+
+/* In the row the gaps are measured from label to label, so the padding gives way on both sides. */
+@media (min-width: 40em) {
+  .wrapper .signOut {
+    margin-inline: calc(-1 * var(--button-pad-x));
+  }
+}

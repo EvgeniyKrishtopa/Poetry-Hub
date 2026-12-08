@@ -52,7 +52,7 @@ describe("BreadcrumbsPlaceholder", () => {
 
     const root = container.firstElementChild;
     expect(root).toHaveAttribute("aria-hidden", "true");
-    expect(root).toHaveClass("pt-4");
+    expect(root).toHaveClass("pt-stack");
     expect(root?.querySelector(".h-5")).not.toBeNull();
   });
 });

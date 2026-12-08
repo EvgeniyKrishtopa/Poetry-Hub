@@ -52,6 +52,8 @@ function useBlockedLinks(active: boolean, isAllowed: LeaveGuardOptions["isAllowe
       // Capture phase plus stopPropagation: next/link's own click handler never runs.
       event.preventDefault();
       event.stopPropagation();
+      // Safari doesn't focus a tapped link, and the prompt gives focus back to whatever has it now.
+      link.focus();
       latest.current.onBlocked();
     }
 

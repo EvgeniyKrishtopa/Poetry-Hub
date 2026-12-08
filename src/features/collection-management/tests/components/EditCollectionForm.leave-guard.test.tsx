@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SiteHeader } from "@/features/site-header";
 import { askBeforeLeaving } from "@/shared/lib/leave-guard/leave-block.store";
 import { LEAVE_ANSWER, type LeaveAnswer } from "@/shared/lib/leave-guard/leave-guard.constants";
 import { useConnectionStatus } from "@/shared/lib/network/use-connection-status";
@@ -15,7 +16,10 @@ import type { UpdateCollectionResult } from "../../model/collection-management.t
 import { useSavedCollectionNotice } from "../../model/saved-collection-notice-ui.store";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/",
+}));
 vi.mock("../../actions/update-collection.actions", () => ({ updateCollectionAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
 
@@ -159,6 +163,17 @@ describe("EditCollectionForm: leave guard", () => {
     expect(leaveDialog()).not.toHaveAttribute("open");
     expect(link("Наши авторы")).toHaveFocus();
     expect(titleInput()).toHaveValue(CHANGED_TITLE);
+  });
+
+  // implements FR-4 of responsive-header-and-layout-polish
+  it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
+    const { user } = renderPage();
+    await changeTitle(user);
+
+    fireEvent.click(link("Наши авторы"));
+    await user.click(screen.getByRole("button", { name: STAY }));
+
+    expect(link("Наши авторы")).toHaveFocus();
   });
 
   // implements FR-12, NFR-4 of add-poem-collections: the corner button and Escape close the link form too
@@ -395,5 +410,30 @@ describe("EditCollectionForm: a hidden edit page", () => {
     rerender("visible");
 
     expect(leaveDialog()).not.toHaveAttribute("open");
+  });
+});
+
+// implements FR-4 of responsive-header-and-layout-polish: the real header menu over a real guarded form
+describe("a changed form behind the header menu", () => {
+  it("keeps the menu open and returns focus to the blocked link when the author stays", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <SiteHeader>
+          <a href={AUTHORS_PATH}>Наши авторы</a>
+        </SiteHeader>
+        <EditCollectionForm collectionId={COLLECTION_ID} stored={STORED} />
+      </>,
+    );
+    const menuButton = screen.getByRole("button", { name: "Меню" });
+    await changeTitle(user);
+    await user.click(menuButton);
+
+    await user.click(link("Наши авторы"));
+    await user.click(screen.getByRole("button", { name: STAY }));
+
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(link("Наши авторы")).toHaveFocus();
+    expect(push).not.toHaveBeenCalled();
   });
 });

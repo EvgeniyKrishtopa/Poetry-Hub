@@ -6,10 +6,10 @@ export const ILLUSTRATION_WIDTH = 800;
 export const ILLUSTRATION_HEIGHT = 450;
 
 /**
- * `next/image` sizes for the illustration: the 896 px content column (`max-w-4xl`) once the
- * viewport is wide enough, below that the viewport minus the `px-6` gutters on both sides.
+ * `next/image` sizes for the illustration: the content of the 896 px page column once the viewport is
+ * that wide, below it the viewport minus the page's side padding (16 to 24 px each side).
  */
-export const ILLUSTRATION_SIZES = "(min-width: 944px) 896px, calc(100vw - 3rem)";
+export const ILLUSTRATION_SIZES = "(min-width: 896px) 848px, calc(100vw - 2rem)";
 
 /**
  * The public Storage bucket of poem illustrations (design D2). The read maps a stored path to its

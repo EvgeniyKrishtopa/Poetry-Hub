@@ -12,13 +12,13 @@ export function ContentPageArticle({ entry }: ContentPageArticleProps) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{entry.title}</h1>
-      <article className="flex max-w-prose flex-col gap-6 text-prose-compact leading-relaxed text-foreground sm:text-lg">
+      <h1 className="text-page-title font-bold tracking-tight">{entry.title}</h1>
+      <article className="flex max-w-prose flex-col gap-stack text-prose-compact leading-relaxed text-foreground sm:text-lg">
         {blocks.map((block, index) => {
           switch (block.kind) {
             case "section":
               return (
-                <h2 key={index} className="text-lg font-bold sm:text-xl">
+                <h2 key={index} className="text-xl font-bold">
                   {block.text}
                 </h2>
               );

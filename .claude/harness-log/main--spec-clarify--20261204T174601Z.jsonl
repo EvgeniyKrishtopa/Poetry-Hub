@@ -1,0 +1,8 @@
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"menu button: word or icon","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"open panel: full width or small dropdown","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"alignment of unstretched button groups on phones","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"no numeric minimum sizes at 320 px","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"menu after a successful sign-out","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"home grid column count in the 896 px column","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"nav label size against the small-text floor","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-04T17:46:01Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"sign-out button shrinking twice","outcome":"fixed","ruleNumber":""}

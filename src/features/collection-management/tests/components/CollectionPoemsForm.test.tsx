@@ -93,6 +93,13 @@ afterEach(() => {
 });
 
 describe("CollectionPoemsForm: the list", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("aligns the back link's label with the column edge", () => {
+    renderForm([]);
+
+    expect(queryBackLink()).toHaveClass("edgeStart");
+  });
+
   // implements FR-4, NFR-4 of add-poems-to-collections
   it("lists the choices in order, checked as stored, in a fieldset named «Произведения», with no save button", () => {
     renderForm();

@@ -29,24 +29,29 @@
   --card-border: var(--border);
   --card-bg: var(--background);
   --card-bg-hover: var(--surface);
-  /* Vertical rhythm between home sections; narrower screens below */
-  --section-y: 64px;
-  /* Reading column and the wide column of the home sections */
+  /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
+  --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
+  /* The page column every page, the header, the footer and the cookie panel share, side padding included. */
   --measure-text: 896px;
-  --measure-wide: 1152px;
-}
-
-/* Section rhythm by width: 64 px (mobile), 80 px from the tablet breakpoint, 96 px from the desktop one. */
-@media (min-width: 768px) {
-  :root {
-    --section-y: 80px;
-  }
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --section-y: 96px;
-  }
+  /* Springs of the phone menu (site-header FR-5): linear() curves of a spring's stiffness and damping, from rest,
+     with the time each takes to settle. A test recomputes them. */
+  /* stiffness 240, damping 22 */
+  --spring-panel: linear(0, 0.075, 0.24, 0.432, 0.613, 0.764, 0.878, 0.956, 1.005, 1.031, 1.041, 1.041, 1.035, 1.028, 1.02, 1.013, 1.007, 1.003, 1.001, 0.999, 0.998, 0.998, 0.998, 0.999, 1);
+  --spring-panel-time: 0.66s;
+  /* stiffness 260, damping 22 */
+  --spring-item: linear(0, 0.078, 0.253, 0.454, 0.642, 0.797, 0.91, 0.985, 1.029, 1.049, 1.053, 1.047, 1.038, 1.027, 1.017, 1.01, 1.004, 1, 0.998, 0.997, 0.997, 0.998, 0.998, 0.999, 1);
+  --spring-item-time: 0.65s;
+  /* stiffness 380, damping 24 */
+  --spring-bars: linear(0, 0.089, 0.286, 0.512, 0.718, 0.88, 0.99, 1.054, 1.082, 1.084, 1.072, 1.053, 1.034, 1.018, 1.006, 0.998, 0.994, 0.993, 0.993, 0.994, 0.996, 0.998, 0.999, 1, 1);
+  --spring-bars-time: 0.57s;
+  /* Springs of email and password fields (form-motion FR-1). */
+  /* stiffness 420, damping 26 */
+  --spring-lift: linear(0, 0.088, 0.281, 0.503, 0.705, 0.864, 0.974, 1.039, 1.069, 1.075, 1.066, 1.051, 1.034, 1.02, 1.008, 1.001, 0.996, 0.995, 0.994, 0.995, 0.996, 0.998, 0.999, 0.999, 1);
+  --spring-lift-time: 0.54s;
+  /* stiffness 700, damping 10, pushed at 420 px/s from rest: shares of the farthest swing. */
+  --spring-shake: linear(0, 0.462, 0.795, 0.973, 0.987, 0.861, 0.631, 0.345, 0.05, -0.216, -0.411, -0.521, -0.544, -0.487, -0.37, -0.214, -0.052, 0.095, 0.209, 0.278, 0.298, 0.273, 0.214, 0.132, 0.044, -0.039, -0.105, -0.147, -0.163, -0.153, -0.124, -0.081, -0.032, 0.015, 0.052, 0.077, 0.088, 0.085, 0.071, 0.048, 0.022, -0.004, -0.025, -0.04, -0.048, -0.047, -0.04, -0.029, 0);
+  --spring-shake-time: 0.71s;
+  --spring-shake-reach: 12.1px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -85,13 +90,45 @@
   --color-card-bg-hover: var(--card-bg-hover);
   --radius-card: var(--card-radius);
   --container-measure-text: var(--measure-text);
-  --container-measure-wide: var(--measure-wide);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   /* Section headings of the home page: Literata, Georgia while it loads or when it cannot. */
   --font-serif: var(--font-literata), Georgia, serif;
   /* Long prose on phones (below 640 px): one step under text-base, the about page. */
   --text-prose-compact: 0.9375rem;
+}
+
+/*
+ * Fluid sizes. Each is a rem part (follows the reader's text size) plus a vw part, from its floor at 320 px to its
+ * full size at 896 px; the home display sizes grow up to 1024 px. Body and small text do not shrink.
+ * `static`: CSS Modules read these variables, so they are emitted even when no utility uses them.
+ */
+@theme static {
+  --text-lg: clamp(1rem, 0.9306rem + 0.3472vw, 1.125rem); /* 16px to 18px */
+  --text-xl: clamp(1.125rem, 1.0556rem + 0.3472vw, 1.25rem); /* 18px to 20px */
+  --text-2xl: clamp(1.25rem, 1.1111rem + 0.6944vw, 1.5rem); /* 20px to 24px */
+  --text-3xl: clamp(1.5rem, 1.2917rem + 1.0417vw, 1.875rem); /* 24px to 30px */
+  --text-4xl: clamp(1.75rem, 1.4722rem + 1.3889vw, 2.25rem); /* 28px to 36px */
+
+  --text-page-title: clamp(1.5rem, 1.0833rem + 2.0833vw, 2.25rem); /* 24px to 36px */
+  --text-page-title--line-height: 1.1111;
+  --text-button-lg: clamp(0.875rem, 0.8056rem + 0.3472vw, 1rem); /* 14px to 16px */
+  --text-button-lg--line-height: 1.5;
+
+  /* Home page display sizes: floor at 320 px, full size from 1024 px. */
+  --text-section-title: clamp(1.5rem, 1.1591rem + 1.7045vw, 2.25rem); /* 24px to 36px */
+  --text-section-title--line-height: 1.2222;
+  --text-section-title-large: clamp(1.75rem, 1.4091rem + 1.7045vw, 2.5rem); /* 28px to 40px */
+  --text-section-title-large--line-height: 1.2;
+  --text-hero-title: clamp(1.875rem, 0.9091rem + 4.8295vw, 4rem); /* 30px to 64px */
+  --text-hero-title--line-height: 1.0625;
+  --spacing-hero-y: clamp(3rem, 0.7273rem + 11.3636vw, 8rem); /* 48px to 128px */
+
+  /* Page side and vertical padding, the gap between page blocks and the smaller gap inside one. */
+  --spacing-page-x: clamp(1rem, 0.7222rem + 1.3889vw, 1.5rem); /* 16px to 24px */
+  --spacing-page-y: clamp(2rem, 0.8889rem + 5.5556vw, 4rem); /* 32px to 64px */
+  --spacing-block: clamp(1.25rem, 0.8333rem + 2.0833vw, 2rem); /* 20px to 32px */
+  --spacing-stack: clamp(1rem, 0.7222rem + 1.3889vw, 1.5rem); /* 16px to 24px */
 }
 
 body {

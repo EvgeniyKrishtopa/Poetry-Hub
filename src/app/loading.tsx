@@ -6,7 +6,7 @@ const SKELETON_BLOCK = "rounded bg-surface animate-pulse motion-reduce:animate-n
 // implements NFR-1, NFR-3 of add-route-states: design-token utilities only; stays a Server Component.
 export default function Loading() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-6 py-16">
+    <main className="mx-auto flex w-full max-w-measure-text flex-1 flex-col gap-4 px-page-x py-page-y">
       <div role="status">
         <span className="sr-only">Загрузка…</span>
       </div>

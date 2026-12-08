@@ -14,7 +14,7 @@ export async function AuthNotice({ notice }: AuthNoticeProps) {
   if (awaitedNotice !== AUTH_NOTICE.accountExists) return null;
 
   return (
-    <div className="mx-auto w-full max-w-measure-text px-6 pt-6">
+    <div className="mx-auto w-full max-w-measure-text px-page-x pt-stack">
       <Alert tone="neutral">{ACCOUNT_EXISTS_NOTICE}</Alert>
     </div>
   );

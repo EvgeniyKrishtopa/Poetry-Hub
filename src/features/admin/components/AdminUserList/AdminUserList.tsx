@@ -23,7 +23,7 @@ export async function AdminUserList({ query }: AdminUserListProps) {
         ))}
       </ul>
       {(result.nextCursor !== null || !isFirstPage) && (
-        <div className="-ml-3 flex flex-wrap gap-2">
+        <div className="-ml-4 flex flex-wrap gap-2">
           {result.nextCursor !== null && (
             <ButtonLink variant="ghost" href={adminListHref({ after: result.nextCursor })}>
               {ADMIN_LIST_COPY.nextLink}

@@ -49,6 +49,13 @@ describe("GoogleSignInButton", () => {
     expect(startGoogleSignInAction).toHaveBeenCalledExactlyOnceWith({ from });
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("stands in the middle of the form", () => {
+    render(<GoogleSignInButton from="sign-in" />);
+
+    expect(getButton()).toHaveClass("self-center");
+  });
+
   // implements FR-G1 of google-sign-in
   it("is enabled online with no alert and no connection notice", () => {
     render(<GoogleSignInButton from="sign-in" />);

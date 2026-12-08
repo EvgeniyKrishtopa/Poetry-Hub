@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SiteHeader } from "@/features/site-header";
 import { askBeforeLeaving } from "@/shared/lib/leave-guard/leave-block.store";
 import { LEAVE_ANSWER, type LeaveAnswer } from "@/shared/lib/leave-guard/leave-guard.constants";
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
@@ -18,7 +19,11 @@ import {
 import type { CollectionPoemChoice, SaveCollectionPoemsResult } from "../../model/collection-management.types";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }) }));
+const navigation = { pathname: "/" };
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => navigation.pathname,
+}));
 vi.mock("../../actions/save-collection-poems.actions", () => ({ saveCollectionPoemsAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
 
@@ -165,6 +170,17 @@ describe("CollectionPoemsForm: the link form", () => {
     expect(leaveDialog()).not.toHaveAttribute("open");
     expect(link("Наши авторы")).toHaveFocus();
     expect(box("Осенний сад")).toBeChecked();
+  });
+
+  // implements FR-4 of responsive-header-and-layout-polish
+  it("gives focus back to a blocked link though the click did not focus it, as a tap in Safari", async () => {
+    const { user } = renderPage();
+    await changeSelection(user);
+
+    fireEvent.click(link("Наши авторы"));
+    await user.click(button(COPY.stay));
+
+    expect(link("Наши авторы")).toHaveFocus();
   });
 
   // implements FR-10, NFR-4 of add-poems-to-collections
@@ -433,5 +449,40 @@ describe("CollectionPoemsForm: a hidden poems page", () => {
 
     expect(leaveDialog()).not.toHaveAttribute("open");
     expect(box("Осенний сад")).toBeChecked();
+  });
+});
+
+// implements FR-3 of responsive-header-and-layout-polish: the real header menu over a real guarded form
+describe("leaving from the dialog behind the header menu", () => {
+  afterEach(() => {
+    navigation.pathname = "/";
+  });
+
+  function PageWithHeader() {
+    return (
+      <>
+        <SiteHeader>
+          <a href={AUTHORS_PATH}>Наши авторы</a>
+        </SiteHeader>
+        <CollectionPoemsForm collectionId={COLLECTION_ID} choices={CHOICES} />
+      </>
+    );
+  }
+
+  it("opens the linked page with the menu closed", async () => {
+    const user = userEvent.setup();
+    const view = render(<PageWithHeader />);
+    const menuButton = button("Меню");
+    await changeSelection(user);
+    await user.click(menuButton);
+    await user.click(link("Наши авторы"));
+    expect(menuButton).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(button(COPY.leaveLink));
+    expect(push).toHaveBeenCalledWith(AUTHORS_PATH);
+    navigation.pathname = AUTHORS_PATH;
+    view.rerender(<PageWithHeader />);
+
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
   });
 });

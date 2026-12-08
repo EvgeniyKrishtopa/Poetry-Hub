@@ -1,5 +1,6 @@
 export { Alert } from "./Alert/Alert";
 export { Button } from "./Button/Button";
+export { STACKED_ROW_CLASS } from "./Button/button-class-name";
 export { ButtonLink } from "./ButtonLink/ButtonLink";
 export { ConnectionNotice } from "./ConnectionNotice/ConnectionNotice";
 export { Dialog } from "./Dialog/Dialog";
@@ -11,6 +12,6 @@ export { MarkdownText } from "./MarkdownText/MarkdownText";
 export { SessionUnavailableAlert } from "./SessionUnavailableAlert/SessionUnavailableAlert";
 export { TextAreaField } from "./TextAreaField/TextAreaField";
 export { TextField } from "./TextField/TextField";
-export { FIELD_INPUT_CLASS } from "./TextField/text-field-classes";
+export { FIELD_INPUT_CLASS, FIELD_MOTION_CLASSES } from "./TextField/text-field-classes";
 export { TurnstileField } from "./TurnstileField/TurnstileField";
 export type { TurnstileFieldHandle } from "./TurnstileField/TurnstileField.types";

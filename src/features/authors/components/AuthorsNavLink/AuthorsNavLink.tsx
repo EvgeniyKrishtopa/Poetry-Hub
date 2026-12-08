@@ -8,7 +8,7 @@ import { PAGE_TITLES } from "../../model/author-messages";
 /** The header's author-directory link, shown to every visitor (FR-3). */
 export function AuthorsNavLink() {
   return (
-    <Link lang={CONTENT_LANG} href={AUTHORS_PATH} className="text-sm font-medium text-foreground hover:text-accent">
+    <Link lang={CONTENT_LANG} href={AUTHORS_PATH} className="font-medium text-foreground hover:text-accent">
       {PAGE_TITLES.authors}
     </Link>
   );

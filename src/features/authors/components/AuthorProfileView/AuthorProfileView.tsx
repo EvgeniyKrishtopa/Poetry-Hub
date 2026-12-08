@@ -11,10 +11,10 @@ export function AuthorProfileView({ author, ownerLink, moderation, poems }: Auth
   const name = fullName(author);
 
   return (
-    <article lang={CONTENT_LANG} className="flex flex-col gap-8">
+    <article lang={CONTENT_LANG} className="flex flex-col gap-block">
       <header className="flex flex-col gap-2">
         {ownerLink}
-        <h1 className="text-4xl font-bold tracking-tight">{name}</h1>
+        <h1 className="text-page-title font-bold tracking-tight">{name}</h1>
         {moderation}
       </header>
       <AuthorPhoto photoUrl={author.photoUrl} fullName={name} />

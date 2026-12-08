@@ -8,7 +8,7 @@ const ROW_LABEL_WIDTHS = ["w-56", "w-44", "w-64"] as const;
 /** The poems page's loading state: the hint's bar and checkbox rows under the shell's heading (ui-plan). */
 export function CollectionPoemsSkeleton() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-block">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {COLLECTION_POEMS_PAGE_COPY.loading}

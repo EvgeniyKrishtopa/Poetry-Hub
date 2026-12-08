@@ -1,6 +1,7 @@
 import { AddToHomeControl, AddToViolationsControl, AdminDeleteControl } from "@/features/admin";
 import { authorPagePath } from "@/features/authors";
 import { PoemPage, getPoemPageMetadata } from "@/features/poems";
+import { STACKED_ROW_CLASS } from "@/shared/ui";
 
 export async function generateMetadata({ params }: PageProps<"/authors/[id]/poems/[poemId]">) {
   const { id, poemId } = await params;
@@ -9,12 +10,12 @@ export async function generateMetadata({ params }: PageProps<"/authors/[id]/poem
 
 export default function PoemRoutePage({ params }: PageProps<"/authors/[id]/poems/[poemId]">) {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-16">
+    <main className="mx-auto flex w-full max-w-measure-text flex-1 flex-col gap-block px-page-x py-page-y">
       <PoemPage
         authorId={params.then(({ id }) => id)}
         poemId={params.then(({ poemId }) => poemId)}
         renderModeration={(target) => (
-          <div className="flex flex-wrap items-end gap-3">
+          <div className={`flex flex-wrap items-end gap-3 ${STACKED_ROW_CLASS}`}>
             <AddToViolationsControl
               authorId={target.authorId}
               authorName={target.authorName}

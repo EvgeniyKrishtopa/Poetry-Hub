@@ -81,7 +81,7 @@ export function Dialog({ ref, title, description, closeLabel, onClose, closable 
       onClose={handleClose}
       className={DIALOG_CLASS}
     >
-      <div className="relative flex flex-col gap-4 p-5 min-[600px]:p-6">
+      <div className="relative flex flex-col gap-4 p-stack">
         <div className="flex flex-col gap-1 pr-10">
           <h2 id={titleId} className="text-xl font-semibold">
             {title}

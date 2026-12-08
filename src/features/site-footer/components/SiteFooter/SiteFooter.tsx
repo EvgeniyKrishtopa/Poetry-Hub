@@ -15,6 +15,8 @@ import {
   SITE_FOUNDING_YEAR,
 } from "../../model/site-footer.constants";
 
+import styles from "./SiteFooter.module.css";
+
 // implements NFR-2, NFR-3, NFR-4 of add-site-footer: a Server Component with no client JS, token utilities only,
 // and the year read inside its own cache scope so every page stays prerendered.
 /** The site footer the root layout renders on every page: copyright notice, the about and privacy links, and the contact and cookie settings buttons. */
@@ -28,13 +30,12 @@ export async function SiteFooter(): Promise<ReactElement> {
 
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex w-full max-w-4xl flex-col items-start gap-x-6 gap-y-2 p-6 text-sm text-muted min-[600px]:flex-row min-[600px]:items-center min-[600px]:justify-between">
-        {/* Never squeezed: the navigation wraps its items instead, also when the cookie alert widens it. */}
-        <p className="shrink-0">
+      <div className={`${styles.column} text-sm text-muted`}>
+        <p className={styles.notice}>
           {COPYRIGHT_SIGN} {years} {siteConfig.name}
         </p>
-        <nav aria-label={FOOTER_NAV_LABEL} className="self-stretch min-[600px]:self-auto">
-          <ul className="flex flex-col items-start gap-x-4 gap-y-2 min-[600px]:flex-row min-[600px]:flex-wrap min-[600px]:justify-end">
+        <nav aria-label={FOOTER_NAV_LABEL} className={styles.nav}>
+          <ul className={styles.list}>
             {FOOTER_LINK_ORDER.map((key) => (
               <li key={key}>
                 <Link href={FOOTER_LINK_PATHS[key]} className={FOOTER_LINK_CLASS}>

@@ -20,16 +20,17 @@ export function AuthStatus({ session, adminLink }: AuthStatusProps) {
 
   if (session === SESSION_STATE.signedIn) {
     return (
-      <div className="flex items-center gap-4">
+      // A fragment: each item is a direct child of the header's `nav`, which sizes and lays them out.
+      <>
         <AccountLink />
         {adminLink}
         <SignOutButton />
-      </div>
+      </>
     );
   }
 
   return (
-    <Link href={SIGN_IN_PATH} className="text-sm font-medium text-accent">
+    <Link href={SIGN_IN_PATH} className="font-medium text-foreground hover:text-accent">
       Войти
     </Link>
   );

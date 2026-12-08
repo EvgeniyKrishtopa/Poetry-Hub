@@ -205,6 +205,18 @@ describe("CookieSettingsButton", () => {
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[cookie-consent] reset call rejected", lost);
   });
 
+  // implements FR-3 of responsive-header-and-layout-polish
+  it("lays out the alert and its row through its stylesheet", async () => {
+    vi.mocked(resetConsentAction).mockResolvedValue(SERVER_ERROR);
+    renderButton();
+
+    fireEvent.click(settingsButton());
+    const alert = await screen.findByRole("alert");
+
+    expect(alert).toHaveClass("alert");
+    expect(alert.closest("li")).toHaveClass("alertRow");
+  });
+
   // implements FR-5 of add-cookie-consent
   it.each([
     ["a serverError", SERVER_ERROR],

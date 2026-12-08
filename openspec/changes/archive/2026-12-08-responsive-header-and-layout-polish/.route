@@ -1,0 +1,2 @@
+full
+# more than one module: yes (new site-header feature, shared/ui, root layout, many features' layouts); persisted shape: no; contract: yes (new feature public API, shared Button sizing and theme text sizes every caller relies on)

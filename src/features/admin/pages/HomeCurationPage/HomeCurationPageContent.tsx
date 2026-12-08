@@ -26,7 +26,7 @@ export async function HomeCurationPageContent() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold tracking-tight">{ADMIN_HOME_PAGE_COPY.title}</h1>
+      <h1 className="text-page-title font-bold tracking-tight">{ADMIN_HOME_PAGE_COPY.title}</h1>
       {!result.ok && <Alert tone="danger">{ADMIN_HOME_PAGE_COPY.loadFailed}</Alert>}
       {result.ok && (
         <>

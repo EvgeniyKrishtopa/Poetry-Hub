@@ -16,7 +16,7 @@ const FIELD_CONTROLS = [
  */
 export function PoemFormSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-stack">
       {/* Absolutely positioned (`sr-only`), so it adds no flex gap. */}
       <span role="status" className="sr-only">
         {POEM_MANAGEMENT_COPY.loading}

@@ -119,6 +119,9 @@ describe("ViolationDndArea", () => {
 
     const link = screen.getByRole("link", { name: ADMIN_HOME_PAGE_COPY.navLink });
     expect(link).toHaveAttribute("href", "/admin/home");
+    // implements FR-6 of responsive-header-and-layout-polish
+    expect(link).toHaveClass("edgeStacked");
+    expect(link.parentElement).toHaveClass("stackedRow");
     expect(link.compareDocumentPosition(screen.getByText(USER.email)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

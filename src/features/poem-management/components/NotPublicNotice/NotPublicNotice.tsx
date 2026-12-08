@@ -8,8 +8,7 @@ export function NotPublicNotice() {
   return (
     <div className="flex flex-col items-start gap-4">
       <p className="text-muted">{POEM_MANAGEMENT_COPY.notPublic}</p>
-      {/* Pulled left by the button's own padding, so its text lines up with the paragraph's. */}
-      <ButtonLink variant="ghost" href={AUTHOR_EDITOR_PATH} className="-ml-4">
+      <ButtonLink variant="ghost" edge="start" href={AUTHOR_EDITOR_PATH}>
         {POEM_MANAGEMENT_COPY.profileEditorLink}
       </ButtonLink>
     </div>

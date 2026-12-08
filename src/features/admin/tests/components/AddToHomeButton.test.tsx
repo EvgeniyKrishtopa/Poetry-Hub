@@ -37,6 +37,24 @@ async function press() {
 }
 
 describe("AddToHomeButton", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("starts its own line on the author page, aligned by its label", () => {
+    render(<AddToHomeButton kind="author" id={PROFILE_ID} />);
+
+    expect(screen.getByRole("button", { name: ADD_TO_HOME_COPY.button })).toHaveClass("edgeStart");
+  });
+
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("on the poem page aligns its label with the edge only when it is first in the row", () => {
+    const { container } = render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+
+    const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
+    expect(button).not.toHaveClass("edgeStart");
+    // Below 50em the row is a column, where every borderless button is pulled out.
+    expect(button).toHaveClass("edgeStacked");
+    expect(container.firstElementChild).toHaveClass("first:[&>button]:-ml-4");
+  });
+
   // implements FR-8 of home-page-sections
   it("sends the poem id for a poem and shows the success line", async () => {
     vi.mocked(addHomePoemAction).mockResolvedValue(respond({ ok: true, status: "added" }));

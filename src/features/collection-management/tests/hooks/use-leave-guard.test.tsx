@@ -94,6 +94,20 @@ describe("useLeaveGuard (collection-management)", () => {
       expect(onBlocked).toHaveBeenCalledWith(`${BLOCKED_PATH}?page=2#poems`);
     });
 
+    // implements FR-4 of responsive-header-and-layout-polish
+    it("focuses the blocked link before the prompt opens, though the click did not focus it", () => {
+      let focusedAtPrompt: Element | null = null;
+      const onBlocked = vi.fn(() => {
+        focusedAtPrompt = document.activeElement;
+      });
+      renderGuard(true, onBlocked);
+      const label = addLink(BLOCKED_PATH);
+
+      click(label);
+
+      expect(focusedAtPrompt).toBe(label.parentElement);
+    });
+
     it("lets a link to an allowed path through", () => {
       const { onBlocked } = renderGuard(true);
 

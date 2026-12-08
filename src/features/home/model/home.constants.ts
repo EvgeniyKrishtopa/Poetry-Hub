@@ -16,8 +16,8 @@ export const ABOUT_GREETING_KEY = "about_project_home";
 /** The key of the Greeting entry that holds the closing invitation's title and message. */
 export const JOIN_GREETING_KEY = "call_to_action_signup";
 
-/** The cover box's width hint for `next/image`: a quarter of the viewport in the 4-column grid, half in the 2-column, all in 1. */
-export const WORK_COVER_SIZES = "(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw";
+/** The cover box's width hint for `next/image`: half of the full page column, half of the viewport in the narrower 2-column grid, all of it in 1. */
+export const WORK_COVER_SIZES = "(min-width: 896px) 412px, (min-width: 640px) 50vw, 100vw";
 
 /** The author card's round photo, in CSS pixels (96 px in the mockups); also its `sizes` hint. */
 export const AUTHOR_PHOTO_SIZE = 96;

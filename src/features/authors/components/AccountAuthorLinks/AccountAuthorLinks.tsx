@@ -1,5 +1,5 @@
 import { POEM_MANAGEMENT_PATH } from "@/shared/config/account-paths";
-import { Alert, ButtonLink } from "@/shared/ui";
+import { Alert, ButtonLink, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import { AUTHOR_EDITOR_PATH } from "../../model/author.constants";
 import { ACCOUNT_LINK_LABELS, PROFILE_LOAD_FAILED_MESSAGE } from "../../model/author-messages";
@@ -16,14 +16,14 @@ export function AccountAuthorLinks({ result }: AccountAuthorLinksProps) {
   if (profile === null) return <ButtonLink href={AUTHOR_EDITOR_PATH}>{ACCOUNT_LINK_LABELS.createProfile}</ButtonLink>;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap gap-2 ${STACKED_ROW_CLASS}`}>
       <ButtonLink href={AUTHOR_EDITOR_PATH}>{ACCOUNT_LINK_LABELS.editProfile}</ButtonLink>
       {isPublicProfile(profile) && (
         <>
-          <ButtonLink variant="ghost" href={authorPagePath(profile.id)}>
+          <ButtonLink variant="ghost" edge="stacked" href={authorPagePath(profile.id)}>
             {ACCOUNT_LINK_LABELS.openPublicPage}
           </ButtonLink>
-          <ButtonLink variant="ghost" href={POEM_MANAGEMENT_PATH}>
+          <ButtonLink variant="ghost" edge="stacked" href={POEM_MANAGEMENT_PATH}>
             {ACCOUNT_LINK_LABELS.managePoems}
           </ButtonLink>
         </>

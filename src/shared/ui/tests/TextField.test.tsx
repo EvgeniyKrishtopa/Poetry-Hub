@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 
 import { TextField } from "../TextField/TextField";
+import styles from "../TextField/TextField.module.css";
 
 function ControlledField() {
   const [value, setValue] = useState("Анна");
@@ -19,6 +20,13 @@ describe("TextField", () => {
     render(<TextField label="Email" name="email" type="email" />);
 
     expect(screen.getByLabelText("Email")).toHaveAttribute("name", "email");
+  });
+
+  // implements FR-8 of responsive-header-and-layout-polish
+  it("keeps its type at 16 px inside smaller text, such as the footer's contact dialog", () => {
+    render(<TextField label="Email" />);
+
+    expect(screen.getByLabelText("Email")).toHaveClass("text-base");
   });
 
   it("sets no error wiring without an error", () => {
@@ -45,6 +53,37 @@ describe("TextField", () => {
     expect(screen.getByText("Имя")).toHaveClass("min-[600px]:col-start-1");
     expect(screen.getByLabelText("Имя")).toHaveClass("min-[600px]:col-start-2");
     expect(screen.getByText("Обязательное поле.")).toHaveClass("min-[600px]:col-start-2");
+  });
+
+  // implements FR-1 of responsive-header-and-layout-polish: jsdom keeps the module's class names, not its motion
+  it.each(["email", "password"])("gives an invalid %s input and its label the moving classes", (type) => {
+    render(<TextField label="Поле" type={type} error="Обязательное поле." />);
+    const input = screen.getByLabelText("Поле");
+
+    expect(input).toHaveClass(styles.control);
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Поле")).toHaveClass(styles.label);
+    expect(screen.getByText("Обязательное поле.")).not.toHaveClass(styles.control);
+  });
+
+  it("moves a field of another type that asks for it", () => {
+    render(<TextField label="Имя" type="text" moves />);
+
+    expect(screen.getByLabelText("Имя")).toHaveClass(styles.control);
+    expect(screen.getByLabelText("Имя")).not.toHaveAttribute("moves");
+    expect(screen.getByText("Имя")).toHaveClass(styles.label);
+  });
+
+  it.each([
+    { name: "a text field", props: { type: "text" } },
+    { name: "a read-only field that asks for it", props: { moves: true, readOnly: true } },
+    { name: "a field of no stated type", props: {} },
+    { name: "a read-only email field", props: { type: "email", readOnly: true } },
+  ])("moves nothing on $name", ({ props }) => {
+    render(<TextField label="Поле" error="Обязательное поле." {...props} />);
+
+    expect(screen.getByLabelText("Поле")).not.toHaveClass(styles.control);
+    expect(screen.getByText("Поле")).not.toHaveClass(styles.label);
   });
 
   it("works as a controlled input", () => {

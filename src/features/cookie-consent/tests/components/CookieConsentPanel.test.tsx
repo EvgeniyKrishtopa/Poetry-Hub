@@ -66,6 +66,16 @@ describe("CookieConsentPanel", () => {
     expect(saveConsentAction).not.toHaveBeenCalled();
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("lays out its column and text block through its stylesheet", () => {
+    render(<CookieConsentPanel />);
+
+    const panel = screen.getByRole("region", { name: TITLE });
+    expect(panel.firstElementChild).toHaveClass("column");
+    expect(screen.getByText(TEXT).parentElement).toHaveClass("text");
+    expect(screen.getByText(TEXT).parentElement?.parentElement).toHaveClass("layout");
+  });
+
   // implements FR-2 of add-cookie-consent
   it.each([
     [ACCEPT_ALL, CONSENT_CHOICE.all],
@@ -105,6 +115,19 @@ describe("CookieConsentPanel", () => {
     settle(SAVED);
     await waitForSettled();
     expect(screen.getByRole("region", { name: TITLE })).toHaveAttribute("aria-busy", "false");
+  });
+
+  // implements FR-5 of responsive-header-and-layout-polish
+  it("puts the failed-save alert at the top of the panel, above the heading", async () => {
+    vi.mocked(saveConsentAction).mockResolvedValue(SERVER_ERROR);
+    render(<CookieConsentPanel />);
+
+    fireEvent.click(button(ACCEPT_ALL));
+    const alert = await screen.findByRole("alert");
+
+    const heading = screen.getByRole("heading", { name: TITLE });
+    const order = alert.compareDocumentPosition(heading);
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   // implements FR-5 of add-cookie-consent

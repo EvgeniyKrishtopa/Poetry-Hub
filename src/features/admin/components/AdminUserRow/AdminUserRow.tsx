@@ -107,7 +107,7 @@ export function AdminUserRow({ user }: AdminUserRowProps) {
             {user.lastSignInAt === null ? ADMIN_LIST_COPY.noDate : formatAdminDate(user.lastSignInAt)}
           </span>
         </p>
-        <div className="-ml-3 flex flex-wrap gap-2">
+        <div className="-ml-4 flex flex-wrap gap-2">
           {actions.map((kind) => (
             <Fragment key={kind}>
               {kind === "ban" && canAdd && (

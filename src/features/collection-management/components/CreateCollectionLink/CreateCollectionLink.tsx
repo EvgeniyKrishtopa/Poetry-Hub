@@ -7,7 +7,7 @@ import { NEW_COLLECTION_PATH } from "../../model/collection-paths";
 export function CreateCollectionLink() {
   // `ghost`, so the add-poem link stays the row's primary action.
   return (
-    <ButtonLink variant="ghost" href={NEW_COLLECTION_PATH}>
+    <ButtonLink variant="ghost" edge="stacked" href={NEW_COLLECTION_PATH}>
       {COLLECTION_LIST_COPY.createLink}
     </ButtonLink>
   );

@@ -106,6 +106,13 @@ afterEach(() => {
 });
 
 describe("EditPoemForm: stored values and change detection", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("aligns the back link's label with the column edge", () => {
+    renderForm();
+
+    expect(backLink()).toHaveClass("edgeStart");
+  });
+
   // implements FR-2, FR-3, FR-4 of edit-poem
   it("opens with the stored values, the stored preview, and only the back link", () => {
     renderForm();
@@ -128,6 +135,9 @@ describe("EditPoemForm: stored values and change detection", () => {
     await changeTitle(user);
     expect(saveButton()).toHaveTextContent("Сохранить изменения");
     expect(discardButton()).toBeInTheDocument();
+    // implements FR-6 of responsive-header-and-layout-polish
+    expect(discardButton()).toHaveClass("edgeStacked");
+    expect(discardButton().parentElement).toHaveClass("stackedRow");
     expect(screen.queryByRole("link", { name: "Вернуться на страницу произведения" })).toBeNull();
 
     await user.keyboard("{Backspace}");

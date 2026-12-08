@@ -18,8 +18,8 @@ export function AuthorDirectory() {
   return (
     <Suspense
       fallback={
-        <section lang={CONTENT_LANG} className="flex flex-col gap-8">
-          <h1 className="text-4xl font-bold tracking-tight">{PAGE_TITLES.authors}</h1>
+        <section lang={CONTENT_LANG} className="flex flex-col gap-block">
+          <h1 className="text-page-title font-bold tracking-tight">{PAGE_TITLES.authors}</h1>
           <div aria-hidden="true" className="flex flex-col gap-4">
             {SKELETON_LINE_WIDTHS.map((width) => (
               <div key={width} data-skeleton className={`${SKELETON_BLOCK} ${width}`} />

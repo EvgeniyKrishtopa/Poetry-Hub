@@ -21,6 +21,22 @@ describe("HomeJoinCta", () => {
     vi.mocked(getGreetingByKey).mockResolvedValue({ ok: true, greeting: CMS_GREETING });
   });
 
+  // implements FR-8 of responsive-header-and-layout-polish
+  it("pads its frame with the page's vertical padding and the block gap at the sides", async () => {
+    await renderJoinCta();
+
+    const frame = screen.getByRole("heading", { level: 2 }).parentElement;
+    expect(frame).toHaveClass("px-block", "py-page-y");
+  });
+
+  // implements FR-6 of responsive-header-and-layout-polish: the edges themselves are checked in a browser
+  it("lets its frame span the screen below the page column's width, with no side borders or corners", async () => {
+    await renderJoinCta();
+
+    const frame = screen.getByRole("heading", { level: 2 }).parentElement;
+    expect(frame).toHaveClass("max-[896px]:-mx-page-x", "max-[896px]:rounded-none", "max-[896px]:border-x-0");
+  });
+
   // implements FR-6 of home-contentful-content
   it("reads the closing key and shows the CMS heading and text, and its button leads to /signup", async () => {
     await renderJoinCta();

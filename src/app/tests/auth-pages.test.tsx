@@ -30,6 +30,18 @@ function sectionTexts(): (string | null)[] {
 }
 
 describe("auth route pages", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it.each([
+    ["/login", LoginPage],
+    ["/signup", SignUpPage],
+  ])("centres the narrow form of %s in the page column", (_path, Page) => {
+    render(<Page params={NO_PARAMS} searchParams={NO_PARAMS} />);
+
+    const form = screen.getByRole("heading", { level: 1 }).parentElement;
+    expect(form).toHaveClass("mx-auto", "max-w-sm");
+    expect(form?.parentElement).toHaveClass("max-w-measure-text");
+  });
+
   // implements FR-1 of add-supabase-auth, design D6 of google-sign-in: the Google widget sits under the password form
   it("puts the Google panel for sign-in below the password form on /login, both reading ?error", async () => {
     received.errors = [];

@@ -1,6 +1,7 @@
 // pages: /login, /admin, /admin/violations
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { answerPanel } from "./support/cookie-consent";
 import { waitForHydration } from "./support/hydration";
 import { signInAsAdmin } from "./support/sign-in-as-admin";
 
@@ -42,11 +43,13 @@ async function dragOnto(page: Page, grip: Locator, target: Locator): Promise<voi
 // implements FR-1, FR-3, FR-4, FR-5, FR-7 of admin-violations-feedback: the button, the drop, the list and the ground switch.
 test(
   "an admin adds users to the review list by button and by drop, switches a ground and clears the list",
-  { tag: ["@admin-violations-feedback"] },
+  { tag: ["@admin-violations-feedback", "@responsive-header-and-layout-polish"] },
   async ({ page }) => {
     await signInAsAdmin(page);
     await page.goto("/admin");
     await waitForHydration(page);
+    // The unanswered cookie panel is stuck to the bottom and would lie over the grip of a lower row.
+    await answerPanel(page, "Только необходимые");
     const main = page.getByRole("main");
     const row = (email: string) => main.getByRole("listitem").filter({ hasText: email });
 

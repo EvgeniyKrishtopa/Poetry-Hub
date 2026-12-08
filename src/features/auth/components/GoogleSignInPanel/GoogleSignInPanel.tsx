@@ -24,7 +24,7 @@ export function GoogleSignInPanel({ from, error }: GoogleSignInPanelProps) {
         <Suspense fallback={<GoogleSignInButton from={from} />}>
           <GoogleSignInButtonWithError from={from} error={error} />
         </Suspense>
-        <p className="text-sm text-muted">{GOOGLE_HINT[from]}</p>
+        <p className="text-center text-sm text-muted">{GOOGLE_HINT[from]}</p>
       </div>
     </>
   );

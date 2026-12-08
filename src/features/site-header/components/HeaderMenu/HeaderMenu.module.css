@@ -1,0 +1,262 @@
+/*
+ * One navigation, switched by CSS: a row from 40em, a panel under the header below it. The items are other
+ * features' elements, so only the nav and its direct children are styled here. The panel moves on the spring
+ * tokens of globals.css.
+ */
+.header {
+  /* Vertical padding and gaps: 12px at 320px to 16px at 896px. */
+  --header-space: clamp(0.75rem, 0.6111rem + 0.6944vw, 1rem);
+  position: relative;
+  /* Above the page and the cookie panel, so the open menu covers them. */
+  z-index: 20;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--header-space);
+  padding-block: var(--header-space);
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  /* Pulls the button out by the space around its icon, so the icon ends on the column's edge. */
+  margin-inline-end: -0.625rem;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--color-surface);
+}
+
+.menuButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.bars {
+  position: relative;
+  width: 1.125rem;
+  height: 1.25rem;
+}
+
+.bars > span {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--spring-bars-time) var(--spring-bars);
+}
+
+.bars > span:first-child {
+  transform: translateY(-4px) rotate(0deg);
+}
+
+.bars > span:last-child {
+  transform: translateY(4px) rotate(0deg);
+}
+
+.menuButton[aria-expanded="true"] .bars > span:first-child {
+  transform: translateY(0) rotate(45deg);
+}
+
+.menuButton[aria-expanded="true"] .bars > span:last-child {
+  transform: translateY(0) rotate(-45deg);
+}
+
+/*
+ * The panel: positioned against the header, so it spans the viewport and starts below a failure message. Closed, it
+ * is hidden (out of the tab order) once the last item has left. Transitions apply only while it is open or closing
+ * (`data-moving`): a menu at rest must not animate when a resized window brings these rules back.
+ */
+.nav {
+  /* The last of six items leaves 5 x 30ms after the first, then moves on its spring. */
+  --menu-leave-time: calc(5 * 30ms + var(--spring-item-time));
+  display: flex;
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  isolation: isolate;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.5rem var(--spacing-page-x);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.nav[data-moving="true"] {
+  transition: visibility 0s linear var(--menu-leave-time);
+}
+
+.nav[data-open="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+/* The panel's sheet and hairline, apart from the items, so its height can overshoot as it lands. */
+.nav::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: -1;
+  height: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.nav[data-moving="true"]::before {
+  transition: height var(--spring-panel-time) var(--spring-panel);
+}
+
+.nav[data-open="true"]::before {
+  height: 100%;
+}
+
+.nav > * {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.nav[data-moving="true"] > * {
+  transition:
+    opacity var(--spring-item-time) var(--spring-item),
+    transform var(--spring-item-time) var(--spring-item);
+  /* Closing: the last item leaves first, 30ms apart. */
+  transition-delay: calc(var(--leave-order, 0) * 30ms);
+}
+
+/* Opening: 80ms after the press, then 50ms apart. */
+.nav[data-open="true"] > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(80ms + var(--enter-order, 0) * 50ms);
+}
+
+.nav > :nth-child(2) {
+  --enter-order: 1;
+}
+
+.nav > :nth-child(3) {
+  --enter-order: 2;
+}
+
+.nav > :nth-child(4) {
+  --enter-order: 3;
+}
+
+.nav > :nth-child(5) {
+  --enter-order: 4;
+}
+
+.nav > :nth-child(6) {
+  --enter-order: 5;
+}
+
+.nav > :nth-last-child(2) {
+  --leave-order: 1;
+}
+
+.nav > :nth-last-child(3) {
+  --leave-order: 2;
+}
+
+.nav > :nth-last-child(4) {
+  --leave-order: 3;
+}
+
+.nav > :nth-last-child(5) {
+  --leave-order: 4;
+}
+
+.nav > :nth-last-child(6) {
+  --leave-order: 5;
+}
+
+/* The session's empty placeholder takes no row in the panel. */
+.nav > :empty {
+  display: none;
+}
+
+/* React's stream leaves a <template> before a pending item; shown, it would add a row or a gap. */
+.nav > template:empty {
+  display: none;
+}
+
+.errorSlot > * {
+  padding-bottom: var(--header-space);
+}
+
+@media (min-width: 40em) {
+  .menuButton {
+    display: none;
+  }
+
+  .nav,
+  .nav[data-moving="true"],
+  .nav[data-open="true"] {
+    display: flex;
+    position: static;
+    visibility: visible;
+    pointer-events: auto;
+    transition: none;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--header-space);
+    padding: 0;
+    /* 13px at 320px to 14px at 896px; the row only shows from 640px. */
+    font-size: clamp(0.8125rem, 0.7778rem + 0.1736vw, 0.875rem);
+    line-height: 1.25rem;
+  }
+
+  .nav::before {
+    display: none;
+  }
+
+  /* In the row nothing moves. */
+  .nav > *,
+  .nav[data-moving="true"] > *,
+  .nav[data-open="true"] > * {
+    min-height: 2.5rem;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* In the row the placeholder keeps its width, so nothing shifts when the session arrives. */
+  .nav > :empty {
+    display: block;
+  }
+
+  .errorSlot {
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bars > span,
+  .nav[data-moving="true"],
+  .nav[data-open="true"],
+  .nav[data-moving="true"]::before,
+  .nav[data-moving="true"] > *,
+  .nav[data-open="true"] > * {
+    transition: none;
+  }
+}

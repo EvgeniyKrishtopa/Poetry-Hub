@@ -35,8 +35,8 @@ export function HomeHero({ banner }: HomeHeroProps) {
         preload
       />
       <div className={styles.scrim} />
-      <div className="mx-auto flex w-full max-w-measure-wide flex-col items-center gap-8 px-6">
-        <div className="flex max-w-180 flex-col gap-6">
+      <div className="mx-auto flex w-full max-w-measure-text flex-col items-center gap-block px-page-x">
+        <div className="flex max-w-180 flex-col gap-stack">
           <h1 className={styles.title}>{banner.title}</h1>
           <div className="flex flex-col gap-4">
             {paragraphs.map((paragraph, index) => (
@@ -46,11 +46,11 @@ export function HomeHero({ banner }: HomeHeroProps) {
             ))}
           </div>
         </div>
-        <div className="flex w-full flex-col justify-center gap-4 sm:w-auto sm:flex-row">
-          <ButtonLink href={AUTHORS_PATH} size="lg" className="w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <ButtonLink href={AUTHORS_PATH} size="lg">
             {HERO_COPY.readWorks}
           </ButtonLink>
-          <ButtonLink href={SIGN_UP_PATH} variant="onImage" size="lg" className="w-full sm:w-auto">
+          <ButtonLink href={SIGN_UP_PATH} variant="onImage" size="lg">
             {HERO_COPY.becomeAuthor}
           </ButtonLink>
         </div>
