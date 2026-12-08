@@ -307,6 +307,6 @@ describe("SectionHeading", () => {
   it("leaves the hero title alone: only section headings are watched", () => {
     render(<HomeHero banner={{ title: "Banner", text: "Text.", imageSrc: "/home-hero.jpg" }} />);
 
-    expect(observers.filter((observer) => observer.target?.tagName === "H1")).toHaveLength(0);
+    expect(observers).toHaveLength(0);
   });
 });
