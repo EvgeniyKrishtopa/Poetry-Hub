@@ -14,5 +14,4 @@ State names come from `docs/design-system.md` section 4. Values come from the ap
 | Admin pages | loading, error, empty | existing: `AdminUserList`, `AdminUserRow`, `AdminListSkeleton`, `UserStateBadge`, `Button` | described |
 | Dialogs: leave, delete, ban, contact | error | existing: `Dialog`, `BanUserDialog`, `ContactDialog` / `ContactForm`, `Button` (wrapping right-aligned actions) | Claude Design 76 (kept `danger`); others described |
 | Cookie panel and footer | error (failed save or reset) | existing: `CookieConsentPanel`, `CookieSettingsButton`, `Button` | Claude Design 77 (footer as today); answers under the text described |
-| Home section headings: at rest, waving | — | existing: `SectionHeading`; new: `WaveText` in `features/home` (observer and frame loop need a client component) | described |
 | Route-level loading, error, not found | loading, error | existing: `Loading`, `RootError`, `NotFound`, `Button` | described |

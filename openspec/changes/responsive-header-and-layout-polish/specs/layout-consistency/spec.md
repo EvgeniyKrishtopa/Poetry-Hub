@@ -55,7 +55,19 @@ position. A narrow form SHALL start at the column's left edge, except the sign-i
 the middle of the page, with their submit button, the line under it, the Google button and the text under that
 centred in the form (owner's decision, 2026-12-05). A borderless button or link at a column edge
 SHALL align its text with that edge. The hero photo stays full width, and blocks designed as centred (the hero
-text and buttons, the closing invitation, the sign-in and sign-up forms) stay centred in the column.
+text and buttons, the closing invitation, the sign-in and sign-up forms) stay centred in the column. Below 896 px
+the closing invitation's frame SHALL span the viewport's full width, with no side borders and no rounded corners;
+its content keeps its own side padding (owner's decision, 2026-12-05).
+
+#### Scenario: Invitation on a narrow screen
+- **GIVEN** `/` at 320 or 768 px, for a visitor who is not signed in
+- **WHEN** the closing invitation renders
+- **THEN** its frame starts at the viewport's left edge and ends at its right edge, and nothing scrolls sideways
+
+#### Scenario: Invitation on a wide screen
+- **GIVEN** `/` at 1440 px, for a visitor who is not signed in
+- **WHEN** the closing invitation renders
+- **THEN** its framed, rounded block spans the column, inside the column's side padding
 
 #### Scenario: Sign-in page
 - **GIVEN** `/login` at 1440 px

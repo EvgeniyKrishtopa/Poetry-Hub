@@ -124,7 +124,9 @@ the button out by its own side padding, replacing the fixed `-ml-4` classes. Â«Ð
 each layout (end in the row, start in the panel), so `SignOutButton`'s own CSS Module sets those margins at
 the 40em breakpoint instead of the prop. In the row it pulls the start side too, so the gaps between labels stay
 the header's 12 to 16 px; its side padding is capped at the page padding, so it never leaves a 320 px screen.
-The hero photo stays full bleed. `--measure-wide` is removed if nothing
+The hero photo stays full bleed. Below 896 px the closing invitation's frame bleeds too: it pulls out by the
+column's side padding and drops its side borders and corners. The breakpoint is in px, like `--measure-text`.
+`--measure-wide` is removed if nothing
 reads it afterwards. The home card grids go to at most two columns, so cards stay large in the narrower
 column. Alternative: widen everything to 1152 px; rejected, since text pages would need their own
 narrower inner column and the edges would differ again.
@@ -163,26 +165,6 @@ script watches the field.
 `CookieConsentPanel.module.css` keeps one column at every width; the row layout with its fixed actions column goes.
 From 47.5em only the answers change, from the equal-width stack to a wrapping row set to the right. The room the
 page keeps free under the panel (`--cookie-panel-room`) is measured again for the new heights.
-
-### D12. The heading wave
-
-`SectionHeading` stays a Server Component and renders its `h2` through a client component of `features/home`, its
-only user; its children become a string. At rest that component renders the plain text, so the server's HTML, the
-look and the no-JavaScript page are today's. When the heading comes into view (`IntersectionObserver`, half of it)
-and motion is allowed, it splits the text into words, which still wrap between each other, and letters, each held
-at the width it takes in the rendered plain heading (kerning included) so nothing moves or rewraps, names the `h2` with `aria-label` and hides the letters from assistive
-technology. After the wave it renders the plain text again.
-
-The movement is a pure function in the feature's `model/` (the two springs and the bell, advanced by a time step),
-driven by one `requestAnimationFrame` loop per running heading that writes each letter's `font-weight` and stops
-when the springs rest. D10's CSS transitions do not fit: here every letter's target moves while the swell travels.
-Alternative: a `linear()` keyframe per letter with delays; rejected, since each letter's curve differs. The loop
-and the observer live in one hook beside the component. Its cleanup, which React also runs when Next hides the page
-on Back or Forward and keeps its state, puts the heading back at rest and counts it as waved. The wave starts only
-once `document.fonts.ready` has resolved, so letters are held at Literata's widths. Letters are visible characters
-(`Intl.Segmenter`, graphemes): the about and closing headings come from the CMS, where a letter may be stored with a
-separate accent. Spaces between words stay real text. Literata loads as its variable file (no `weight` list in the
-root layout), which carries weights up to 900; the size of the font files is compared before and after.
 
 ## Menu flow
 
