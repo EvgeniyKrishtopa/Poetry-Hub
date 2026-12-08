@@ -56,8 +56,11 @@ describe("the public routes' home-choice control", () => {
   });
 
   // implements FR-6 of responsive-header-and-layout-polish
-  it("marks the poem page's moderation row to stack on a narrow screen", () => {
-    const slot = moderationOf(PoemRoutePage({ params: PARAMS } as never))(TARGET);
+  it.each([
+    ["poem", PoemRoutePage],
+    ["collection", CollectionRoutePage],
+  ])("marks the %s page's moderation row to stack on a narrow screen", (_name, RoutePage) => {
+    const slot = moderationOf(RoutePage({ params: PARAMS } as never))(TARGET);
     const row = slot as ReactElement<{ className: string }>;
 
     expect(row.props.className.split(" ")).toContain(STACKED_ROW_CLASS);
