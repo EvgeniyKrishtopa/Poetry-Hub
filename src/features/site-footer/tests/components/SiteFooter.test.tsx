@@ -96,6 +96,18 @@ describe("SiteFooter", () => {
     for (const button of buttons) expect(button).toHaveClass(...FOOTER_LINK_CLASS.split(" "));
   });
 
+  // implements FR-3 of responsive-header-and-layout-polish
+  it("lays out the column, notice, navigation and list through the footer's stylesheet", async () => {
+    await renderFooterAt("2026-10-20T12:00:00Z");
+
+    const nav = screen.getByRole("navigation", { name: NAV_NAME });
+
+    expect(nav).toHaveClass("nav");
+    expect(nav.parentElement).toHaveClass("column");
+    expect(nav.previousElementSibling).toHaveClass("notice");
+    expect(within(nav).getByRole("list")).toHaveClass("list");
+  });
+
   // implements FR-12 of add-contact-form
   it("renders no link to /contact", async () => {
     await renderFooterAt("2026-10-20T12:00:00Z");

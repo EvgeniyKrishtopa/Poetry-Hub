@@ -1,6 +1,7 @@
 /*
  * Phone first. The items stand in one column, two columns from 26.25em (420px) and one row from 56.25em (900px);
- * in em, so larger browser text switches later. The blocks run from narrow to wide: later ones override earlier.
+ * in em, so larger browser text switches later. The blocks run from narrow to wide at the default text size: later
+ * ones override earlier.
  */
 
 /* The shared page column. */
@@ -31,6 +32,14 @@
   gap: 0.5rem 1rem;
 }
 
+@media (min-width: 26.25em) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    row-gap: 1rem;
+  }
+}
+
 /* The notice moves beside the navigation, which goes to the right edge. */
 @media (min-width: 600px) {
   .column {
@@ -42,14 +51,6 @@
 
   .nav {
     align-self: auto;
-  }
-}
-
-@media (min-width: 26.25em) {
-  .list {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    row-gap: 1rem;
   }
 }
 

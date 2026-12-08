@@ -66,6 +66,16 @@ describe("CookieConsentPanel", () => {
     expect(saveConsentAction).not.toHaveBeenCalled();
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("lays out its column and text block through its stylesheet", () => {
+    render(<CookieConsentPanel />);
+
+    const panel = screen.getByRole("region", { name: TITLE });
+    expect(panel.firstElementChild).toHaveClass("column");
+    expect(screen.getByText(TEXT).parentElement).toHaveClass("text");
+    expect(screen.getByText(TEXT).parentElement?.parentElement).toHaveClass("layout");
+  });
+
   // implements FR-2 of add-cookie-consent
   it.each([
     [ACCEPT_ALL, CONSENT_CHOICE.all],

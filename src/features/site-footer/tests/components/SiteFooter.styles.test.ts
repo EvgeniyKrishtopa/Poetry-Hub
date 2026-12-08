@@ -35,6 +35,7 @@ describe("site footer layout", () => {
 
     expect(list).toMatch(/display:\s*flex/);
     expect(list).toMatch(/flex-direction:\s*column/);
+    expect(list).toMatch(/align-items:\s*flex-start/);
     expect(list).toMatch(/gap:\s*0\.5rem 1rem/);
   });
 
@@ -53,6 +54,13 @@ describe("site footer layout", () => {
     expect(list).toMatch(/flex-direction:\s*row/);
     expect(list).toMatch(/flex-wrap:\s*wrap/);
     expect(list).toMatch(/justify-content:\s*flex-end/);
+    expect(list).toMatch(/row-gap:\s*0\.5rem/);
+    // The later block wins over the two columns, so the order in the file is part of the rule.
+    expect(stylesheet.indexOf(ONE_ROW_QUERY)).toBeGreaterThan(stylesheet.indexOf(TWO_COLUMN_QUERY));
+  });
+
+  it("puts the notice and the navigation at the two ends once they stand side by side", () => {
+    expect(ruleBody(block(BESIDE_QUERY), ".column")).toMatch(/justify-content:\s*space-between/);
   });
 
   it("lets the navigation drop under the notice when they do not fit, only below the one-row footer", () => {
