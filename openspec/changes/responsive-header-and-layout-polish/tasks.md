@@ -38,7 +38,11 @@
 
 - [x] 8.1 Check every route in each session role at 320, 390, 640, 896 and 1440 px, record the table in the change folder and fix what breaks the rules (layout-consistency FR-9, layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); include the two longest one-line button labels at 320 px, the Google sign-up button and the poem edit form's return-to-poem button, which overflowed their column after group 2; verify with the completed table
 
-## 9. Documents and verification <!-- isolated -->
+## 9. Footer columns <!-- judgement-heavy -->
 
-- [ ] 9.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, and cookie panel (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
-- [ ] 9.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
+- [ ] 9.1 Lay out the footer's items in one column below 420 px, two columns with 16 px between rows from 420 px, and one row from 900 px, the cookie alert across both columns, which also needs its classes in `features/cookie-consent` (`CookieSettingsButton`, today capped at 380 px from 600 px) (site-footer FR-3, layout-consistency FR-6, layout-consistency FR-9); verify with component tests (the alert's classes in `CookieSettingsButton`'s own test, since the footer test stubs it) and a browser check at 390, 420, 600, 640, 896, 899 and 900 px with the footer's right edge on the column and no horizontal scroll, at 600 px also with the clock in 2027 (the longer copyright), and at 32 px default text; add the result to `page-check.md`
+
+## 10. Documents and verification <!-- isolated -->
+
+- [ ] 10.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, cookie panel, and footer (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
+- [ ] 10.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass

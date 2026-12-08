@@ -63,3 +63,9 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | form-motion FR-1 — Other fields | a component test finds no moving class on a text field | integration |
 | form-motion NFR-1 — Reduced motion | a stylesheet test finds the movement removed under reduced motion | unit |
 | site-header NFR-1 — Build | `npm run build` succeeds with unchanged route rendering modes; a component test finds one `nav` | integration |
+| site-footer FR-3 — Links, order, and targets | existing footer component test stays green | integration |
+| site-footer FR-3 — Following the about link | existing browser scenario stays green | end-to-end |
+| site-footer FR-3 — Following the privacy policy link | existing browser scenario stays green | end-to-end |
+| site-footer FR-3 — Items on a phone | at 390 px the four items stand one under another with one left edge | end-to-end |
+| site-footer FR-3 — Items on a medium screen | a component test finds the two-column, row-gap and alert-span classes; at 420, 600 and 899 px two rows of two with aligned columns, 16 px apart, no label wrapped; the copyright above at 420 px and at the left at 600 px; a failed save's alert is as wide as the two columns | integration, end-to-end |
+| site-footer FR-3 — Items on a wide screen | at 900 px the four items share one row | end-to-end |
