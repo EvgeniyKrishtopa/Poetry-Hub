@@ -59,6 +59,28 @@ text and buttons, the closing invitation, the sign-in and sign-up forms) stay ce
 the closing invitation's frame SHALL span the viewport's full width, with no side borders and no rounded corners;
 its content keeps its own side padding (owner's decision, 2026-12-05).
 
+Below 50em (800 px at the default text size) a row of actions that holds borderless buttons SHALL stand as a
+column, each button on its own line, with every label — borderless or filled — starting where its button's place
+at the column's left edge puts it: a borderless label on the edge itself (owner's decision, 2026-12-08). From
+50em up the row stays a row. This covers the account page, «Мои произведения», a collection's page, the admin's
+user page, the admin's actions under a poem and the save row of the poem and collection edit forms. In the home curation lists the row's box starts and ends at the
+column's edges, and the text of «Убрать» ends at the right edge.
+
+#### Scenario: Stacked actions on a phone
+- **GIVEN** `/account` at 390 px for a public author
+- **WHEN** it renders
+- **THEN** the three links stand one under another, and the text of «Открыть публичную страницу» and «Управление произведениями» starts at the heading's left edge
+
+#### Scenario: Actions on a wide screen
+- **GIVEN** `/account` at 896 px for a public author
+- **WHEN** it renders
+- **THEN** the three links stand in one row
+
+#### Scenario: Home curation row
+- **GIVEN** `/admin/home` at 390 px with a chosen poem
+- **WHEN** it renders
+- **THEN** the drag handle's box starts at the column's left edge and the text of «Убрать» ends at its right edge
+
 #### Scenario: Invitation on a narrow screen
 - **GIVEN** `/` at 320 or 768 px, for a visitor who is not signed in
 - **WHEN** the closing invitation renders

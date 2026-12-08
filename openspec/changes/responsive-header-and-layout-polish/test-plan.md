@@ -18,6 +18,9 @@ wrapping) is end-to-end: the unit test environment has no layout.
 | layout-consistency FR-6 — Home page | at 1440 px left and right edges of header, sections, cards and footer match | end-to-end |
 | layout-consistency FR-6 — Borderless button | at 390 px the text of «Подробнее о проекте» starts at its heading's x | end-to-end |
 | layout-consistency FR-6 — Header's right edge | signed in at 1440 px the text of «Выйти» ends at the column's right edge | end-to-end |
+| layout-consistency FR-6 — Stacked actions on a phone | component tests find the stacked-row and stacked-edge classes; a stylesheet test finds both under 50em; browser check at 390 px | unit, integration, end-to-end |
+| layout-consistency FR-6 — Actions on a wide screen | at 896 px the account links share one row | end-to-end |
+| layout-consistency FR-6 — Home curation row | a component test finds the row's pull and the end edge; browser check at 390 px | integration, end-to-end |
 | layout-consistency FR-6 — Home cards | at 1440 px both grids show two cards per row spanning the column | end-to-end |
 | layout-consistency FR-6 — Invitation on a narrow screen | a component test finds the bleed classes; browser check of the frame's edges at 320 and 768 px | integration, end-to-end |
 | layout-consistency FR-6 — Invitation on a wide screen | at 1440 px the frame spans the column inside its side padding | end-to-end |

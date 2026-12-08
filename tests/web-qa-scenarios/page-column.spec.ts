@@ -126,3 +126,21 @@ test("a signed-in reader's «Выйти» ends at the column's right edge", CHAN
   expectSameEdge(heading.left, mark.left, "heading");
   expectSameEdge(signOut.right, DESKTOP.width - mark.left, "sign-out");
 });
+
+// implements FR-6 of responsive-header-and-layout-polish
+test("the account actions stack on a phone with their text on the column's edge", CHANGE_TAG, async ({ page }) => {
+  await signIn(page, AUTHOR_EMAIL);
+  const main = page.getByRole("main");
+  const publicPage = main.getByRole("link", { name: "Открыть публичную страницу" });
+  const managePoems = main.getByRole("link", { name: "Управление произведениями" });
+
+  await open(page, "/account", PHONE);
+  const heading = await textEdges(main.getByRole("heading", { level: 1 }));
+  expectSameEdge((await textEdges(publicPage)).left, heading.left, "public page link");
+  expectSameEdge((await textEdges(managePoems)).left, heading.left, "poem management link");
+
+  await open(page, "/account", MIDDLE);
+  const first = await publicPage.boundingBox();
+  const second = await managePoems.boundingBox();
+  expectSameEdge(second?.y ?? Number.NaN, first?.y ?? 0, "one row at 896px");
+});

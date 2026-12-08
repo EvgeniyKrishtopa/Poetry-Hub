@@ -135,6 +135,9 @@ describe("EditPoemForm: stored values and change detection", () => {
     await changeTitle(user);
     expect(saveButton()).toHaveTextContent("Сохранить изменения");
     expect(discardButton()).toBeInTheDocument();
+    // implements FR-6 of responsive-header-and-layout-polish
+    expect(discardButton()).toHaveClass("edgeStacked");
+    expect(discardButton().parentElement).toHaveClass("stackedRow");
     expect(screen.queryByRole("link", { name: "Вернуться на страницу произведения" })).toBeNull();
 
     await user.keyboard("{Backspace}");

@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, ButtonLink, ConnectionNotice } from "@/shared/ui";
+import { Alert, Button, ButtonLink, ConnectionNotice, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import {
   EDIT_POEM_COPY,
@@ -46,11 +46,11 @@ export function EditPoemForm({ poemId, stored, genres }: EditPoemFormProps) {
         <fieldset disabled={isPending} className={POEM_FIELDSET_CLASS}>
           <PoemFormFields fields={fields} illustrationLabels={EDIT_POEM_ILLUSTRATION_LABELS} illustrationLayout="preview-first" />
           {isChanged ? (
-            <div className="flex flex-wrap items-start gap-2">
+            <div className={`flex flex-wrap items-start gap-2 ${STACKED_ROW_CLASS}`}>
               <Button type="submit" disabled={!canSave}>
                 {isPending ? EDIT_POEM_COPY.submitPending : EDIT_POEM_COPY.submit}
               </Button>
-              <Button variant="ghost" onClick={onDiscard}>
+              <Button variant="ghost" edge="stacked" onClick={onDiscard}>
                 {EDIT_POEM_COPY.discard}
               </Button>
             </div>

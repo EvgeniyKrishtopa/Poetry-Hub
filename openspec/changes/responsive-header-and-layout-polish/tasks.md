@@ -36,7 +36,7 @@
 
 ## 8. Every page <!-- judgement-heavy -->
 
-- [ ] 8.1 Check every route in each session role at 320, 390, 640, 896 and 1440 px, record the table in the change folder and fix what breaks the rules (layout-consistency FR-9, layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); include the two longest one-line button labels at 320 px, the Google sign-up button and the poem edit form's return-to-poem button, which overflowed their column after group 2; verify with the completed table
+- [x] 8.1 Check every route in each session role at 320, 390, 640, 896 and 1440 px, record the table in the change folder and fix what breaks the rules (layout-consistency FR-9, layout-consistency FR-5, layout-consistency FR-6, layout-consistency FR-8); include the two longest one-line button labels at 320 px, the Google sign-up button and the poem edit form's return-to-poem button, which overflowed their column after group 2; verify with the completed table
 
 ## 9. Documents and verification <!-- isolated -->
 

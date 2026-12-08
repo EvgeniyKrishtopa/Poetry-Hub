@@ -89,6 +89,7 @@ export function ManageCollectionPoemsButton({ collectionId, onError }: ManageCol
   return (
     <Button
       variant="ghost"
+      edge="stacked"
       aria-disabled={isDisabled ? true : undefined}
       aria-busy={isPending ? true : undefined}
       onClick={press}

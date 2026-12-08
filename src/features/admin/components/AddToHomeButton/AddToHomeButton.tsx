@@ -18,7 +18,7 @@ export function AddToHomeButton({ id, kind }: AddToHomeButtonProps) {
   const notice = result === null ? null : describeAddToHomeResult(result, kind);
   // On the author page it starts its own line. On the poem page it ends a row of moderation buttons, and is alone
   // in that row on the admin's own poem, so there the position decides, not the page.
-  const edge = kind === "author" ? "start" : undefined;
+  const edge = kind === "author" ? "start" : "stacked";
   const rowClass = kind === "poem" ? FIRST_IN_ROW_CLASS : "";
 
   return (

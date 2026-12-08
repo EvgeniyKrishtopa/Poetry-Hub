@@ -6,6 +6,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Button } from "../Button/Button";
+import { STACKED_ROW_CLASS } from "../Button/button-class-name";
 
 // jsdom applies no CSS Modules styles, so the variant's rules are read from the stylesheet itself. Built
 // with `join`, not `new URL("….css", import.meta.url)`, which Vite rewrites into a served asset URL.
@@ -89,6 +90,24 @@ describe("Button", () => {
 
     expect(screen.getByRole("button", { name: "Edit" })).toHaveClass(className);
     expect(ruleBody(`.${className}`)).toContain(`${property}: calc(-1 * var(--button-pad-x))`);
+  });
+
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("stacks an action row and pulls its borderless buttons out only below 50em", () => {
+    render(
+      <Button variant="ghost" edge="stacked">
+        Open
+      </Button>,
+    );
+
+    expect(screen.getByRole("button", { name: "Open" })).toHaveClass("edgeStacked");
+    expect(STACKED_ROW_CLASS).toBe("stackedRow");
+
+    const css = readFileSync(BUTTON_CSS_PATH, "utf8");
+    const [wide, narrow] = css.split("@media (width < 50em)");
+    expect(wide).not.toMatch(/\.(stackedRow|edgeStacked)\b/);
+    expect(narrow).toMatch(/\.stackedRow\s*{[^}]*flex-direction: column;[^}]*align-items: flex-start;/);
+    expect(narrow).toMatch(/\.edgeStacked\s*{[^}]*margin-inline-start: calc\(-1 \* var\(--button-pad-x\)\);/);
   });
 
   // implements NFR-4 of home-page-sections: no leftover size class on the default button

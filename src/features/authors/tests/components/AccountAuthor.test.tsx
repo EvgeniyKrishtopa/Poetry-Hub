@@ -68,6 +68,16 @@ describe("AccountAuthorLinks", () => {
     expect(screen.getByRole("link", { name: "Управление произведениями" })).toHaveAttribute("href", "/account/poems");
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("marks the row to stack, and both borderless links to be pulled out in it", () => {
+    render(<AccountAuthorLinks result={profile("Анна", "Ахматова")} />);
+
+    const publicPage = screen.getByRole("link", { name: "Открыть публичную страницу" });
+    expect(publicPage.parentElement).toHaveClass("stackedRow");
+    expect(publicPage).toHaveClass("edgeStacked");
+    expect(screen.getByRole("link", { name: "Управление произведениями" })).toHaveClass("edgeStacked");
+  });
+
   // implements FR-1 of add-poem-creation
   it.each([
     ["no profile", { ok: true, profile: null } as const],

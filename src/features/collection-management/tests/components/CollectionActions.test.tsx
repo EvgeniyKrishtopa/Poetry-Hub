@@ -64,6 +64,9 @@ describe("CollectionActions", () => {
       "Произведения сборника",
       "delete",
     ]);
+    // implements FR-6 of responsive-header-and-layout-polish
+    expect(row).toHaveClass("stackedRow");
+    expect(manageButton()).toHaveClass("edgeStacked");
   });
 
   // implements FR-14, NFR-4 of add-poem-collections

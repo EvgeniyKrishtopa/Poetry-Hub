@@ -22,6 +22,13 @@ describe("TextField", () => {
     expect(screen.getByLabelText("Email")).toHaveAttribute("name", "email");
   });
 
+  // implements FR-8 of responsive-header-and-layout-polish
+  it("keeps its type at 16 px inside smaller text, such as the footer's contact dialog", () => {
+    render(<TextField label="Email" />);
+
+    expect(screen.getByLabelText("Email")).toHaveClass("text-base");
+  });
+
   it("sets no error wiring without an error", () => {
     render(<TextField label="Email" />);
     const input = screen.getByLabelText("Email");

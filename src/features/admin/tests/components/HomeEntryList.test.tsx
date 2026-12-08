@@ -80,6 +80,16 @@ function drop(activeId: string, overId: string | null) {
 }
 
 describe("HomeEntryList", () => {
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("pulls each row to the column's edges, with the remove button's text on the right one", () => {
+    renderPoems();
+
+    for (const row of screen.getAllByRole("listitem")) {
+      expect(row).toHaveClass("-mx-[9px]");
+      expect(within(row).getByText(ADMIN_HOME_PAGE_COPY.removeButton)).toHaveClass("edgeEnd");
+    }
+  });
+
   // implements FR-9 of home-page-sections
   it("shows the entries in the order given, each with its poem's author", () => {
     renderPoems();

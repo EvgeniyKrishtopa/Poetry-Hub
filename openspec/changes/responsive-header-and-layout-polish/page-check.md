@@ -1,0 +1,50 @@
+# Page check (task 8.1, layout-consistency FR-9)
+
+Run on 2026-12-08 against the local stack, every route at 320, 390, 640, 896 and 1440 px. A script measured
+horizontal scroll, content past the column, clipped text, button size and label width, the left edge of
+borderless buttons and input type size; the flagged screens were looked at by eye.
+
+«Pass» means all five widths pass. «Fixed» means a finding below was fixed and the route passed the re-run.
+
+| Route | Guest | Signed-in author | Admin |
+| --- | --- | --- | --- |
+| `/` | pass | pass | pass |
+| `/authors` | pass | pass | pass |
+| `/authors/[id]` | pass | pass | pass |
+| `/authors/[id]/poems/[poemId]` | pass | pass | fixed (1) |
+| `/authors/[id]/collections/[collectionId]` | pass | pass | pass |
+| `/about`, `/privacy` | pass | pass | pass |
+| unknown address (not found) | pass | pass | pass |
+| `/login`, `/signup` | pass | — | — |
+| `/reset-password` (new password, from the letter's link) | pass | — | — |
+| `/account` | — | fixed (1) | pass |
+| `/account/author` | — | pass | pass |
+| `/account/poems` | — | fixed (1) | pass |
+| `/account/poems/new` | — | pass | pass |
+| `/account/poems/[poemId]` | — | pass | — |
+| `/account/poems/[poemId]/edit` | — | fixed (1) | — |
+| `/account/poems/collections/new` | — | pass | — |
+| `/account/poems/collections/[collectionId]` | — | fixed (1) | — |
+| `/account/poems/collections/[collectionId]/edit` | — | fixed (1) | — |
+| `/account/poems/collections/[collectionId]/poems` | — | pass | — |
+| `/admin` | — | — | fixed (1) |
+| `/admin/home` | — | — | fixed (2) |
+| `/admin/violations` | — | — | pass |
+| `/admin/verify` (before the code) | — | — | pass |
+
+Dialogs and states, at 320, 390 and 896 px: contact (fixed (3)), unsaved-changes leave, delete poem, delete
+collection, warn, ban, add to the review list, admin delete, changed poem and collection forms (fixed (1)),
+profile field editor, changed collection poems list, a review list with an open case.
+
+## Findings
+
+1. A borderless button that wrapped onto its own line started 16 px inside the column (FR-6). Such rows are now a
+   column below 50em, with each borderless label on the column's edge (owner's decision, 2026-12-08).
+2. The home curation rows kept their content 9 px inside the column at both sides (FR-6). The rows are pulled out
+   to the column's edges and «Убрать» aligns its text with the right one.
+3. The contact dialog's fields took the footer's 14 px type (FR-8). `FIELD_INPUT_CLASS` now sets 16 px.
+
+The two longest button labels, the Google sign-up button on `/signup` and the return-to-poem button of the poem
+edit form, fit their column at 320 px: no change was needed.
+
+Nothing found falls outside these rules, so `docs/deferred.md` gets no entry from this check.

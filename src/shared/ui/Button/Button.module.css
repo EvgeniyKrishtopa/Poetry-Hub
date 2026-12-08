@@ -84,3 +84,18 @@
 .edgeEnd {
   margin-inline-end: calc(-1 * var(--button-pad-x));
 }
+
+/*
+ * A borderless button that wraps onto its own line would start one padding inside the column, and CSS cannot see a
+ * wrap: below 50em, where the widest such row stops fitting, the row is a column instead.
+ */
+@media (width < 50em) {
+  .stackedRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .edgeStacked {
+    margin-inline-start: calc(-1 * var(--button-pad-x));
+  }
+}
