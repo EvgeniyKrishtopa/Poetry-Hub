@@ -1,0 +1,6 @@
+{"ts":"2026-12-08T13:09:28Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"footer breakpoints px or em","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-08T13:09:28Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"footer column widths unstated","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-08T13:09:28Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"copyright position in two columns unstated","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-08T13:09:29Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"wide row wrapping unstated","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-08T13:09:29Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"footer alert width unstated","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-08T13:09:29Z","change":"responsive-header-and-layout-polish","kind":"finding","gate":"spec-clarify","finding":"wide-screen footer alignment unstated","outcome":"fixed","ruleNumber":""}

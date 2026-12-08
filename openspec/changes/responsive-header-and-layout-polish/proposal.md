@@ -32,6 +32,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 | cookie-consent FR-5 | Failed save (modified) |
 | poem-management edit-poem NFR-4 | Accessible edit flow (modified) |
 | author-poems FR-7 | Poem text is upright |
+| site-footer FR-3 | Footer links in one column, two columns or one row by width (modified) |
 
 ## What Changes
 
@@ -49,6 +50,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
   shake their input box on an error (owner's request, 2026-12-05).
 - The cookie panel's text spans its column and the two answers stand under it, in a row at the right edge from
   760 px (owner's request and decision, 2026-12-05).
+- The footer's four items stand in one column below 420 px, two columns below 900 px and one row from 900 px
+  (owner's request, 2026-12-08).
 - Poem text (page and editor preview) is upright. Emphasis an author marks with «Курсив» becomes italic. The
   epigraph stays italic.
 - Every page, in every session role, is checked in a browser at fixed widths, and what breaks the rules above is
@@ -75,6 +78,7 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 - `author-poems`: how a poem's text is set.
 - `cookie-consent`: the failed-save notice stands at the top of the panel.
 - `poem-management`: the edit page's leave dialog returns focus to the blocked link in every browser.
+- `site-footer`: how the footer's four items are laid out by width.
 
 ## Impact
 
@@ -90,7 +94,8 @@ Full text and Given/When/Then scenarios are in the spec deltas.
 - `src/shared/ui/Button/Button.module.css` (also `ButtonLink`), and the callers that force full width.
 - Layout classes of pages, skeletons, home sections, breadcrumbs, footer, cookie panel.
 - `src/shared/ui/MarkdownText/MarkdownText.module.css`.
-- `features/cookie-consent` (`CookieConsentPanel` layout).
+- `features/cookie-consent` (`CookieConsentPanel` layout; the footer alert's row).
+- `features/site-footer` (`SiteFooter` layout).
 - `docs/design-system.md`, `docs/architecture.md`. No data, API, auth or dependency changes.
 
 ## Mockups
@@ -109,9 +114,9 @@ version 1796407618-143e). Each screen has a light and a dark board with frames a
 | Unsaved-changes dialog | 76: `RfDialogL`, `RfDialogD` |
 | Cookie panel and footer | 77: `RfCookieL`, `RfCookieD` |
 
-Where the code deliberately differs from the boards (owner's decisions, 2026-12-04): the footer stays as today
-(`site-footer` FR-3: one item per line below 600 px, a row from 600 px; the boards wrap the items and switch at
-760 px); «Выйти без сохранения» stays a `danger` button (the board draws it `ghost`). The menu button's
+Where the code deliberately differs from the boards (owner's decisions, 2026-12-04): the footer's items follow the owner's own widths
+(`site-footer` FR-3, 2026-12-08: one column below 420 px, two below 900 px, then a row; the boards wrap the items
+and switch at 760 px); «Выйти без сохранения» stays a `danger` button (the board draws it `ghost`). The menu button's
 accessible name stays «Меню» (the board says «Открыть меню»). Owner's decision, 2026-12-05: below 760 px the two
 cookie answers are stacked at the left edge with equal widths (the board draws them label-wide, on the right), and the failed-save notice stands at the top of the panel across its
 column (the board draws it above the answers). The header follows board 71 in the two looks the requirements do

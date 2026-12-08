@@ -57,3 +57,28 @@ The two longest button labels, the Google sign-up button on `/signup` and the re
 edit form, fit their column at 320 px: no change was needed.
 
 Nothing found falls outside these rules, so `docs/deferred.md` gets no entry from this check.
+
+## Footer columns (task 9.1, site-footer FR-3)
+
+Run on 2026-12-08 on `/`, each width also after a failed cookie reset (the request was aborted).
+
+| Width | Items | Notice | Result |
+| --- | --- | --- | --- |
+| 320, 390, 419 px | one column | above | pass |
+| 420, 599 px | two columns, rows 16 px apart | above | pass |
+| 600, 640, 896, 899 px | two columns | left, items at the right edge | pass |
+| 600 px, notice «2026–2027» | two columns | above | fixed (4) |
+| 900, 1440 px | one row | left | pass |
+| 840 and 1440 px, 32 px default text | two columns | above | fixed (4) |
+| 839 px, 32 px default text | one column | above | pass |
+| 1800 px, 32 px default text | one row, items wrapping | left | pass |
+
+In two columns the failed-save alert was exactly as wide as the columns; no footer label wrapped there. The
+footer never passed its column and added no horizontal scroll. The «2026–2027» notice was typed into the page,
+since the footer's year comes from the server's cache.
+
+4. The notice and the two columns did not fit side by side: 17 px past the column at 600 px, and horizontal
+   scroll with 32 px text. The notice now stands above the navigation there (owner's decision, 2026-12-08).
+
+Seen outside the footer: at 390 px with 32 px default text `/` scrolls 25 px sideways, from the hero's heading
+and button. The footer's items stay within the column there.

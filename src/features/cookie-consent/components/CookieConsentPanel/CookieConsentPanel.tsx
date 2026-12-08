@@ -59,16 +59,16 @@ export function CookieConsentPanel(): ReactElement {
       aria-busy={saving}
       className={styles.panel}
     >
-      <div className="mx-auto flex w-full max-w-measure-text flex-col gap-stack px-page-x py-stack">
+      <div className={styles.column}>
         {/* First in the panel and across the whole column: on a wide screen it reads on one line. */}
         {saveFailed && <Alert tone="danger">{COOKIE_CONSENT_COPY.saveFailed}</Alert>}
-        <div className={`${styles.layout} flex`}>
-          <div className="flex flex-col gap-2">
+        <div className={styles.layout}>
+          <div className={styles.text}>
             <h2 id={headingId} className="text-base font-semibold">
               {COOKIE_CONSENT_COPY.title}
             </h2>
             <p className="text-sm">{COOKIE_CONSENT_COPY.text}</p>
-            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} self-start text-sm text-accent`}>
+            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm text-accent`}>
               {COOKIE_CONSENT_COPY.privacyLink}
             </Link>
           </div>
