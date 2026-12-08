@@ -21,16 +21,21 @@ borderless buttons and input type size; the flagged screens were looked at by ey
 | `/account/author` | — | pass | pass |
 | `/account/poems` | — | fixed (1) | pass |
 | `/account/poems/new` | — | pass | pass |
-| `/account/poems/[poemId]` | — | pass | — |
-| `/account/poems/[poemId]/edit` | — | fixed (1) | — |
-| `/account/poems/collections/new` | — | pass | — |
-| `/account/poems/collections/[collectionId]` | — | fixed (1) | — |
-| `/account/poems/collections/[collectionId]/edit` | — | fixed (1) | — |
-| `/account/poems/collections/[collectionId]/poems` | — | pass | — |
+| `/account/poems/[poemId]` | — | pass | pass (A) |
+| `/account/poems/[poemId]/edit` | — | fixed (1) | pass (A) |
+| `/account/poems/collections/new` | — | pass | pass (A) |
+| `/account/poems/collections/[collectionId]` | — | fixed (1) | pass (A) |
+| `/account/poems/collections/[collectionId]/edit` | — | fixed (1) | — (A) |
+| `/account/poems/collections/[collectionId]/poems` | — | pass | — (A) |
 | `/admin` | — | — | fixed (1) |
 | `/admin/home` | — | — | fixed (2) |
 | `/admin/violations` | — | — | pass |
 | `/admin/verify` (before the code) | — | — | pass |
+
+(A) The seeded admin has no public author profile, so it owns no poem or collection. Opened with another
+author's ids, the poem and collection pages show the not-found screen, and the new-collection page shows the
+fill-in-your-name notice. The account pages have no admin-only part, so an admin with works of their own would see
+the author's screens; the edit and poems pages of a collection were not opened separately.
 
 Dialogs and states, at 320, 390 and 896 px: contact (fixed (3)), unsaved-changes leave, delete poem, delete
 collection, warn, ban, add to the review list, admin delete, changed poem and collection forms (fixed (1)),
