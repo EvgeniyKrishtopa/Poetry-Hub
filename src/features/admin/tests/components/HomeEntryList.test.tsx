@@ -85,7 +85,7 @@ describe("HomeEntryList", () => {
     renderPoems();
 
     for (const row of screen.getAllByRole("listitem")) {
-      expect(row).toHaveClass("-mx-[9px]");
+      expect(row).toHaveClass("-mx-[calc(0.5rem+1px)]");
       expect(within(row).getByText(ADMIN_HOME_PAGE_COPY.removeButton)).toHaveClass("edgeEnd");
     }
   });

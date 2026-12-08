@@ -10,8 +10,8 @@ import { ADMIN_HOME_PAGE_COPY } from "../../model/admin-messages";
 
 import type { HomeEntryRowProps } from "./HomeEntryRow.types";
 
-// Pulled out by its frame and side padding (9 px), so the row's content, not its box, sits on the column's edges.
-const ROW_CLASSES = "-mx-[9px] flex items-center gap-2 rounded-md border px-2 py-2";
+// Pulled out by its frame and side padding, the padding in rem so it follows the reader's text size, so the row's content, not its box, sits on the column's edges.
+const ROW_CLASSES = "-mx-[calc(0.5rem+1px)] flex items-center gap-2 rounded-md border px-2 py-2";
 const LIFTED_CLASSES = "border-accent bg-surface";
 const RESTING_CLASSES = "border-transparent";
 const HANDLE_CLASSES =
