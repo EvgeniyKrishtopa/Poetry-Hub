@@ -56,8 +56,9 @@ export function CookieSettingsButton({ triggerClassName }: CookieSettingsButtonP
         </button>
       </li>
       {resetFailed && (
-        <li className="flex basis-full self-stretch min-[600px]:justify-end">
-          <Alert tone="danger" className="w-full min-[600px]:max-w-95">
+        // In the two-column footer, zero own width and then the full row: the text wraps instead of widening the columns.
+        <li className="flex basis-full self-stretch min-[26.25em]:col-span-2 min-[26.25em]:w-0 min-[26.25em]:min-w-full min-[56.25em]:w-auto min-[56.25em]:justify-end">
+          <Alert tone="danger" className="w-full min-[56.25em]:max-w-95">
             {COOKIE_CONSENT_COPY.saveFailed}
           </Alert>
         </li>

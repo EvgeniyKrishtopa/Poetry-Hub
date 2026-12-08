@@ -205,6 +205,22 @@ describe("CookieSettingsButton", () => {
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith("[cookie-consent] reset call rejected", lost);
   });
 
+  // implements FR-3 of responsive-header-and-layout-polish
+  it("gives the alert a row under all items, as wide as the two footer columns, capped only in the one-row footer", async () => {
+    vi.mocked(resetConsentAction).mockResolvedValue(SERVER_ERROR);
+    renderButton();
+
+    fireEvent.click(settingsButton());
+    const alert = await screen.findByRole("alert");
+
+    const alertItem = alert.closest("li");
+    expect(alertItem).toHaveClass("basis-full", "self-stretch");
+    // Zero own width, then the full area: the long text wraps instead of widening the columns.
+    expect(alertItem).toHaveClass("min-[26.25em]:col-span-2", "min-[26.25em]:w-0", "min-[26.25em]:min-w-full");
+    expect(alertItem).toHaveClass("min-[56.25em]:w-auto", "min-[56.25em]:justify-end");
+    expect(alert).toHaveClass("w-full", "min-[56.25em]:max-w-95");
+  });
+
   // implements FR-5 of add-cookie-consent
   it.each([
     ["a serverError", SERVER_ERROR],

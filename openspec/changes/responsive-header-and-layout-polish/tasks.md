@@ -40,7 +40,7 @@
 
 ## 9. Footer columns <!-- judgement-heavy -->
 
-- [ ] 9.1 Lay out the footer's items in one column below 420 px, two columns with 16 px between rows from 420 px, and one row from 900 px, the cookie alert across both columns, which also needs its classes in `features/cookie-consent` (`CookieSettingsButton`, today capped at 380 px from 600 px) (site-footer FR-3, layout-consistency FR-6, layout-consistency FR-9); verify with component tests (the alert's classes in `CookieSettingsButton`'s own test, since the footer test stubs it) and a browser check at 390, 420, 600, 640, 896, 899 and 900 px with the footer's right edge on the column and no horizontal scroll, at 600 px also with the clock in 2027 (the longer copyright), and at 32 px default text; add the result to `page-check.md`
+- [x] 9.1 Lay out the footer's items in one column below 420 px, two columns with 16 px between rows from 420 px, and one row from 900 px, the cookie alert across both columns, which also needs its classes in `features/cookie-consent` (`CookieSettingsButton`, today capped at 380 px from 600 px) (site-footer FR-3, layout-consistency FR-6, layout-consistency FR-9); verify with component tests (the alert's classes in `CookieSettingsButton`'s own test, since the footer test stubs it) and a browser check at 390, 420, 600, 640, 896, 899 and 900 px with the footer's right edge on the column and no horizontal scroll, at 600 px also with the clock in 2027 (the longer copyright), and at 32 px default text; add the result to `page-check.md`
 
 ## 10. Documents and verification <!-- isolated -->
 
