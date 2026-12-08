@@ -44,5 +44,5 @@
 
 ## 10. Documents and verification <!-- isolated -->
 
-- [ ] 10.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, cookie panel, and footer (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
-- [ ] 10.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
+- [x] 10.1 Update `docs/design-system.md` and `docs/architecture.md` for the header, button width, column, fluid tokens, poem style, cookie panel, and footer (site-header FR-2, layout-consistency NFR-2); verify the files name the real paths
+- [x] 10.2 Full validation: typecheck, lint, test:coverage, build, knip (site-header NFR-1); verify all pass
