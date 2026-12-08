@@ -17,7 +17,7 @@ shared primitives live in `src/shared/ui` (section 3).
 | Role | Value (light / dark) | Name in code |
 | --- | --- | --- |
 | primary | `#7c3aed` / `#a78bfa`, text on it `#ffffff` / `#0a0a0a` | `--accent` → Tailwind `accent` (`bg-accent`, `text-accent`); `--accent-foreground` → `accent-foreground` |
-| danger | `#dc2626` / `#f87171`, text on it `#ffffff` / `#0a0a0a` (4.8:1 / 7.6:1) | `--danger` → Tailwind `danger` (`text-danger`, `border-danger`); `--on-danger` → `on-danger` (the danger button's text) |
+| danger | `#dc2626` / `#f87171`, text on it `#ffffff` / `#0a0a0a` (4.8:1 / 7.2:1) | `--danger` → Tailwind `danger` (`text-danger`, `border-danger`); `--on-danger` → `on-danger` (the danger button's text) |
 | success | `#15803d` / `#4ade80` | `--success` → Tailwind `success` (`border-success`) |
 | muted | `#71717a` / `#a1a1aa` | `--muted` → Tailwind `muted` (`text-muted`) |
 | spacing step | Tailwind's default scale (0.25rem per step) for small gaps (stacks `gap-4`, controls `px-3 py-2`); page-level spacing uses the four fluid tokens under "Fluid sizes" below, never `px-6 py-16` | `px-page-x`, `py-page-y`, `gap-block`, `gap-stack` |
