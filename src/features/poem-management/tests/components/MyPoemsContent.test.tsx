@@ -110,6 +110,8 @@ describe("MyPoemsContent", () => {
 
     expect(action.parentElement).toBe(addLink.parentElement);
     expect(addLink.parentElement).toHaveClass("flex", "flex-wrap", "gap-2");
+    // implements FR-6 of responsive-header-and-layout-polish
+    expect(addLink.parentElement).toHaveClass("stackedRow");
     expect(precedes(addLink, action)).toBe(true);
     expect(addLink.parentElement?.contains(board)).toBe(false);
     expect(precedes(action, board)).toBe(true);

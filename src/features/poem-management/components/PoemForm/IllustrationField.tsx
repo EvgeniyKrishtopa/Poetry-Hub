@@ -3,7 +3,7 @@ import { useId } from "react";
 
 import { IMAGE_QUALITY } from "@/shared/config/constants";
 import { isUnoptimizableImage } from "@/shared/lib/image-file/is-unoptimizable-image";
-import { Button, ImagePicker } from "@/shared/ui";
+import { Button, ImagePicker, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import type { IllustrationState } from "../../model/poem-form-values";
 import { POEM_MANAGEMENT_COPY } from "../../model/poem-management-messages";
@@ -92,10 +92,10 @@ export function IllustrationField({
       ) : (
         <>
           {previewImage}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-3">
+          <div className={`flex flex-wrap items-center gap-x-2 gap-y-3 ${STACKED_ROW_CLASS}`}>
             {picker}
             {removable && (
-              <Button variant="ghost" onClick={onRemove}>
+              <Button variant="ghost" edge="stacked" onClick={onRemove}>
                 {labels.remove}
               </Button>
             )}

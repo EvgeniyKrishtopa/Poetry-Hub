@@ -4,7 +4,7 @@ import { DndContext, MouseSensor, TouchSensor, useSensor, useSensors, type DragE
 import { useId, useRef, useState } from "react";
 
 import { ADMIN_HOME_PATH, ADMIN_VIOLATIONS_PATH } from "@/shared/config/account-paths";
-import { Alert, ButtonLink, ConnectionNotice } from "@/shared/ui";
+import { Alert, ButtonLink, ConnectionNotice, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import { useAddViolationCase } from "../../hooks/use-add-violation-case";
 import { ADMIN_HOME_PAGE_COPY } from "../../model/admin-messages";
@@ -81,9 +81,9 @@ export function ViolationDndArea({ children }: ViolationDndAreaProps) {
         >
           <ConnectionNotice status={connectionStatus} />
           {notice !== null && <Alert tone={notice.tone}>{notice.text}</Alert>}
-          <div className="flex flex-wrap items-start gap-4">
+          <div className={`flex flex-wrap items-start gap-4 ${STACKED_ROW_CLASS}`}>
             <ViolationDropLink href={ADMIN_VIOLATIONS_PATH} disabled={!isOnline} />
-            <ButtonLink variant="ghost" href={ADMIN_HOME_PATH}>
+            <ButtonLink variant="ghost" edge="stacked" href={ADMIN_HOME_PATH}>
               {ADMIN_HOME_PAGE_COPY.navLink}
             </ButtonLink>
           </div>

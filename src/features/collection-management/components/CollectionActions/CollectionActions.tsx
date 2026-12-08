@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useConnectionStatus } from "@/shared/lib/network/use-connection-status";
-import { Alert, ConnectionNotice } from "@/shared/ui";
+import { Alert, ConnectionNotice, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import { MANAGE_COLLECTION_POEMS_ERRORS } from "../../model/collection-management-messages";
 import type { ManageCollectionPoemsError } from "../../model/collection-management.types";
@@ -23,7 +23,7 @@ export function CollectionActions({ editButton, deleteButton, manageCollectionId
     <>
       {/* Between the description and the buttons, at the page's own gap (artboard 32). */}
       <ConnectionNotice status={connection} />
-      <div className="flex flex-wrap items-start gap-2">
+      <div className={`flex flex-wrap items-start gap-2 ${STACKED_ROW_CLASS}`}>
         {editButton}
         {manageCollectionId !== undefined && (
           <ManageCollectionPoemsButton collectionId={manageCollectionId} onError={setManageError} />

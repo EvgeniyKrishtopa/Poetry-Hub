@@ -68,6 +68,15 @@ describe("IllustrationField", () => {
     expect(screen.getByRole("button", { name: "Удалить иллюстрацию" })).toBeInTheDocument();
   });
 
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("stacks the edit page's picker row and pulls the remove button out in it", () => {
+    renderField({ kind: "stored", url: STORED_URL });
+
+    const remove = screen.getByRole("button", { name: EDIT_LABELS.remove });
+    expect(remove).toHaveClass("edgeStacked");
+    expect(remove.parentElement).toHaveClass("stackedRow");
+  });
+
   // ui-plan, artboard 26: the edit page's preview comes before the picker, the remove button beside it.
   it("puts the preview first on the edit page, and the picker first on the add form", () => {
     const stored: IllustrationState = { kind: "stored", url: STORED_URL };

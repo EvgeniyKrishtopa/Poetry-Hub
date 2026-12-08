@@ -143,6 +143,12 @@ A table in the change folder lists every route with the session role that sees i
 clipped or overlapping. Each finding is fixed in this change if it breaks one of these rules; anything else is
 recorded in `docs/deferred.md` for the owner.
 
+A borderless button that can wrap onto its own line cannot be aligned by its position, which CSS cannot see.
+So below 50em such a row is a column and each borderless button in it is pulled out by its side padding
+(`edge="stacked"` with `STACKED_ROW_CLASS`, both in `Button.module.css`, one breakpoint). 50em is where the
+widest row, the account page's, fits again. The pull is set per button, not by a descendant selector: the
+review-list link already pulls itself out.
+
 ### D10. Motion in CSS
 
 The menu and the fields take their movement from two components of designbookmark.com («Dynamic menu», «Springy

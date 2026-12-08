@@ -1,7 +1,14 @@
 import styles from "./Button.module.css";
 import type { ButtonEdge, ButtonSize, ButtonVariant } from "./Button.types";
 
-const EDGE_CLASS: Record<ButtonEdge, string> = { start: styles.edgeStart, end: styles.edgeEnd };
+const EDGE_CLASS: Record<ButtonEdge, string> = {
+  start: styles.edgeStart,
+  end: styles.edgeEnd,
+  stacked: styles.edgeStacked,
+};
+
+/** For a row of actions holding borderless buttons: a column below the breakpoint set in the stylesheet. */
+export const STACKED_ROW_CLASS = styles.stackedRow;
 
 interface ButtonClassNameOptions {
   readonly variant: ButtonVariant;

@@ -8,9 +8,10 @@ export type ButtonSize = "md" | "lg";
 
 /**
  * For a borderless button that starts or ends a row: it is pulled out by its own side padding, so its label,
- * not its padding box, sits on the column's edge.
+ * not its padding box, sits on the column's edge. `stacked` pulls at the start only while its row, marked with
+ * `STACKED_ROW_CLASS`, stands as a column.
  */
-export type ButtonEdge = "start" | "end";
+export type ButtonEdge = "start" | "end" | "stacked";
 
 /** The native button's props, `ref` included (a plain prop in React 19). */
 export interface ButtonProps extends ComponentPropsWithRef<"button"> {

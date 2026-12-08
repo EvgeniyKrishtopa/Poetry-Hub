@@ -48,7 +48,10 @@ describe("AddToHomeButton", () => {
   it("on the poem page aligns its label with the edge only when it is first in the row", () => {
     const { container } = render(<AddToHomeButton kind="poem" id={POEM_ID} />);
 
-    expect(screen.getByRole("button", { name: ADD_TO_HOME_COPY.button })).not.toHaveClass("edgeStart");
+    const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
+    expect(button).not.toHaveClass("edgeStart");
+    // Below 50em the row is a column, where every borderless button is pulled out.
+    expect(button).toHaveClass("edgeStacked");
     expect(container.firstElementChild).toHaveClass("first:[&>button]:-ml-4");
   });
 

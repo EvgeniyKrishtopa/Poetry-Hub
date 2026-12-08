@@ -1,5 +1,6 @@
 export { Alert } from "./Alert/Alert";
 export { Button } from "./Button/Button";
+export { STACKED_ROW_CLASS } from "./Button/button-class-name";
 export { ButtonLink } from "./ButtonLink/ButtonLink";
 export { ConnectionNotice } from "./ConnectionNotice/ConnectionNotice";
 export { Dialog } from "./Dialog/Dialog";
