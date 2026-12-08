@@ -133,14 +133,20 @@ test("the account actions stack on a phone with their text on the column's edge"
   const main = page.getByRole("main");
   const publicPage = main.getByRole("link", { name: "Открыть публичную страницу" });
   const managePoems = main.getByRole("link", { name: "Управление произведениями" });
+  const editProfile = main.getByRole("link", { name: "Редактировать профиль автора" });
+  const links = [editProfile, publicPage, managePoems];
+  const tops = () => Promise.all(links.map(async (link) => (await link.boundingBox())?.y ?? Number.NaN));
 
   await open(page, "/account", PHONE);
   const heading = await textEdges(main.getByRole("heading", { level: 1 }));
   expectSameEdge((await textEdges(publicPage)).left, heading.left, "public page link");
   expectSameEdge((await textEdges(managePoems)).left, heading.left, "poem management link");
 
+  const [editTop, publicTop, manageTop] = await tops();
+  expect(publicTop).toBeGreaterThan(editTop);
+  expect(manageTop).toBeGreaterThan(publicTop);
+
   await open(page, "/account", MIDDLE);
-  const first = await publicPage.boundingBox();
-  const second = await managePoems.boundingBox();
-  expectSameEdge(second?.y ?? Number.NaN, first?.y ?? 0, "one row at 896px");
+  const [rowTop, ...otherTops] = await tops();
+  for (const top of otherTops) expectSameEdge(top, rowTop, "one row at 896px");
 });
