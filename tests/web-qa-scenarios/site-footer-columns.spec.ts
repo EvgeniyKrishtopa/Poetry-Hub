@@ -21,7 +21,7 @@ const SHORT_NOTICE = "© 2026 Поэтический Хаб";
 const LONG_NOTICE = "© 2026–2027 Поэтический Хаб";
 const LARGE_TEXT_PX = 32;
 const LARGE_TEXT_TWO_COLUMN_WIDTHS = [840, 1440];
-const ROW_GAP_PX = 16;
+const GAP_PX = 16;
 /** How far apart two edges that should coincide may be. */
 const EDGE_TOLERANCE_PX = 1;
 
@@ -88,15 +88,16 @@ function expectSameEdge(actual: number, expected: number): void {
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(EDGE_TOLERANCE_PX);
 }
 
-/** The row gap is 1rem: 16 px at the default text size, and it grows with the reader's. */
-function expectTwoColumns({ items, labelLines }: FooterBoxes, rowGap = ROW_GAP_PX): void {
+/** Both gaps are 1rem: 16 px at the default text size, and they grow with the reader's. */
+function expectTwoColumns({ items, labelLines }: FooterBoxes, gap = GAP_PX): void {
   const [about, privacy, contact, settings] = items;
   expect(labelLines).toEqual([1, 1, 1, 1]);
   expectSameEdge(privacy.top, about.top);
   expectSameEdge(settings.top, contact.top);
   expectSameEdge(contact.left, about.left);
   expectSameEdge(settings.left, privacy.left);
-  expectSameEdge(contact.top - about.bottom, rowGap);
+  expectSameEdge(contact.top - about.bottom, gap);
+  expectSameEdge(privacy.left - about.right, gap);
 }
 
 function expectNoticeAboveWithinColumn({ column, notice, items, sidewaysScroll }: FooterBoxes): void {
