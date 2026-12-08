@@ -1,14 +1,15 @@
 // pages: /login, /account/poems, /account/poems/<poem id>/edit
 import { expect, test, type Page } from "@playwright/test";
 
+import { answerPanel } from "./support/cookie-consent";
 import { waitForHydration } from "./support/hydration";
 import { signIn } from "./support/sign-in";
 
 /** `author5@example.test` in `supabase/seed.sql`: a public author with seeded poems. */
 const EMAIL = "author5@example.test";
 const PHONE = { width: 390, height: 844 };
-/** Below the open panel's last row, so a press there is outside the header. */
-const OUTSIDE_POINT = { x: 200, y: 700 };
+/** The footer's notice: plain text below the open panel, so pressing it is outside the header and follows nothing. */
+const FOOTER_NOTICE = /©/;
 const SIGN_OUT_FAILED = "Не удалось выйти. Попробуйте ещё раз.";
 
 const banner = (page: Page) => page.getByRole("banner");
@@ -24,19 +25,24 @@ test(
     await page.setViewportSize(PHONE);
     await page.goto("/account/poems");
     await waitForHydration(page);
+    // The unanswered cookie panel is stuck to the bottom and would take the press meant for the page.
+    await answerPanel(page, "Только необходимые");
     const main = page.getByRole("main");
     const button = menuButton(page);
     const authorsLink = banner(page).getByRole("link", { name: "Наши авторы" });
 
     await button.click();
-    await expect(authorsLink).toBeVisible();
+    // Focus leaves the button first, so its return after Escape is the menu's doing.
+    await authorsLink.focus();
+    await expect(authorsLink).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(button).toHaveAttribute("aria-expanded", "false");
     await expect(button).toBeFocused();
 
     await button.click();
-    await page.mouse.click(OUTSIDE_POINT.x, OUTSIDE_POINT.y);
+    await page.getByRole("contentinfo").getByText(FOOTER_NOTICE).click();
     await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(page).toHaveURL(/\/account\/poems$/);
 
     const poemLink = main.locator('a[href^="/account/poems/"]:not([href*="new"]):not([href*="collections"])').first();
     const poemPath = await poemLink.getAttribute("href");
@@ -61,11 +67,15 @@ test(
 
     await page.context().setOffline(true);
     await button.click();
-    await banner(page).getByRole("button", { name: "Выйти" }).click();
+    const signOut = banner(page).getByRole("button", { name: "Выйти" });
+    await signOut.click();
     const failure = banner(page).getByRole("alert");
     await expect(failure).toHaveText(SIGN_OUT_FAILED);
+    await expect(button).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(button).toHaveAttribute("aria-expanded", "false");
-    await expect(failure).toHaveText(SIGN_OUT_FAILED);
+    // The panel stays visible while it moves out: the line is judged only once the menu is gone.
+    await expect(signOut).toBeHidden();
+    await expect(failure).toBeVisible();
   },
 );
