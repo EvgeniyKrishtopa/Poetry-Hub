@@ -103,6 +103,7 @@ function expectNoticeAboveWithinColumn({ column, notice, items, sidewaysScroll }
   expect(items[0].top).toBeGreaterThanOrEqual(notice.bottom);
   expectSameEdge(items[0].left, column.left);
   expectSameEdge(notice.left, column.left);
+  expect(notice.right).toBeLessThanOrEqual(column.right + EDGE_TOLERANCE_PX);
   for (const item of items) expect(item.right).toBeLessThanOrEqual(column.right + EDGE_TOLERANCE_PX);
   expect(sidewaysScroll).toBe(0);
 }
