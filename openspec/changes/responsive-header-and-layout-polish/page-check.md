@@ -44,6 +44,10 @@ profile field editor, changed collection poems list, a review list with an open 
    to the column's edges and «Убрать» aligns its text with the right one.
 3. The contact dialog's fields took the footer's 14 px type (FR-8). `FIELD_INPUT_CLASS` now sets 16 px.
 
+The code review then found one state the check had missed, since its poem had no illustration: on the poem edit
+form «Удалить иллюстрацию» wrapped onto its own line, 16 px inside the column. Fixed as in (1) and measured with
+a chosen file at 320, 390, 640 and 896 px.
+
 The two longest button labels, the Google sign-up button on `/signup` and the return-to-poem button of the poem
 edit form, fit their column at 320 px: no change was needed.
 

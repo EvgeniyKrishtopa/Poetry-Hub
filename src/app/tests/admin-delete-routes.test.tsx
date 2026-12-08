@@ -2,6 +2,7 @@ import { Children, type ComponentProps, type ReactElement, type ReactNode } from
 import { describe, expect, it, vi } from "vitest";
 
 import { AddToHomeControl, AddToViolationsControl, AdminActionNotice, AdminDeleteControl } from "@/features/admin";
+import { STACKED_ROW_CLASS } from "@/shared/ui";
 
 import AuthorRoutePage from "../(public)/authors/[id]/page";
 import CollectionRoutePage from "../(public)/authors/[id]/collections/[collectionId]/page";
@@ -52,6 +53,14 @@ describe("the public routes' home-choice control", () => {
       kind: "poem",
       id: TARGET.id,
     });
+  });
+
+  // implements FR-6 of responsive-header-and-layout-polish
+  it("marks the poem page's moderation row to stack on a narrow screen", () => {
+    const slot = moderationOf(PoemRoutePage({ params: PARAMS } as never))(TARGET);
+    const row = slot as ReactElement<{ className: string }>;
+
+    expect(row.props.className.split(" ")).toContain(STACKED_ROW_CLASS);
   });
 
   // implements FR-8 of home-page-sections

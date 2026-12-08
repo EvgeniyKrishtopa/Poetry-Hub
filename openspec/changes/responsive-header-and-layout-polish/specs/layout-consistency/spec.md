@@ -63,7 +63,8 @@ Below 50em (800 px at the default text size) a row of actions that holds borderl
 column, each button on its own line, with every label — borderless or filled — starting where its button's place
 at the column's left edge puts it: a borderless label on the edge itself (owner's decision, 2026-12-08). From
 50em up the row stays a row. This covers the account page, «Мои произведения», a collection's page, the admin's
-user page, the admin's actions under a poem and the save row of the poem and collection edit forms. In the home curation lists the row's box starts and ends at the
+user page, the admin's actions under a poem the save row of the poem and collection edit forms and the poem edit form's
+illustration row. In the home curation lists the row's box starts and ends at the
 column's edges, and the text of «Убрать» ends at the right edge.
 
 #### Scenario: Stacked actions on a phone
