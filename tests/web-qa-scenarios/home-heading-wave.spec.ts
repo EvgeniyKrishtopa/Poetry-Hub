@@ -13,6 +13,8 @@ const LETTERS = "[data-letter]";
 /** A weight well above the heading's resting 600: the swell is on a letter. */
 const HEAVY_WEIGHT = 750;
 const WAVE_TIMEOUT_MS = 10_000;
+/** A letter stays heavy for about a third of a second: the default, widening poll intervals can step over it. */
+const WEIGHT_POLL_MS = 50;
 const LAYOUT_TOLERANCE_PX = 0.2;
 
 interface Layout {
@@ -62,10 +64,13 @@ for (const viewport of VIEWPORTS) {
       await heading.evaluate((element) => element.scrollIntoView({ block: "center" }));
       const heavy = heading.locator(LETTERS).first();
       await expect
-        .poll(async () => {
-          const weight = await heavy.evaluate((letter) => (letter as HTMLElement).style.fontWeight);
-          return Number(weight);
-        })
+        .poll(
+          async () => {
+            const weight = await heavy.evaluate((letter) => (letter as HTMLElement).style.fontWeight);
+            return Number(weight);
+          },
+          { intervals: [WEIGHT_POLL_MS] },
+        )
         .toBeGreaterThan(HEAVY_WEIGHT);
       const during = await layoutOf(heading);
       expectSameLayout(during, atRest);
