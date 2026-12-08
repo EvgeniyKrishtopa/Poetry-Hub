@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HomeHero } from "../../components/HomeHero/HomeHero";
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
-import { WAVE_REST_WEIGHT } from "../../model/home.constants";
+import { WAVE_REST_WEIGHT, WAVE_VISIBLE_SHARE } from "../../model/home.constants";
 
 vi.mock("@/features/authors", () => ({ AUTHORS_PATH: "/authors" }));
 
@@ -28,7 +28,10 @@ class FakeObserver {
   isConnected = false;
   target: Element | null = null;
 
-  constructor(private readonly callback: IntersectionObserverCallback) {
+  constructor(
+    private readonly callback: IntersectionObserverCallback,
+    readonly options?: IntersectionObserverInit,
+  ) {
     observers.push(this);
   }
 
@@ -120,6 +123,13 @@ describe("SectionHeading", () => {
 
     expect(letters()).toHaveLength(0);
     expect(screen.getByRole("heading", { level: 2 }).innerHTML).toBe(TITLE);
+  });
+
+  // implements FR-11 of responsive-header-and-layout-polish: a real observer reports only at the shares it was given
+  it("asks to be told when half of it comes into view", () => {
+    render(<SectionHeading>{TITLE}</SectionHeading>);
+
+    expect(observers[0].options).toEqual({ threshold: WAVE_VISIBLE_SHARE });
   });
 
   // implements FR-11 of responsive-header-and-layout-polish
@@ -249,6 +259,27 @@ describe("SectionHeading", () => {
 
     await act(async () => fonts.resolve());
 
+    expect(letters().length).toBeGreaterThan(0);
+  });
+
+  // implements FR-11 of responsive-header-and-layout-polish
+  it("drops a wave whose page was hidden while the fonts were loading, and can still wave later", async () => {
+    const fonts = Promise.withResolvers<void>();
+    fontsReady = fonts.promise;
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <SectionHeading>{TITLE}</SectionHeading>
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    await comeIntoView();
+
+    await act(async () => rerender(page("hidden")));
+    await act(async () => fonts.resolve());
+    await act(async () => rerender(page("visible")));
+
+    expect(letters()).toHaveLength(0);
+    await comeIntoView();
     expect(letters().length).toBeGreaterThan(0);
   });
 

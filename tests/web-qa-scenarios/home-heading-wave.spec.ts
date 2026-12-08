@@ -1,4 +1,4 @@
-// pages: /, /about
+// pages: /, /about, /authors
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
@@ -76,6 +76,24 @@ for (const viewport of VIEWPORTS) {
     },
   );
 }
+
+// implements FR-11 of responsive-header-and-layout-polish
+test(
+  "the authors page's title does not wave",
+  { tag: ["@responsive-header-and-layout-polish"] },
+  async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto("/authors");
+    await waitForHydration(page);
+    const title = page.getByRole("main").getByRole("heading", { level: 1 });
+
+    await expect(title).toBeInViewport();
+    // Longer than an observer takes to report: a wave would have started by now.
+    await page.waitForTimeout(1000);
+
+    await expect(title.locator(LETTERS)).toHaveCount(0);
+  },
+);
 
 const INVITATION_WIDTHS = [
   { width: 320, bleeds: true },
