@@ -62,11 +62,15 @@ for (const viewport of VIEWPORTS) {
       await heading.evaluate((element) => element.scrollIntoView({ block: "center" }));
       const heavy = heading.locator(LETTERS).first();
       await expect
-        .poll(async () => Number(await heavy.evaluate((letter) => (letter as HTMLElement).style.fontWeight)))
+        .poll(async () => {
+          const weight = await heavy.evaluate((letter) => (letter as HTMLElement).style.fontWeight);
+          return Number(weight);
+        })
         .toBeGreaterThan(HEAVY_WEIGHT);
       const during = await layoutOf(heading);
       expectSameLayout(during, atRest);
-      expect(await pageOverflow(page)).toBe(0);
+      const overflow = await pageOverflow(page);
+      expect(overflow).toBe(0);
       await expect(main.getByRole("heading", { level: 1 }).locator(LETTERS)).toHaveCount(0);
 
       await expect(heading.locator(LETTERS)).toHaveCount(0, { timeout: WAVE_TIMEOUT_MS });
@@ -120,7 +124,8 @@ test(
         return { left: box.left, width: box.width, viewport, sideBorder: style.borderLeftWidth, radius: style.borderTopLeftRadius };
       });
 
-      expect(await pageOverflow(page)).toBe(0);
+      const overflow = await pageOverflow(page);
+      expect(overflow).toBe(0);
       if (bleeds) {
         expect(frame).toMatchObject({ left: 0, width: frame.viewport, sideBorder: "0px", radius: "0px" });
       } else {

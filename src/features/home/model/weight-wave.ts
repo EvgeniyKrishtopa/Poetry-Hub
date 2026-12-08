@@ -44,7 +44,8 @@ export function advanceWeightWave(wave: WeightWave, seconds: number): WeightWave
 export function readLetterWeights(wave: WeightWave): readonly number[] {
   return wave.letters.map(({ value }) => {
     const weight = Math.round(value);
-    return Math.min(Math.max(weight, WAVE_REST_WEIGHT), WAVE_PEAK_WEIGHT);
+    const atLeastRest = Math.max(weight, WAVE_REST_WEIGHT);
+    return Math.min(atLeastRest, WAVE_PEAK_WEIGHT);
   });
 }
 
