@@ -7,6 +7,8 @@ import { waitForHydration } from "./support/hydration";
 const CHANGE_TAG = { tag: ["@responsive-header-and-layout-polish"] };
 const PAGE_HEIGHT = 900;
 const PHONE_WIDTH = 390;
+/** The two links and the two buttons. */
+const ITEM_COUNT = 4;
 const TWO_COLUMN_CASES = [
   { width: 420, notice: "above" },
   { width: 600, notice: "beside" },
@@ -111,6 +113,7 @@ test("on a phone the four footer items stand in one column", CHANGE_TAG, async (
 
   const { items } = await readFooter(page);
 
+  expect(items).toHaveLength(ITEM_COUNT);
   for (const [index, item] of items.entries()) {
     expectSameEdge(item.left, items[0].left);
     if (index > 0) expect(item.top).toBeGreaterThanOrEqual(items[index - 1].bottom);
