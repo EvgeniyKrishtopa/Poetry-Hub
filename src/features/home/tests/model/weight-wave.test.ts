@@ -52,6 +52,12 @@ describe("weight wave", () => {
     expect(wave.positions).toEqual([0.125, 0.625]);
   });
 
+  it("places letters of no measured width at the start instead of dividing by zero", () => {
+    const wave = startWeightWave([0, 0]);
+
+    expect(wave.positions).toEqual([0, 0]);
+  });
+
   it("makes the letters heaviest one after another, in reading order", () => {
     const { frames } = runWave(WIDTHS);
 
