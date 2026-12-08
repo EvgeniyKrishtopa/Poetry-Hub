@@ -1,0 +1,68 @@
+/*
+ * Phone first. The items stand in one column, two columns from 26.25em (420px) and one row from 56.25em (900px);
+ * in em, so larger browser text switches later. The blocks run from narrow to wide: later ones override earlier.
+ */
+
+/* The shared page column. */
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem var(--spacing-stack);
+  width: 100%;
+  max-width: var(--measure-text);
+  margin-inline: auto;
+  padding: var(--spacing-stack) var(--spacing-page-x);
+}
+
+/* Never squeezed: where both do not fit, the navigation drops under it; in the one-row footer it wraps its items. */
+.notice {
+  flex-shrink: 0;
+}
+
+.nav {
+  align-self: stretch;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem 1rem;
+}
+
+/* The notice moves beside the navigation, which goes to the right edge. */
+@media (min-width: 600px) {
+  .column {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav {
+    align-self: auto;
+  }
+}
+
+@media (min-width: 26.25em) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    row-gap: 1rem;
+  }
+}
+
+@media (min-width: 56.25em) {
+  .column {
+    flex-wrap: nowrap;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 0.5rem;
+  }
+}

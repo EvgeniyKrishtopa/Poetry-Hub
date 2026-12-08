@@ -1,0 +1,31 @@
+/* The failed-save alert's own item of the footer's list: a row under all the items. Widths match the footer's. */
+.alertRow {
+  display: flex;
+  flex-basis: 100%;
+  align-self: stretch;
+}
+
+.alert {
+  width: 100%;
+}
+
+/* Two columns: zero own width and then the full row, so the text wraps instead of widening the columns. */
+@media (min-width: 26.25em) {
+  .alertRow {
+    grid-column: span 2;
+    width: 0;
+    min-width: 100%;
+  }
+}
+
+/* One row: the alert stands capped at the right edge. */
+@media (min-width: 56.25em) {
+  .alertRow {
+    justify-content: flex-end;
+    width: auto;
+  }
+
+  .alert {
+    max-width: 23.75rem;
+  }
+}

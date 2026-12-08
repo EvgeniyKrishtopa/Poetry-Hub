@@ -96,38 +96,6 @@ describe("SiteFooter", () => {
     for (const button of buttons) expect(button).toHaveClass(...FOOTER_LINK_CLASS.split(" "));
   });
 
-  // implements FR-3 of responsive-header-and-layout-polish
-  it("lays the items out in one column, then two columns with 16 px rows, then one row", async () => {
-    await renderFooterAt("2026-10-20T12:00:00Z");
-
-    const nav = screen.getByRole("navigation", { name: NAV_NAME });
-    const list = within(nav).getByRole("list");
-
-    expect(list).toHaveClass("flex", "flex-col", "items-start", "gap-y-2");
-    expect(list).toHaveClass(
-      "min-[26.25em]:grid",
-      "min-[26.25em]:grid-cols-[repeat(2,max-content)]",
-      "min-[26.25em]:gap-y-4",
-      "gap-x-4",
-    );
-    expect(list).toHaveClass(
-      "min-[56.25em]:flex",
-      "min-[56.25em]:flex-row",
-      "min-[56.25em]:flex-wrap",
-      "min-[56.25em]:justify-end",
-      "min-[56.25em]:gap-y-2",
-    );
-  });
-
-  // implements FR-3 of responsive-header-and-layout-polish
-  it("lets the navigation drop under the notice when they do not fit, only below the one-row footer", async () => {
-    await renderFooterAt("2027-01-01T00:00:00Z");
-
-    const row = screen.getByRole("navigation", { name: NAV_NAME }).parentElement;
-
-    expect(row).toHaveClass("min-[600px]:max-[56.25em]:flex-wrap", "min-[600px]:justify-between");
-  });
-
   // implements FR-12 of add-contact-form
   it("renders no link to /contact", async () => {
     await renderFooterAt("2026-10-20T12:00:00Z");

@@ -8,6 +8,7 @@ import { CONSENT_SETTINGS_BUTTON_ID } from "../../model/cookie-consent.constants
 import { COOKIE_CONSENT_COPY } from "../../model/cookie-consent-messages";
 import { focusPanelFromSettings } from "../consent-focus";
 
+import styles from "./CookieSettingsButton.module.css";
 import type { CookieSettingsButtonProps } from "./CookieSettingsButton.types";
 import { submitReset } from "./submit-reset";
 
@@ -56,9 +57,8 @@ export function CookieSettingsButton({ triggerClassName }: CookieSettingsButtonP
         </button>
       </li>
       {resetFailed && (
-        // In the two-column footer, zero own width and then the full row: the text wraps instead of widening the columns.
-        <li className="flex basis-full self-stretch min-[26.25em]:col-span-2 min-[26.25em]:w-0 min-[26.25em]:min-w-full min-[56.25em]:w-auto min-[56.25em]:justify-end">
-          <Alert tone="danger" className="w-full min-[56.25em]:max-w-95">
+        <li className={styles.alertRow}>
+          <Alert tone="danger" className={styles.alert}>
             {COOKIE_CONSENT_COPY.saveFailed}
           </Alert>
         </li>

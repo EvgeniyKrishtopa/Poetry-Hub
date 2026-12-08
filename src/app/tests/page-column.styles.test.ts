@@ -21,11 +21,15 @@ const OTHER_COLUMN_FILES = [
   "src/features/auth/components/AuthNotice/AuthNotice.tsx",
   "src/features/breadcrumbs/components/BreadcrumbsView/BreadcrumbsView.tsx",
   "src/features/breadcrumbs/components/BreadcrumbsPlaceholder/BreadcrumbsPlaceholder.tsx",
-  "src/features/cookie-consent/components/CookieConsentPanel/CookieConsentPanel.tsx",
   "src/features/home/components/HomeHero/HomeHero.tsx",
   "src/features/home/components/HomeSection/HomeSection.tsx",
-  "src/features/site-footer/components/SiteFooter/SiteFooter.tsx",
   "src/features/site-header/components/HeaderMenu/HeaderMenu.tsx",
+];
+
+/** The column's users that draw it in their CSS Module. */
+const COLUMN_STYLESHEETS = [
+  "src/features/cookie-consent/components/CookieConsentPanel/CookieConsentPanel.module.css",
+  "src/features/site-footer/components/SiteFooter/SiteFooter.module.css",
 ];
 
 const allFiles = readdirSync(SOURCE_DIR, { recursive: true, encoding: "utf8" });
@@ -68,6 +72,14 @@ describe("one page column", () => {
 
     expect(source).toContain("max-w-measure-text");
     expect(source).toContain("px-page-x");
+  });
+
+  // implements FR-6 and NFR-2 of responsive-header-and-layout-polish
+  it.each(COLUMN_STYLESHEETS)("%s takes the column's width and side padding from the shared tokens", (path) => {
+    const stylesheet = read(path);
+
+    expect(stylesheet).toContain("max-width: var(--measure-text);");
+    expect(stylesheet).toContain("padding: var(--spacing-stack) var(--spacing-page-x);");
   });
 
   // implements NFR-2 of responsive-header-and-layout-polish
