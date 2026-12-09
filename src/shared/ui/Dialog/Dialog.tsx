@@ -9,7 +9,7 @@ import type { DialogProps } from "./Dialog.types";
 const DIALOG_CLASS = `${styles.dialog} m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-background p-0 text-foreground`;
 
 const CLOSE_BUTTON_CLASS =
-  "absolute top-3 right-3 flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50";
+  "absolute top-3 right-3 flex size-9 items-center justify-center rounded-full transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50";
 
 /** The corner close button's visible mark; its accessible name is `closeLabel`. */
 const CLOSE_GLYPH = "×";

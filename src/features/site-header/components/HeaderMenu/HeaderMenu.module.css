@@ -30,7 +30,6 @@
   /* Pulls the button out by the space around its icon, so the icon ends on the column's edge. */
   margin-inline-end: -0.625rem;
   border-radius: 9999px;
-  cursor: pointer;
 }
 
 .menuButton:hover {
@@ -202,6 +201,59 @@
 
 .errorSlot > * {
   padding-bottom: var(--header-space);
+}
+
+/*
+ * Item hover and keyboard focus: a pendulum sway on `rotate` (not `transform`, which the panel moves its items with),
+ * the accent colour, and a bolder look drawn as a text shadow, because a heavier weight would widen the item and push
+ * its neighbours. The items are other features' links and buttons, found by tag; a disabled button stays still. The
+ * hover half needs a device that can hover, so a tap does nothing; the sway stays out under reduced motion. No
+ * transition here: it would replace the items' own `transition` lists in the panel and in the sign-out button.
+ */
+@keyframes sway {
+  25% {
+    rotate: -3deg;
+  }
+
+  55% {
+    rotate: 2.5deg;
+  }
+
+  80% {
+    rotate: -1deg;
+  }
+}
+
+@media (hover: hover) {
+  .nav a:hover,
+  .nav button:enabled:hover {
+    color: var(--color-accent);
+    text-shadow:
+      0.02em 0 currentColor,
+      -0.02em 0 currentColor;
+  }
+}
+
+.nav a:focus-visible,
+.nav button:enabled:focus-visible {
+  color: var(--color-accent);
+  text-shadow:
+    0.02em 0 currentColor,
+    -0.02em 0 currentColor;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav a:hover,
+  .nav button:enabled:hover {
+    animation: sway 0.55s ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav a:focus-visible,
+  .nav button:enabled:focus-visible {
+    animation: sway 0.55s ease-in-out;
+  }
 }
 
 @media (min-width: 40em) {

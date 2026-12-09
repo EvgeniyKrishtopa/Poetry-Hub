@@ -13,7 +13,7 @@ import type { CookieSettingsButtonProps } from "./CookieSettingsButton.types";
 import { submitReset } from "./submit-reset";
 
 // `text-muted` repeats the footer links' resting colour, so a disabled button doesn't light up under the pointer.
-const dimmedClass ="cursor-pointer disabled:cursor-default disabled:opacity-50 disabled:hover:text-muted";
+const dimmedClass = "disabled:opacity-50 disabled:hover:text-muted";
 
 /**
  * The footer's button that brings the consent panel back: it only focuses a panel already on screen, and otherwise
