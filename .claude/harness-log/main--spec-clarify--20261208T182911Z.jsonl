@@ -1,0 +1,4 @@
+{"ts":"2026-12-08T18:29:11Z","kind":"finding","change":"vintage-design-upgrade","group":"","gate":"spec-clarify","ruleNumber":"","finding":"tab icon on a dark tab bar","outcome":"fixed"}
+{"ts":"2026-12-08T18:29:11Z","kind":"finding","change":"vintage-design-upgrade","group":"","gate":"spec-clarify","ruleNumber":"","finding":"resting colour of the sign-out button","outcome":"fixed"}
+{"ts":"2026-12-08T18:29:11Z","kind":"finding","change":"vintage-design-upgrade","group":"","gate":"spec-clarify","ruleNumber":"","finding":"which actions get the outline variant","outcome":"fixed"}
+{"ts":"2026-12-08T18:29:11Z","kind":"finding","change":"vintage-design-upgrade","group":"","gate":"spec-clarify","ruleNumber":"","finding":"heading rule when the row has no room","outcome":"fixed"}
