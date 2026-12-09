@@ -80,7 +80,7 @@ describe("heading rule", () => {
   it("draws a thin copper rule that fills the row and fades out, on the default size's class only", () => {
     expect(css).toMatch(/\.ruled::after\s*{[^}]*flex:\s*1 1 0/);
     expect(css).toMatch(/\.ruled::after\s*{[^}]*height:\s*1px/);
-    expect(css).toMatch(/\.ruled::after\s*{[^}]*linear-gradient\(90deg,\s*var\(--copper-mid\),\s*transparent\)/);
+    expect(css).toMatch(/\.ruled::after\s*{[^}]*linear-gradient\(90deg,\s*var\(--color-copper-mid\),\s*transparent\)/);
     expect(css).not.toMatch(/\.large[^{]*::after/);
     expect(css).not.toMatch(/\.heading[^{]*::after/);
   });

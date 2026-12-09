@@ -23,5 +23,5 @@
   flex: 1 1 0;
   min-width: 0;
   height: 1px;
-  background: linear-gradient(90deg, var(--copper-mid), transparent);
+  background: linear-gradient(90deg, var(--color-copper-mid), transparent);
 }
