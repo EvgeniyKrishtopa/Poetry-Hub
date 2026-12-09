@@ -1,4 +1,4 @@
-/* The link is the logo's box: no line box around the image, so the header keeps its height. */
+/* The link is the logo's box: no line box around the image, so the link is exactly the logo's height. */
 .wordmark {
   display: block;
   line-height: 0;
