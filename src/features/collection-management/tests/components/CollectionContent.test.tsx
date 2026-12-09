@@ -238,12 +238,13 @@ describe("CollectionContent", () => {
 
 describe("EditCollectionButton", () => {
   // implements FR-6 of add-poem-collections
-  it("is a primary link «Редактировать сборник» to the collection's edit page", () => {
+  // implements FR-8 of vintage-design-upgrade (interaction-styling)
+  it("is an outline link «Редактировать сборник» to the collection's edit page", () => {
     render(<EditCollectionButton collectionId={COLLECTION_ID} />);
 
     const link = screen.getByRole("link", { name: "Редактировать сборник" });
     expect(link).toHaveAttribute("href", `/account/poems/collections/${COLLECTION_ID}/edit`);
-    expect(link).toHaveClass("primary");
+    expect(link).toHaveClass("outline");
   });
 });
 

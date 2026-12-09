@@ -7,5 +7,9 @@ import type { EditPoemButtonProps } from "./EditPoemButton.types";
 
 /** The edit button: a link to the edit page, since it only navigates (edit-poem design D6). */
 export function EditPoemButton({ poemId }: EditPoemButtonProps) {
-  return <ButtonLink href={editPoemPath(poemId)}>{EDIT_POEM_COPY.open}</ButtonLink>;
+  return (
+    <ButtonLink href={editPoemPath(poemId)} variant="outline">
+      {EDIT_POEM_COPY.open}
+    </ButtonLink>
+  );
 }

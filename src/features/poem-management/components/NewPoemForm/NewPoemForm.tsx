@@ -111,7 +111,7 @@ export function NewPoemForm({ genres }: NewPoemFormProps) {
               <Alert tone="danger">{CREATE_POEM_FAILURE_MESSAGES[failure]}</Alert>
             </div>
           )}
-          <Button type="submit" disabled={!isOnline} className="self-start">
+          <Button type="submit" variant="copper" disabled={!isOnline} className="self-start">
             {isPending ? POEM_MANAGEMENT_COPY.submitPending : POEM_MANAGEMENT_COPY.submit}
           </Button>
         </fieldset>
