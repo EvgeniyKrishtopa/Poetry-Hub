@@ -18,9 +18,9 @@ The mockup is `mockup.html` in this folder, approved 2026-12-08.
 
 ## 3. Title hover and card accents <!-- judgement-heavy -->
 
-- [ ] 3.1 Add the red title hover on the listed surfaces, including `BoardRow.module.css` (FR-5)
-- [ ] 3.2 Add the card border and lift (removing `--card-bg-hover`) and the section heading rule (FR-10, NFR-3, NFR-4)
-- [ ] 3.3 Verify: style tests for the card accent and heading rule (FR-10); tests for card hover, keyboard focus, the unchanged muted author name and the work board (FR-5)
+- [x] 3.1 Add the red title hover on the listed surfaces, including `BoardRow.module.css` (FR-5)
+- [x] 3.2 Add the card border and lift (removing `--card-bg-hover`) and the section heading rule (FR-10, NFR-3, NFR-4)
+- [x] 3.3 Verify: style tests for the card accent and heading rule (FR-10); tests for card hover, keyboard focus, the unchanged muted author name and the work board (FR-5)
 
 ## 4. Menu hover and cursor <!-- judgement-heavy -->
 
