@@ -337,3 +337,15 @@ Archived at `openspec/changes/archive/2026-12-02-sonar-regex-backtracking/`.
 - **Verified instead:** each rewritten path is compared with the old code on generated strings, and the two patterns that took seconds now answer within 250 ms on the crafted input (group 1 to 3 tests); typecheck, lint, coverage, build and knip pass.
 - **Decision:** owner, 2026-12-02: read only after the pull request into `main`; the group does not wait for it.
 - **Status:** resolved (read 2026-12-04 through the MCP connection). The analysis of pull request #326 into `main` holds no issue of any rule, so no S8786 finding in the four source files or in a `tests/` file. The analysis of `main` after the merge holds four open issues (S6853, S9379 twice, S4036), none of them S8786. No finding's status was changed.
+
+## vintage-design-upgrade
+
+### vintage-design-upgrade · 6.1 — logo in Firefox dark and the tab icon not looked at
+
+- **State:** skipped
+- **Requirement:** FR-1, FR-2 (visual-identity)
+- **What is missing:** the header logo looked at in Firefox under the dark colour scheme (the `<picture>` source switch), and the tab icon (`icon.svg`, `favicon.ico`) looked at in a real browser tab.
+- **Why:** the assistant's browser is Chromium only and cannot see a real tab strip.
+- **Verified instead:** in Chromium, the right logo file loads under each colour scheme and the alternative text is the link's name; the icon links and files are served and the files exist (brand-assets test); the rest of 6.1 is in `openspec/changes/vintage-design-upgrade/page-check.md`.
+- **Decision:** owner, 2026-12-09: looks at both by hand before the deploy; the group does not wait for it.
+- **Status:** open. To close it: open the site in Firefox with a dark system theme and check the logo is the dark file, then check the tab icon in a real tab (light and dark browser themes); write the outcome here.

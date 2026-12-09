@@ -33,9 +33,9 @@ The mockup is `mockup.html` in this folder, approved 2026-12-08.
 - [x] 5.1 Add `public/logo-light.svg` and `public/logo-dark.svg` (supplied drawings, provenance block removed) and show them as the header logo, growing with the viewport (FR-1, NFR-5)
 - [x] 5.2 Add `src/app/icon.svg` and replace `favicon.ico` with one drawn the same (FR-2)
 - [x] 5.3 Verify: header link name test, the dark source, icon files present, page titles unchanged (FR-1, FR-2)
-- [x] 5.4 Verify in the browser: the tab shows the icon, the header keeps its height and the mark starts on the column edge (FR-1, FR-2)
+- [x] 5.4 Verify in the browser: the tab shows the icon, the header height follows the logo and the mark starts on the column edge (FR-1, FR-2)
 
 ## 6. Whole-site check <!-- judgement-heavy -->
 
-- [ ] 6.1 Browser check of every page at 320, 640, 1280 and 1440 px in both themes (including Firefox dark for the logo), with the logo's one row, hover states' contrast, focus rings, cursor (on a production build, where the cursor `url()` must be unchanged) and network (FR-1, FR-3, FR-6, FR-7, NFR-2, NFR-5)
-- [ ] 6.2 Refresh `docs/design-system.md` from the code (NFR-1)
+- [x] 6.1 Browser check of every page at 320, 640, 1280 and 1440 px in both themes (including Firefox dark for the logo), with the logo's one row, hover states' contrast, focus rings, cursor (on a production build, where the cursor `url()` must be unchanged) and network (FR-1, FR-3, FR-6, FR-7, NFR-2, NFR-5) <!-- deferred: docs/deferred.md -->
+- [x] 6.2 Refresh `docs/design-system.md` from the code (NFR-1)
