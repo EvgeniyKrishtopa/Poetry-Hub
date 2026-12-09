@@ -50,13 +50,10 @@ function sources(): string[] {
 
 // implements FR-7 of vintage-design-upgrade (interaction-styling)
 describe("pen cursor rule", () => {
-  it("sits in the base layer behind the fine-pointer query, so a utility or a module's own cursor wins", () => {
-    expect(css.indexOf(BASE_LAYER)).toBeGreaterThanOrEqual(0);
+  // `blockBody` throws unless the rule sits in the base layer behind the fine-pointer query, so a utility or a
+  // module's own cursor wins; the value names the tip as the click point and the system pointer as the fallback.
+  it("sets the pen with its tip as the click point and the system pointer as the fallback", () => {
     expect(penRule).toMatch(/cursor:\s*url\("\/cursor-pen\.svg"\) 2 2, pointer;/);
-  });
-
-  it("names the pen with the tip as the click point and the system pointer as the fallback", () => {
-    expect(penRule).toContain('url("/cursor-pen.svg") 2 2, pointer');
   });
 
   it("covers links, enabled buttons, tabs, selects and summaries", () => {
