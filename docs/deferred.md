@@ -340,6 +340,8 @@ Archived at `openspec/changes/archive/2026-12-02-sonar-regex-backtracking/`.
 
 ## vintage-design-upgrade
 
+Archived at `openspec/changes/archive/2026-12-09-vintage-design-upgrade/`.
+
 ### vintage-design-upgrade · 6.1 — logo in Firefox dark and the tab icon not looked at
 
 - **State:** skipped

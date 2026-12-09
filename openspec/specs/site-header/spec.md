@@ -5,8 +5,8 @@ The site header: how it scales with the viewport and how its navigation collapse
 ## Requirements
 ### Requirement: Header scales with the viewport (FR-1)
 
-The header's wordmark, navigation type, paddings and gaps SHALL grow with the viewport width from a floor at
-320 px to their full size at 896 px: the wordmark from 16 to 18 px, side padding from 16 to 24 px, vertical
+The header's wordmark (the logo, visual-identity FR-1), navigation type, paddings and gaps SHALL grow with the viewport width from a floor at
+320 px to their full size at 896 px: the logo from 32 to 40 px high, its name growing with it, side padding from 16 to 24 px, vertical
 padding and gaps from 12 to 16 px. In the row, navigation labels SHALL go from 14 px at full size to no less
 than 13 px; in the opened panel they SHALL be 16 px. All navigation items, «Выйти» included, SHALL have the same
 type size. These header sizes are an exception to the small-text rule of FR-8. A navigation label SHALL NOT wrap onto a second line, and the page SHALL
@@ -139,7 +139,7 @@ cross. Closing plays it back, the last item leaving first. The springs (stiffnes
 22; items 260, 22, starting 80 ms after the press and 50 ms apart on opening and 30 ms apart on closing; bars 380,
 24. Opening and closing SHALL take effect at once for assistive technology and the keyboard when the menu opens;
 a closing menu SHALL leave the tab order once it has finished moving. With reduced motion asked for, the menu and
-its icon SHALL change at once. From 40em nothing moves.
+its icon SHALL change at once. From 40em the menu does not open, close or slide; the hover of single items is interaction-styling FR-6.
 
 #### Scenario: Opening
 - **GIVEN** a closed menu at 390 px
