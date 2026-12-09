@@ -24,7 +24,7 @@ dialogs other than the contact dialog (looked at in the dark scheme at 390 px).
 ## Results
 
 - **Scroll and layout:** no sideways scroll on any screen. The header is 65 px at 320, 69 px at 640 and 73 px from 896
-  px (the logo is 32 to 40 px high); the admin header stays one row from 640 px. The logo starts on the column's edge.
+  px; the admin header stays one row from 640 px. The logo starts on the column's edge.
 - **Logo (FR-1):** `logo-light.svg` under the light scheme and `logo-dark.svg` under the dark one, alternative text
   «Поэтический Хаб».
 - **Palette and focus (FR-3):** 14 keyboard stops of the home page draw a 2 px ring in the accent colour (or the text
@@ -41,8 +41,9 @@ dialogs other than the contact dialog (looked at in the dark scheme at 390 px).
 
 ## Decision
 
-The header is taller than the former text name's header (65 to 73 px against about 57 to 61). The owner decided on
-2026-12-09 to change visual-identity FR-1 to the new height instead of resizing the logo.
+The header is 65 to 73 px tall, set by its 40 px menu button and navigation controls plus the header padding (at 320
+px the logo is 32 px high, at 896 px and wider it equals the 40 px controls). The owner decided on 2026-12-09 to
+change visual-identity FR-1 to this height instead of keeping the former header's height.
 
 ## Not verified here
 

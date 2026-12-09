@@ -39,7 +39,7 @@ from a stylesheet is unit; a rendered component or layout is integration; anythi
 | interaction-styling FR-10 — card border turns copper and rises, neighbours stay; heading rule | card and heading stylesheet rules | unit |
 | interaction-styling FR-6 — keyboard focus: colour, bolder look and sway | header and footer focus rules | unit |
 | interaction-styling FR-10 — keyboard focus accents the card; no rise under reduced motion; no rule on the closing invitation | card and heading stylesheet rules | unit |
-| visual-identity FR-1 — header height follows the logo (about 65 px at 320 px to 73 px from 896 px), mark on the column edge | page check | end-to-end |
+| visual-identity FR-1 — header height about 65 px at 320 px to 73 px from 896 px, set by the 40 px controls, mark on the column edge | page check | end-to-end |
 | home-sections NFR-4 — no raw colour; headings in the display face | home style test | unit |
 | author-poems FR-1 — list content, order, empty and unavailable states unchanged | existing author page tests stay green | integration |
 | author-poems FR-1 — title links red on hover, same spacing | title list carries the hover class | integration |

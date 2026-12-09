@@ -33,7 +33,7 @@ The mockup is `mockup.html` in this folder, approved 2026-12-08.
 - [x] 5.1 Add `public/logo-light.svg` and `public/logo-dark.svg` (supplied drawings, provenance block removed) and show them as the header logo, growing with the viewport (FR-1, NFR-5)
 - [x] 5.2 Add `src/app/icon.svg` and replace `favicon.ico` with one drawn the same (FR-2)
 - [x] 5.3 Verify: header link name test, the dark source, icon files present, page titles unchanged (FR-1, FR-2)
-- [x] 5.4 Verify in the browser: the tab shows the icon, the header height follows the logo and the mark starts on the column edge (FR-1, FR-2)
+- [x] 5.4 Verify in the browser: the tab shows the icon, the header is 65 to 73 px tall and the mark starts on the column edge (FR-1, FR-2)
 
 ## 6. Whole-site check <!-- judgement-heavy -->
 
