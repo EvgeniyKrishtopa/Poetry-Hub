@@ -64,12 +64,12 @@ describe.each(CARD_STYLESHEETS)("%s", (path) => {
     expect(css).not.toMatch(/\.link\s*{/);
   });
 
-  // implements FR-10 of vintage-design-upgrade (interaction-styling)
-  it("transitions the border and the lift, and no hover rule changes size or spacing", () => {
+  // implements FR-10, NFR-4 of vintage-design-upgrade (interaction-styling)
+  it("transitions the border and the lift, and no hover rule changes size, weight or spacing", () => {
     expect(css).toMatch(/transition:[^;]*border-color[^;]*transform/);
     const hoverRules = css.match(/\.link:(hover|focus-visible) \.card\s*{[^}]*}/g) ?? [];
     expect(hoverRules.length).toBeGreaterThan(0);
-    for (const rule of hoverRules) expect(rule).not.toMatch(/width|height|margin|padding|border-width|scale/);
+    for (const rule of hoverRules) expect(rule).not.toMatch(/width|height|margin|padding|font-weight|font-size|scale/);
   });
 });
 
