@@ -15,7 +15,7 @@ import type { GroundChoiceDialogProps } from "./GroundChoiceDialog.types";
 const GROUNDS: readonly ViolationGround[] = Object.values(VIOLATION_GROUND);
 
 const CARD_CLASS =
-  "grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-md border border-border p-3 has-checked:border-accent has-checked:bg-accent/8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:cursor-default has-disabled:opacity-50";
+  "grid grid-cols-[auto_1fr] items-start gap-x-3 rounded-md border border-border p-3 has-checked:border-accent has-checked:bg-accent/8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:opacity-50";
 
 /** The ground choice before a user is added to the review list, `harmful-content` preselected (FR-1). */
 export function GroundChoiceDialog({

@@ -22,7 +22,7 @@ export function ImagePicker({ id, buttonLabel, fileName, errorId, onFileChange, 
       />
       <label
         htmlFor={id}
-        className="cursor-pointer rounded-full bg-surface px-3 py-2 text-sm font-medium text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+        className="rounded-full bg-surface px-3 py-2 text-sm font-medium text-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
       >
         {buttonLabel}
       </label>

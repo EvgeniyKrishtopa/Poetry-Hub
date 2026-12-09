@@ -102,7 +102,8 @@ describe("ContactDialog", () => {
 
     expect(trigger()).toHaveAttribute("type", "button");
     expect(trigger()).toHaveAttribute("aria-haspopup", "dialog");
-    expect(trigger()).toHaveClass(TRIGGER_CLASS, "cursor-pointer");
+    expect(trigger()).toHaveClass(TRIGGER_CLASS);
+    expect(trigger()).not.toHaveClass("cursor-pointer");
     expect(dialog()).not.toHaveAttribute("open");
   });
 

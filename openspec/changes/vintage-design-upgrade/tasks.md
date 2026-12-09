@@ -24,9 +24,9 @@ The mockup is `mockup.html` in this folder, approved 2026-12-08.
 
 ## 4. Menu hover and cursor <!-- judgement-heavy -->
 
-- [ ] 4.1 Add the header and footer item hover (FR-6, NFR-3, NFR-4)
-- [ ] 4.2 Add the pen cursor and remove the overriding pointer styles, update the `cursor-pointer` assertion in `ContactDialog.test.tsx` (FR-7, NFR-5)
-- [ ] 4.3 Verify: style tests for reduced motion, no layout-changing property, cursor exclusions, and that dialog buttons inside the footer and disabled items are not targeted (NFR-3, NFR-4, FR-6, FR-7)
+- [x] 4.1 Add the header and footer item hover (FR-6, NFR-3, NFR-4)
+- [x] 4.2 Add the pen cursor and remove the overriding pointer styles, update the `cursor-pointer` assertion in `ContactDialog.test.tsx` (FR-7, NFR-5)
+- [x] 4.3 Verify: style tests for reduced motion, no layout-changing property, cursor exclusions, and that dialog buttons inside the footer and disabled items are not targeted (NFR-3, NFR-4, FR-6, FR-7)
 
 ## 5. Logo and tab icon <!-- judgement-heavy -->
 

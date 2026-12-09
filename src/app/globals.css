@@ -174,4 +174,24 @@ body {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  /*
+   * The pen cursor, whose tip (2 2) is the click point, on a device with a fine pointer; `pointer` stays as the
+   * fallback. Enabled controls only, so a disabled one keeps its own cursor, and only labels that open a control
+   * (a radio or checkbox inside, or the file input just before), never a text field's label. In the base layer, so a
+   * utility such as `cursor-grab` or a CSS Module's own `cursor` wins on drag handles.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    :where(
+      a[href],
+      button:enabled,
+      [role="tab"],
+      select:enabled,
+      summary,
+      label:has(input:is([type="radio"], [type="checkbox"]):enabled),
+      input[type="file"]:enabled + label
+    ) {
+      cursor: url("/cursor-pen.svg") 2 2, pointer;
+    }
+  }
 }
