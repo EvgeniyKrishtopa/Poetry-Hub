@@ -69,7 +69,7 @@ Acceptance criteria are the Given/When/Then scenarios in `specs/`.
 
 - `home-sections`: the section headings use the new display face.
 - `author-poems`: title links turn red on hover instead of accent.
-- `site-header`: the text wordmark gains the logo mark; the menu-motion requirement no longer forbids item hover.
+- `site-header`: the text wordmark becomes the logo image (mark and outlined name); the menu-motion requirement no longer forbids item hover.
 
 ## Out of Scope
 

@@ -4,7 +4,7 @@ A restyle: no screen gains or loses a state. States are the ones each screen has
 
 | Screen | States | Components | Value source |
 | --- | --- | --- | --- |
-| Header and footer (every page) | loading, error | `SiteHeader` / `HeaderMenu`, `SiteFooter`, `CookieSettingsButton`, `Button`; logo mark is a static image | `mockup.html` tokens and buttons |
+| Header and footer (every page) | loading, error | `SiteHeader` / `HeaderMenu`, `SiteFooter`, `CookieSettingsButton`, `Button`; the logo is a static image (light and dark files) | `mockup.html` tokens and buttons |
 | Home `/` | empty, error | `HomeHero`, `HomeSection` / `SectionHeading`, `WorkCard`, `AuthorCard`, `HomeLatestWorks`, `HomeAbout` / `HomeJoinCta`, `ButtonLink` (`copper`, `onImage`) | `mockup.html` tokens and buttons |
 | Authors list and author page | loading, error, empty | `PoemTitleList`, `AuthorPhoto`, `Alert` | `mockup.html` tokens and buttons |
 | Poem and collection pages | loading, error, empty | `PoemView`, `MarkdownText`, `BreadcrumbsView` | `mockup.html` tokens and buttons |

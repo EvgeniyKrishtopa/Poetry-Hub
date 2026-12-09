@@ -6,7 +6,7 @@ from a stylesheet is unit; a rendered component or layout is integration; anythi
 
 | Requirement — criterion | Tests | Level |
 | --- | --- | --- |
-| visual-identity FR-1 — logo opens home, named «Поэтический Хаб» | header renders a link to `/` with that accessible name holding the mark and the name | integration |
+| visual-identity FR-1 — logo opens home, named «Поэтический Хаб» | header renders a link to `/` with that accessible name holding the logo image (light file, dark file in a `prefers-color-scheme: dark` source) | integration |
 | visual-identity FR-1 — 320 px: one row, no sideways scroll | page check at 320 px | end-to-end |
 | visual-identity FR-2 — logo mark icon, title ends «\| Поэтический Хаб» | icon files exist; title template test unchanged | unit |
 | visual-identity FR-2 — the tab shows the icon | page check of the tab | end-to-end |

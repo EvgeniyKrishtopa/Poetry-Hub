@@ -1,0 +1,15 @@
+/* The link is the logo's box: no line box around the image, so the header keeps its height. */
+.wordmark {
+  display: block;
+  line-height: 0;
+}
+
+/*
+ * The logo's height grows with the viewport like the rest of the header: 32px at 320px to 40px at 896px. The width
+ * follows the drawing's ratio, so the mark stays on the column's edge and the name scales with it.
+ */
+.logo {
+  display: block;
+  width: auto;
+  height: clamp(2rem, 1.7222rem + 1.3889vw, 2.5rem);
+}
