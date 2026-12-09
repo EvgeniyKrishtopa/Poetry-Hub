@@ -100,3 +100,102 @@ describe("menu motion", () => {
     expect(motionStyles).toContain(".bars > span");
   });
 });
+
+const COMMENT = /\/\*[\s\S]*?\*\//g;
+const HOVER_QUERY = "@media (hover: hover) {";
+const HOVER_MOTION_QUERY = "@media (hover: hover) and (prefers-reduced-motion: no-preference) {";
+const FOCUS_MOTION_QUERY = "@media (prefers-reduced-motion: no-preference) {";
+const ITEM_HOVER_SELECTORS = [".nav a:hover", ".nav button:enabled:hover"];
+const ITEM_FOCUS_SELECTORS = [".nav a:focus-visible", ".nav button:enabled:focus-visible"];
+/** Properties that would change the size or the place of an item or its neighbours. */
+const LAYOUT_PROPERTIES = /(?:^|[\s;])(?:font-weight|font-size|letter-spacing|margin[\w-]*|padding[\w-]*|width|height|border[\w-]*|display|transform|translate|scale)\s*:/;
+
+/** What lies between the braces of the first block that starts with `opening`, braces balanced. */
+function blockBody(css: string, opening: string): string {
+  const start = css.indexOf(opening);
+  if (start === -1) throw new Error(`${STYLESHEET_PATH}: no block ${opening}`);
+  const bodyStart = start + opening.length;
+  let depth = 1;
+  for (let index = bodyStart; index < css.length; index += 1) {
+    if (css[index] === "{") depth += 1;
+    if (css[index] === "}") depth -= 1;
+    if (depth === 0) return css.slice(bodyStart, index);
+  }
+  throw new Error(`${STYLESHEET_PATH}: block ${opening} is not closed`);
+}
+
+/** The declarations of every rule in `css` whose comma-separated selector list holds `selector`. */
+function declarationsFor(css: string, selector: string): string {
+  const rules = [...css.replace(COMMENT, "").matchAll(/([^{}]+){([^{}]*)}/g)];
+  const matching = rules.filter(([, selectors]) => selectors.split(",").some((one) => one.trim() === selector));
+  return matching.map(([, , declarations]) => declarations).join("\n");
+}
+
+function withoutBlock(css: string, opening: string): string {
+  return css.replace(`${opening}${blockBody(css, opening)}}`, "");
+}
+
+const hoverBlock = blockBody(stylesheet, HOVER_QUERY);
+const hoverMotionBlock = blockBody(stylesheet, HOVER_MOTION_QUERY);
+const focusMotionBlock = blockBody(stylesheet, FOCUS_MOTION_QUERY);
+const outsideMotionQueries = [HOVER_MOTION_QUERY, FOCUS_MOTION_QUERY].reduce(withoutBlock, stylesheet);
+/** Everything the hover media queries do not hold. */
+const outsideHoverQuery = [HOVER_QUERY, HOVER_MOTION_QUERY].reduce(withoutBlock, stylesheet);
+
+// implements FR-6 of vintage-design-upgrade (interaction-styling)
+describe("menu item hover", () => {
+  it("changes colour and look on hover only inside the hover media query, so a tap does nothing", () => {
+    for (const selector of ITEM_HOVER_SELECTORS) {
+      expect(hoverBlock).toContain(selector);
+      expect(outsideHoverQuery).not.toContain(selector);
+      expect(declarationsFor(hoverBlock, selector)).toMatch(/color:\s*var\(--color-accent\)/);
+      expect(declarationsFor(hoverBlock, selector)).toMatch(/text-shadow:[^;]*currentColor/);
+    }
+  });
+
+  it("gives keyboard focus the same colour and look outside the hover query", () => {
+    for (const selector of ITEM_FOCUS_SELECTORS) {
+      expect(declarationsFor(outsideHoverQuery, selector)).toMatch(/color:\s*var\(--color-accent\)/);
+      expect(declarationsFor(outsideHoverQuery, selector)).toMatch(/text-shadow:[^;]*currentColor/);
+    }
+  });
+
+  it("sways once, on hover and on focus, over about half a second", () => {
+    const sway = /animation:\s*sway 0\.55s ease-in-out/;
+
+    for (const selector of ITEM_HOVER_SELECTORS) expect(declarationsFor(hoverMotionBlock, selector)).toMatch(sway);
+    for (const selector of ITEM_FOCUS_SELECTORS) expect(declarationsFor(focusMotionBlock, selector)).toMatch(sway);
+  });
+
+  it("turns the sway on the rotate property, which the panel's own transform leaves alone", () => {
+    const keyframes = blockBody(stylesheet, "@keyframes sway {");
+
+    expect(keyframes).toMatch(/rotate:\s*-3deg/);
+    expect(keyframes).not.toMatch(/transform/);
+  });
+
+  it("does not react when the item is disabled", () => {
+    expect(stylesheet).not.toMatch(/\.nav button:(?:hover|focus-visible)/);
+  });
+});
+
+// implements NFR-3 of vintage-design-upgrade (interaction-styling)
+describe("menu item hover under reduced motion", () => {
+  it("animates nothing outside the no-preference queries, so only colour and look change", () => {
+    expect(outsideMotionQueries).not.toMatch(/animation:\s*sway/);
+  });
+});
+
+// implements NFR-4 of vintage-design-upgrade (interaction-styling)
+describe("menu item hover keeps the layout", () => {
+  it("changes no size, margin, padding or weight on hover or focus", () => {
+    for (const selector of [...ITEM_HOVER_SELECTORS, ...ITEM_FOCUS_SELECTORS]) {
+      const declarations = [hoverBlock, outsideHoverQuery, hoverMotionBlock, focusMotionBlock]
+        .map((css) => declarationsFor(css, selector))
+        .join("\n");
+
+      expect(declarations).not.toBe("");
+      expect(declarations).not.toMatch(LAYOUT_PROPERTIES);
+    }
+  });
+});

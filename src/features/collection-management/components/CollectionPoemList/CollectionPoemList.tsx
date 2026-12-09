@@ -23,7 +23,7 @@ export function CollectionPoemList({ poems }: CollectionPoemListProps) {
           <li key={poem.id}>
             <Link
               href={ownPoemPagePath(poem.id)}
-              className="text-lg text-foreground transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="font-display text-lg text-foreground transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {poem.title}
             </Link>

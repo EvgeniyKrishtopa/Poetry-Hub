@@ -18,12 +18,17 @@
   font-weight: 500;
   white-space: nowrap;
   transition:
-    background-color 150ms ease,
-    transform 150ms ease;
+    background-color 350ms ease,
+    color 350ms ease,
+    box-shadow 350ms ease,
+    filter 350ms ease,
+    translate 250ms ease,
+    scale 150ms ease;
 }
 
-.button:active {
-  transform: scale(0.97);
+.button:not(:disabled):active {
+  scale: 0.97;
+  translate: 0 0;
 }
 
 .button:disabled {
@@ -31,22 +36,16 @@
   pointer-events: none;
 }
 
+/* Graphite fill in the light theme, inverted in the dark one; hover shifts it toward copper. */
 .primary {
-  background: var(--color-accent);
+  background: var(--color-foreground);
   color: var(--color-accent-foreground);
 }
 
-.primary:hover {
-  background: color-mix(in srgb, var(--color-accent) 85%, black);
-}
-
+/* Red text on a light red tint; hover fills it solid red. */
 .danger {
-  background: var(--color-danger);
-  color: var(--color-on-danger);
-}
-
-.danger:hover {
-  background: color-mix(in srgb, var(--color-danger) 85%, black);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  color: var(--color-danger);
 }
 
 .ghost {
@@ -54,8 +53,11 @@
   color: var(--color-foreground);
 }
 
-.ghost:hover {
-  background: var(--color-surface);
+/* A copper-tinted border drawn as an inset shadow, so the button is no taller than its neighbours. */
+.outline {
+  background: transparent;
+  color: var(--color-foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
 }
 
 /* A white outline over a photo; the hero scrim keeps it AA (feedback-contrast.test.ts). The outline is an inset shadow, so it takes no room from the padding. */
@@ -63,10 +65,6 @@
   background: transparent;
   color: var(--color-on-hero);
   box-shadow: inset 0 0 0 2px var(--color-on-hero);
-}
-
-.onImage:hover {
-  background: color-mix(in srgb, var(--color-on-hero) 15%, transparent);
 }
 
 /* Type 14 to 16 px with the padding following it, 12/20 px at full size; `md` is the base size above. */
@@ -77,12 +75,97 @@
   line-height: var(--text-button-lg--line-height);
 }
 
+/*
+ * The main action: a copper gradient with a round arrow badge at the end. After `.lg`, so its tighter padding wins at
+ * both sizes; the badge is sized in em to fit both. A gradient cannot transition, so hover darkens with a filter.
+ */
+.copper {
+  --button-pad-y: 0.3em;
+  padding-inline-end: 0.3em;
+  background: linear-gradient(120deg, var(--color-copper-light), var(--color-copper-mid) 55%, var(--color-copper-deep));
+  color: var(--color-on-copper);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-on-hero) 40%, transparent),
+    0 0.7em 1.7em -1em var(--color-accent);
+}
+
+/* The empty alternative text after the slash keeps the arrow out of the accessible name. */
+.copper::after {
+  content: "→" / "";
+  display: grid;
+  place-items: center;
+  width: 1.75em;
+  height: 1.75em;
+  border-radius: 50%;
+  background: var(--color-on-copper);
+  color: var(--color-copper-light);
+  transition: rotate 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 .edgeStart {
   margin-inline-start: calc(-1 * var(--button-pad-x));
 }
 
 .edgeEnd {
   margin-inline-end: calc(-1 * var(--button-pad-x));
+}
+
+/* Hover only where a pointer can hover: a tap must not leave a button stuck in its hover look. */
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    translate: 0 -1px;
+  }
+
+  .primary:hover {
+    background: color-mix(in srgb, var(--color-foreground) 82%, var(--color-accent));
+  }
+
+  .danger:hover {
+    background: color-mix(in srgb, var(--color-danger) 85%, black);
+    color: var(--color-on-danger);
+  }
+
+  .ghost:hover {
+    background: color-mix(in srgb, var(--color-foreground) 7%, transparent);
+  }
+
+  .outline:hover {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+  }
+
+  .onImage:hover {
+    background: color-mix(in srgb, var(--color-on-hero) 15%, transparent);
+  }
+
+  .copper:hover {
+    filter: brightness(0.92);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-on-hero) 40%, transparent),
+      0 1.1em 2em -1em var(--color-accent);
+  }
+
+  .copper:not(:disabled):hover::after {
+    rotate: -45deg;
+  }
+}
+
+/* Nothing moves: colour, shadow and brightness still change. */
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .copper::after {
+    transition-property: background-color, color, box-shadow, filter;
+  }
+
+  .button:not(:disabled):hover,
+  .button:not(:disabled):active {
+    translate: none;
+    scale: none;
+  }
+
+  .copper:not(:disabled):hover::after {
+    rotate: none;
+  }
 }
 
 /*

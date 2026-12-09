@@ -18,7 +18,10 @@ export function AuthorListContent({ result }: AuthorListContentProps) {
     <ul className="flex flex-col gap-3">
       {result.authors.map((author) => (
         <li key={author.id}>
-          <Link href={authorPagePath(author.id)} className="text-lg text-foreground hover:text-accent">
+          <Link
+            href={authorPagePath(author.id)}
+            className="font-display text-lg text-foreground transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover"
+          >
             {fullName(author)}
           </Link>
         </li>

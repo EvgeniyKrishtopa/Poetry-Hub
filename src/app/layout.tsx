@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Literata } from "next/font/google";
 
 import { AdminNavLink } from "@/features/admin";
 import { HeaderAuthLinks } from "@/features/auth";
@@ -12,16 +11,9 @@ import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE, getSiteUrl } from "@/shared/lib/seo";
 import { HydrationMarker } from "@/shared/ui";
 
-import { geistMono, geistSans } from "./fonts";
+import { geistMono, notoSans, prata } from "./fonts";
 import { Providers } from "./providers";
 import "./globals.css";
-
-// The home sections' heading face: only the two weights the headings use, with Georgia as the fallback in `--font-serif`.
-const literata = Literata({
-  variable: "--font-literata",
-  subsets: ["latin", "cyrillic"],
-  weight: ["500", "600"],
-});
 
 // Only the base and the title template live here: a field set on the root is inherited by every page, the
 // signed-in ones included, so each public page sets its own description, canonical and card (seo-metadata D2).
@@ -38,7 +30,7 @@ export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) 
   return (
     <html
       lang={CONTENT_LANG}
-      className={`${geistSans.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`}
+      className={`${notoSans.variable} ${prata.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <HydrationMarker />

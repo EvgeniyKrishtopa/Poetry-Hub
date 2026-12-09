@@ -5,30 +5,40 @@
  * CSS Modules read the same variables directly (var(--color-*)).
  */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Graphite, warm white and copper (vintage-design-upgrade D1). Six-digit hex only: the contrast test reads that form. */
+  color-scheme: light dark;
+  --background: #f7f5f1;
+  --foreground: #1d1b19;
   /* Behind a QR code, in both themes: a scanner needs black on white. */
   --qr-background: #ffffff;
-  --muted: #71717a;
-  --surface: #f4f4f5;
-  --border: #e4e4e7;
-  --accent: #7c3aed;
-  --accent-foreground: #ffffff;
+  --muted: #6d665e;
+  --surface: #efebe4;
+  --border: #e4ddd2;
+  /* Copper: the interactive colour (links, focus ring, active tab). */
+  --accent: #905222;
+  /* Text on the primary button's graphite fill. */
+  --accent-foreground: #fbf8f3;
   /* Feedback tones, AA on --background (design D1) */
-  --danger: #dc2626;
+  --danger: #b02a1e;
   --success: #15803d;
   /* Text on a solid danger fill (the danger button), AA on --danger */
   --on-danger: #ffffff;
+  /* Titles and names that turn red on hover: the same red as danger, under its own name. */
+  --title-hover: #b02a1e;
+  /* The copper button's gradient and its text; the same in both themes. */
+  --copper-light: #eec095;
+  --copper-mid: #d49359;
+  --copper-deep: #c27e45;
+  --on-copper: #241305;
   /* Behind a modal dialog: dims the page, never lightens it */
   --backdrop: color-mix(in srgb, var(--foreground) 40%, transparent);
   /* Home page (home-contentful-content): the hero's dimming layer and the text on it, AA over the lightest photo */
   --hero-scrim: rgb(0 0 0 / 0.5);
   --on-hero: #ffffff;
-  /* Cards: the same border, fill and hover fill the page already uses, under their own names */
+  /* Cards: the same border and fill the page already uses, under their own names; the hover is a border and a lift */
   --card-radius: 16px;
   --card-border: var(--border);
-  --card-bg: var(--background);
-  --card-bg-hover: var(--surface);
+  --card-bg: #ffffff;
   /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
   --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
   /* The page column every page, the header, the footer and the cookie panel share, side padding included. */
@@ -56,16 +66,23 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --muted: #a1a1aa;
-    --surface: #18181b;
-    --border: #27272a;
-    --accent: #a78bfa;
-    --accent-foreground: #0a0a0a;
-    --danger: #f87171;
+    --background: #131211;
+    --foreground: #f1ece4;
+    --muted: #a79e92;
+    --surface: #25221f;
+    --border: #302c27;
+    --accent: #d6975a;
+    --accent-foreground: #17140f;
+    --danger: #ff705c;
     --success: #4ade80;
-    --on-danger: #0a0a0a;
+    --on-danger: #17140f;
+    --title-hover: #ff705c;
+    --card-bg: #1c1a18;
+    /* The copper tokens repeat here, so the contrast test reads each theme on its own. */
+    --copper-light: #eec095;
+    --copper-mid: #d49359;
+    --copper-deep: #c27e45;
+    --on-copper: #241305;
     /* A light foreground mix would lighten the page here, so mix towards the near-black background. */
     --backdrop: color-mix(in srgb, var(--background) 70%, transparent);
     --hero-scrim: rgb(0 0 0 / 0.5);
@@ -84,16 +101,20 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-on-danger: var(--on-danger);
+  --color-title-hover: var(--title-hover);
+  --color-copper-light: var(--copper-light);
+  --color-copper-mid: var(--copper-mid);
+  --color-copper-deep: var(--copper-deep);
+  --color-on-copper: var(--on-copper);
   --color-on-hero: var(--on-hero);
   --color-card-border: var(--card-border);
   --color-card-bg: var(--card-bg);
-  --color-card-bg-hover: var(--card-bg-hover);
   --radius-card: var(--card-radius);
   --container-measure-text: var(--measure-text);
-  --font-sans: var(--font-geist-sans);
+  /* Two type roles: Noto Sans for text, Prata (one weight) for headings, titles and names. */
+  --font-sans: var(--font-noto-sans);
+  --font-display: var(--font-prata), Georgia, serif;
   --font-mono: var(--font-geist-mono);
-  /* Section headings of the home page: Literata, Georgia while it loads or when it cannot. */
-  --font-serif: var(--font-literata), Georgia, serif;
   /* Long prose on phones (below 640 px): one step under text-base, the about page. */
   --text-prose-compact: 0.9375rem;
 }
@@ -135,4 +156,42 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  /* Prata has one weight: never let a bold class fake one (Noto Sans has real weights, so this only affects Prata). */
+  html {
+    font-synthesis-weight: none;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  /* One focus ring for every interactive element: copper, never the browser's blue. A component's own outline wins. */
+  :where(a[href], button, [role="tab"], summary, select):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /*
+   * The pen cursor, whose tip (2 2) is the click point, on a device with a fine pointer; `pointer` stays as the
+   * fallback. Enabled controls only, so a disabled one keeps its own cursor, and only labels that open a control
+   * (a radio or checkbox inside, or the file input just before), never a text field's label. In the base layer, so a
+   * utility such as `cursor-grab` or a CSS Module's own `cursor` wins on drag handles.
+   */
+  @media (hover: hover) and (pointer: fine) {
+    :where(
+      a[href],
+      button:enabled,
+      [role="tab"],
+      select:enabled,
+      summary,
+      label:has(input:is([type="radio"], [type="checkbox"]):enabled),
+      input[type="file"]:enabled + label
+    ) {
+      cursor: url("/cursor-pen.svg") 2 2, pointer;
+    }
+  }
 }

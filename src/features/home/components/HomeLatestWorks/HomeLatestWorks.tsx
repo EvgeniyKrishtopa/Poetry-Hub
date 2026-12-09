@@ -22,7 +22,10 @@ export function HomeLatestWorks({ result }: HomeLatestWorksProps) {
             key={work.id}
             className="flex flex-col gap-1 border-t border-border py-4 first:border-t-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-stack"
           >
-            <Link href={work.href} className="text-lg/7 font-medium hover:text-accent">
+            <Link
+              href={work.href}
+              className="font-display text-lg/7 transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover"
+            >
               {work.title}
             </Link>
             <span className="text-sm/5 text-muted">{work.authorName}</span>

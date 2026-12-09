@@ -57,7 +57,7 @@ export function ContactDialog({ triggerClassName }: ContactDialogProps) {
         type="button"
         aria-haspopup="dialog"
         onClick={open}
-        className={`${triggerClassName} cursor-pointer`}
+        className={triggerClassName}
       >
         {CONTACT_COPY.trigger}
       </button>

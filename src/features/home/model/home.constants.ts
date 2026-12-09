@@ -24,3 +24,7 @@ export const AUTHOR_PHOTO_SIZE = 96;
 
 /** The icon of a missing cover or photo, in CSS pixels. */
 export const PLACEHOLDER_ICON_SIZE = 40;
+
+/** The title or name inside a whole-card link: red on the card's hover and keyboard focus. */
+export const CARD_TITLE_HOVER_CLASSES =
+  "transition-colors duration-150 group-hover:text-title-hover group-focus-visible:text-title-hover";

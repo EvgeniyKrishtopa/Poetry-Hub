@@ -161,11 +161,12 @@ Images SHALL be served through the framework's image component with a `sizes` hi
 - **THEN** the card's cover box already has its final proportions
 
 ### Requirement: Design tokens and type (NFR-4)
-Spacing, colours and font sizes SHALL come from the design tokens, and section headings SHALL use the project's serif display font.
+Spacing, colours and font sizes SHALL come from the design tokens, and section headings SHALL use the project's display face (visual-identity FR-4).
 
 #### Scenario: Tokens only
+- **GIVEN** the home section stylesheets
 - **WHEN** the section styles are checked
-- **THEN** they hold no raw colour value, and the headings use the serif display family
+- **THEN** they hold no raw colour value, and the headings use the display face
 
 ### Requirement: Accessible structure (NFR-5)
 The page SHALL have exactly one `h1` (the hero's), section headings as `h2`, an accessible name for every link, and an empty `alt` on every image: the hero background, the poem covers and the author photos are decorative, because each card's link already names the title and the author.

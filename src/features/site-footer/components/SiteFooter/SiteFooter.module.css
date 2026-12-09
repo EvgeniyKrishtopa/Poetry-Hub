@@ -67,3 +67,60 @@
     row-gap: 0.5rem;
   }
 }
+
+/*
+ * Item hover and keyboard focus, as in the header: a pendulum sway on `rotate`, a bolder look drawn as a text shadow
+ * (a heavier weight would widen the item), and the accent colour, which the items' own utility classes already give
+ * on hover and which the focus rule below repeats. Only direct children of a list item: the contact dialog sits
+ * inside one and its buttons must stay still. `:enabled` keeps a disabled item still. The hover half needs a device
+ * that can hover, and the sway stays out under reduced motion. Links are inline, which cannot rotate, so they are
+ * inline blocks at rest.
+ */
+.list > li > a {
+  display: inline-block;
+}
+
+@keyframes sway {
+  25% {
+    rotate: -3deg;
+  }
+
+  55% {
+    rotate: 2.5deg;
+  }
+
+  80% {
+    rotate: -1deg;
+  }
+}
+
+@media (hover: hover) {
+  .list > li > a:hover,
+  .list > li > button:enabled:hover {
+    text-shadow:
+      0.02em 0 currentColor,
+      -0.02em 0 currentColor;
+  }
+}
+
+.list > li > a:focus-visible,
+.list > li > button:enabled:focus-visible {
+  color: var(--color-accent);
+  text-shadow:
+    0.02em 0 currentColor,
+    -0.02em 0 currentColor;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .list > li > a:hover,
+  .list > li > button:enabled:hover {
+    animation: sway 0.55s ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .list > li > a:focus-visible,
+  .list > li > button:enabled:focus-visible {
+    animation: sway 0.55s ease-in-out;
+  }
+}

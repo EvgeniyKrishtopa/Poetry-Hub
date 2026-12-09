@@ -34,7 +34,7 @@ export function BoardRow({
       >
         <GripVertical aria-hidden="true" className="size-4" />
       </button>
-      <Link href={href} className={`${styles.title} ${variant === "collection" ? "text-lg" : "text-base leading-6"}`}>
+      <Link href={href} className={`${styles.title} font-display ${variant === "collection" ? "text-lg" : "text-base leading-6"}`}>
         {title}
       </Link>
     </div>

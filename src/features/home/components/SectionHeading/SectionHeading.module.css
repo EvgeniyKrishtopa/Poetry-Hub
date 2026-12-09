@@ -1,8 +1,5 @@
-/* Section headings of the home page: the serif display face, fluid sizes from `globals.css`. */
+/* Section headings of the home page: fluid sizes from `globals.css`; the display face comes from the base `h2` rule. */
 .heading {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: -0.015em;
   font-size: var(--text-section-title);
   line-height: var(--text-section-title--line-height);
 }
@@ -11,4 +8,20 @@
 .large {
   font-size: var(--text-section-title-large);
   line-height: var(--text-section-title-large--line-height);
+}
+
+/* The default size only: the heading's text, then a thin copper rule over the rest of the row that fades out. Where the
+   text leaves no room the rule shrinks to nothing. */
+.ruled {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.ruled::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-copper-mid), transparent);
 }

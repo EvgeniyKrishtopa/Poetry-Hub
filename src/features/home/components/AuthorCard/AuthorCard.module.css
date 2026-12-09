@@ -1,0 +1,42 @@
+/* The link stays still and its inner box moves, so the hit area never slides from under the pointer. */
+.card {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card-bg);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+@media (hover: hover) {
+  .link:hover .card {
+    border-color: var(--color-accent);
+  }
+}
+
+.link:focus-visible .card {
+  border-color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .link:hover .card {
+      transform: translateY(-3px);
+    }
+  }
+
+  .link:focus-visible .card {
+    transform: translateY(-3px);
+  }
+}
+
+/* A centred column from 640 px, the width of Tailwind's `sm` breakpoint. */
+@media (min-width: 640px) {
+  .card {
+    flex-direction: column;
+    text-align: center;
+  }
+}

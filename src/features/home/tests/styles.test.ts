@@ -25,13 +25,13 @@ describe("home styles", () => {
     expect(read(path)).not.toMatch(COLOUR_LITERAL);
   });
 
-  // implements NFR-4 of home-page-sections
-  it("draws the section headings and the hero title in the serif display font token", () => {
+  // implements NFR-4 of home-sections (vintage-design-upgrade): the display face comes from the base `h1` / `h2` rule
+  it("sets no own font family on the section headings or the hero title", () => {
     const headingCss = read(join(COMPONENTS_DIR, "SectionHeading/SectionHeading.module.css"));
     const heroCss = read(join(COMPONENTS_DIR, "HomeHero/HomeHero.module.css"));
 
-    expect(headingCss).toMatch(/\.heading\s*{[^}]*font-family:\s*var\(--font-serif\)/);
-    expect(heroCss).toMatch(/\.title\s*{[^}]*font-family:\s*var\(--font-serif\)/);
+    expect(headingCss).not.toMatch(/font-family/);
+    expect(heroCss).not.toMatch(/font-family/);
   });
 });
 
