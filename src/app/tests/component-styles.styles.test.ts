@@ -24,9 +24,9 @@ function sources(): string[] {
     .filter((path) => STYLED_SOURCE.test(path) && !TEST_FOLDER.test(`/${path}`) && path !== TOKENS_FILE);
 }
 
-function stylesheets(): string[] {
-  return sources().filter((path) => path.endsWith(".css"));
-}
+// Walked once: every table below reads from these lists at collection time.
+const SOURCE_FILES = sources();
+const STYLESHEETS = SOURCE_FILES.filter((path) => path.endsWith(".css"));
 
 function withoutComments(css: string): string {
   return css.replace(COMMENT, "");
@@ -40,11 +40,11 @@ function familiesOf(css: string): string[] {
 
 describe("component styles use tokens only", () => {
   it("finds the component stylesheets", () => {
-    expect(stylesheets().length).toBeGreaterThan(0);
+    expect(STYLESHEETS.length).toBeGreaterThan(0);
   });
 
   // implements NFR-1 of vintage-design-upgrade (visual-identity)
-  it.each(stylesheets())("%s holds no raw colour value", (path) => {
+  it.each(STYLESHEETS)("%s holds no raw colour value", (path) => {
     const css = withoutComments(readFileSync(path, "utf8")).replace(COLOR_MIX, "");
 
     expect(css).not.toMatch(COLOUR_FUNCTION);
@@ -62,7 +62,7 @@ describe("component styles use tokens only", () => {
   });
 
   // implements NFR-1 of vintage-design-upgrade (visual-identity)
-  it.each(stylesheets())("%s names no font family but a token or a generic one", (path) => {
+  it.each(STYLESHEETS)("%s names no font family but a token or a generic one", (path) => {
     const offenders = familiesOf(readFileSync(path, "utf8")).filter((family) => !ALLOWED_FAMILY.test(family));
 
     expect(offenders).toEqual([]);
@@ -70,7 +70,7 @@ describe("component styles use tokens only", () => {
 
   // implements NFR-1 of vintage-design-upgrade (visual-identity)
   it("has no raw colour or family name in a class list", () => {
-    const offenders = sources()
+    const offenders = SOURCE_FILES
       .filter((path) => !path.endsWith(".css"))
       .filter((path) => {
         const source = readFileSync(path, "utf8");
