@@ -26,7 +26,7 @@
     scale 150ms ease;
 }
 
-.button:enabled:active {
+.button:not(:disabled):active {
   scale: 0.97;
   translate: 0 0;
 }
@@ -112,7 +112,7 @@
 
 /* Hover only where a pointer can hover: a tap must not leave a button stuck in its hover look. */
 @media (hover: hover) {
-  .button:enabled:hover {
+  .button:not(:disabled):hover {
     translate: 0 -1px;
   }
 
@@ -145,7 +145,7 @@
       0 1.1em 2em -1em var(--color-accent);
   }
 
-  .copper:enabled:hover::after {
+  .copper:not(:disabled):hover::after {
     rotate: -45deg;
   }
 }
@@ -157,13 +157,13 @@
     transition-property: background-color, color, box-shadow, filter;
   }
 
-  .button:enabled:hover,
-  .button:enabled:active {
+  .button:not(:disabled):hover,
+  .button:not(:disabled):active {
     translate: none;
     scale: none;
   }
 
-  .copper:enabled:hover::after {
+  .copper:not(:disabled):hover::after {
     rotate: none;
   }
 }

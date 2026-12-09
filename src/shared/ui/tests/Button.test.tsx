@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { Button } from "../Button/Button";
 import { STACKED_ROW_CLASS } from "../Button/button-class-name";
+import { ButtonLink } from "../ButtonLink/ButtonLink";
 
 // jsdom applies no CSS Modules styles, so the variant's rules are read from the stylesheet itself. Built
 // with `join`, not `new URL("….css", import.meta.url)`, which Vite rewrites into a served asset URL.
@@ -180,7 +181,9 @@ describe("Button", () => {
     expect(copperRules).toContain("color: var(--color-on-copper)");
     expect(ruleBody(".copper::after")).toContain('content: "→" / ""');
     expect(hoverRule(".copper")).toContain("filter: brightness(");
-    expect(readFileSync(BUTTON_CSS_PATH, "utf8")).toMatch(/\.copper:enabled:hover::after\s*{[^}]*rotate: -45deg;/);
+    expect(readFileSync(BUTTON_CSS_PATH, "utf8")).toMatch(
+      /\.copper:not\(:disabled\):hover::after\s*{[^}]*rotate: -45deg;/,
+    );
   });
 
   // implements FR-8 and NFR-3 of vintage-design-upgrade (interaction-styling): hover moves only on hover devices
@@ -189,13 +192,30 @@ describe("Button", () => {
     const hoverBlock = mediaBlock(css, "@media (hover: hover)");
     const motionBlock = mediaBlock(css, "@media (prefers-reduced-motion: reduce)");
 
-    expect(hoverBlock).toMatch(/\.button:enabled:hover\s*{[^}]*translate: 0 -1px;/);
+    expect(hoverBlock).toMatch(/\.button:not\(:disabled\):hover\s*{[^}]*translate: 0 -1px;/);
     expect(ruleBody(".button")).toContain("translate 250ms");
     expect(motionBlock).toMatch(
-      /\.button:enabled:hover,\s*\.button:enabled:active\s*{[^}]*translate: none;[^}]*scale: none;/,
+      /\.button:not\(:disabled\):hover,\s*\.button:not\(:disabled\):active\s*{[^}]*translate: none;[^}]*scale: none;/,
     );
-    expect(motionBlock).toMatch(/\.copper:enabled:hover::after\s*{[^}]*rotate: none;/);
+    expect(motionBlock).toMatch(/\.copper:not\(:disabled\):hover::after\s*{[^}]*rotate: none;/);
     expect(motionBlock).toMatch(/transition-property: background-color, color, box-shadow, filter;/);
+  });
+
+  // implements FR-8 and FR-9 of vintage-design-upgrade (interaction-styling): `:enabled` would skip a link
+  it("selects links for the rise, press and arrow turn, and skips a disabled button", () => {
+    render(
+      <>
+        <ButtonLink href="/authors">Read</ButtonLink>
+        <Button disabled>Off</Button>
+        <Button>On</Button>
+      </>,
+    );
+    const riseSelector = ".button:not(:disabled)";
+
+    expect(screen.getByRole("link", { name: "Read" }).matches(riseSelector)).toBe(true);
+    expect(screen.getByRole("button", { name: "On" }).matches(riseSelector)).toBe(true);
+    expect(screen.getByRole("button", { name: "Off" }).matches(riseSelector)).toBe(false);
+    expect(readFileSync(BUTTON_CSS_PATH, "utf8")).not.toContain(":enabled");
   });
 
   // implements NFR-4 of home-page-sections: a white outline from tokens only
