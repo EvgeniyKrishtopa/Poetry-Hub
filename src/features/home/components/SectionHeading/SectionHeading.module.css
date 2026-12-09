@@ -1,8 +1,5 @@
-/* Section headings of the home page: the serif display face, fluid sizes from `globals.css`. */
+/* Section headings of the home page: fluid sizes from `globals.css`; the display face comes from the base `h2` rule. */
 .heading {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: -0.015em;
   font-size: var(--text-section-title);
   line-height: var(--text-section-title--line-height);
 }

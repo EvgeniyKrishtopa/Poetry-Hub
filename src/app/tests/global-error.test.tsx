@@ -8,7 +8,8 @@ import GlobalError from "../global-error";
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("next/font/google", () => ({
-  Geist: () => ({ variable: "font-sans" }),
+  Noto_Sans: () => ({ variable: "font-sans" }),
+  Prata: () => ({ variable: "font-display" }),
   Geist_Mono: () => ({ variable: "font-mono" }),
 }));
 

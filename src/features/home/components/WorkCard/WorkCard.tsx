@@ -41,7 +41,7 @@ export function WorkCard({ work }: WorkCardProps) {
         )}
       </div>
       <div className="flex flex-col gap-1 p-4">
-        <span className="text-lg/7 font-semibold">{work.title}</span>
+        <span className="font-display text-lg/7">{work.title}</span>
         <span className="text-sm/5 text-muted">{work.authorName}</span>
       </div>
     </Link>

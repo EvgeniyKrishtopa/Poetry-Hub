@@ -18,10 +18,8 @@
   background: var(--hero-scrim);
 }
 
+/* The face comes from the base `h1` rule in `globals.css`. */
 .title {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: -0.02em;
   text-align: center;
   font-size: var(--text-hero-title);
   line-height: var(--text-hero-title--line-height);

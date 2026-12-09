@@ -4,11 +4,11 @@ The mockup is `mockup.html` in this folder, approved 2026-12-08.
 
 ## 1. Palette and type <!-- judgement-heavy -->
 
-- [ ] 1.1 Extend the token contrast test with the pairs of design "Contrast checking", the new tokens of D1 the danger resting tint (D6) and the hue limit of FR-3 (NFR-2, FR-3)
-- [ ] 1.2 Apply the D1 token values in both themes, `color-scheme`, and the base focus ring (FR-3, NFR-1)
-- [ ] 1.3 Declare Prata and Noto Sans in `fonts.ts`, wire both layouts, remove Literata and Geist Sans, delete the two module `--font-serif` declarations, update the `next/font/google` mocks in `root-layout.test.tsx` and `global-error.test.tsx` (FR-4, NFR-5)
-- [ ] 1.4 Apply the display face to poem titles, collection titles and author names, the collection page headings included (not breadcrumbs or admin; the small author name under a poem title keeps the text face); make the home style test require no own `font-family` on those headings (FR-4)
-- [ ] 1.5 Verify: tests for type roles and for no raw colour or named family in component styles, with the exemptions of NFR-1 (FR-4, NFR-1)
+- [x] 1.1 Extend the token contrast test with the pairs of design "Contrast checking", the new tokens of D1 the danger resting tint (D6) and the hue limit of FR-3 (NFR-2, FR-3)
+- [x] 1.2 Apply the D1 token values in both themes, `color-scheme`, and the base focus ring (FR-3, NFR-1)
+- [x] 1.3 Declare Prata and Noto Sans in `fonts.ts`, wire both layouts, remove Literata and Geist Sans, delete the two module `--font-serif` declarations, update the `next/font/google` mocks in `root-layout.test.tsx` and `global-error.test.tsx` (FR-4, NFR-5)
+- [x] 1.4 Apply the display face to poem titles, collection titles and author names, the collection page headings included (not breadcrumbs or admin; the small author name under a poem title keeps the text face); make the home style test require no own `font-family` on those headings (FR-4)
+- [x] 1.5 Verify: tests for type roles and for no raw colour or named family in component styles, with the exemptions of NFR-1 (FR-4, NFR-1)
 
 ## 2. Buttons <!-- judgement-heavy -->
 
