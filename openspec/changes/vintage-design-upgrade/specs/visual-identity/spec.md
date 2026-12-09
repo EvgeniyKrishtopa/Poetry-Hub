@@ -1,10 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Header logo (FR-1)
-The header SHALL show a logo as one link to `/` with the accessible name «Поэтический Хаб»: an SVG mark (a notebook
-and a pen inside a copper ring) followed by the name «Поэтический Хаб» as text in the display face. The header SHALL
-keep its current height and its one row at 320 px without sideways scroll, the logo SHALL grow with the viewport
-(site-header FR-1), and the mark SHALL start on the page column's edge.
+The header SHALL show a logo as one link to `/` with the accessible name «Поэтический Хаб»: one SVG image of a mark (a
+notebook and a pen inside a copper ring) followed by the name «Поэтический Хаб» drawn as outlines in the display face,
+in a light-theme file and a dark-theme file, the one for the reader's colour scheme shown. The link's name comes from
+the image's alternative text. The header SHALL keep its current height and its one row at 320 px without sideways
+scroll, the logo SHALL grow with the viewport (site-header FR-1), and the mark SHALL start on the page column's edge.
 
 #### Scenario: Logo links home
 - **GIVEN** a visitor on any page
@@ -75,7 +76,7 @@ viewport width (at least 24 px, or 18.66 px bold) MAY use 3:1; a heading that sh
 
 ### Requirement: Self-hosted assets (NFR-5)
 Fonts, logo, icon and cursor SHALL be served from the site itself, with no request to a third party from the
-browser, and SHALL add no runtime dependency. Images SHALL not depend on a font: they hold no text.
+browser, and SHALL add no runtime dependency. Images SHALL not depend on a font: the name in the logo is outlined shapes, and no image holds live text.
 
 #### Scenario: Network
 - **GIVEN** a browser with an empty cache

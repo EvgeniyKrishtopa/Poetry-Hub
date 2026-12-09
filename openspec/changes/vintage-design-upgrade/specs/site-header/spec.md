@@ -3,7 +3,7 @@
 ### Requirement: Header scales with the viewport (FR-1)
 
 The header's wordmark (the logo, visual-identity FR-1), navigation type, paddings and gaps SHALL grow with the viewport width from a floor at
-320 px to their full size at 896 px: the wordmark's name from 16 to 18 px and its mark from 32 to 40 px, side padding from 16 to 24 px, vertical
+320 px to their full size at 896 px: the logo from 32 to 40 px high, its name growing with it, side padding from 16 to 24 px, vertical
 padding and gaps from 12 to 16 px. In the row, navigation labels SHALL go from 14 px at full size to no less
 than 13 px; in the opened panel they SHALL be 16 px. All navigation items, «Выйти» included, SHALL have the same
 type size. These header sizes are an exception to the small-text rule of FR-8. A navigation label SHALL NOT wrap onto a second line, and the page SHALL

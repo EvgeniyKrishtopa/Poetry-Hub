@@ -57,14 +57,19 @@ Unlayered CSS Module rules beat the base rule, so the `font-family: var(--font-s
 the header name ever fakes a bold. Titles and names
 in breadcrumbs and on admin screens keep the text face; admin page headings follow the base rule.
 
-### D3. Logo mark and icons as static files
-`public/logo-mark.svg`, referenced by `SiteHeader` as an unoptimised `next/image` with empty `alt`, next to the
-name as live text, so the drawing needs no outlined lettering. The file switches for the dark theme with its own
-`prefers-color-scheme` rule, which keeps colour literals out of component code. Icons use Next's file convention:
-`src/app/icon.svg` (the mark on a filled `#f7f5f1` disc, no theme switch) and a `src/app/favicon.ico` drawn the same.
-The header's `logo-mark.svg` has no disc. An SVG loaded as an image may follow the page's
-`color-scheme`, so `:root` declares `color-scheme: light dark`; native controls then follow the theme too and are
-checked in the browser.
+### D3. Logo and icons as static files
+Decided with the owner on 2026-12-09, replacing the first plan (a mark-only `logo-mark.svg` next to the name as live
+text): the owner supplied the finished drawings, with the name already outlined. `public/logo-light.svg` and
+`public/logo-dark.svg` each hold the mark and the name; `SiteHeader` shows them through `getImageProps` from
+`next/image` (unoptimised, `alt` «Поэтический Хаб») inside a `<picture>` whose `<source>` carries
+`media="(prefers-color-scheme: dark)"`. The theme follows the browser's scheme alone (`globals.css` has no manual
+switch), so the media query is the whole switch, only one file is fetched, and no colour literal enters component
+code. The files' colours are fixed in the drawings (a static image is exempt from NFR-1). The lettering is outlines, so
+the logo needs no font and NFR-5 holds. The logo's height follows the header size tokens (32 to 40 px), its width
+follows the drawing's ratio. Icons use Next's file convention: `src/app/icon.svg` (the mark on a filled warm-white
+disc, no theme switch) and a `src/app/favicon.ico` drawn the same, rasterised from `icon.svg`. The supplied files carry
+a provenance block in `<metadata>`; it is removed, since it is not drawing and would be sent with every page. `:root`
+declares `color-scheme: light dark` so native controls follow the theme; they are checked in the browser.
 
 ### D4. One cursor rule
 A rule in `globals.css`, `@layer base`, inside `@media (hover: hover) and (pointer: fine)`, selecting with
