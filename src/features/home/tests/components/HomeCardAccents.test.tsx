@@ -6,6 +6,7 @@ import { HomeLatestWorks } from "../../components/HomeLatestWorks/HomeLatestWork
 import { SectionHeading } from "../../components/SectionHeading/SectionHeading";
 import { WorkCard } from "../../components/WorkCard/WorkCard";
 
+const FOCUS_RING_CLASSES = ["focus-visible:outline-2", "focus-visible:outline-offset-2", "focus-visible:outline-accent"];
 const CARD_HOVER_CLASSES = ["group-hover:text-title-hover", "group-focus-visible:text-title-hover", "transition-colors"];
 
 describe("home title hover", () => {
@@ -15,7 +16,7 @@ describe("home title hover", () => {
       <WorkCard work={{ id: "p1", title: "Ночной вокзал", authorName: "Анна Ахматова", href: "/authors/a/poems/p", coverUrl: null }} />,
     );
 
-    expect(screen.getByRole("link")).toHaveClass("group");
+    expect(screen.getByRole("link")).toHaveClass("group", ...FOCUS_RING_CLASSES);
     expect(screen.getByText("Ночной вокзал")).toHaveClass(...CARD_HOVER_CLASSES);
     expect(screen.getByText("Анна Ахматова")).toHaveClass("text-muted");
     expect(screen.getByText("Анна Ахматова").className).not.toMatch(/title-hover/);
@@ -25,7 +26,7 @@ describe("home title hover", () => {
   it("turns an author card's name red from the card's hover and focus, and leaves the description muted", () => {
     render(<AuthorCard author={{ id: "a1", name: "Борис Пастернак", href: "/authors/a1", photoUrl: null, description: "Поэт" }} />);
 
-    expect(screen.getByRole("link")).toHaveClass("group");
+    expect(screen.getByRole("link")).toHaveClass("group", ...FOCUS_RING_CLASSES);
     expect(screen.getByText("Борис Пастернак")).toHaveClass(...CARD_HOVER_CLASSES);
     expect(screen.getByText("Поэт").className).not.toMatch(/title-hover/);
   });
