@@ -56,6 +56,24 @@ const PAIRS: readonly [string, string, number, string][] = [
   ["muted", "surface", NON_TEXT_MIN_RATIO, "neutral alert border"],
 ];
 
+// The graphite-and-copper pairs of vintage-design-upgrade (design "Contrast checking"): text pairs at 4.5:1.
+const COPPER_PAIRS: readonly [string, string, number, string][] = [
+  ["title-hover", "background", TEXT_MIN_RATIO, "title hover on the page"],
+  ["title-hover", "surface", TEXT_MIN_RATIO, "title hover on a band"],
+  ["title-hover", "card-bg", TEXT_MIN_RATIO, "title hover on a card"],
+  ["accent", "background", TEXT_MIN_RATIO, "accent text on the page"],
+  ["accent", "surface", TEXT_MIN_RATIO, "accent text on a band"],
+  ["accent", "card-bg", TEXT_MIN_RATIO, "accent text on a card"],
+  ["on-copper", "copper-light", TEXT_MIN_RATIO, "copper button text on the light end"],
+  ["on-copper", "copper-mid", TEXT_MIN_RATIO, "copper button text on the middle"],
+  ["on-copper", "copper-deep", TEXT_MIN_RATIO, "copper button text on the deep end"],
+  ["accent-foreground", "foreground", TEXT_MIN_RATIO, "primary button text on its graphite fill"],
+  ["muted", "background", TEXT_MIN_RATIO, "muted text on the page"],
+  ["muted", "surface", TEXT_MIN_RATIO, "muted text on a band"],
+  ["muted", "card-bg", TEXT_MIN_RATIO, "muted text on a card"],
+  ["foreground", "card-bg", TEXT_MIN_RATIO, "body text on a card"],
+];
+
 describe("feedback tone contrast", () => {
   // implements NFR-1 of add-feedback-color-tokens: thresholds only; design D1 has the measured values
   describe.each(["light", "dark"] as const)("%s theme", (theme) => {
@@ -64,6 +82,83 @@ describe("feedback tone contrast", () => {
       expect(tokens[fg], `--${fg} missing`).toBeDefined();
       expect(tokens[bg], `--${bg} missing`).toBeDefined();
       expect(contrastRatio(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(min);
+    });
+
+    // implements NFR-2 of vintage-design-upgrade (visual-identity)
+    it.each(COPPER_PAIRS)("%s on %s meets %s:1 (%s)", (fg, bg, min) => {
+      const tokens = themes[theme];
+      expect(tokens[fg], `--${fg} missing`).toBeDefined();
+      expect(tokens[bg], `--${bg} missing`).toBeDefined();
+      expect(contrastRatio(tokens[fg], tokens[bg])).toBeGreaterThanOrEqual(min);
+    });
+  });
+});
+
+// The danger button's resting fill: the danger colour at this share over whatever is behind the button
+// (design D6; Button.module.css writes it as `color-mix(in srgb, var(--color-danger) 12%, transparent)`).
+const DANGER_TINT_SHARE = 0.12;
+
+/** `#rrggbb` of `colour` at `share` laid over the opaque `backdrop`. */
+function tintOver(colour: string, share: number, backdrop: string): string {
+  const channels = [1, 3, 5].map((start) => {
+    const over = parseInt(colour.slice(start, start + 2), 16);
+    const under = parseInt(backdrop.slice(start, start + 2), 16);
+    return Math.round(over * share + under * (1 - share));
+  });
+  return `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+describe("danger button resting tint contrast", () => {
+  // implements NFR-2 of vintage-design-upgrade (visual-identity): danger text on its own pale tint
+  describe.each(["light", "dark"] as const)("%s theme", (theme) => {
+    it.each(["background", "surface"] as const)("danger on its tint over %s meets the text minimum", (backdrop) => {
+      const tokens = themes[theme];
+      const tint = tintOver(tokens.danger, DANGER_TINT_SHARE, tokens[backdrop]);
+
+      expect(contrastRatio(tokens.danger, tint)).toBeGreaterThanOrEqual(TEXT_MIN_RATIO);
+    });
+  });
+});
+
+// A colour token counts as saturated above this share; purple and blue sit between these hues, in degrees.
+const SATURATION_LIMIT = 0.2;
+const BLUE_PURPLE_HUE_FROM = 190;
+const BLUE_PURPLE_HUE_TO = 320;
+const HUE_DEGREES = 60;
+const HUE_WRAP = 360;
+
+interface Hsl {
+  readonly hue: number;
+  readonly saturation: number;
+}
+
+function toHsl(hex: string): Hsl {
+  const [r, g, b] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / BYTE_MAX);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const lightness = (max + min) / 2;
+  if (delta === 0) return { hue: 0, saturation: 0 };
+  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+  let sector = (r - g) / delta + 4;
+  if (max === r) sector = ((g - b) / delta) % 6;
+  else if (max === g) sector = (b - r) / delta + 2;
+  return { hue: (sector * HUE_DEGREES + HUE_WRAP) % HUE_WRAP, saturation };
+}
+
+describe("no purple or blue in the palette", () => {
+  // implements FR-3 of vintage-design-upgrade (visual-identity)
+  describe.each(["light", "dark"] as const)("%s theme", (theme) => {
+    it("has a colour token, so the check is not vacuous", () => {
+      expect(Object.keys(themes[theme]).length).toBeGreaterThan(0);
+    });
+
+    it.each(Object.entries(themes[theme]))("--%s (%s) is neither purple nor blue", (_name, hex) => {
+      const { hue, saturation } = toHsl(hex);
+      const isSaturated = saturation > SATURATION_LIMIT;
+      const isBluePurple = hue >= BLUE_PURPLE_HUE_FROM && hue <= BLUE_PURPLE_HUE_TO;
+
+      expect(isSaturated && isBluePurple).toBe(false);
     });
   });
 });

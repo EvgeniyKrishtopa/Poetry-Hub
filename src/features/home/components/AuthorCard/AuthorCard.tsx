@@ -42,7 +42,7 @@ export function AuthorCard({ author }: AuthorCardProps) {
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-1">
-        <span className="text-lg/7 font-semibold [overflow-wrap:anywhere]">{author.name}</span>
+        <span className="font-display text-lg/7 [overflow-wrap:anywhere]">{author.name}</span>
         {author.description !== null && <span className="text-sm/5 text-muted">{author.description}</span>}
       </div>
     </Link>
