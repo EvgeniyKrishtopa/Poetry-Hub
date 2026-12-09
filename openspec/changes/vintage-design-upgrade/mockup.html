@@ -1,0 +1,85 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Современный вариант — Поэтический Хаб</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Prata&family=Poiret+One&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f7f5f1;--panel:#fff;--ink:#1d1b19;--muted:#6d665e;--line:#e4ddd2;--copper:#a8622b;--red:#c02f22;--on-ink:#fbf8f3}
+.dark{--bg:#131211;--panel:#1c1a18;--ink:#f1ece4;--muted:#a79e92;--line:#302c27;--copper:#d6975a;--red:#ff705c;--on-ink:#17140f}
+body{font:16px/1.65 'Noto Sans',sans-serif;background:var(--bg);color:var(--ink);transition:background .3s,color .3s}
+.wrap{max-width:1080px;margin:auto;padding-inline:24px}
+a,button:enabled{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cpath%20d%3D%27M2%202l12%205%2015%2015-7%207L7%2014z%27%20fill%3D%27%231d1b19%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.4%27/%3E%3Cpath%20d%3D%27M2%202l12%205-7%207z%27%20fill%3D%27%23c9813f%27%20stroke%3D%27%231d1b19%27/%3E%3Cpath%20d%3D%27M2%202l6%206%27%20stroke%3D%27%231d1b19%27/%3E%3Cpath%20d%3D%27M19%2025l6-6%27%20stroke%3D%27%23c9813f%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") 2 2, pointer}
+header{border-bottom:1px solid var(--line)}
+header .wrap,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none;font:20px 'Prata',serif}
+.mark{width:42px;height:42px}
+nav{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.item{display:inline-block;color:var(--ink);text-decoration:none;background:none;border:0;font:15px 'Noto Sans';transition:color .25s}
+@media(hover:hover){.item:hover{color:var(--copper);text-shadow:.3px 0 currentColor,-.3px 0 currentColor}}
+.item:focus-visible{color:var(--copper)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.item:hover{animation:sway .55s ease-in-out}}
+@keyframes sway{25%{rotate:-3deg}55%{rotate:2.5deg}80%{rotate:-1deg}}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding-block:80px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.dial{max-width:280px}}
+.eyebrow{display:flex;align-items:center;gap:12px;font:14px 'Poiret One';letter-spacing:.28em;text-transform:uppercase;color:var(--copper);font-weight:700}
+.eyebrow:before{content:"";width:36px;height:1px;background:currentColor}
+h1{font:400 clamp(38px,5.6vw,66px)/1.12 'Prata',serif;margin:20px 0}
+h1 em{font-style:normal;color:var(--copper)}
+.lead{color:var(--muted);font-size:18px;max-width:30em;margin-bottom:32px}
+.dial{width:100%;justify-self:center}
+.spin{animation:turn 90s linear infinite}@keyframes turn{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn{--fill:transparent;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:12px 26px;border-radius:999px;border:1px solid transparent;font:600 15px/1.3 'Noto Sans';white-space:nowrap;background:var(--fill);transition:background-color .35s,border-color .35s,box-shadow .35s,filter .35s,translate .25s,scale .15s}
+.btn:enabled:hover{translate:0 -1px}
+.btn:enabled:active{translate:0 0;scale:.97}
+.btn:focus-visible,.card:focus-visible{outline:2px solid var(--copper);outline-offset:3px}
+.btn:disabled{opacity:.4}
+.copper{color:#241305;padding:6px 6px 6px 26px;background:linear-gradient(120deg,#eec095,#d49359 55%,#c27e45);box-shadow:inset 0 1px 0 #fff6,0 10px 24px -14px #a8622b}
+.copper:after{content:"→";display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#241305;color:#f3cda6;font-size:17px;transition:rotate .45s cubic-bezier(.34,1.56,.64,1)}
+.copper:enabled:hover{filter:brightness(.92);box-shadow:inset 0 1px 0 #fff6,0 16px 30px -14px #a8622b}
+.copper:enabled:hover:after{rotate:-45deg}
+.solid{--fill:var(--ink);color:var(--on-ink)}
+.solid:enabled:hover{--fill:color-mix(in srgb,var(--ink) 82%,var(--copper))}
+.outline{color:var(--ink);border-color:color-mix(in srgb,var(--copper) 45%,var(--line))}
+.outline:hover{--fill:color-mix(in srgb,var(--copper) 12%,transparent);border-color:var(--copper)}
+.quiet{color:var(--muted)}
+.quiet:hover{--fill:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+.danger{--fill:color-mix(in srgb,#c02f22 12%,transparent);color:var(--red)}
+.danger:enabled:hover{--fill:#a8281d;color:#fff}
+@media(prefers-reduced-motion:reduce){.btn,.copper:after{transition-property:background-color,border-color,color,filter}.btn:enabled:hover,.btn:enabled:active{translate:none;scale:none}.copper:enabled:hover:after{rotate:none}}
+.head{display:flex;align-items:center;gap:18px;margin-bottom:28px}
+.head h2{font:400 32px 'Prata',serif}
+.head:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--copper),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:14px;padding:26px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .3s,translate .3s,box-shadow .3s}
+.card:hover{border-color:var(--copper);translate:0 -3px;box-shadow:0 18px 40px -26px #000a}
+.tag{align-self:flex-start;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:2px 11px}
+.card h3{font:400 25px/1.25 'Prata',serif;transition:color .35s}
+.card:hover h3,.card:focus-visible h3{color:var(--red)}
+.card p{white-space:pre-line;color:var(--muted);font-size:15px}
+.by{display:flex;align-items:center;gap:10px;margin-top:auto;font-size:13px;color:var(--muted)}
+.by i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--copper);font:14px 'Prata';color:var(--copper)}
+.buttons{margin-block:64px;padding:26px;border:1px dashed var(--line);border-radius:14px}
+.buttons small{display:block;color:var(--muted);margin-bottom:14px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.theme{position:fixed;left:50%;translate:-50% 0;bottom:70px;z-index:5}
+.theme.btn{--fill:var(--panel);color:var(--ink);border-color:var(--copper)}
+</style></head><body>
+<header><div class="wrap"><a class="brand" href="#"><svg class="mark" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" fill="none" stroke="var(--copper)" stroke-width="1.5"/>
+<rect x="11" y="10" width="17" height="23" rx="3" fill="var(--ink)"/><path d="M15 16h9M15 20h9M15 24h5" stroke="var(--bg)" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M21 32l2-6 11-13 4 3.4-11 13z" fill="var(--copper)" stroke="var(--bg)" stroke-width="1.2"/></svg>Поэтический Хаб</a><nav><a class="item" href="#">Наши авторы</a><a class="item" href="#">Сборники</a><a class="item" href="#">Кабинет</a><button class="item">Войти</button></nav></div></header>
+<main class="wrap"><section class="hero"><div><div class="eyebrow">Мастерская современной поэзии</div><h1>Стихи, собранные <em>с точностью механизма</em></h1><p class="lead">Читайте современных авторов и публикуйте своё. Без ленты и шума.</p>
+<div class="actions"><button class="btn copper">Читать произведения</button><button class="btn outline">Стать автором</button></div></div><svg viewBox="-200 -200 400 400" class="dial" aria-hidden="true">
+<g class="spin" fill="var(--copper)" opacity=".55"><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(0)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(10)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(20)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(30)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(40)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(50)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(60)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(70)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(80)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(90)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(100)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(110)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(120)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(130)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(140)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(150)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(160)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(170)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(180)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(190)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(200)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(210)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(220)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(230)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(240)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(250)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(260)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(270)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(280)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(290)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(300)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(310)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(320)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(330)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(340)"/><rect x="-5" y="-190" width="10" height="16" rx="2" transform="rotate(350)"/><circle r="174" fill="none" stroke="var(--copper)" stroke-width="2"/></g>
+<g stroke="var(--ink)" opacity=".35"><path d="M0 -150v12" transform="rotate(0)"/><path d="M0 -150v6" transform="rotate(6)"/><path d="M0 -150v6" transform="rotate(12)"/><path d="M0 -150v6" transform="rotate(18)"/><path d="M0 -150v6" transform="rotate(24)"/><path d="M0 -150v12" transform="rotate(30)"/><path d="M0 -150v6" transform="rotate(36)"/><path d="M0 -150v6" transform="rotate(42)"/><path d="M0 -150v6" transform="rotate(48)"/><path d="M0 -150v6" transform="rotate(54)"/><path d="M0 -150v12" transform="rotate(60)"/><path d="M0 -150v6" transform="rotate(66)"/><path d="M0 -150v6" transform="rotate(72)"/><path d="M0 -150v6" transform="rotate(78)"/><path d="M0 -150v6" transform="rotate(84)"/><path d="M0 -150v12" transform="rotate(90)"/><path d="M0 -150v6" transform="rotate(96)"/><path d="M0 -150v6" transform="rotate(102)"/><path d="M0 -150v6" transform="rotate(108)"/><path d="M0 -150v6" transform="rotate(114)"/><path d="M0 -150v12" transform="rotate(120)"/><path d="M0 -150v6" transform="rotate(126)"/><path d="M0 -150v6" transform="rotate(132)"/><path d="M0 -150v6" transform="rotate(138)"/><path d="M0 -150v6" transform="rotate(144)"/><path d="M0 -150v12" transform="rotate(150)"/><path d="M0 -150v6" transform="rotate(156)"/><path d="M0 -150v6" transform="rotate(162)"/><path d="M0 -150v6" transform="rotate(168)"/><path d="M0 -150v6" transform="rotate(174)"/><path d="M0 -150v12" transform="rotate(180)"/><path d="M0 -150v6" transform="rotate(186)"/><path d="M0 -150v6" transform="rotate(192)"/><path d="M0 -150v6" transform="rotate(198)"/><path d="M0 -150v6" transform="rotate(204)"/><path d="M0 -150v12" transform="rotate(210)"/><path d="M0 -150v6" transform="rotate(216)"/><path d="M0 -150v6" transform="rotate(222)"/><path d="M0 -150v6" transform="rotate(228)"/><path d="M0 -150v6" transform="rotate(234)"/><path d="M0 -150v12" transform="rotate(240)"/><path d="M0 -150v6" transform="rotate(246)"/><path d="M0 -150v6" transform="rotate(252)"/><path d="M0 -150v6" transform="rotate(258)"/><path d="M0 -150v6" transform="rotate(264)"/><path d="M0 -150v12" transform="rotate(270)"/><path d="M0 -150v6" transform="rotate(276)"/><path d="M0 -150v6" transform="rotate(282)"/><path d="M0 -150v6" transform="rotate(288)"/><path d="M0 -150v6" transform="rotate(294)"/><path d="M0 -150v12" transform="rotate(300)"/><path d="M0 -150v6" transform="rotate(306)"/><path d="M0 -150v6" transform="rotate(312)"/><path d="M0 -150v6" transform="rotate(318)"/><path d="M0 -150v6" transform="rotate(324)"/><path d="M0 -150v12" transform="rotate(330)"/><path d="M0 -150v6" transform="rotate(336)"/><path d="M0 -150v6" transform="rotate(342)"/><path d="M0 -150v6" transform="rotate(348)"/><path d="M0 -150v6" transform="rotate(354)"/></g><circle r="118" fill="var(--panel)" stroke="var(--copper)"/>
+<path d="M-44 -22h72v34a36 36 0 0 1-72 0z" fill="var(--ink)"/><path d="M28 -10h10a16 16 0 0 1 0 32H24" fill="none" stroke="var(--ink)" stroke-width="7"/>
+<path d="M-62 56h108" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+<g fill="none" stroke="var(--copper)" stroke-width="4" stroke-linecap="round"><path d="M-24 -36c-12-14 12-20 0-38"/><path d="M4 -36c-12-14 12-20 0-38"/></g></svg></section>
+<div class="head"><h2>Избранные произведения</h2></div><div class="grid"><a class="card" href="#"><span class="tag">Лирика</span><h3>Осенний сад</h3><p>Листва ложится на ступени,
+и сад молчит, как старый дом…</p><span class="by"><i>А</i>Анна Лебедева</span></a><a class="card" href="#"><span class="tag">Город</span><h3>Ночной вокзал</h3><p>Огни перрона, чай остывший,
+и поезд, что не ждёт меня…</p><span class="by"><i>И</i>Игорь Северин</span></a><a class="card" href="#"><span class="tag">Элегия</span><h3>Письмо без адреса</h3><p>Пишу тебе, не зная, где ты,
+чернила сохнут на столе…</p><span class="by"><i>М</i>Мария Ордынская</span></a></div>
+<div class="buttons"><small>Все виды кнопок</small><div class="actions"><button class="btn copper">Опубликовать</button><button class="btn solid">Сохранить</button><button class="btn outline">Редактировать</button><button class="btn quiet">Отмена</button><button class="btn danger">Удалить</button><button class="btn solid" disabled>Неактивна</button></div></div></main>
+<footer><div class="wrap"><span>© 2026 Поэтический Хаб</span><nav><a class="item" href="#">О проекте</a><a class="item" href="#">Конфиденциальность</a><button class="item">Связаться с нами</button></nav></div></footer>
+<button class="btn theme">Светлая / тёмная</button>
+<script>const r=document.documentElement;if(location.hash==='#dark')r.classList.add('dark');
+document.querySelector('.theme').onclick=()=>r.classList.toggle('dark');
+document.querySelectorAll('a[href="#"]').forEach(a=>a.onclick=e=>e.preventDefault());</script></body></html>
