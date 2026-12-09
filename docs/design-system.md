@@ -133,6 +133,6 @@ muted text, and an accent link back home.
 ## 5. Source
 
 - Source: non-machine — skipped connecting a tool
-- Refreshed from the code on 2026-12-09 (`vintage-design-upgrade`, commit `0cda79ab`): the graphite and copper palette, the two type roles (Noto Sans, Prata), the copper, outline and restyled variants of `Button`, the title hover, card and heading accents, the menu item hover, the pen cursor and focus ring, and the header logo
+- Refreshed from the code on 2026-12-09 (`vintage-design-upgrade`): the graphite and copper palette, the two type roles (Noto Sans, Prata), the copper, outline and restyled variants of `Button`, the title hover, card and heading accents, the menu item hover, the pen cursor and focus ring, and the header logo
 - Refreshed from the code on 2026-12-08 (`responsive-header-and-layout-polish`): fluid size and spring tokens, the one page column, `Button`'s width and `edge`, the header and menu, the footer columns, the cookie panel, upright poem text and the home sections
 - Commit: `0dd8872`; refreshed from the code for `TextAreaField`, the admin list components (`UserStateBadge`, `AdminUserRow`, `AdminUserList`, `BanUserDialog`, `AdminDeleteButton`, `AdminListSkeleton`), the one-time notice, contact dialog and sortable board patterns, and the `--backdrop` token. Earlier refreshes: the danger button, `--on-danger`, the neutral `Alert` tone and `Dialog`'s `closable` (`41b72db`, `delete-poem`); `ConnectionNotice`, the `offline` state, `ButtonLink`'s `ref` and the unsaved-changes dialog (`ba2f323`, `edit-poem`)
