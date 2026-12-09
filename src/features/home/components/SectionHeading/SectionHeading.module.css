@@ -9,3 +9,19 @@
   font-size: var(--text-section-title-large);
   line-height: var(--text-section-title-large--line-height);
 }
+
+/* The default size only: the heading's text, then a thin copper rule over the rest of the row that fades out. Where the
+   text leaves no room the rule shrinks to nothing. */
+.ruled {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.ruled::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-copper-mid), transparent);
+}

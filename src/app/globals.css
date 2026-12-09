@@ -35,11 +35,10 @@
   /* Home page (home-contentful-content): the hero's dimming layer and the text on it, AA over the lightest photo */
   --hero-scrim: rgb(0 0 0 / 0.5);
   --on-hero: #ffffff;
-  /* Cards: the same border, fill and hover fill the page already uses, under their own names */
+  /* Cards: the same border and fill the page already uses, under their own names; the hover is a border and a lift */
   --card-radius: 16px;
   --card-border: var(--border);
   --card-bg: #ffffff;
-  --card-bg-hover: var(--surface);
   /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
   --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
   /* The page column every page, the header, the footer and the cookie panel share, side padding included. */
@@ -110,7 +109,6 @@
   --color-on-hero: var(--on-hero);
   --color-card-border: var(--card-border);
   --color-card-bg: var(--card-bg);
-  --color-card-bg-hover: var(--card-bg-hover);
   --radius-card: var(--card-radius);
   --container-measure-text: var(--measure-text);
   /* Two type roles: Noto Sans for text, Prata (one weight) for headings, titles and names. */
