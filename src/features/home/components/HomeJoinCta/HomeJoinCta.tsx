@@ -32,7 +32,7 @@ export async function HomeJoinCta() {
             </p>
           ))}
         </div>
-        <ButtonLink href={SIGN_UP_PATH} size="lg">
+        <ButtonLink href={SIGN_UP_PATH} variant="copper" size="lg">
           {JOIN_COPY.button}
         </ButtonLink>
       </div>

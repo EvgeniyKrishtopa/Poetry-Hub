@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { Button } from "../Button/Button";
 import { STACKED_ROW_CLASS } from "../Button/button-class-name";
+import { ButtonLink } from "../ButtonLink/ButtonLink";
 
 // jsdom applies no CSS Modules styles, so the variant's rules are read from the stylesheet itself. Built
 // with `join`, not `new URL("….css", import.meta.url)`, which Vite rewrites into a served asset URL.
@@ -20,6 +21,22 @@ function ruleBody(selector: string): string {
   const match = css.match(rule);
   if (!match) throw new Error(`Button.module.css: no rule for ${selector}`);
   return match[1];
+}
+
+/** The declarations of the `:hover` rule for `selector`, wherever in the stylesheet it sits. */
+function hoverRule(selector: string): string {
+  const css = readFileSync(BUTTON_CSS_PATH, "utf8");
+  const rule = new RegExp(`\\${selector}:hover\\s*{([^}]*)}`);
+  const match = css.match(rule);
+  if (!match) throw new Error(`Button.module.css: no hover rule for ${selector}`);
+  return match[1];
+}
+
+/** The text of a top-level `@media` block, from its header to the closing brace at the start of a line. */
+function mediaBlock(css: string, header: string): string {
+  const start = css.indexOf(header);
+  if (start === -1) throw new Error(`Button.module.css: no ${header}`);
+  return css.slice(start, css.indexOf("\n}\n", start));
 }
 
 describe("Button", () => {
@@ -115,6 +132,90 @@ describe("Button", () => {
     render(<Button>Save</Button>);
 
     expect(screen.getByRole("button", { name: "Save" }).className).not.toContain("lg");
+  });
+
+  // implements FR-8 of vintage-design-upgrade (interaction-styling): the pair the contrast test checks
+  it("draws primary as the accent-foreground text on the foreground fill, shifting toward copper on hover", () => {
+    render(<Button>Save</Button>);
+
+    const restingRules = ruleBody(".primary");
+    expect(restingRules).toContain("background: var(--color-foreground)");
+    expect(restingRules).toContain("color: var(--color-accent-foreground)");
+    expect(hoverRule(".primary")).toMatch(
+      /color-mix\(in srgb, var\(--color-foreground\) \d+%, var\(--color-accent\)\)/,
+    );
+  });
+
+  // implements FR-8 of vintage-design-upgrade (interaction-styling): the share the contrast test computes
+  it("rests danger as red text on a 12% red tint and fills it solid red on hover", () => {
+    expect(ruleBody(".danger")).toContain("background: color-mix(in srgb, var(--color-danger) 12%, transparent)");
+    expect(ruleBody(".danger")).toContain("color: var(--color-danger)");
+    expect(hoverRule(".danger")).toContain("background: color-mix(in srgb, var(--color-danger) 85%, black)");
+    expect(hoverRule(".danger")).toContain("color: var(--color-on-danger)");
+  });
+
+  // implements FR-8 of vintage-design-upgrade (interaction-styling)
+  it.each([".ghost", ".outline", ".onImage"])("fades a tint in on hover for the transparent variant %s", (selector) => {
+    expect(ruleBody(selector)).toContain("background: transparent");
+    expect(hoverRule(selector)).toMatch(/background: color-mix\(in srgb, var\(--color-[\w-]+\) \d+%, transparent\)/);
+  });
+
+  // implements FR-8 of vintage-design-upgrade (interaction-styling): the border is a shadow, so the height is unchanged
+  it("draws the outline variant's border as an inset shadow from tokens", () => {
+    render(<Button variant="outline">Edit</Button>);
+
+    expect(screen.getByRole("button", { name: "Edit" })).toHaveClass("button", "outline");
+    expect(ruleBody(".outline")).toMatch(/box-shadow:\s*inset 0 0 0 1px color-mix\(in srgb, var\(--color-accent\)/);
+    expect(ruleBody(".outline")).not.toMatch(/\bborder:/);
+  });
+
+  // implements FR-9 of vintage-design-upgrade (interaction-styling)
+  it("draws the copper variant as a gradient with an arrow badge hidden from assistive technology", () => {
+    render(<Button variant="copper">Publish</Button>);
+
+    expect(screen.getByRole("button", { name: "Publish" })).toHaveClass("button", "copper");
+
+    const copperRules = ruleBody(".copper");
+    expect(copperRules).toContain("linear-gradient(");
+    expect(copperRules).toContain("var(--color-copper-light)");
+    expect(copperRules).toContain("color: var(--color-on-copper)");
+    expect(ruleBody(".copper::after")).toContain('content: "→" / ""');
+    expect(hoverRule(".copper")).toContain("filter: brightness(");
+    expect(readFileSync(BUTTON_CSS_PATH, "utf8")).toMatch(
+      /\.copper:not\(:disabled\):hover::after\s*{[^}]*rotate: -45deg;/,
+    );
+  });
+
+  // implements FR-8 and NFR-3 of vintage-design-upgrade (interaction-styling): hover moves only on hover devices
+  it("lifts every enabled button on hover only where hover exists, and never under reduced motion", () => {
+    const css = readFileSync(BUTTON_CSS_PATH, "utf8");
+    const hoverBlock = mediaBlock(css, "@media (hover: hover)");
+    const motionBlock = mediaBlock(css, "@media (prefers-reduced-motion: reduce)");
+
+    expect(hoverBlock).toMatch(/\.button:not\(:disabled\):hover\s*{[^}]*translate: 0 -1px;/);
+    expect(ruleBody(".button")).toContain("translate 250ms");
+    expect(motionBlock).toMatch(
+      /\.button:not\(:disabled\):hover,\s*\.button:not\(:disabled\):active\s*{[^}]*translate: none;[^}]*scale: none;/,
+    );
+    expect(motionBlock).toMatch(/\.copper:not\(:disabled\):hover::after\s*{[^}]*rotate: none;/);
+    expect(motionBlock).toMatch(/transition-property: background-color, color, box-shadow, filter;/);
+  });
+
+  // implements FR-8 and FR-9 of vintage-design-upgrade (interaction-styling): `:enabled` would skip a link
+  it("selects links for the rise, press and arrow turn, and skips a disabled button", () => {
+    render(
+      <>
+        <ButtonLink href="/authors">Read</ButtonLink>
+        <Button disabled>Off</Button>
+        <Button>On</Button>
+      </>,
+    );
+    const riseSelector = ".button:not(:disabled)";
+
+    expect(screen.getByRole("link", { name: "Read" }).matches(riseSelector)).toBe(true);
+    expect(screen.getByRole("button", { name: "On" }).matches(riseSelector)).toBe(true);
+    expect(screen.getByRole("button", { name: "Off" }).matches(riseSelector)).toBe(false);
+    expect(readFileSync(BUTTON_CSS_PATH, "utf8")).not.toContain(":enabled");
   });
 
   // implements NFR-4 of home-page-sections: a white outline from tokens only

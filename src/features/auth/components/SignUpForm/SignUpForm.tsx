@@ -68,7 +68,7 @@ export function SignUpForm() {
       />
       {captchaError && <Alert tone="danger">{captchaError}</Alert>}
       <TurnstileField ref={captchaRef} onTokenChange={setCaptchaToken} />
-      <Button type="submit" className="self-center" disabled={pending || captchaToken === null}>
+      <Button type="submit" variant="copper" className="self-center" disabled={pending || captchaToken === null}>
         Зарегистрироваться
       </Button>
       <p className="text-center text-sm text-muted">

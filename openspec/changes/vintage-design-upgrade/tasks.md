@@ -12,9 +12,9 @@ The mockup is `mockup.html` in this folder, approved 2026-12-08.
 
 ## 2. Buttons <!-- judgement-heavy -->
 
-- [ ] 2.1 Restyle the existing variants: `primary` shifts toward copper, `ghost` and `onImage` tint, `danger` fills red; add `outline` on the listed actions (FR-8)
-- [ ] 2.2 Add the `copper` variant and use it on the listed main actions (FR-9)
-- [ ] 2.3 Verify: component tests for variant use and style tests for the hover transitions and reduced motion (FR-8, FR-9, NFR-3)
+- [x] 2.1 Restyle the existing variants: `primary` shifts toward copper, `ghost` and `onImage` tint, `danger` fills red; add `outline` on the listed actions (FR-8)
+- [x] 2.2 Add the `copper` variant and use it on the listed main actions (FR-9)
+- [x] 2.3 Verify: component tests for variant use and style tests for the hover transitions and reduced motion (FR-8, FR-9, NFR-3)
 
 ## 3. Title hover and card accents <!-- judgement-heavy -->
 

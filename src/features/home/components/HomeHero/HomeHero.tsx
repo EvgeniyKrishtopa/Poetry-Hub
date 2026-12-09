@@ -47,7 +47,7 @@ export function HomeHero({ banner }: HomeHeroProps) {
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-4">
-          <ButtonLink href={AUTHORS_PATH} size="lg">
+          <ButtonLink href={AUTHORS_PATH} variant="copper" size="lg">
             {HERO_COPY.readWorks}
           </ButtonLink>
           <ButtonLink href={SIGN_UP_PATH} variant="onImage" size="lg">

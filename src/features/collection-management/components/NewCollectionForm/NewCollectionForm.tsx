@@ -137,7 +137,7 @@ export function NewCollectionForm() {
               <Alert tone="danger">{CREATE_COLLECTION_FAILURE_MESSAGES[failureAlert.failure]}</Alert>
             </div>
           )}
-          <Button type="submit" disabled={!isOnline} className="self-start">
+          <Button type="submit" variant="copper" disabled={!isOnline} className="self-start">
             {isPending ? NEW_COLLECTION_COPY.submitPending : NEW_COLLECTION_COPY.submit}
           </Button>
         </fieldset>
