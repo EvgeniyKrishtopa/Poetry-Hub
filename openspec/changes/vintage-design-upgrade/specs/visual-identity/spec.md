@@ -4,8 +4,11 @@
 The header SHALL show a logo as one link to `/` with the accessible name «Поэтический Хаб»: one SVG image of a mark (a
 notebook and a pen inside a copper ring) followed by the name «Поэтический Хаб» drawn as outlines in the display face,
 in a light-theme file and a dark-theme file, the one for the reader's colour scheme shown. The link's name comes from
-the image's alternative text. The header SHALL keep its current height and its one row at 320 px without sideways
-scroll, the logo SHALL grow with the viewport (site-header FR-1), and the mark SHALL start on the page column's edge.
+the image's alternative text. The header's height SHALL be about 65 px at 320 px growing to 73 px from 896 px, set by its 40 px menu button and
+navigation controls plus the header padding; the logo (32 px high at 320 px, growing to 40 px from 896 px) is no taller
+than they are (decided 2026-12-09). The header
+SHALL keep its one row at 320 px without sideways scroll, the logo SHALL grow with the viewport (site-header FR-1), and
+the mark SHALL start on the page column's edge.
 
 #### Scenario: Logo links home
 - **GIVEN** a visitor on any page
