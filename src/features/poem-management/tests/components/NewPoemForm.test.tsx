@@ -146,7 +146,7 @@ describe("NewPoemForm", () => {
     const preview = await screen.findByRole("presentation");
     expect(preview).toHaveAttribute("src", PREVIEW_URL);
     // implements FR-7 of ui-polish-and-theme-switcher: the whole picture, never cropped
-    expect(preview).toHaveClass("h-auto", "max-h-[80vh]", "object-contain");
+    expect(preview).toHaveClass("mx-auto", "w-auto", "max-w-full", "h-auto", "max-h-[80vh]", "object-contain");
     expect(preview).not.toHaveClass("object-cover");
     expect(screen.getByText("snow.png")).toBeInTheDocument();
 

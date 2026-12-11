@@ -20,10 +20,10 @@ export function PoemView({ poem, genre }: PoemViewProps) {
     <article lang={CONTENT_LANG} className="flex flex-col gap-block">
       {poem.illustrationUrl !== null && (
         <Image
-          // Whole and in its own proportions: column-wide, at most 80% of the viewport high and centred, so a
-          // tall picture is letterboxed on the surface colour, never cropped (FR-7). `auto 16/9` holds room
-          // until the file's own ratio is known.
-          className="aspect-[auto_16/9] h-auto max-h-[80vh] w-full rounded-2xl bg-surface object-contain"
+          // Whole and in its own proportions (FR-7): at most column-wide and 80% of the viewport high, centred. The
+          // frame takes the picture's ratio, so a tall picture leaves no empty band beside it. `auto 16/9` holds
+          // room until the file's own ratio is known.
+          className="mx-auto aspect-[auto_16/9] h-auto max-h-[80vh] w-auto max-w-full rounded-2xl object-contain"
           src={poem.illustrationUrl}
           alt={getIllustrationAlt(poem.title)}
           width={ILLUSTRATION_WIDTH}

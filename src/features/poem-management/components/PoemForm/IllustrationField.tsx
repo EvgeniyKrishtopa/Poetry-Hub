@@ -62,7 +62,7 @@ export function IllustrationField({
   const previewImage = preview !== null && (
     <Image
       // Whole and in its own proportions, as on the poem page, so the author sees what readers will (FR-7).
-      className={`${layout === "picker-first" ? "mt-1.5 " : ""}aspect-[auto_16/9] h-auto max-h-[80vh] w-full rounded-2xl bg-surface object-contain`}
+      className={`${layout === "picker-first" ? "mt-1.5 " : ""}mx-auto aspect-[auto_16/9] h-auto max-h-[80vh] w-auto max-w-full rounded-2xl object-contain`}
       src={preview.src}
       // The field's label and the picker already name it (edit-poem NFR-4).
       alt=""
