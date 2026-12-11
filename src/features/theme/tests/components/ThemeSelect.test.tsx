@@ -80,4 +80,18 @@ describe("ThemeSelect", () => {
     expect(appliedTheme()).toBe("dark");
     expect(control()).toHaveDisplayValue("Тёмная");
   });
+
+  it("goes back to the device when the browser refuses to remove the stored value", async () => {
+    const user = userEvent.setup();
+    render(<ThemeSelect />);
+    await user.selectOptions(control(), "Тёмная");
+    vi.spyOn(Storage.prototype, "removeItem").mockImplementation(() => {
+      throw new Error("refused");
+    });
+
+    await user.selectOptions(control(), "Как на устройстве");
+
+    expect(appliedTheme()).toBeNull();
+    expect(control()).toHaveDisplayValue("Как на устройстве");
+  });
 });
