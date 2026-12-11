@@ -77,14 +77,27 @@ keeps its theme until it is rendered again; accepted. `shared/` never imports th
 The leaving style derives from the pending flag the panel already has (`saving`): CSS slides it down while
 the action runs. No second flag. Success: the server
 re-render removes the panel, as today. Failure: pending ends, the panel slides back with the alert.
-Entry uses `@starting-style`. No timers and no store.
+Entry uses `@starting-style`. No store.
+
+A save faster than the slide would remove the panel mid-movement (owner, 2026-12-11: it vanished abruptly). So the
+save runs at once, together with a pause of the panel's own computed `transition-duration`, and the transition
+ends only when both are done. The pause is read from the element, so the 0.3 s lives in the CSS alone and
+reduced motion (no transition, 0 s) adds no wait. A failed save returns the panel after the same pause.
+
+The panel is `position: fixed` at the bottom, not `sticky` in the flow (owner, 2026-12-11: in the flow it pushed the
+footer up on a short page). While it is on screen the page keeps the existing scroll room (`--cookie-panel-room`)
+as scroll length under `body` (an absolutely placed `::after` block, not padding, which would lift the footer), so
+the end of the content and the footer still scroll fully above it. A short page therefore scrolls by that room
+while the panel is shown. A fixed
+element's transform adds no scrollable area, which also settles the extra-scroll worry of the group 5 review.
 
 Rejected: React `<ViewTransition>` (experimental surface for one panel); waiting for `transitionend`
 before saving (delays the save and needs a reduced-motion special case).
 
-The close button calls the same handler as «Только необходимые». The panel uses the existing tokens swapped
-(`--foreground` as background, `--background` as text), so no new token. Both answers are one inverted button
-look, written in the panel's CSS Module. The mockup's saving state (a spinner on the staying panel) is not
+The close button calls the same handler as «Только необходимые». The panel is light (owner,
+2026-12-11, replacing the mockup's inverted look): `--card-bg` as its fill, the page text colour, a top border
+and a shadow, so no new token and no override of the shared button, link or focus colours. Both answers are the
+plain `primary` button. The mockup's saving state (a spinner on the staying panel) is not
 built: the owner chose the immediate slide (2026-12-11).
 
 ### D7. Section backgrounds alternate by position, in CSS

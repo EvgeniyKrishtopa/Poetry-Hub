@@ -1,11 +1,12 @@
-/* Sticky, not fixed: at the end of the page the panel rests below the footer, so it never hides content for good. */
+/* Fixed, out of the flow: in the flow it would push the footer up on a short page. The room below keeps content reachable. */
 .panel {
-  position: sticky;
+  position: fixed;
+  inset-inline: 0;
   bottom: 0;
   z-index: 10;
-  /* Inverted against the page, so it stands out over any section band; the shadow marks its top edge. */
-  background: var(--color-foreground);
-  color: var(--color-background);
+  /* The card fill differs from the page and from the tinted section bands; the line and the shadow mark its top edge. */
+  background: var(--card-bg);
+  border-top: 1px solid var(--color-border);
   box-shadow: 0 -10px 28px -6px color-mix(in srgb, black 28%, transparent);
 }
 
@@ -47,15 +48,33 @@
   }
 }
 
+/*
+ * The same room as scrollable space under the page, so the end of the content and the footer scroll fully above the
+ * panel. An absolutely placed block adds scroll length without taking room in the layout, so the footer keeps its
+ * place on a short page instead of being lifted by padding.
+ */
+:global(html):has(.panel) :global(body) {
+  position: relative;
+}
+
+:global(html):has(.panel) :global(body)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  width: 1px;
+  height: var(--cookie-panel-room);
+}
+
 /* The panel and its controls sit inside that room: cancel it, or focusing one would scroll the page. */
 .panel,
 .panel .control {
   scroll-margin-bottom: calc(-1 * var(--cookie-panel-room));
 }
 
-/* Inset: an outer outline would fall outside the viewport. The page colour, since the copper ring fades into the fill. */
+/* Inset: an outer outline would fall outside the viewport. */
 .panel:focus-visible {
-  outline: 2px solid var(--color-background);
+  outline: 2px solid var(--color-accent);
   outline-offset: -2px;
 }
 
@@ -95,7 +114,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  color: var(--color-background);
+  color: var(--color-foreground);
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -106,7 +125,7 @@
 
 @media (hover: hover) {
   .close:not(:disabled):hover {
-    background: color-mix(in srgb, var(--color-background) 16%, transparent);
+    background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
   }
 }
 
@@ -130,15 +149,6 @@
 }
 
 /*
- * Both answers alike, the primary button inverted for the panel: the page colour as the fill, the text colour as the
- * label. Three classes, so the shared button's own fill and its hover fill stay below it.
- */
-.panel .buttons .answer {
-  background: var(--color-background);
-  color: var(--color-foreground);
-}
-
-/*
  * From 47.5em (760px at the default text size) the answers stand in a row under the text, against the right edge.
  * In em, so that with larger text they stay stacked instead of running off the screen.
  */
@@ -156,19 +166,16 @@
 }
 
 .control:focus-visible {
-  outline: 2px solid var(--color-background);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* The copper link colour would fade into the inverted fill: the link takes the panel's text colour, underlined to read as a link. */
 .privacyLink {
   align-self: flex-start;
-  color: inherit;
-  text-decoration: underline;
 }
 
 .privacyLink:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: underline;
 }
 
 /* Last in the file: the slide's duration is only for visitors who allow motion; others see it appear and go at once. */

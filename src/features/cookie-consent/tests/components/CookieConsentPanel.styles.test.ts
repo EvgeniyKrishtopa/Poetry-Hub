@@ -47,28 +47,42 @@ describe("cookie panel column", () => {
   });
 });
 
-// implements FR-6 of ui-polish-and-theme-switcher
-describe("cookie panel inverted look", () => {
-  it("fills the panel with the text colour, writes in the page colour and casts a shadow upward", () => {
+// implements FR-1 of ui-polish-and-theme-switcher: the footer itself is checked in a browser on a short page
+describe("cookie panel position", () => {
+  it("is fixed to the bottom edge, out of the page's flow", () => {
     const panel = ruleBody(stackedStyles, ".panel");
 
-    expect(panel).toMatch(/background:\s*var\(--color-foreground\)/);
-    expect(panel).toMatch(/color:\s*var\(--color-background\)/);
+    expect(panel).toMatch(/position:\s*fixed/);
+    expect(panel).toMatch(/inset-inline:\s*0/);
+    expect(panel).toMatch(/bottom:\s*0/);
+    expect(stylesheet).not.toContain("sticky");
+  });
+
+  it("adds the scroll room under the page without taking room in the layout, so the footer keeps its place", () => {
+    const body = ruleBody(stylesheet, ":global(html):has(.panel) :global(body)");
+    const room = ruleBody(stylesheet, ":global(html):has(.panel) :global(body)::after");
+
+    expect(body).toMatch(/position:\s*relative/);
+    expect(room).toMatch(/position:\s*absolute/);
+    expect(room).toMatch(/inset-block-start:\s*100%/);
+    expect(room).toMatch(/height:\s*var\(--cookie-panel-room\)/);
+    expect(stylesheet).not.toMatch(/(?<!scroll-)padding-bottom/);
+  });
+});
+
+// implements FR-6 of ui-polish-and-theme-switcher
+describe("cookie panel light look", () => {
+  it("fills the panel with the card colour, with a line and a shadow along its top edge", () => {
+    const panel = ruleBody(stackedStyles, ".panel");
+
+    expect(panel).toMatch(/background:\s*var\(--card-bg\)/);
+    expect(panel).toMatch(/border-top:\s*1px solid var\(--color-border\)/);
     expect(panel).toMatch(/box-shadow:\s*0 -\d+px/);
   });
 
-  it("draws both answers alike, filled with the page colour and labelled in the text colour", () => {
-    const answer = ruleBody(stylesheet, ".panel .buttons .answer");
-
-    expect(answer).toMatch(/background:\s*var\(--color-background\)/);
-    expect(answer).toMatch(/color:\s*var\(--color-foreground\)/);
+  it("leaves both answers to the shared primary button, alike", () => {
+    expect(stylesheet).not.toMatch(/\.answer\s*{[^}]*background/);
     expect(stylesheet).not.toMatch(/\.answer:(?:first|last|nth)/);
-  });
-
-  it("keeps the privacy link and every focus ring readable on the inverted fill", () => {
-    expect(ruleBody(stylesheet, ".privacyLink")).toMatch(/color:\s*inherit/);
-    expect(ruleBody(stylesheet, ".panel:focus-visible")).toMatch(/outline:\s*2px solid var\(--color-background\)/);
-    expect(ruleBody(stylesheet, ".control:focus-visible")).toMatch(/outline:\s*2px solid var\(--color-background\)/);
   });
 });
 
@@ -83,7 +97,7 @@ describe("cookie panel close button", () => {
     expect(close).toMatch(/width:\s*2\.5rem/);
     expect(close).toMatch(/height:\s*2\.5rem/);
     expect(close).toMatch(/border-radius:\s*50%/);
-    expect(close).toMatch(/color:\s*var\(--color-background\)/);
+    expect(close).toMatch(/color:\s*var\(--color-foreground\)/);
   });
 
   it("leaves room for it in the heading's row, as tall as the button, so no text runs under it", () => {

@@ -12,6 +12,9 @@ import {
   CONSENT_SETTINGS_BUTTON_ID,
 } from "../../model/cookie-consent.constants";
 
+const navigation = vi.hoisted(() => ({ pathname: "/" }));
+
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 vi.mock("../../actions/cookie-consent.actions", () => ({ saveConsentAction: vi.fn() }));
 vi.mock("@/shared/lib/error-reporting/report-rejected-call", () => ({ reportRejectedCall: vi.fn() }));
 
@@ -48,6 +51,7 @@ async function waitForSettled() {
 
 describe("CookieConsentPanel", () => {
   beforeEach(() => {
+    navigation.pathname = "/";
     vi.mocked(saveConsentAction).mockResolvedValue(SAVED);
   });
 
@@ -70,6 +74,25 @@ describe("CookieConsentPanel", () => {
     expect(button(NECESSARY_ONLY)).toHaveClass("primary");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(saveConsentAction).not.toHaveBeenCalled();
+  });
+
+  // implements FR-1 of ui-polish-and-theme-switcher
+  it("leaves the privacy link out on the privacy page and keeps the text and both answers", () => {
+    navigation.pathname = "/privacy";
+    render(<CookieConsentPanel />);
+
+    expect(screen.queryByRole("link", { name: "Политика конфиденциальности" })).not.toBeInTheDocument();
+    expect(screen.getByText(TEXT)).toBeVisible();
+    expect(button(ACCEPT_ALL)).toBeVisible();
+    expect(button(NECESSARY_ONLY)).toBeVisible();
+  });
+
+  // implements FR-1 of ui-polish-and-theme-switcher
+  it("shows the privacy link on any other page, a lookalike path included", () => {
+    navigation.pathname = "/privacy-notes";
+    render(<CookieConsentPanel />);
+
+    expect(screen.getByRole("link", { name: "Политика конфиденциальности" })).toHaveAttribute("href", "/privacy");
   });
 
   // implements FR-6 of responsive-header-and-layout-polish
@@ -281,6 +304,26 @@ describe("CookieConsentPanel", () => {
 
       expect(screen.getByRole("button", { name: "Настройки cookie" })).toHaveFocus();
     });
+  });
+
+  // implements FR-4 of ui-polish-and-theme-switcher
+  it("stays busy for the whole slide when the save is faster, and settles at its end", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<CookieConsentPanel />);
+      const panel = screen.getByRole("region", { name: TITLE });
+      panel.style.transitionDuration = "0.3s";
+
+      fireEvent.click(button(NECESSARY_ONLY));
+      await vi.advanceTimersByTimeAsync(299);
+      expect(saveConsentAction).toHaveBeenCalledOnce();
+      expect(panel).toHaveAttribute("aria-busy", "true");
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(panel).toHaveAttribute("aria-busy", "false");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // implements FR-4 of ui-polish-and-theme-switcher

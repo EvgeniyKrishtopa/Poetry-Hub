@@ -4,13 +4,19 @@
 
 ### Requirement: The panel slides (ui-polish-and-theme-switcher FR-4)
 The panel SHALL slide up into place when it appears and slide down out of view when the visitor answers it. If the
-save fails it SHALL slide back with the failure alert (Failed save, FR-5). Each slide takes 0.3 s. Under reduced motion it SHALL appear and
+save fails it SHALL slide back with the failure alert (Failed save, FR-5). Each slide takes 0.3 s, and the panel
+SHALL NOT be removed before its slide down has finished, however fast the save is. Under reduced motion it SHALL appear and
 disappear without movement (ui-polish-and-theme-switcher NFR-1).
 
 #### Scenario: Answer
 - **GIVEN** the panel is shown
 - **WHEN** the visitor answers it
 - **THEN** it slides down and is gone
+
+#### Scenario: Fast save
+- **GIVEN** the save finishes in less than 0.3 s
+- **WHEN** the visitor answers
+- **THEN** the panel finishes sliding down before it is removed
 
 #### Scenario: Reopened from settings
 - **GIVEN** the visitor has answered
@@ -48,9 +54,9 @@ exactly what «Только необходимые» does, the failure case and 
 - **THEN** «Закрыть» overlaps no text and the page does not scroll sideways
 
 ### Requirement: The panel stands out (ui-polish-and-theme-switcher FR-6)
-The panel SHALL be inverted against the page: the text colour as its background (graphite in the light theme, warm
-white in the dark one), the page's background colour as its text, and a shadow along its top edge, as in the
-approved mockup. Text, links and buttons SHALL meet visual-identity NFR-2 contrast on it
+The panel SHALL stay light in the light theme (owner, 2026-12-11, replacing the inverted look of the approved
+mockup): the card fill (`--card-bg`, white in the light theme), the text colour as its text, a line and a shadow
+along its top edge. Text, links and buttons SHALL meet visual-identity NFR-2 contrast on it
 (ui-polish-and-theme-switcher NFR-4).
 
 #### Scenario: Over a section band
@@ -84,7 +90,7 @@ When saving or removing the answer fails, the page SHALL stay, with no error scr
 - **THEN** the alert is removed while the request runs, and returns only if it fails again
 
 ### Requirement: Panel until the visitor answers (FR-1)
-Every page under the root layout SHALL show the consent panel while the request carries no valid answer (FR-3). The panel SHALL be a region named «Файлы cookie» kept visible at the bottom of the viewport while the page scrolls, holding a visible heading «Файлы cookie» that names it, the consent text, a link «Политика конфиденциальности» to `/privacy`, and the buttons «Принять все» and «Только необходимые», both drawn alike: the `primary` button inverted for the panel, filled with the page's background colour and labelled in its text colour, so neither answer stands out over the other. It SHALL NOT be modal: the page stays readable and operable. On a 390×844 viewport it SHALL be no taller than half of the viewport.
+Every page under the root layout SHALL show the consent panel while the request carries no valid answer (FR-3). The panel SHALL be a region named «Файлы cookie» fixed to the bottom of the viewport, out of the page's flow, so it never moves the footer or any other content (owner, 2026-12-11), holding a visible heading «Файлы cookie» that names it, the consent text, a link «Политика конфиденциальности» to `/privacy` (left out on `/privacy` itself, where it would point to the page already open; owner, 2026-12-11), and the buttons «Принять все» and «Только необходимые», both drawn alike as the `primary` button, so neither answer stands out over the other. It SHALL NOT be modal: the page stays readable and operable. On a 390×844 viewport it SHALL be no taller than half of the viewport.
 
 The consent text SHALL be: «Мы используем cookie. Необходимые нужны для входа в аккаунт и защиты сайта и работают всегда. Аналитические помогают понять, как читают сайт, и включаются только с вашего разрешения.»
 
@@ -103,6 +109,21 @@ The consent text SHALL be: «Мы используем cookie. Необходи�
 - **GIVEN** no answer, a browser default text size of 24 px or 32 px, and a viewport 600, 768 or 900 px wide
 - **WHEN** a page is opened
 - **THEN** nothing in the panel reaches past the viewport's width, and each button label is on one line
+
+#### Scenario: On the privacy page (ui-polish-and-theme-switcher)
+- **GIVEN** no answer
+- **WHEN** `/privacy` is opened
+- **THEN** the panel shows the consent text and both buttons, and no link to `/privacy`
+
+#### Scenario: Panel appears without moving the page (ui-polish-and-theme-switcher)
+- **GIVEN** the visitor has scrolled down and answered
+- **WHEN** they activate «Настройки cookie» and the panel comes back
+- **THEN** the page does not scroll
+
+#### Scenario: Footer stays put (ui-polish-and-theme-switcher)
+- **GIVEN** a page shorter than the viewport
+- **WHEN** the panel is shown or answered
+- **THEN** the footer stays at the bottom of the page in both cases, and the panel covers it only while it is shown
 
 #### Scenario: Page stays usable
 - **GIVEN** the panel is shown

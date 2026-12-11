@@ -12,13 +12,17 @@
 | author-poems: FR-4 — Date does not depend on the server's time zone | existing test, stays green | integration |
 | author-poems: FR-4 — Portrait illustration | browser check: whole picture, at most 80% of the viewport; style test for contain and max height | end-to-end |
 | cookie-consent: ui-polish-and-theme-switcher FR-4 — Answer | panel test: leaving style while the save is pending | integration |
+| cookie-consent: ui-polish-and-theme-switcher FR-4 — Fast save | `waitForSlide` unit test; panel test: a fast save keeps the panel busy for the slide's length | integration |
 | cookie-consent: ui-polish-and-theme-switcher FR-4 — Reopened from settings | browser check: panel slides up and takes focus | end-to-end |
 | cookie-consent: ui-polish-and-theme-switcher FR-4 — Save fails | panel test: rejected save returns the panel with the alert | integration |
 | cookie-consent: ui-polish-and-theme-switcher FR-4 — Reduced motion | style test: transitions only without reduced motion | unit |
 | cookie-consent: ui-polish-and-theme-switcher FR-5 — Close | panel test: close calls the save with the necessary-only choice | integration |
 | cookie-consent: ui-polish-and-theme-switcher FR-5 — Keyboard | panel test: tab order and Enter on the close button | integration |
 | cookie-consent: ui-polish-and-theme-switcher FR-5 — Smallest phone | browser check at 320 px | end-to-end |
-| cookie-consent: ui-polish-and-theme-switcher FR-6 — Over a section band | browser check in both themes; contrast pairs of the inverted colours | end-to-end |
+| cookie-consent: ui-polish-and-theme-switcher FR-6 — Over a section band | browser check in both themes; style test of the card fill, border and shadow; existing contrast pairs of text, accent and muted on `card-bg` | end-to-end |
+| cookie-consent: ui-polish-and-theme-switcher FR-1 — On the privacy page | panel test: no privacy link when the path is `/privacy`, link elsewhere | integration |
+| cookie-consent: ui-polish-and-theme-switcher FR-1 — Panel appears without moving the page | browser check: scroll position unchanged after «Настройки cookie» | end-to-end |
+| cookie-consent: ui-polish-and-theme-switcher FR-1 — Footer stays put | style test: `position: fixed` and the scroll room that takes no layout room; browser check on a short page | end-to-end |
 | cookie-consent: FR-5 — No connection | panel test: failure shows the alert and re-enables all three buttons | integration |
 | cookie-consent: FR-5 — Failed reset | existing test, stays green | integration |
 | cookie-consent: FR-5 — While a request runs | existing test, stays green | integration |

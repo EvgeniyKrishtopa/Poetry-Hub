@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useId, useRef, useState, useTransition, type ReactElement } from "react";
 
 import { PRIVACY_PATH } from "@/shared/config/constants";
@@ -13,6 +14,7 @@ import { focusSettingsButton, wasReachedFromSettings } from "../consent-focus";
 
 import styles from "./CookieConsentPanel.module.css";
 import { submitConsent } from "./submit-consent";
+import { waitForSlide } from "./wait-for-slide";
 
 const answerClass = `${styles.control} ${styles.answer}`;
 
@@ -23,6 +25,9 @@ const answerClass = `${styles.control} ${styles.answer}`;
 export function CookieConsentPanel(): ReactElement {
   const [saving, startSave] = useTransition();
   const [saveFailed, setSaveFailed] = useState(false);
+  const pathname = usePathname();
+  // On the privacy page the link would point to the page already open.
+  const onPrivacyPage = pathname === PRIVACY_PATH;
   const headingId = useId();
   const panelRef = useRef<HTMLElement>(null);
 
@@ -31,7 +36,9 @@ export function CookieConsentPanel(): ReactElement {
     const panel = panelRef.current;
     setSaveFailed(false);
     startSave(async () => {
-      const saved = await submitConsent(choice);
+      // The save runs at once; the panel stays out until its slide down is over, however fast the save is.
+      const slideDone = panel ? waitForSlide(panel) : Promise.resolve();
+      const [saved] = await Promise.all([submitConsent(choice), slideDone]);
       if (!saved) {
         setSaveFailed(true);
         return;
@@ -68,9 +75,11 @@ export function CookieConsentPanel(): ReactElement {
               {COOKIE_CONSENT_COPY.title}
             </h2>
             <p className="text-sm">{COOKIE_CONSENT_COPY.text}</p>
-            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm`}>
-              {COOKIE_CONSENT_COPY.privacyLink}
-            </Link>
+            {!onPrivacyPage && (
+              <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm text-accent`}>
+                {COOKIE_CONSENT_COPY.privacyLink}
+              </Link>
+            )}
           </div>
           <div className={styles.buttons}>
             <Button className={answerClass} disabled={saving} onClick={handleAcceptAll}>

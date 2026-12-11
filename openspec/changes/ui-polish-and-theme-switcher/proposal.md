@@ -74,7 +74,7 @@ Claude Design canvas, page «80 · доработки», sent by the owner on 20
 | Home cards and form preview: pictures | `XtImages2` |
 | Cookie panel | `XtCookie` |
 
-Not taken from the mockup (owner, 2026-12-11): «Принять все» filled against an outlined «Только необходимые» (both
+Not taken from the mockup (owner, 2026-12-11): the inverted panel (it stays light: `card-bg` fill, top border, shadow); «Принять все» filled against an outlined «Только необходимые» (both
 stay alike), and the panel's saving state with a spinner. The control's name stays «Тема оформления» (the board
 says «Тема»).
 
