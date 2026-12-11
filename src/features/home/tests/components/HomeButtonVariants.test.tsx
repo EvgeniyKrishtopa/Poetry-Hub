@@ -14,11 +14,10 @@ const GREETING = { key: JOIN_GREETING_KEY, title: "Join us", message: "Text." };
 
 describe("home button variants", () => {
   // implements FR-9 of vintage-design-upgrade (interaction-styling)
-  it("draws «Читать произведения» as copper and keeps «Стать автором» on the image variant", () => {
-    render(<HomeHero banner={{ title: "Banner", text: "Text.", imageSrc: HERO_IMAGE_PATH }} />);
+  it("draws «Читать произведения» as copper", () => {
+    render(<HomeHero banner={{ title: "Banner", text: "Text.", imageSrc: HERO_IMAGE_PATH }} authorAction={null} />);
 
     expect(screen.getByRole("link", { name: HERO_COPY.readWorks })).toHaveClass("button", "copper");
-    expect(screen.getByRole("link", { name: HERO_COPY.becomeAuthor })).toHaveClass("button", "onImage");
   });
 
   // implements FR-9 of vintage-design-upgrade (interaction-styling)

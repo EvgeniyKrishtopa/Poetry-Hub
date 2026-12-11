@@ -63,7 +63,7 @@ function allSectionsUp() {
 }
 
 async function renderSections() {
-  const sections = await HomeSections();
+  const sections = await HomeSections({ authorAction: <a href="/second">second button</a> });
   const { container } = render(<main>{sections}</main>);
   return { main: screen.getByRole("main"), container };
 }
@@ -115,6 +115,17 @@ describe("HomeSections", () => {
 
     expect(within(main).getByRole("heading", { name: ABOUT_HEADING })).toBeInTheDocument();
     expect(within(main).getByText(ABOUT_COPY.text)).toBeInTheDocument();
+  });
+
+  // implements FR-1 of ui-polish-and-theme-switcher, home-banner FR-B5: the slot reaches the hero
+  it("hands the route's second button to the hero, also when the banner fails", async () => {
+    vi.mocked(getHomeBanner).mockResolvedValue({ ok: false, reason: "network" });
+
+    const { main } = await renderSections();
+
+    const hero = within(main).getByRole("heading", { level: 1 }).closest("section");
+    expect(hero).toContainElement(screen.getByRole("link", { name: "second button" }));
+    expect(hero).toContainElement(screen.getByRole("link", { name: "Читать произведения" }));
   });
 
   // implements NFR-B1 of home-contentful-content
