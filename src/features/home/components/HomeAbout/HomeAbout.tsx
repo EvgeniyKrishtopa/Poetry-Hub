@@ -16,7 +16,7 @@ export function HomeAbout({ copy }: HomeAboutProps) {
   const paragraphs = splitParagraphs(copy.text);
 
   return (
-    <HomeSection tone="surface" spacing="stack">
+    <HomeSection spacing="stack">
       <SectionHeading>{copy.heading}</SectionHeading>
       <div className="flex flex-col gap-4">
         {paragraphs.map((paragraph, index) => (

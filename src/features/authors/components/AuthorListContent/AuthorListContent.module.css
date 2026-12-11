@@ -1,0 +1,45 @@
+/*
+ * Clipping keeps a grown name from making the page scroll sideways. The padding, taken back by the margin, leaves
+ * the focus ring inside the clip edge.
+ */
+.list {
+  margin-inline: -4px;
+  padding-inline: 4px;
+  overflow-x: clip;
+}
+
+/* As wide as its text, so it grows from where it starts. */
+.name {
+  display: inline-block;
+}
+
+/* Grows and shifts on keyboard focus everywhere, on hover only where hovering exists. Nothing around it moves. */
+@media (prefers-reduced-motion: no-preference) {
+  .name {
+    position: relative;
+    transform-origin: left center;
+    transition:
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .name:focus-visible {
+    transform: translateX(6px) scale(1.04);
+  }
+
+  @media (hover: hover) {
+    .name:hover {
+      transform: translateX(6px) scale(1.04);
+    }
+
+    /* Covers the strip the shift leaves behind, so a pointer resting there does not lose the hover and flicker. */
+    .name:hover::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 100%;
+      width: 6px;
+    }
+  }
+}

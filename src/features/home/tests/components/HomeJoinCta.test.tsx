@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -35,6 +37,17 @@ describe("HomeJoinCta", () => {
 
     const frame = screen.getByRole("heading", { level: 2 }).parentElement;
     expect(frame).toHaveClass("max-[896px]:-mx-page-x", "max-[896px]:rounded-none", "max-[896px]:border-x-0");
+  });
+
+  // implements FR-11 of ui-polish-and-theme-switcher (home-sections): the frame stands out on either band
+  it("fills its frame with the card colour inside a copper-tinted border", async () => {
+    await renderJoinCta();
+
+    const frame = screen.getByRole("heading", { level: 2 }).parentElement;
+    const css = readFileSync("src/features/home/components/HomeJoinCta/HomeJoinCta.module.css", "utf8");
+    expect(frame).toHaveClass("frame", "border", "rounded-[14px]");
+    expect(css).toMatch(/\.frame\s*{[^}]*background:\s*var\(--card-bg\)/);
+    expect(css).toMatch(/\.frame\s*{[^}]*border-color:\s*color-mix\(in srgb, var\(--color-accent\) 38%, var\(--color-border\)\)/);
   });
 
   // implements FR-6 of home-contentful-content
