@@ -1,0 +1,2 @@
+full
+# more than one module: yes; data schema or persisted shape: yes (a theme choice kept in the browser); shared contract: yes (HomeSections props, TurnstileField theme)

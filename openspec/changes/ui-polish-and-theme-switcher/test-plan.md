@@ -1,0 +1,73 @@
+# Test plan: ui-polish-and-theme-switcher
+
+| Requirement | Test | Level |
+|---|---|---|
+| author-poems: FR-4 — Full poem | existing test, stays green | integration |
+| author-poems: FR-4 — No illustration | existing test, stays green | integration |
+| author-poems: FR-4 — No genre | existing test, stays green | integration |
+| author-poems: FR-4 — Genre renamed | existing test, stays green | integration |
+| author-poems: FR-4 — Epigraph, separator, and indent | existing test, stays green | integration |
+| author-poems: FR-4 — Markdown is rendered | existing test, stays green | integration |
+| author-poems: FR-4 — Markup is not interpreted | existing test, stays green | integration |
+| author-poems: FR-4 — Date does not depend on the server's time zone | existing test, stays green | integration |
+| author-poems: FR-4 — Portrait illustration | browser check: whole picture, at most 80% of the viewport; style test for contain and max height | end-to-end |
+| cookie-consent: ui-polish-and-theme-switcher FR-4 — Answer | panel test: leaving style while the save is pending | integration |
+| cookie-consent: ui-polish-and-theme-switcher FR-4 — Reopened from settings | browser check: panel slides up and takes focus | end-to-end |
+| cookie-consent: ui-polish-and-theme-switcher FR-4 — Save fails | panel test: rejected save returns the panel with the alert | integration |
+| cookie-consent: ui-polish-and-theme-switcher FR-4 — Reduced motion | style test: transitions only without reduced motion | unit |
+| cookie-consent: ui-polish-and-theme-switcher FR-5 — Close | panel test: close calls the save with the necessary-only choice | integration |
+| cookie-consent: ui-polish-and-theme-switcher FR-5 — Keyboard | panel test: tab order and Enter on the close button | integration |
+| cookie-consent: ui-polish-and-theme-switcher FR-5 — Smallest phone | browser check at 320 px | end-to-end |
+| cookie-consent: ui-polish-and-theme-switcher FR-6 — Over a section band | browser check in both themes; contrast pairs of the inverted colours | end-to-end |
+| cookie-consent: FR-5 — No connection | panel test: failure shows the alert and re-enables all three buttons | integration |
+| cookie-consent: FR-5 — Failed reset | existing test, stays green | integration |
+| cookie-consent: FR-5 — While a request runs | existing test, stays green | integration |
+| cookie-consent: FR-5 — Retry | existing test, stays green | integration |
+| home-banner: FR-B5 — CMS unavailable | home sections test: fallback copy, first button and the action slot | integration |
+| home-sections: FR-1 — Hero with the CMS greeting | existing test, stays green | integration |
+| home-sections: FR-1 — Hero when the CMS is unavailable | home sections test: fallback copy and both buttons | integration |
+| home-sections: FR-1 — Guest button | HeroAuthorAction test: signed out | integration |
+| home-sections: FR-1 — Signed in without a public profile | HeroAuthorAction test: no profile and unnamed profile | integration |
+| home-sections: FR-1 — Public author | HeroAuthorAction test: public profile | integration |
+| home-sections: FR-1 — Profile read fails | HeroAuthorAction test: failed read | integration |
+| home-sections: FR-1 — Session unknown | HeroAuthorAction test: unknown session renders the placeholder only | integration |
+| home-sections: FR-2 — Four chosen poems | existing test, stays green | integration |
+| home-sections: FR-2 — Nothing chosen | existing test, stays green | integration |
+| home-sections: FR-2 — Fewer than four chosen | existing test, stays green | integration |
+| home-sections: FR-2 — Tall illustration | card style test for contain; browser check | end-to-end |
+| home-sections: NFR-1 — Same cached sections for a signed-in reader | boundary test: home reads no session; build keeps / prerendered | integration |
+| home-sections: ui-polish-and-theme-switcher FR-11 — All sections | style test of the position rule over a rendered full page | integration |
+| home-sections: ui-polish-and-theme-switcher FR-11 — Authors absent | style test over a render without authors | integration |
+| home-sections: ui-polish-and-theme-switcher FR-11 — Latest and featured absent | style test over a render without poems | integration |
+| interaction-styling: ui-polish-and-theme-switcher FR-2 — Hover | style test: transform inside the hover query | unit |
+| interaction-styling: ui-polish-and-theme-switcher FR-2 — Keyboard focus | style test: focus-visible transform outside the hover query | unit |
+| interaction-styling: ui-polish-and-theme-switcher FR-2 — Long title on a phone width | browser check at 320 px: no sideways scroll | end-to-end |
+| interaction-styling: ui-polish-and-theme-switcher FR-2 — Reduced motion | style test: transform only without reduced motion | unit |
+| interaction-styling: ui-polish-and-theme-switcher FR-3 — Hover a name | style test for the directory link; browser check | unit |
+| interaction-styling: FR-8 — Hover | existing style test or browser check, stays green | end-to-end |
+| interaction-styling: FR-8 — Danger | existing style test or browser check, stays green | end-to-end |
+| interaction-styling: FR-8 — Transparent button | browser check of the hover tint | end-to-end |
+| interaction-styling: FR-9 — Home banner | hero and HeroAuthorAction tests: button variants | integration |
+| interaction-styling: FR-9 — Ordinary action | existing test, stays green | integration |
+| layout-consistency: FR-5 — Equal cookie answers on a phone | existing style test or browser check, stays green | end-to-end |
+| layout-consistency: FR-5 — Sign-in form | existing style test or browser check, stays green | end-to-end |
+| layout-consistency: FR-5 — Phone | browser check at 390 px | end-to-end |
+| layout-consistency: FR-5 — Stacked dialog actions | existing style test or browser check, stays green | end-to-end |
+| layout-consistency: FR-10 — Wide panel | existing style test or browser check, stays green | end-to-end |
+| layout-consistency: FR-10 — Narrow panel | existing style test or browser check, stays green | end-to-end |
+| poem-management: ui-polish-and-theme-switcher FR-7 — Portrait picture | form preview test for the classes; browser check | end-to-end |
+| theme-selection: FR-8 — Choose dark on a light device | theme control test: sets the attribute; browser check | end-to-end |
+| theme-selection: FR-8 — Back to the device | theme control test: removes attribute and stored value; browser check with emulated scheme | end-to-end |
+| theme-selection: FR-8 — Keyboard and name | theme control test: accessible name, selected option | integration |
+| theme-selection: FR-8 — Captcha follows the choice | TurnstileField test: widget theme from the attribute | integration |
+| theme-selection: FR-8 — Narrowest wide row | browser check at 640 px as an admin | end-to-end |
+| theme-selection: FR-8 — Compact in a narrow row | style test of the compact width; browser check at 640 px | end-to-end |
+| theme-selection: FR-8 — Phone width | browser check at 320 px | end-to-end |
+| theme-selection: FR-9 — Reload without a flash | head script test; browser check on a production build | end-to-end |
+| theme-selection: FR-9 — Junk value | head script and guard tests: unknown value ignored | unit |
+| theme-selection: FR-9 — Storage refused | control and script tests with throwing storage | unit |
+| theme-selection: FR-9 — Static pages stay static | production build route table | integration |
+| theme-selection: NFR-4 — Contrast check | token contrast test over light-dark pairs | unit |
+| visual-identity: FR-1 — Logo links home | existing test, stays green | integration |
+| visual-identity: FR-1 — Smallest phone | existing style test or browser check, stays green | end-to-end |
+| visual-identity: FR-1 — Logo follows the chosen theme | header test: both images; style test of the theme selectors; browser check | end-to-end |
