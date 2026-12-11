@@ -8,10 +8,25 @@ import { Alert } from "../Alert/Alert";
 import { TURNSTILE_GROUP_LABEL, TURNSTILE_UNAVAILABLE_MESSAGE } from "../ui-messages";
 
 import { loadTurnstileScript } from "./load-turnstile-script";
-import type { TurnstileApi } from "./turnstile-api.types";
+import type { TurnstileApi, TurnstileSize } from "./turnstile-api.types";
 import type { TurnstileFieldProps } from "./TurnstileField.types";
 
 const WIDGET_LANGUAGE = "ru";
+const NORMAL_WIDGET_WIDTH_PX = 300;
+
+// Whole class names, so Tailwind finds them. Both stand in the middle of the column.
+const NORMAL_BLOCK_CLASS = "mx-auto h-[65px] w-[300px] max-w-full";
+const COMPACT_BLOCK_CLASS = "mx-auto h-[140px] w-[150px] max-w-full";
+
+/**
+ * The block is as wide as the column up to 300 px, so its own width is the room the widget has. A width of 0 means
+ * the block is not laid out yet; the normal size stays.
+ */
+function chooseWidgetSize(container: HTMLElement): TurnstileSize {
+  const room = container.clientWidth;
+  const notLaidOut = room === 0;
+  return notLaidOut || room >= NORMAL_WIDGET_WIDTH_PX ? "normal" : "compact";
+}
 
 interface RenderedWidget {
   readonly api: TurnstileApi;
@@ -26,6 +41,7 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<RenderedWidget | null>(null);
   const [failed, setFailed] = useState(false);
+  const [size, setSize] = useState<TurnstileSize>("normal");
 
   useImperativeHandle(
     ref,
@@ -66,11 +82,15 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
       const { api } = script;
       // Read here, so a widget shown after a choice uses it; one already on screen keeps its theme (design D5).
       const chosenTheme = readDocumentTheme();
+      // Chosen once, as the theme is: a widget already on screen keeps its size.
+      const widgetSize = chooseWidgetSize(container);
+      setSize(widgetSize);
       try {
         const widgetId = api.render(container, {
           sitekey: siteKey,
           language: WIDGET_LANGUAGE,
           theme: chosenTheme ?? "auto",
+          size: widgetSize,
           "response-field": false,
           callback: (token) => reportToken(token),
           "expired-callback": () => dropToken(),
@@ -99,6 +119,8 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
       dropToken();
       // A page kept by Activity runs the effect again: the next widget must not render into a block still hidden.
       setFailed(false);
+      // The block measures its own width, so a compact box left in place would read as narrow on the next mount.
+      setSize("normal");
     };
   }, []);
 
@@ -112,7 +134,7 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
         aria-label={TURNSTILE_GROUP_LABEL}
         data-turnstile=""
         hidden={failed}
-        className="h-[65px] w-[300px] max-w-full"
+        className={size === "compact" ? COMPACT_BLOCK_CLASS : NORMAL_BLOCK_CLASS}
       />
       <noscript>
         {/* Without JavaScript the empty block gives its place to the notice. */}
