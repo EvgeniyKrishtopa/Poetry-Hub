@@ -77,7 +77,8 @@ describe("menu motion", () => {
     expect(ruleBody(panelStyles, '.nav[data-open="true"] > *')).toContain("calc(80ms + var(--enter-order, 0) * 50ms)");
     expect(ruleBody(panelStyles, '.nav[data-moving="true"] > *')).toContain("calc(var(--leave-order, 0) * 30ms)");
     expect(ruleBody(panelStyles, ".nav > :nth-child(4)")).toContain("--enter-order: 3");
-    expect(ruleBody(panelStyles, ".nav > :nth-last-child(4)")).toContain("--leave-order: 3");
+    // The settings row is not counted, so it does not hold the items back.
+    expect(ruleBody(panelStyles, ".nav > :nth-last-child(4 of :not(.settings))")).toContain("--leave-order: 3");
   });
 
   it("hides the closing menu only after it has moved", () => {

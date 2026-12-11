@@ -169,23 +169,23 @@
   --enter-order: 5;
 }
 
-.nav > :nth-last-child(2) {
+.nav > :nth-last-child(2 of :not(.settings)) {
   --leave-order: 1;
 }
 
-.nav > :nth-last-child(3) {
+.nav > :nth-last-child(3 of :not(.settings)) {
   --leave-order: 2;
 }
 
-.nav > :nth-last-child(4) {
+.nav > :nth-last-child(4 of :not(.settings)) {
   --leave-order: 3;
 }
 
-.nav > :nth-last-child(5) {
+.nav > :nth-last-child(5 of :not(.settings)) {
   --leave-order: 4;
 }
 
-.nav > :nth-last-child(6) {
+.nav > :nth-last-child(6 of :not(.settings)) {
   --leave-order: 5;
 }
 
