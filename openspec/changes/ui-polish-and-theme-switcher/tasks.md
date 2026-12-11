@@ -1,10 +1,10 @@
 ## 1. Theme tokens and switch <!-- judgement-heavy -->
 
-- [ ] 1.1 Move colour tokens to `light-dark()` with `data-theme` overrides, check it on a production build, and update the tests that parse the dark block (FR-8, NFR-4)
-- [ ] 1.2 Add `features/theme`: the shared theme constants and guard, store and storage, inline head script, with tests for stored, junk and refused storage (FR-9)
-- [ ] 1.3 Add the header theme control (compact from 640 to 1023 px) and wire it into the root layout, with tests for its name and each choice (FR-8, NFR-5)
-- [ ] 1.4 Switch the logo to two theme-hidden images and pass the theme to Turnstile, with a test for each (FR-10, FR-8)
-- [ ] 1.5 Verify: build keeps `/`, `/privacy`, `/about` static; first paint with a stored dark choice has no flash (FR-9, NFR-3)
+- [x] 1.1 Move colour tokens to `light-dark()` with `data-theme` overrides, check it on a production build, and update the tests that parse the dark block (FR-8, NFR-4)
+- [x] 1.2 Add `features/theme`: the shared theme constants and guard, store and storage, inline head script, with tests for stored, junk and refused storage (FR-9)
+- [x] 1.3 Add the header theme control (compact from 640 to 1023 px) and wire it into the root layout, with tests for its name and each choice (FR-8, NFR-5)
+- [x] 1.4 Switch the logo to two theme-hidden images and pass the theme to Turnstile, with a test for each (FR-10, FR-8)
+- [x] 1.5 Verify: build keeps `/`, `/privacy`, `/about` static; first paint with a stored dark choice has no flash (FR-9, NFR-3)
 
 ## 2. Hero button by visitor <!-- judgement-heavy -->
 

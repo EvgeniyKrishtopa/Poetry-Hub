@@ -1,6 +1,8 @@
 import { create } from "zustand";
 
-import { THEME_CHOICE, type ThemeChoice } from "./theme.constants";
+import { THEME_ATTRIBUTE, readDocumentTheme } from "@/shared/config/theme";
+
+import { THEME_CHOICE, THEME_STORAGE_KEY, type ThemeChoice } from "./theme.constants";
 
 /** The current choice while the page is open; `localStorage` keeps it between visits (design D2). */
 export interface ThemeState {
@@ -11,12 +13,30 @@ export interface ThemeState {
   readonly syncFromDocument: () => void;
 }
 
-export const useThemeStore = create<ThemeState>()(() => ({
+function applyToDocument(choice: ThemeChoice): void {
+  const root = document.documentElement;
+  if (choice === THEME_CHOICE.system) root.removeAttribute(THEME_ATTRIBUTE);
+  else root.setAttribute(THEME_ATTRIBUTE, choice);
+}
+
+function storeChoice(choice: ThemeChoice): void {
+  try {
+    if (choice === THEME_CHOICE.system) localStorage.removeItem(THEME_STORAGE_KEY);
+    else localStorage.setItem(THEME_STORAGE_KEY, choice);
+  } catch {
+    // The browser refuses storage: the choice still holds until the page is reloaded.
+  }
+}
+
+export const useThemeStore = create<ThemeState>()((set) => ({
   choice: THEME_CHOICE.system,
-  setChoice: () => {
-    throw new Error("not implemented");
+  setChoice: (choice) => {
+    applyToDocument(choice);
+    storeChoice(choice);
+    set({ choice });
   },
   syncFromDocument: () => {
-    throw new Error("not implemented");
+    const theme = readDocumentTheme();
+    set({ choice: theme ?? THEME_CHOICE.system });
   },
 }));

@@ -1,4 +1,4 @@
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactElement } from "react";
 
@@ -12,32 +12,33 @@ const LOGO_LIGHT_SRC = "/logo-light.svg";
 const LOGO_DARK_SRC = "/logo-dark.svg";
 const LOGO_WIDTH = 230;
 const LOGO_HEIGHT = 40;
-const DARK_SCHEME_MEDIA = "(prefers-color-scheme: dark)";
 
 /**
- * The logo: the light drawing is the image, the dark one is a source the browser picks under a dark colour scheme,
- * so only one file is fetched. The files are static (unoptimised) and the alt text is the link's accessible name.
+ * The logo: one image per theme, the stylesheet hides the other (design D4). Both load lazily, so a browser fetches
+ * only the displayed one. The files are static (unoptimised) and the alt text is the link's accessible name.
  */
 function SiteLogo(): ReactElement {
   const common = { alt: siteConfig.name, width: LOGO_WIDTH, height: LOGO_HEIGHT, unoptimized: true };
-  const light = getImageProps({ ...common, src: LOGO_LIGHT_SRC, loading: "eager" });
-  const dark = getImageProps({ ...common, src: LOGO_DARK_SRC });
-  const imageProps = light.props;
-  const darkSrc = dark.props.src;
+  const lightClassName = `${styles.logo} ${styles.logoLight}`;
+  const darkClassName = `${styles.logo} ${styles.logoDark}`;
   return (
-    <picture>
-      <source media={DARK_SCHEME_MEDIA} srcSet={darkSrc} />
-      <img {...imageProps} alt={siteConfig.name} className={styles.logo} />
-    </picture>
+    <>
+      <Image {...common} src={LOGO_LIGHT_SRC} alt={siteConfig.name} className={lightClassName} />
+      <Image {...common} src={LOGO_DARK_SRC} alt={siteConfig.name} className={darkClassName} />
+    </>
   );
 }
 
 /** The header the root layout renders on every page: the home link and the navigation behind `HeaderMenu`. */
-export function SiteHeader({ children }: SiteHeaderProps): ReactElement {
+export function SiteHeader({ children, settings }: SiteHeaderProps): ReactElement {
   const wordmark = (
     <Link href="/" className={styles.wordmark}>
       <SiteLogo />
     </Link>
   );
-  return <HeaderMenu wordmark={wordmark}>{children}</HeaderMenu>;
+  return (
+    <HeaderMenu wordmark={wordmark} settings={settings}>
+      {children}
+    </HeaderMenu>
+  );
 }

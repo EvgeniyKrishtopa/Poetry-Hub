@@ -5,7 +5,12 @@ export const THEME = { light: "light", dark: "dark" } as const;
 
 export type Theme = (typeof THEME)[keyof typeof THEME];
 
+function isTheme(value: string | null): value is Theme {
+  return value === THEME.light || value === THEME.dark;
+}
+
 /** The theme chosen on this page, or `null` while the page follows the device. Browser only. */
 export function readDocumentTheme(): Theme | null {
-  throw new Error("not implemented");
+  const value = document.documentElement.getAttribute(THEME_ATTRIBUTE);
+  return isTheme(value) ? value : null;
 }

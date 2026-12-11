@@ -8,6 +8,7 @@ import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { SiteHeader } from "@/features/site-header";
+import { ThemeScript, ThemeSelect } from "@/features/theme";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE } from "@/shared/lib/seo";
 import { SITE_URL_ENV } from "@/shared/lib/seo/seo.constants";
@@ -56,6 +57,21 @@ describe("RootLayout header", () => {
 
     const items = Children.toArray(header?.props.children) as AnyElement[];
     expect(items.map((item) => item.type)).toEqual([AuthorsNavLink, HeaderAuthLinks]);
+  });
+
+  // implements FR-8, FR-9 of ui-polish-and-theme-switcher
+  it("renders the theme script in the head and gives the header the theme control as its setting", () => {
+    const tree = renderLayoutTree();
+
+    const script = pathTo(tree, ThemeScript);
+    // The script changes `<html>` before React reads it.
+    const documentElement = script?.[0]?.props as { suppressHydrationWarning?: boolean } | undefined;
+    expect(documentElement?.suppressHydrationWarning).toBe(true);
+    expect(script?.at(-2)?.type).toBe("head");
+
+    const header = pathTo(tree, SiteHeader)?.at(-1);
+    const props = header?.props as { settings?: ReactElement } | undefined;
+    expect(props?.settings?.type).toBe(ThemeSelect);
   });
 
   // implements FR-20 of admin-moderation

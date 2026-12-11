@@ -5,40 +5,44 @@
  * CSS Modules read the same variables directly (var(--color-*)).
  */
 :root {
-  /* Graphite, warm white and copper (vintage-design-upgrade D1). Six-digit hex only: the contrast test reads that form. */
+  /*
+   * Graphite, warm white and copper (vintage-design-upgrade D1). A colour that differs between the themes is one
+   * `light-dark(light, dark)` pair; `color-scheme` picks the side: the device's, or the reader's `data-theme`.
+   * Six-digit hex only: the contrast test reads that form.
+   */
   color-scheme: light dark;
-  --background: #f7f5f1;
-  --foreground: #1d1b19;
+  --background: light-dark(#f7f5f1, #131211);
+  --foreground: light-dark(#1d1b19, #f1ece4);
   /* Behind a QR code, in both themes: a scanner needs black on white. */
   --qr-background: #ffffff;
-  --muted: #6d665e;
-  --surface: #efebe4;
-  --border: #e4ddd2;
+  --muted: light-dark(#6d665e, #a79e92);
+  --surface: light-dark(#efebe4, #25221f);
+  --border: light-dark(#e4ddd2, #302c27);
   /* Copper: the interactive colour (links, focus ring, active tab). */
-  --accent: #905222;
+  --accent: light-dark(#905222, #d6975a);
   /* Text on the primary button's graphite fill. */
-  --accent-foreground: #fbf8f3;
+  --accent-foreground: light-dark(#fbf8f3, #17140f);
   /* Feedback tones, AA on --background (design D1) */
-  --danger: #b02a1e;
-  --success: #15803d;
+  --danger: light-dark(#b02a1e, #ff705c);
+  --success: light-dark(#15803d, #4ade80);
   /* Text on a solid danger fill (the danger button), AA on --danger */
-  --on-danger: #ffffff;
+  --on-danger: light-dark(#ffffff, #17140f);
   /* Titles and names that turn red on hover: the same red as danger, under its own name. */
-  --title-hover: #b02a1e;
+  --title-hover: light-dark(#b02a1e, #ff705c);
   /* The copper button's gradient and its text; the same in both themes. */
   --copper-light: #eec095;
   --copper-mid: #d49359;
   --copper-deep: #c27e45;
   --on-copper: #241305;
-  /* Behind a modal dialog: dims the page, never lightens it */
-  --backdrop: color-mix(in srgb, var(--foreground) 40%, transparent);
+  /* Behind a modal dialog: dims the page, never lightens it. In the dark theme a foreground mix would lighten it. */
+  --backdrop: light-dark(color-mix(in srgb, var(--foreground) 40%, transparent), color-mix(in srgb, var(--background) 70%, transparent));
   /* Home page (home-contentful-content): the hero's dimming layer and the text on it, AA over the lightest photo */
   --hero-scrim: rgb(0 0 0 / 0.5);
   --on-hero: #ffffff;
   /* Cards: the same border and fill the page already uses, under their own names; the hover is a border and a lift */
   --card-radius: 16px;
   --card-border: var(--border);
-  --card-bg: #ffffff;
+  --card-bg: light-dark(#ffffff, #1c1a18);
   /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
   --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
   /* The page column every page, the header, the footer and the cookie panel share, side padding included. */
@@ -64,30 +68,12 @@
   --spring-shake-reach: 12.1px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #131211;
-    --foreground: #f1ece4;
-    --muted: #a79e92;
-    --surface: #25221f;
-    --border: #302c27;
-    --accent: #d6975a;
-    --accent-foreground: #17140f;
-    --danger: #ff705c;
-    --success: #4ade80;
-    --on-danger: #17140f;
-    --title-hover: #ff705c;
-    --card-bg: #1c1a18;
-    /* The copper tokens repeat here, so the contrast test reads each theme on its own. */
-    --copper-light: #eec095;
-    --copper-mid: #d49359;
-    --copper-deep: #c27e45;
-    --on-copper: #241305;
-    /* A light foreground mix would lighten the page here, so mix towards the near-black background. */
-    --backdrop: color-mix(in srgb, var(--background) 70%, transparent);
-    --hero-scrim: rgb(0 0 0 / 0.5);
-    --on-hero: #ffffff;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {

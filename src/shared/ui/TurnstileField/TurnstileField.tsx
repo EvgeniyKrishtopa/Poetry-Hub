@@ -2,6 +2,8 @@
 
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from "react";
 
+import { readDocumentTheme } from "@/shared/config/theme";
+
 import { Alert } from "../Alert/Alert";
 import { TURNSTILE_GROUP_LABEL, TURNSTILE_UNAVAILABLE_MESSAGE } from "../ui-messages";
 
@@ -62,11 +64,13 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
       }
 
       const { api } = script;
+      // Read here, so a widget shown after a choice uses it; one already on screen keeps its theme (design D5).
+      const chosenTheme = readDocumentTheme();
       try {
         const widgetId = api.render(container, {
           sitekey: siteKey,
           language: WIDGET_LANGUAGE,
-          theme: "auto",
+          theme: chosenTheme ?? "auto",
           "response-field": false,
           callback: (token) => reportToken(token),
           "expired-callback": () => dropToken(),

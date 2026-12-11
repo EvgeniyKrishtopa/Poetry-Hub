@@ -15,15 +15,21 @@ const NON_TEXT_MIN_RATIO = 3;
 type Theme = "light" | "dark";
 type Tokens = Record<string, string>;
 
-function readTokens(block: string): Tokens {
-  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]));
+// A token is one hex for both themes, or a `light-dark(light, dark)` pair.
+const TOKEN = /--([\w-]+):\s*(?:light-dark\(\s*(#[0-9a-fA-F]{6}),\s*(#[0-9a-fA-F]{6})\s*\)|(#[0-9a-fA-F]{6}))\s*;/g;
+
+function readRootBlock(css: string): string {
+  const root = css.match(/:root\s*{([^}]*)}/);
+  if (!root) throw new Error("globals.css: could not find the :root block");
+  return root[1];
 }
 
 function parseThemes(css: string): Record<Theme, Tokens> {
-  const light = css.match(/:root\s*{([^}]*)}/);
-  const dark = css.match(/prefers-color-scheme:\s*dark\)\s*{\s*:root\s*{([^}]*)}/);
-  if (!light || !dark) throw new Error("globals.css: could not find the light and dark :root blocks");
-  return { light: readTokens(light[1]), dark: readTokens(dark[1]) };
+  const block = readRootBlock(css);
+  const matches = [...block.matchAll(TOKEN)];
+  const light = matches.map(([, name, lightHex, , bothHex]) => [name, lightHex ?? bothHex]);
+  const dark = matches.map(([, name, , darkHex, bothHex]) => [name, darkHex ?? bothHex]);
+  return { light: Object.fromEntries(light), dark: Object.fromEntries(dark) };
 }
 
 function channel(value: number): number {
@@ -175,11 +181,11 @@ const HERO_LARGE_MIN_RATIO = NON_TEXT_MIN_RATIO;
 const RGB_CHANNEL_COUNT = 3;
 const BYTE_MAX = 255;
 
-/** The `--hero-scrim: rgb(r g b / alpha)` value of a theme's `:root` block. */
-function readScrim(css: string, theme: Theme): { rgb: readonly number[]; alpha: number } {
-  const block = theme === "light" ? css.match(/:root\s*{([^}]*)}/) : css.match(/prefers-color-scheme:\s*dark\)\s*{\s*:root\s*{([^}]*)}/);
-  const scrim = block?.[1].match(/--hero-scrim:\s*rgb\((\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\)/);
-  if (!scrim) throw new Error(`globals.css: could not find --hero-scrim in the ${theme} theme`);
+/** The `--hero-scrim: rgb(r g b / alpha)` value, one for both themes. */
+function readScrim(css: string): { rgb: readonly number[]; alpha: number } {
+  const block = readRootBlock(css);
+  const scrim = block.match(/--hero-scrim:\s*rgb\((\d+)\s+(\d+)\s+(\d+)\s*\/\s*([\d.]+)\)/);
+  if (!scrim) throw new Error("globals.css: could not find --hero-scrim");
   return { rgb: scrim.slice(1, 1 + RGB_CHANNEL_COUNT).map(Number), alpha: Number(scrim[4]) };
 }
 
@@ -201,7 +207,8 @@ describe("home hero text contrast", () => {
     const floorColour = () => {
       const onHero = themes[theme]["on-hero"];
       expect(onHero, "--on-hero missing").toBeDefined();
-      return { onHero, floor: compositeOver(readScrim(css, theme), LIGHTEST_PHOTO) };
+      const scrim = readScrim(css);
+      return { onHero, floor: compositeOver(scrim, LIGHTEST_PHOTO) };
     };
 
     it("on-hero over the scrim and the lightest photo meets 4.5:1 for body text", () => {
@@ -216,8 +223,8 @@ describe("home hero text contrast", () => {
   });
 
   // implements FR-B7 of home-contentful-content: one uniform black layer at 50% in both themes
-  it.each(["light", "dark"] as const)("the %s scrim is black at 50%", (theme) => {
-    expect(readScrim(css, theme)).toEqual({ rgb: [0, 0, 0], alpha: HERO_SCRIM_ALPHA });
+  it("the scrim is black at 50% in both themes", () => {
+    expect(readScrim(css)).toEqual({ rgb: [0, 0, 0], alpha: HERO_SCRIM_ALPHA });
   });
 });
 

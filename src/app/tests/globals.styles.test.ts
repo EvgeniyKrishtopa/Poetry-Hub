@@ -109,3 +109,17 @@ describe("shared sizes are defined once", () => {
     expect(filesMatching(STEPPED_TITLE)).toEqual([]);
   });
 });
+
+// implements FR-8 and NFR-4 of ui-polish-and-theme-switcher
+describe("theme override", () => {
+  it.each(["light", "dark"] as const)("data-theme=%s narrows the colour scheme to that theme", (theme) => {
+    const rule = new RegExp(`:root\\[data-theme="${theme}"\\]\\s*{\\s*color-scheme:\\s*${theme};\\s*}`);
+
+    expect(css).toMatch(rule);
+  });
+
+  it("declares each colour once, with no dark block of its own", () => {
+    expect(css).toContain("color-scheme: light dark;");
+    expect(css).not.toContain("prefers-color-scheme");
+  });
+});
