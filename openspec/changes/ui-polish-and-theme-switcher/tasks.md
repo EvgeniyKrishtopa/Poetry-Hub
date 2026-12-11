@@ -1,7 +1,7 @@
 ## 1. Theme tokens and switch <!-- judgement-heavy -->
 
 - [ ] 1.1 Move colour tokens to `light-dark()` with `data-theme` overrides, check it on a production build, and update the tests that parse the dark block (FR-8, NFR-4)
-- [ ] 1.2 Add `features/theme`: the shared theme constants and guard, storage, inline head script, with tests for stored, junk and refused storage (FR-9)
+- [ ] 1.2 Add `features/theme`: the shared theme constants and guard, store and storage, inline head script, with tests for stored, junk and refused storage (FR-9)
 - [ ] 1.3 Add the header theme control (compact from 640 to 1023 px) and wire it into the root layout, with tests for its name and each choice (FR-8, NFR-5)
 - [ ] 1.4 Switch the logo to two theme-hidden images and pass the theme to Turnstile, with a test for each (FR-10, FR-8)
 - [ ] 1.5 Verify: build keeps `/`, `/privacy`, `/about` static; first paint with a stored dark choice has no flash (FR-9, NFR-3)
@@ -9,6 +9,7 @@
 ## 2. Hero button by visitor <!-- judgement-heavy -->
 
 - [ ] 2.1 Move `NEW_POEM_PATH` to shared config, add `HeroAuthorAction` in `features/authors` and the `authorAction` slot through `HomeSections` to `HomeHero`, with tests for guest, no public profile, public author, failed read and unknown session (FR-1)
+  - make `authorAction` required in `HomeSectionsProps` and `HomeHeroProps` and drop the `= {}` default of `HomeSections`
 - [ ] 2.2 Verify `/` is still prerendered and the placeholder keeps the hero from shifting (NFR-3)
 
 ## 3. Home backgrounds and hover <!-- judgement-heavy -->
@@ -29,5 +30,5 @@
 ## 6. Whole-change check <!-- isolated -->
 
 - [ ] 6.1 Check `/`, `/authors`, a poem page and the cookie panel in a browser at 320, 640, 896 and 1280 px, both themes and reduced motion (FR-1 to FR-11)
-- [ ] 6.2 Update `docs/design-system.md` (tokens, theme control, cookie panel, sections) (FR-6, FR-8)
+- [ ] 6.2 Update `docs/design-system.md` (tokens, theme control, cookie panel, sections), the `theme` feature in `docs/architecture.md` and the theme store in `docs/state-management.md` (FR-6, FR-8)
 - [ ] 6.3 Add a decision record for the theme mechanism, and a line in `docs/security-post-deploy.md` that a future `script-src` must hash the inline theme script (FR-9)
