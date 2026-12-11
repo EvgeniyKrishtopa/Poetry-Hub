@@ -13,10 +13,12 @@ const CMS_TITLE = "Welcome to Poetry Hub";
 const CMS_IMAGE = "https://images.ctfassets.net/abc123space/asset/token/hero.jpg";
 const FALLBACK_TITLE = "Поэтический Хаб";
 const FALLBACK_DESCRIPTION = "Discover, read, and collect poems.";
+/** Stands in for the button the route passes in. */
+const SECOND_BUTTON = <a href="/second">second button</a>;
 
 function renderHero(text: string, overrides: Partial<HomeBannerContent> = {}) {
   const banner: HomeBannerContent = { title: CMS_TITLE, text, imageSrc: CMS_IMAGE, ...overrides };
-  return render(<HomeHero banner={banner} />);
+  return render(<HomeHero banner={banner} authorAction={SECOND_BUTTON} />);
 }
 
 describe("HomeHero", () => {
@@ -31,12 +33,12 @@ describe("HomeHero", () => {
     expect(container.querySelectorAll("p")).toHaveLength(1);
   });
 
-  // implements FR-1 of home-contentful-content
-  it("links «Читать произведения» to /authors and «Стать автором» to /signup", () => {
+  // implements FR-1 of home-contentful-content and ui-polish-and-theme-switcher
+  it("links «Читать произведения» to /authors and shows the route's second button after it", () => {
     renderHero("Hello, reader.");
 
     expect(screen.getByRole("link", { name: HERO_COPY.readWorks })).toHaveAttribute("href", "/authors");
-    expect(screen.getByRole("link", { name: HERO_COPY.becomeAuthor })).toHaveAttribute("href", "/signup");
+    expect(screen.getByRole("link", { name: "second button" })).toBeInTheDocument();
   });
 
   // implements FR-B5 of home-contentful-content
@@ -47,7 +49,7 @@ describe("HomeHero", () => {
     expect(screen.getByText(FALLBACK_DESCRIPTION)).toBeInTheDocument();
     expect(decodeURIComponent(container.querySelector("img")?.getAttribute("src") ?? "")).toContain(HERO_IMAGE_PATH);
     expect(screen.getByRole("link", { name: HERO_COPY.readWorks })).toHaveAttribute("href", "/authors");
-    expect(screen.getByRole("link", { name: HERO_COPY.becomeAuthor })).toHaveAttribute("href", "/signup");
+    expect(screen.getByRole("link", { name: "second button" })).toBeInTheDocument();
   });
 
   // implements FR-B4 of home-contentful-content

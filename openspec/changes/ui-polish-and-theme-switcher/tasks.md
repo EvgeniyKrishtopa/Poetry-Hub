@@ -8,9 +8,9 @@
 
 ## 2. Hero button by visitor <!-- judgement-heavy -->
 
-- [ ] 2.1 Move `NEW_POEM_PATH` to shared config, add `HeroAuthorAction` in `features/authors` and the `authorAction` slot through `HomeSections` to `HomeHero`, with tests for guest, no public profile, public author, failed read and unknown session (FR-1)
+- [x] 2.1 Move `NEW_POEM_PATH` to shared config, add `HeroAuthorAction` in `features/authors` and the `authorAction` slot through `HomeSections` to `HomeHero`, with tests for guest, no public profile, public author, failed read and unknown session (FR-1)
   - make `authorAction` required in `HomeSectionsProps` and `HomeHeroProps` and drop the `= {}` default of `HomeSections`
-- [ ] 2.2 Verify `/` is still prerendered and the placeholder keeps the hero from shifting (NFR-3)
+- [x] 2.2 Verify `/` is still prerendered and the placeholder keeps the hero from shifting (NFR-3)
 
 ## 3. Home backgrounds and hover <!-- judgement-heavy -->
 

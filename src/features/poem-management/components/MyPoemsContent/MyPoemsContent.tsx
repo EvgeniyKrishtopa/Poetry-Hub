@@ -1,10 +1,10 @@
 import { requireSession } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
+import { NEW_POEM_PATH } from "@/shared/config/account-paths";
 import { SESSION_STATE } from "@/shared/config/constants";
 import { Alert, ButtonLink, SessionUnavailableAlert, STACKED_ROW_CLASS } from "@/shared/ui";
 
 import { POEM_MANAGEMENT_COPY } from "../../model/poem-management-messages";
-import { NEW_POEM_PATH } from "../../model/poem-paths";
 import { NotPublicNotice } from "../NotPublicNotice/NotPublicNotice";
 
 import type { MyPoemsContentProps } from "./MyPoemsContent.types";

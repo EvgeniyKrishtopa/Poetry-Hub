@@ -26,8 +26,14 @@ vi.mock("@/features/auth", () => ({
   SignedOutOnly: ({ children }: { children: ReactNode }) =>
     session.signedIn ? null : <div data-testid="signed-out-only">{children}</div>,
 }));
+vi.mock("@/features/authors", () => ({ HeroAuthorAction: () => <span>hero action</span> }));
 vi.mock("@/features/home", () => ({
-  HomeSections: () => <p>shared sections</p>,
+  HomeSections: ({ authorAction }: { authorAction: ReactNode }) => (
+    <div>
+      <p>shared sections</p>
+      {authorAction}
+    </div>
+  ),
   HomeJoinCta: homeJoinCta,
   getHomePageMetadata: () => ({}),
 }));
@@ -47,6 +53,13 @@ describe("home page", () => {
     const sections = within(main).getByText("shared sections");
     const invitation = within(main).getByRole("heading", { name: "closing invitation" });
     expect(sections.compareDocumentPosition(invitation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // implements FR-1 of ui-polish-and-theme-switcher
+  it("passes the hero's session-dependent button into the shared sections", () => {
+    renderHome();
+
+    expect(screen.getByText("hero action")).toBeInTheDocument();
   });
 
   // implements FR-G6 of google-sign-in: the notice sits above the hero and reads ?auth-notice

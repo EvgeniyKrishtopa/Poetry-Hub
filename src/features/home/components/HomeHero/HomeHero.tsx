@@ -1,7 +1,6 @@
 import Image from "next/image";
 
 import { AUTHORS_PATH } from "@/features/authors";
-import { SIGN_UP_PATH } from "@/shared/config/account-paths";
 import { IMAGE_QUALITY } from "@/shared/config/constants";
 import { splitParagraphs } from "@/shared/lib/split-paragraphs";
 import { ButtonLink } from "@/shared/ui";
@@ -16,10 +15,11 @@ const HERO_IMAGE_SIZES = "100vw";
 
 /**
  * The first section: the full-bleed photo under the scrim, the banner's title as the page's one `h1` with its
- * text as plain-text paragraphs (line breaks kept, nothing parsed as Markdown), and the two buttons, all centred.
+ * text as plain-text paragraphs (line breaks kept, nothing parsed as Markdown), the button to the authors and the
+ * route's second button, all centred.
  * The photo, from the CMS or the shipped fallback, is decorative (empty `alt`).
  */
-export function HomeHero({ banner }: HomeHeroProps) {
+export function HomeHero({ banner, authorAction }: HomeHeroProps) {
   const paragraphs = splitParagraphs(banner.text);
 
   return (
@@ -50,9 +50,7 @@ export function HomeHero({ banner }: HomeHeroProps) {
           <ButtonLink href={AUTHORS_PATH} variant="copper" size="lg">
             {HERO_COPY.readWorks}
           </ButtonLink>
-          <ButtonLink href={SIGN_UP_PATH} variant="onImage" size="lg">
-            {HERO_COPY.becomeAuthor}
-          </ButtonLink>
+          {authorAction}
         </div>
       </div>
     </section>
