@@ -82,7 +82,7 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
       const { api } = script;
       // Read here, so a widget shown after a choice uses it; one already on screen keeps its theme (design D5).
       const chosenTheme = readDocumentTheme();
-      // Chosen once, as the theme is: a widget already on screen keeps its size (FR-12).
+      // Chosen once, as the theme is: a widget already on screen keeps its size.
       const widgetSize = chooseWidgetSize(container);
       setSize(widgetSize);
       try {
