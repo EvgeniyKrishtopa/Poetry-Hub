@@ -27,7 +27,8 @@ function expectOnlyLink(name: string, href: string) {
   expect(links).toHaveLength(1);
   expect(links[0]).toHaveAccessibleName(name);
   expect(links[0]).toHaveAttribute("href", href);
-  expect(links[0]).toHaveClass("button", "onImage", "lg");
+  expect(links[0]).toHaveClass("button", "onImage", "lg", "col-start-1", "row-start-1");
+  expect(links[0].parentElement).toHaveClass("grid");
 }
 
 describe("hero's second button", () => {
@@ -79,9 +80,10 @@ describe("hero's second button", () => {
   it("keeps the place empty when the session is unknown", async () => {
     vi.mocked(getSessionState).mockResolvedValue({ state: SESSION_STATE.unknown });
 
-    await renderContent();
+    const { container } = await renderContent();
 
     expect(screen.queryByRole("link")).toBeNull();
+    expect(container.querySelectorAll("[aria-hidden='true']")).toHaveLength(ALL_LABELS.length);
     expect(getMyAuthorProfile).not.toHaveBeenCalled();
   });
 

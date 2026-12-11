@@ -62,14 +62,21 @@ async function documentWidth(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth);
 }
 
+/** The second hero button by visitor (FR-1 of ui-polish-and-theme-switcher); the seeded admin has no public profile. */
+const GUEST_BUTTON = { name: "Стать участником", href: "/login" } as const;
+const ADMIN_BUTTON = { name: "Стать автором", href: "/account/author" } as const;
+
 /** The five shared sections, plus the closing invitation only for a visitor who is not signed in (FR-6). */
-async function expectSections(page: Page, { withInvitation }: { withInvitation: boolean }): Promise<void> {
+async function expectSections(
+  page: Page,
+  { withInvitation, secondButton }: { withInvitation: boolean; secondButton: { name: string; href: string } },
+): Promise<void> {
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
   const headings = withInvitation ? [...SHARED_HEADINGS, INVITATION_HEADING] : [...SHARED_HEADINGS];
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(headings);
   await expect(main.getByRole("link", { name: "Читать произведения" })).toHaveAttribute("href", "/authors");
-  await expect(main.getByRole("link", { name: "Стать автором" })).toHaveAttribute("href", "/signup");
+  await expect(main.getByRole("link", { name: secondButton.name })).toHaveAttribute("href", secondButton.href);
   await expect(main.getByRole("link", { name: "Подробнее о проекте" })).toHaveAttribute("href", "/about");
   const invitationButton = main.getByRole("link", { name: INVITATION_BUTTON });
   if (withInvitation) await expect(invitationButton).toHaveAttribute("href", "/signup");
@@ -96,7 +103,7 @@ test(
       await guest.setViewportSize({ width: VIEWPORTS[2], height: VIEWPORT_HEIGHT });
       await guest.goto("/");
       const guestMain = guest.getByRole("main");
-      await expectSections(guest, { withInvitation: true });
+      await expectSections(guest, { withInvitation: true, secondButton: GUEST_BUTTON });
       await expect(guestMain.getByRole("link", { name: `${POEM_TITLE}, ${AUTHOR_NAME}` })).toHaveAttribute(
         "href",
         `/authors/${AUTHOR_ID}/poems/${POEM_ID}`,
@@ -127,7 +134,7 @@ test(
 
       // FR-6: the signed-in admin sees the same five sections and no closing invitation.
       await page.goto("/");
-      await expectSections(page, { withInvitation: false });
+      await expectSections(page, { withInvitation: false, secondButton: ADMIN_BUTTON });
     } finally {
       await clearLists(page);
     }
