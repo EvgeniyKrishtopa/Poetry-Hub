@@ -64,6 +64,9 @@ describe("RootLayout header", () => {
     const tree = renderLayoutTree();
 
     const script = pathTo(tree, ThemeScript);
+    // The script changes `<html>` before React reads it.
+    const documentElement = script?.[0]?.props as { suppressHydrationWarning?: boolean } | undefined;
+    expect(documentElement?.suppressHydrationWarning).toBe(true);
     expect(script?.at(-2)?.type).toBe("head");
 
     const header = pathTo(tree, SiteHeader)?.at(-1);
