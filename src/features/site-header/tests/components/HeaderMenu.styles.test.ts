@@ -212,6 +212,8 @@ describe("setting row", () => {
     // 80ms is when the first item starts: no place in the stagger, only the sheet's head start.
     expect(opening).toContain("transition: opacity var(--spring-item-time) var(--spring-item) 80ms");
     expect(opening).not.toContain("transform");
+    const closing = ruleBody(panelStyles, '.nav[data-moving="true"] > .settings');
+    expect(closing).toContain("transition: opacity var(--spring-item-time) var(--spring-item)");
   });
 
   it("has no line in the row, and moves nothing there or under reduced motion", () => {
