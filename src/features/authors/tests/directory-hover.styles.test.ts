@@ -37,12 +37,23 @@ describe("directory name hover", () => {
     expect(hover.outside).toMatch(/\.name:focus-visible\s*{[^}]*translateX\(6px\) scale\(1\.04\)/);
   });
 
+  // implements FR-3 of ui-polish-and-theme-switcher (interaction-styling): from its left edge, over 0.2 s
+  it("eases the transform over 0.2 s from the left edge", () => {
+    expect(hover.outside).toMatch(/\.name\s*{[^}]*transform-origin:\s*left center/);
+    expect(hover.outside).toMatch(/\.name\s*{[^}]*transition:[^;]*transform 0\.2s ease/);
+  });
+
+  // implements FR-3 of ui-polish-and-theme-switcher (interaction-styling): a resting pointer keeps the hover
+  it("covers the strip the shift leaves behind while hovered", () => {
+    expect(hover.inside).toMatch(/\.name:hover::before\s*{[^}]*right:\s*100%;[^}]*width:\s*6px/);
+  });
+
   // implements NFR-1 of ui-polish-and-theme-switcher
   it("neither grows nor moves under reduced motion", () => {
     expect(motion.outside).not.toMatch(/transform|translate|scale/);
   });
 
-  // implements NFR-3 of ui-polish-and-theme-switcher
+  // implements NFR-2 of ui-polish-and-theme-switcher
   it("changes nothing but the transform, so no neighbour moves", () => {
     const states = css.match(/\.name:(hover|focus-visible)\s*{[^}]*}/g) ?? [];
 

@@ -37,6 +37,17 @@ describe("latest title hover", () => {
     expect(hover.outside).toMatch(/\.title:focus-visible\s*{[^}]*translateX\(6px\) scale\(1\.04\)/);
   });
 
+  // implements FR-2 of ui-polish-and-theme-switcher (interaction-styling): from its left edge, over 0.2 s
+  it("eases the transform over 0.2 s from the left edge", () => {
+    expect(hover.outside).toMatch(/\.title\s*{[^}]*transform-origin:\s*left center/);
+    expect(hover.outside).toMatch(/\.title\s*{[^}]*transition:[^;]*transform 0\.2s ease/);
+  });
+
+  // implements FR-2 of ui-polish-and-theme-switcher (interaction-styling): a resting pointer keeps the hover
+  it("covers the strip the shift leaves behind while hovered", () => {
+    expect(hover.inside).toMatch(/\.title:hover::before\s*{[^}]*right:\s*100%;[^}]*width:\s*6px/);
+  });
+
   // implements NFR-1 of ui-polish-and-theme-switcher
   it("neither grows nor moves under reduced motion", () => {
     expect(motion.outside).not.toMatch(/transform|translate|scale/);
