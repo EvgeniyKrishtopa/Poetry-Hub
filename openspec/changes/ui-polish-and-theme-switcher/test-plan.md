@@ -49,6 +49,9 @@
 | interaction-styling: FR-8 — Transparent button | browser check of the hover tint | end-to-end |
 | interaction-styling: FR-9 — Home banner | hero and HeroAuthorAction tests: button variants | integration |
 | interaction-styling: FR-9 — Ordinary action | existing test, stays green | integration |
+| layout-consistency: ui-polish-and-theme-switcher FR-12 — Sign-in form on a wide screen | TurnstileField test: the box is centred, normal size; browser check at 1440 px | end-to-end |
+| layout-consistency: ui-polish-and-theme-switcher FR-12 — Smallest phone | TurnstileField test: a column under 300 px renders the compact size; browser check of `/signup` at 320 px | end-to-end |
+| layout-consistency: ui-polish-and-theme-switcher FR-12 — Contact dialog on a small phone | browser check of the dialog at 320 px: centred, no sideways scroll | end-to-end |
 | layout-consistency: FR-5 — Equal cookie answers on a phone | existing style test or browser check, stays green | end-to-end |
 | layout-consistency: FR-5 — Sign-in form | existing style test or browser check, stays green | end-to-end |
 | layout-consistency: FR-5 — Phone | browser check at 390 px | end-to-end |
@@ -68,6 +71,9 @@
 | theme-selection: FR-9 — Storage refused | control and script tests with throwing storage | unit |
 | theme-selection: FR-9 — Static pages stay static | production build route table | integration |
 | theme-selection: NFR-4 — Contrast check | token contrast test over light-dark pairs | unit |
+| visual-identity: FR-2 — Tab of an inner page | existing tests, stay green | integration |
+| visual-identity: FR-2 — Dark device | brand asset test: the dark colour set under the media query; browser check with a dark device | end-to-end |
+| visual-identity: FR-2 — Light device | brand asset test: the light colours stay the default; browser check | end-to-end |
 | visual-identity: FR-1 — Logo links home | existing test, stays green | integration |
 | visual-identity: FR-1 — Smallest phone | existing style test or browser check, stays green | end-to-end |
 | visual-identity: FR-1 — Logo follows the chosen theme | header test: both images; style test of the theme selectors; browser check | end-to-end |

@@ -27,8 +27,13 @@
 - [ ] 5.2 Slide the panel in and out, with tests for the leaving and failed states (FR-4, NFR-1)
 - [ ] 5.3 Invert the panel colours, add the shadow and the inverted answer buttons, and add the pairs to the contrast test (FR-6, NFR-4)
 
-## 6. Whole-change check <!-- isolated -->
+## 6. Captcha centring and dark tab icon <!-- judgement-heavy -->
 
-- [ ] 6.1 Check `/`, `/authors`, a poem page and the cookie panel in a browser at 320, 640, 896 and 1280 px, both themes and reduced motion (FR-1 to FR-11)
-- [ ] 6.2 Update `docs/design-system.md` (tokens, theme control, cookie panel, sections), the `theme` feature in `docs/architecture.md` and the theme store in `docs/state-management.md` (FR-6, FR-8)
-- [ ] 6.3 Add a decision record for the theme mechanism, and a line in `docs/security-post-deploy.md` that a future `script-src` must hash the inline theme script (FR-9)
+- [ ] 6.1 Centre the captcha widget in `TurnstileField` and render the compact size where the column is under 300 px, with tests (FR-12)
+- [ ] 6.2 Add the dark colour set to `src/app/icon.svg` under the device-theme media query, with an asset test (FR-13)
+
+## 7. Whole-change check <!-- judgement-heavy -->
+
+- [ ] 7.1 Check `/`, `/authors`, a poem page, the cookie panel and the captcha forms in a browser at 320, 640, 896 and 1280 px, both themes and reduced motion, and the tab icon with a light and a dark device (FR-1 to FR-13)
+- [ ] 7.2 Update `docs/design-system.md` (tokens, theme control, cookie panel, sections), the `theme` feature in `docs/architecture.md` and the theme store in `docs/state-management.md` (FR-6, FR-8)
+- [ ] 7.3 Add a decision record for the theme mechanism, and a line in `docs/security-post-deploy.md` that a future `script-src` must hash the inline theme script (FR-9)

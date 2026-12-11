@@ -1,5 +1,30 @@
 # Spec Delta
 
+## ADDED Requirements
+
+### Requirement: The captcha is centred (ui-polish-and-theme-switcher FR-12)
+In every form that shows a captcha widget (sign-in, sign-up, the contact dialog), the widget's box SHALL be centred
+horizontally in the form's column, at every viewport width. Where the column is at least 300 px wide, the widget is the
+normal one (300 × 65 px). Where it is narrower, the widget SHALL be Cloudflare's compact one (150 × 140 px), so that
+nothing reaches past the column and neither the page nor the dialog scrolls sideways. The size is chosen when the widget
+is shown; one already on screen keeps it. The failure notice keeps its place, and the controls under the widget move
+down only by the compact widget's extra height.
+
+#### Scenario: Sign-in form on a wide screen
+- **GIVEN** `/login` at 1440 px
+- **WHEN** the captcha widget is shown
+- **THEN** the space left of its box equals the space right of it within the form's column
+
+#### Scenario: Smallest phone
+- **GIVEN** `/signup` at 320 px
+- **WHEN** the captcha widget is shown
+- **THEN** it is the compact one, centred in the column, and the page does not scroll sideways
+
+#### Scenario: Contact dialog on a small phone
+- **GIVEN** the contact dialog at 320 px
+- **WHEN** the captcha widget is shown
+- **THEN** it is the compact one, centred inside the dialog, and the dialog does not scroll sideways
+
 ## MODIFIED Requirements
 
 ### Requirement: A button is as wide as its label (FR-5)

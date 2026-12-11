@@ -19,6 +19,10 @@ abruptly and blends into the page, and a reader cannot choose the colour theme.
 - FR-8, FR-9, FR-10: a theme switch in the header («Как на устройстве», «Светлая», «Тёмная»),
   remembered in the browser; the logo and the captcha widget follow it.
 - FR-11: neighbouring home sections never share a background, whichever sections are absent.
+- FR-12: the captcha widget is centred in every form that shows it, compact where the column is under 300 px
+  (owner, 2026-12-11).
+- FR-13: the tab icon has a light and a dark variant that follows the device setting, not the header's theme
+  choice, because the browser's tab colour follows the device (owner, 2026-12-11).
 
 Non-functional requirements: NFR-1 reduced motion, NFR-2 no layout shift on hover, NFR-3 the home page
 stays prerendered and its sections cached, NFR-4 tokens only and AA contrast in both themes, NFR-5 the
@@ -34,14 +38,14 @@ new controls work by keyboard and have accessible names.
 - `cookie-consent`: movement, close button, distinct background.
 - `interaction-styling`: grow-and-shift hover on latest titles and directory names.
 - `author-poems`: the illustration is no longer cropped.
-- `visual-identity`: the header logo follows the chosen theme.
+- `visual-identity`: the header logo follows the chosen theme, and the tab icon follows the device theme.
 - `home-banner`: the fallback hero's second button depends on the visitor.
-- `layout-consistency`: the cookie panel heading shares its row with the close button.
+- `layout-consistency`: the cookie panel heading shares its row with the close button; the captcha is centred.
 - `poem-management`: the form preview shows the whole picture.
 
 ## Impact
 
-- `src/app/layout.tsx`, `src/app/globals.css`, new `src/features/theme/`.
+- `src/app/layout.tsx`, `src/app/globals.css`, `src/app/icon.svg`, new `src/features/theme/`.
 - `features/home`, `features/cookie-consent`, `features/authors`, `features/poems`, `shared/config`,
   `features/poem-management`, `features/site-header`, `shared/ui/TurnstileField`.
 - Tests that parse the dark token block of `globals.css`.
@@ -73,6 +77,9 @@ Claude Design canvas, page «80 · доработки», sent by the owner on 20
 Not taken from the mockup (owner, 2026-12-11): «Принять все» filled against an outlined «Только необходимые» (both
 stay alike), and the panel's saving state with a spinner. The control's name stays «Тема оформления» (the board
 says «Тема»).
+
+FR-12 and FR-13 were added on 2026-12-11 without a board: the captcha is centred (compact where 300 px do not fit),
+and the dark tab icon takes the colours of the dark logo (`public/logo-dark.svg`) on a `#131211` disc.
 
 ## Open Questions
 

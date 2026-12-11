@@ -2,6 +2,29 @@
 
 ## MODIFIED Requirements
 
+### Requirement: Tab icon (FR-2)
+The site SHALL declare a tab icon showing the logo mark without the name on a filled disc inside the ring, as SVG with an
+`.ico` fallback. The SVG SHALL have two colour sets (FR-13 of ui-polish-and-theme-switcher): the light one (warm-white
+disc, as before) when the device setting is light; when it is dark, the ring, notebook, lines and pen take the colours
+of the dark logo (`public/logo-dark.svg`) on a `#131211` disc (the dark theme's page background). It SHALL
+follow the device setting only, never the header's theme choice. A browser that cannot do this (the `.ico` fallback
+included) shows the light icon. Page titles SHALL keep their current form.
+
+#### Scenario: Tab of an inner page
+- **GIVEN** a browser that shows tab icons
+- **WHEN** a visitor opens `/authors`
+- **THEN** the tab shows the logo mark and a title ending in «| Поэтический Хаб»
+
+#### Scenario: Dark device
+- **GIVEN** a dark device and a browser that applies the device setting to SVG icons
+- **WHEN** any page is opened, even with a «Светлая» choice
+- **THEN** the tab icon has the dark colour set
+
+#### Scenario: Light device
+- **GIVEN** a light device and a «Тёмная» choice
+- **WHEN** any page is opened
+- **THEN** the tab icon has the light colour set
+
 ### Requirement: Header logo (FR-1)
 The header SHALL show a logo as one link to `/` with the accessible name «Поэтический Хаб»: one SVG image of a mark (a
 notebook and a pen inside a copper ring) followed by the name «Поэтический Хаб» drawn as outlines in the display face,
