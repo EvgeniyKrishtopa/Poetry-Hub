@@ -29,3 +29,22 @@ describe("logo size", () => {
     expect(ruleBody(".logo")).toMatch(/display:\s*block/);
   });
 });
+
+// implements FR-10 of ui-polish-and-theme-switcher (visual-identity)
+describe("logo by theme", () => {
+  const darkDevice = stylesheet.slice(stylesheet.indexOf("@media (prefers-color-scheme: dark)"));
+
+  it("hides the dark drawing by default", () => {
+    expect(ruleBody(".logoDark")).toMatch(/display:\s*none/);
+  });
+
+  it("swaps the drawings on a dark device, unless the reader chose light", () => {
+    expect(darkDevice).toMatch(/:global\(:root:not\(\[data-theme="light"\]\)\) \.logoLight\s*{\s*display:\s*none/);
+    expect(darkDevice).toMatch(/:global\(:root:not\(\[data-theme="light"\]\)\) \.logoDark\s*{\s*display:\s*block/);
+  });
+
+  it("swaps the drawings when the reader chose dark, on any device", () => {
+    expect(stylesheet).toMatch(/\n:global\(:root\[data-theme="dark"\]\) \.logoLight\s*{\s*display:\s*none/);
+    expect(stylesheet).toMatch(/\n:global\(:root\[data-theme="dark"\]\) \.logoDark\s*{\s*display:\s*block/);
+  });
+});

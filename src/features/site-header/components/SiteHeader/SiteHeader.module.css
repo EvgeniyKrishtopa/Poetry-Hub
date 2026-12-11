@@ -13,3 +13,26 @@
   width: auto;
   height: clamp(2rem, 1.7222rem + 1.3889vw, 2.5rem);
 }
+
+/* One drawing per theme (design D4): the reader's `data-theme`, else the device's colour scheme. */
+.logoDark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .logoLight {
+    display: none;
+  }
+
+  :global(:root:not([data-theme="light"])) .logoDark {
+    display: block;
+  }
+}
+
+:global(:root[data-theme="dark"]) .logoLight {
+  display: none;
+}
+
+:global(:root[data-theme="dark"]) .logoDark {
+  display: block;
+}

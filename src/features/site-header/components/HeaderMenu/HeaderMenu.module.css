@@ -199,6 +199,26 @@
   display: none;
 }
 
+/*
+ * The settings row, last in the panel under a line. It is no navigation item: it neither slides in nor waits its
+ * turn, and only fades with the panel.
+ */
+.nav > .settings {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  transform: none;
+}
+
+.nav[data-moving="true"] > .settings {
+  transition: opacity var(--spring-item-time) var(--spring-item);
+}
+
+/* Opening: with the first item, so the row does not appear below the sheet that is still growing. */
+.nav[data-open="true"] > .settings {
+  transition: opacity var(--spring-item-time) var(--spring-item) 80ms;
+}
+
 .errorSlot > * {
   padding-bottom: var(--header-space);
 }
@@ -292,6 +312,15 @@
     transition: none;
   }
 
+  .nav > .settings,
+  .nav[data-moving="true"] > .settings,
+  .nav[data-open="true"] > .settings {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    transition: none;
+  }
+
   /* In the row the placeholder keeps its width, so nothing shifts when the session arrives. */
   .nav > :empty {
     display: block;
@@ -309,6 +338,11 @@
   .nav[data-moving="true"]::before,
   .nav[data-moving="true"] > *,
   .nav[data-open="true"] > * {
+    transition: none;
+  }
+
+  .nav[data-moving="true"] > .settings,
+  .nav[data-open="true"] > .settings {
     transition: none;
   }
 }

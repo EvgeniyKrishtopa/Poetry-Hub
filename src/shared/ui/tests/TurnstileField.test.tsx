@@ -3,6 +3,8 @@ import { Activity, createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { THEME_ATTRIBUTE } from "@/shared/config/theme";
+
 import { TURNSTILE_SCRIPT_TIMEOUT_MS } from "../TurnstileField/load-turnstile-script";
 import { TurnstileField } from "../TurnstileField/TurnstileField";
 import type { TurnstileFieldHandle } from "../TurnstileField/TurnstileField.types";
@@ -205,5 +207,27 @@ describe("TurnstileField without Cloudflare's script", () => {
     });
 
     await waitFor(() => expect(renderMock).toHaveBeenCalledTimes(2));
+  });
+});
+
+// implements FR-8 of ui-polish-and-theme-switcher
+describe("TurnstileField theme", () => {
+  const turnstile = installFakeTurnstile({ autoPass: false });
+
+  afterEach(() => {
+    document.documentElement.removeAttribute(THEME_ATTRIBUTE);
+  });
+
+  it.each([
+    [null, "auto"],
+    ["dark", "dark"],
+    ["light", "light"],
+  ])("renders the widget for a chosen theme of %s as %s", async (chosen, expected) => {
+    if (chosen !== null) document.documentElement.setAttribute(THEME_ATTRIBUTE, chosen);
+
+    render(<TurnstileField onTokenChange={vi.fn()} />);
+
+    await waitFor(() => expect(turnstile.render).toHaveBeenCalled());
+    expect(turnstile.options().theme).toBe(expected);
   });
 });

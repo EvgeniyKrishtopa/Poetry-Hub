@@ -25,7 +25,7 @@ function closingPhase(phase: MenuPhase): MenuPhase {
  * The header row, its navigation (a row on wide screens, a panel behind the menu button on narrow ones) and the
  * place under the row for a failure message.
  */
-export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElement {
+export function HeaderMenu({ wordmark, children, settings }: HeaderMenuProps): ReactElement {
   const [phase, setPhase] = useState<MenuPhase>(MENU_PHASE.closed);
   const [errorSlot, setErrorSlot] = useState<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -87,6 +87,7 @@ export function HeaderMenu({ wordmark, children }: HeaderMenuProps): ReactElemen
           className={styles.nav}
         >
           <HeaderMenuContext value={controls}>{children}</HeaderMenuContext>
+          {settings !== undefined && <div className={styles.settings}>{settings}</div>}
         </nav>
       </div>
       <div ref={setErrorSlot} className={`${COLUMN_CLASS} ${styles.errorSlot}`} />

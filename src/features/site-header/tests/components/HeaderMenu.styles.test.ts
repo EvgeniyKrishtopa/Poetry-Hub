@@ -199,3 +199,23 @@ describe("menu item hover keeps the layout", () => {
     }
   });
 });
+
+// implements FR-8 of ui-polish-and-theme-switcher
+describe("setting row", () => {
+  const motionStyles = stylesheet.slice(stylesheet.indexOf("@media (prefers-reduced-motion: reduce)"));
+
+  it("stands under a line in the panel and neither slides nor waits its turn", () => {
+    expect(ruleBody(panelStyles, ".nav > .settings")).toMatch(/border-top:\s*1px solid/);
+    expect(ruleBody(panelStyles, ".nav > .settings")).toMatch(/transform:\s*none/);
+    const opening = ruleBody(panelStyles, '.nav[data-open="true"] > .settings');
+    // 80ms is when the first item starts: no place in the stagger, only the sheet's head start.
+    expect(opening).toContain("transition: opacity var(--spring-item-time) var(--spring-item) 80ms");
+    expect(opening).not.toContain("transform");
+  });
+
+  it("has no line in the row, and moves nothing there or under reduced motion", () => {
+    expect(ruleBody(rowStyles, '.nav[data-open="true"] > .settings')).toMatch(/border-top:\s*0/);
+    expect(ruleBody(rowStyles, '.nav[data-open="true"] > .settings')).toMatch(/transition:\s*none/);
+    expect(ruleBody(motionStyles, '.nav[data-open="true"] > .settings')).toMatch(/transition:\s*none/);
+  });
+});

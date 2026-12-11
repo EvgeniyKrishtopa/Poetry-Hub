@@ -1,8 +1,11 @@
+import type { Theme } from "@/shared/config/theme";
+
 /** The options of Cloudflare's `turnstile.render` that the widget sets. */
 export interface TurnstileRenderOptions {
   readonly sitekey: string;
   readonly language: string;
-  readonly theme: "auto";
+  /** `auto` follows the device. */
+  readonly theme: Theme | "auto";
   /** `false`: Cloudflare adds no hidden input; the form holds the token itself. */
   readonly "response-field": false;
   readonly callback: (token: string) => void;
