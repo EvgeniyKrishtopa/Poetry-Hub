@@ -79,4 +79,14 @@ describe("HomeFeaturedWorks", () => {
     expect(image).toHaveAttribute("sizes");
     expect(image?.parentElement).toHaveClass("aspect-video");
   });
+
+  // implements FR-7 of ui-polish-and-theme-switcher
+  it("shows each cover whole inside its 16:9 box, on the surface colour", () => {
+    const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
+
+    const image = container.querySelector("img");
+    expect(image).toHaveClass("object-contain");
+    expect(image).not.toHaveClass("object-cover");
+    expect(image?.parentElement).toHaveClass("bg-surface");
+  });
 });

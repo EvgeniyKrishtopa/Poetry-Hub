@@ -145,7 +145,9 @@ describe("NewPoemForm", () => {
     await user.upload(illustrationInput(), pngFile());
     const preview = await screen.findByRole("presentation");
     expect(preview).toHaveAttribute("src", PREVIEW_URL);
-    expect(preview).toHaveClass("aspect-video", "object-cover");
+    // implements FR-7 of ui-polish-and-theme-switcher: the whole picture, never cropped
+    expect(preview).toHaveClass("h-auto", "max-h-[80vh]", "object-contain");
+    expect(preview).not.toHaveClass("object-cover");
     expect(screen.getByText("snow.png")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Убрать иллюстрацию" }));

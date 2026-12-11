@@ -32,7 +32,7 @@ export function WorkCard({ work }: WorkCardProps) {
             </div>
           ) : (
             <Image
-              className="object-cover"
+              className="object-contain"
               src={work.coverUrl}
               alt=""
               fill

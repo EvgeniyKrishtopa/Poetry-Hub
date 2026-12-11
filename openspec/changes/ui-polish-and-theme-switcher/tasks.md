@@ -19,7 +19,7 @@
 
 ## 4. Whole pictures <!-- isolated -->
 
-- [ ] 4.1 Show illustrations whole on the poem page, in home cards and in the form preview, with tests (FR-7)
+- [x] 4.1 Show illustrations whole on the poem page, in home cards and in the form preview, with tests (FR-7)
 
 ## 5. Cookie panel <!-- judgement-heavy -->
 
