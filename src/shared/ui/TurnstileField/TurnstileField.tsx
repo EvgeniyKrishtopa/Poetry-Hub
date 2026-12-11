@@ -119,6 +119,8 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
       dropToken();
       // A page kept by Activity runs the effect again: the next widget must not render into a block still hidden.
       setFailed(false);
+      // The block measures its own width, so a compact box left in place would read as narrow on the next mount.
+      setSize("normal");
     };
   }, []);
 

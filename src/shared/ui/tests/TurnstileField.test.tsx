@@ -238,6 +238,28 @@ describe("TurnstileField size and place", () => {
     expect(block()).toHaveClass("mx-auto");
   });
 
+  it("measures again when a hidden page is revealed, so a column that has grown gets the normal widget", async () => {
+    let columnWidth = COLUMN_WIDTH_PX.narrow;
+    // Like a real block: its own width is the compact box once that class is on it.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.className.includes("w-[150px]") ? 150 : columnWidth;
+    });
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <TurnstileField onTokenChange={vi.fn()} />
+      </Activity>
+    );
+    const view = render(page("visible"));
+    await waitFor(() => expect(block()).toHaveClass("w-[150px]"));
+
+    view.rerender(page("hidden"));
+    columnWidth = COLUMN_WIDTH_PX.wide;
+    view.rerender(page("visible"));
+
+    await waitFor(() => expect(turnstile.render).toHaveBeenCalledTimes(2));
+    expect(turnstile.options().size).toBe("normal");
+  });
+
   it("makes room for the compact widget's height", async () => {
     stubColumnWidth(COLUMN_WIDTH_PX.narrow);
 
