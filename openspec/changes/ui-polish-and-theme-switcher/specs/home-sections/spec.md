@@ -42,7 +42,7 @@ The home page SHALL open with a hero: a background image that spans the full wid
 - **THEN** only «Читать произведения» is shown
 
 ### Requirement: Featured poems (FR-2)
-The page SHALL show a section of the poems the admin chose, at most 4, in the admin's order. Each card SHALL show a 16:9 cover (the poem's illustration shown whole inside it, uncropped, on the surface colour (FR-7 of ui-polish-and-theme-switcher), else a neutral placeholder), the poem's title and its author's name, and SHALL link to the poem's page. The section SHALL be left out when no poem is chosen. It SHALL NOT contain a «Все произведения» link.
+The page SHALL show a section of the poems the admin chose, at most 4, in the admin's order. Each card SHALL show a cover: the poem's illustration shown whole in its own proportions, as wide as the card, uncropped and with no empty band around it (FR-7 of ui-polish-and-theme-switcher), else a neutral 16:9 placeholder, the poem's title and its author's name, and SHALL link to the poem's page. The section SHALL be left out when no poem is chosen. It SHALL NOT contain a «Все произведения» link.
 
 #### Scenario: Four chosen poems
 - **GIVEN** the admin chose 4 poems, one of them without an illustration
@@ -63,7 +63,7 @@ The page SHALL show a section of the poems the admin chose, at most 4, in the ad
 #### Scenario: Tall illustration
 - **GIVEN** a chosen poem with a portrait illustration
 - **WHEN** a visitor opens `/`
-- **THEN** the whole picture is visible inside the card's 16:9 cover, and the cards keep one cover size
+- **THEN** the whole picture is visible as wide as the card, with no empty band beside it, and the cards of one row still end at the same bottom edge
 
 ### Requirement: Cached, session-free sections (NFR-1)
 The home page's sections SHALL stay cached and prerenderable: nothing inside their cache scope SHALL read cookies, headers or the session, so the cached parts of the hero, featured, about, authors and latest sections are the same for every visitor. The two session-dependent parts, the closing invitation (FR-6) and the second hero button (FR-1), SHALL each be read on the server in its own boundary outside that cache scope, so neither enters the shared cache and a signed-in reader never receives the invitation. The invitation's fallback is empty; the button's holds its room, so nothing moves when it arrives.

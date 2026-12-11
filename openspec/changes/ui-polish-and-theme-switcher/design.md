@@ -99,9 +99,10 @@ and every section's emptiness rule would be duplicated).
 
 ### D8. Pictures and hover
 
-Poem page and form preview: `width: 100%`, `height: auto`, `max-height: 80vh`, `object-fit: contain`,
-`aspect-ratio: auto 16 / 9` to hold room before the file arrives. Cards: `object-fit: contain` in the same
-16:9 box. Hover: `transform` only (`translateX` 6 px plus `scale` 1.04, 0.2 s, origin left) on an inline-block link,
+Poem page and form preview: `width: auto`, `max-width: 100%`, `height: auto`, `max-height: 80vh`, set against the
+left edge with `align-self: flex-start` (the same line as the text), `object-fit: contain`, so the frame takes the picture's own ratio and no band is left beside a
+tall one; `aspect-ratio: auto 16 / 9` holds room before the file arrives. Cards: the cover is `width: 100%`, `height: auto` at the picture's own ratio (`auto 16 / 9` until it
+loads); a card with no picture keeps the 16:9 placeholder box, and cards stretch to one row height. Hover: `transform` only (`translateX` 6 px plus `scale` 1.04, 0.2 s, origin left) on an inline-block link,
 under `prefers-reduced-motion: no-preference`; `:hover` also inside `(hover: hover)`, `:focus-visible` outside
 it. The latest list and the directory list take `overflow-x: clip`, as in the mockup, so a grown title never
 makes the page scroll sideways. Written in each feature's own CSS Module.

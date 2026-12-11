@@ -39,13 +39,18 @@ describe("PoemView", () => {
     expect(container.firstElementChild).toHaveAttribute("lang", "ru");
   });
 
-  // implements FR-4 of add-author-poems (as modified by add-poem-creation)
-  it("fills a 16:9 frame with the illustration, cropped at its edges", () => {
+  // implements FR-7 of ui-polish-and-theme-switcher
+  it("shows the illustration whole: column-wide, at most 80% of the viewport high, never cropped", () => {
     render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
 
     const image = screen.getByRole("img");
-    expect(image).toHaveClass("aspect-video", "w-full", "object-cover", "rounded-2xl");
-    expect(image).not.toHaveClass("h-auto");
+    expect(image).toHaveClass("w-auto", "max-w-full", "h-auto", "max-h-[80vh]", "object-contain", "rounded-2xl");
+    expect(image).toHaveClass("aspect-[auto_16/9]");
+    // The frame hugs the picture and starts at the text's left edge: no empty band beside it.
+    expect(image).toHaveClass("self-start");
+    expect(image).not.toHaveClass("mx-auto");
+    expect(image).not.toHaveClass("w-full", "bg-surface");
+    expect(image).not.toHaveClass("object-cover");
   });
 
   // implements FR-9 of add-poem-creation
