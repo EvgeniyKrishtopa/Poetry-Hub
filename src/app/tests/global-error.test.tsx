@@ -56,3 +56,15 @@ it("shows no code for a server error and does not report it again", () => {
   expect(document.body.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   expect(captureException).not.toHaveBeenCalled();
 });
+
+// implements FR-8, FR-9 of ui-polish-and-theme-switcher: the head script does not run again on this document
+it("puts the stored theme back on the document", () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  localStorage.setItem("theme", "dark");
+
+  render(<GlobalError error={new Error("boom")} />, { container: document });
+
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
+});
