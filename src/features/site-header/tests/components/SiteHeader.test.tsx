@@ -51,4 +51,16 @@ describe("SiteHeader", () => {
     expect(navigation.lastElementChild).toContainElement(setting);
     expect(navigation.firstElementChild).toBe(screen.getByRole("link", { name: "Item" }));
   });
+
+  // implements FR-8 of ui-polish-and-theme-switcher
+  it("leaves no settings row, and so no line, without a setting", () => {
+    render(
+      <SiteHeader>
+        <a href="#item">Item</a>
+      </SiteHeader>,
+    );
+
+    const navigation = screen.getByRole("navigation");
+    expect(navigation.children).toHaveLength(1);
+  });
 });
