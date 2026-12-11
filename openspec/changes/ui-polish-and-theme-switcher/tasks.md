@@ -29,8 +29,8 @@
 
 ## 6. Captcha centring and dark tab icon <!-- judgement-heavy -->
 
-- [ ] 6.1 Centre the captcha widget in `TurnstileField` and render the compact size where the column is under 300 px, with tests (FR-12)
-- [ ] 6.2 Add the dark colour set to `src/app/icon.svg` under the device-theme media query, with an asset test (FR-13)
+- [x] 6.1 Centre the captcha widget in `TurnstileField` and render the compact size where the column is under 300 px, with tests (FR-12)
+- [x] 6.2 Add the dark colour set to `src/app/icon.svg` under the device-theme media query, with an asset test (FR-13)
 
 ## 7. Whole-change check <!-- judgement-heavy -->
 

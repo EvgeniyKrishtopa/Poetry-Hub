@@ -1,11 +1,15 @@
 import type { Theme } from "@/shared/config/theme";
 
+export type TurnstileSize = "normal" | "compact";
+
 /** The options of Cloudflare's `turnstile.render` that the widget sets. */
 export interface TurnstileRenderOptions {
   readonly sitekey: string;
   readonly language: string;
   /** `auto` follows the device. */
   readonly theme: Theme | "auto";
+  /** `normal` is 300 × 65 px, `compact` is 150 × 140 px. */
+  readonly size: TurnstileSize;
   /** `false`: Cloudflare adds no hidden input; the form holds the token itself. */
   readonly "response-field": false;
   readonly callback: (token: string) => void;

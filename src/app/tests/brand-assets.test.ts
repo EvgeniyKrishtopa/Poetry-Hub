@@ -34,6 +34,42 @@ describe("logo and tab icon files", () => {
   });
 });
 
+const DARK_MEDIA_BLOCK = /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*)\}\s*<\/style>/;
+const DARK_DISC_COLOUR = "#131211";
+const HEX_COLOUR = /#[0-9a-f]{6}/gi;
+
+/** The colours a markup names, lower-cased and without repeats. */
+function coloursOf(markup: string): Set<string> {
+  const colours = markup.match(HEX_COLOUR) ?? [];
+  return new Set(colours.map((colour) => colour.toLowerCase()));
+}
+
+// implements FR-13 of ui-polish-and-theme-switcher (visual-identity)
+describe("tab icon colour sets", () => {
+  const icon = readFileSync("src/app/icon.svg", "utf8");
+  const darkBlock = icon.match(DARK_MEDIA_BLOCK)?.[1] ?? "";
+
+  it("takes the dark logo's colours on a dark disc under the device setting", () => {
+    const darkLogoColours = coloursOf(readFileSync("public/logo-dark.svg", "utf8"));
+    const iconDarkColours = coloursOf(darkBlock);
+
+    expect(darkBlock).not.toBe("");
+    expect(darkBlock).toContain(`.disc{fill:${DARK_DISC_COLOUR}`);
+    for (const colour of iconDarkColours) expect(darkLogoColours).toContain(colour);
+  });
+
+  it("keeps the light set outside the media query, for a browser that cannot apply it", () => {
+    const lightMarkup = icon.replace(DARK_MEDIA_BLOCK, "</style>");
+
+    expect(coloursOf(lightMarkup)).toContain("#fbf8f3");
+    expect(coloursOf(lightMarkup)).not.toContain(DARK_DISC_COLOUR);
+  });
+
+  it("follows the device only, never the header's theme choice", () => {
+    expect(icon).not.toContain("data-theme");
+  });
+});
+
 // implements NFR-5 of vintage-design-upgrade (visual-identity)
 describe("self-hosted images", () => {
   it.each([...LOGO_FILES, "src/app/icon.svg"])("%s holds no live text, font, outside address or provenance block", (path) => {

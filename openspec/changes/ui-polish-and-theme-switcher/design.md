@@ -72,6 +72,16 @@ shows one by `data-theme`, else by `prefers-color-scheme`. Replaces the `<pictur
 `TurnstileField` passes `readDocumentTheme()` (D2) or `auto`. A widget already on screen
 keeps its theme until it is rendered again; accepted. `shared/` never imports the feature.
 
+The widget size (FR-12) is chosen the same way, at render time: the block is `max-w-full` up to 300 px, so
+its own `clientWidth` is the room the column gives it. Under 300 px the widget is `compact` and the block takes the
+compact box (150 × 140 px); both boxes are centred with `mx-auto`. A width of 0 (not laid out) keeps `normal`. A widget
+already on screen keeps its size, as with the theme. The contact dialog mounts the field only while it is open, so its
+measure is real.
+
+The tab icon (FR-13) carries both colour sets in one SVG: classes with the light colours, and a
+`prefers-color-scheme: dark` block that swaps them for the dark logo's. A browser or the `.ico` fallback that
+ignores the media query in an icon shows the light set.
+
 ### D6. The cookie panel leaves as the save starts
 
 The leaving style derives from the pending flag the panel already has (`saving`): CSS slides it down while

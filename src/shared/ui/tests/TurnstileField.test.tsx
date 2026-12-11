@@ -210,6 +210,43 @@ describe("TurnstileField without Cloudflare's script", () => {
   });
 });
 
+// implements FR-12 of ui-polish-and-theme-switcher
+describe("TurnstileField size and place", () => {
+  const turnstile = installFakeTurnstile({ autoPass: false });
+  const COLUMN_WIDTH_PX = { wide: 300, narrow: 280, unmeasured: 0 };
+
+  function stubColumnWidth(width: number) {
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["a column of 300 px", COLUMN_WIDTH_PX.wide, "normal", "w-[300px]"],
+    ["a column under 300 px", COLUMN_WIDTH_PX.narrow, "compact", "w-[150px]"],
+    ["a block that is not laid out", COLUMN_WIDTH_PX.unmeasured, "normal", "w-[300px]"],
+  ])("renders %s as the %s widget, centred", async (_case, width, expectedSize, expectedWidthClass) => {
+    stubColumnWidth(width);
+
+    render(<TurnstileField onTokenChange={vi.fn()} />);
+
+    await waitFor(() => expect(turnstile.render).toHaveBeenCalled());
+    expect(turnstile.options().size).toBe(expectedSize);
+    await waitFor(() => expect(block()).toHaveClass(expectedWidthClass));
+    expect(block()).toHaveClass("mx-auto");
+  });
+
+  it("makes room for the compact widget's height", async () => {
+    stubColumnWidth(COLUMN_WIDTH_PX.narrow);
+
+    render(<TurnstileField onTokenChange={vi.fn()} />);
+
+    await waitFor(() => expect(block()).toHaveClass("h-[140px]"));
+  });
+});
+
 // implements FR-8 of ui-polish-and-theme-switcher
 describe("TurnstileField theme", () => {
   const turnstile = installFakeTurnstile({ autoPass: false });
