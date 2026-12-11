@@ -3,8 +3,22 @@
   position: sticky;
   bottom: 0;
   z-index: 10;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
+  /* Inverted against the page, so it stands out over any section band; the shadow marks its top edge. */
+  background: var(--color-foreground);
+  color: var(--color-background);
+  box-shadow: 0 -10px 28px -6px color-mix(in srgb, black 28%, transparent);
+}
+
+/* The answer is being saved: the panel is out of view, and slides back if the save fails (design D6). */
+.panel[aria-busy="true"] {
+  transform: translateY(100%);
+}
+
+/* Where it slides up from when it appears. */
+@starting-style {
+  .panel {
+    transform: translateY(100%);
+  }
 }
 
 /*
@@ -39,9 +53,9 @@
   scroll-margin-bottom: calc(-1 * var(--cookie-panel-room));
 }
 
-/* Inset: an outer outline would fall outside the viewport. */
+/* Inset: an outer outline would fall outside the viewport. The page colour, since the copper ring fades into the fill. */
 .panel:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-background);
   outline-offset: -2px;
 }
 
@@ -57,9 +71,43 @@
 }
 
 .layout {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-stack);
+}
+
+/* As tall as the close button and clear of it, so no text runs under the button in the top right corner. */
+.heading {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline-end: 3rem;
+}
+
+/* A 40 px round icon button in the corner of the heading's row; last in the DOM, so it follows the answers in tab order. */
+.close {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--color-background);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.close:disabled {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .close:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-background) 16%, transparent);
+  }
 }
 
 .text {
@@ -82,6 +130,15 @@
 }
 
 /*
+ * Both answers alike, the primary button inverted for the panel: the page colour as the fill, the text colour as the
+ * label. Three classes, so the shared button's own fill and its hover fill stay below it.
+ */
+.panel .buttons .answer {
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/*
  * From 47.5em (760px at the default text size) the answers stand in a row under the text, against the right edge.
  * In em, so that with larger text they stay stacked instead of running off the screen.
  */
@@ -99,14 +156,24 @@
 }
 
 .control:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-background);
   outline-offset: 2px;
 }
 
+/* The copper link colour would fade into the inverted fill: the link takes the panel's text colour, underlined to read as a link. */
 .privacyLink {
   align-self: flex-start;
+  color: inherit;
+  text-decoration: underline;
 }
 
 .privacyLink:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Last in the file: the slide's duration is only for visitors who allow motion; others see it appear and go at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: transform 0.3s ease;
+  }
 }

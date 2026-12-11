@@ -14,6 +14,9 @@ export const CONSENT_PANEL_ID = "cookie-consent-panel";
 /** The footer button's element id: after an answer the panel sends focus back to it. */
 export const CONSENT_SETTINGS_BUTTON_ID = "cookie-consent-settings";
 
+/** The close button's visible mark; its accessible name is the copy's `close`. */
+export const CONSENT_CLOSE_GLYPH = "×";
+
 export const CONSENT_CHOICE = {
   all: "all",
   necessary: "necessary",

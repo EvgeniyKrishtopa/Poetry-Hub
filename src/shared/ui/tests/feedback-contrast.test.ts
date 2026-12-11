@@ -78,6 +78,11 @@ const COPPER_PAIRS: readonly [string, string, number, string][] = [
   ["muted", "surface", TEXT_MIN_RATIO, "muted text on a band"],
   ["muted", "card-bg", TEXT_MIN_RATIO, "muted text on a card"],
   ["foreground", "card-bg", TEXT_MIN_RATIO, "body text on a card"],
+  // implements NFR-4 of ui-polish-and-theme-switcher: the cookie panel is inverted, so the pair is the page's own
+  // reversed: its text, link and close icon in the page colour on the text colour, and the answers' labels in the
+  // text colour on the page colour; its focus rings are the page colour on the panel.
+  ["background", "foreground", TEXT_MIN_RATIO, "cookie panel text, link and close icon on the inverted fill"],
+  ["foreground", "background", TEXT_MIN_RATIO, "cookie panel answer label on its page-colour fill"],
 ];
 
 describe("feedback tone contrast", () => {

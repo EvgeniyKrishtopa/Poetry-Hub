@@ -4,6 +4,7 @@ export const COOKIE_CONSENT_COPY = {
   privacyLink: "Политика конфиденциальности",
   acceptAll: "Принять все",
   necessaryOnly: "Только необходимые",
+  close: "Закрыть",
   settings: "Настройки cookie",
   saveFailed: "Не удалось сохранить выбор. Проверьте соединение и попробуйте ещё раз.",
 } as const;

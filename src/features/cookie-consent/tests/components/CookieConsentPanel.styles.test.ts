@@ -13,7 +13,7 @@ const rowStyles = stylesheet.slice(rowLayoutStart);
 
 /** The declarations of the first rule for `selector` in `css`. */
 function ruleBody(css: string, selector: string): string {
-  const escaped = selector.replaceAll(".", "\\.");
+  const escaped = selector.replace(/[.[\]()]/g, "\\$&");
   const rule = new RegExp(`${escaped}\\s*{([^}]*)}`);
   const match = css.match(rule);
   if (!match) throw new Error(`${STYLESHEET_PATH}: no rule for ${selector}`);
@@ -44,6 +44,80 @@ describe("cookie panel column", () => {
     expect(ruleBody(stylesheet, ".layout")).toMatch(/flex-direction:\s*column/);
     expect(stylesheet).not.toMatch(/flex-direction:\s*row/);
     expect(stylesheet).not.toContain(".actions");
+  });
+});
+
+// implements FR-6 of ui-polish-and-theme-switcher
+describe("cookie panel inverted look", () => {
+  it("fills the panel with the text colour, writes in the page colour and casts a shadow upward", () => {
+    const panel = ruleBody(stackedStyles, ".panel");
+
+    expect(panel).toMatch(/background:\s*var\(--color-foreground\)/);
+    expect(panel).toMatch(/color:\s*var\(--color-background\)/);
+    expect(panel).toMatch(/box-shadow:\s*0 -\d+px/);
+  });
+
+  it("draws both answers alike, filled with the page colour and labelled in the text colour", () => {
+    const answer = ruleBody(stylesheet, ".panel .buttons .answer");
+
+    expect(answer).toMatch(/background:\s*var\(--color-background\)/);
+    expect(answer).toMatch(/color:\s*var\(--color-foreground\)/);
+    expect(stylesheet).not.toMatch(/\.answer:(?:first|last|nth)/);
+  });
+
+  it("keeps the privacy link and every focus ring readable on the inverted fill", () => {
+    expect(ruleBody(stylesheet, ".privacyLink")).toMatch(/color:\s*inherit/);
+    expect(ruleBody(stylesheet, ".panel:focus-visible")).toMatch(/outline:\s*2px solid var\(--color-background\)/);
+    expect(ruleBody(stylesheet, ".control:focus-visible")).toMatch(/outline:\s*2px solid var\(--color-background\)/);
+  });
+});
+
+// implements FR-5 of ui-polish-and-theme-switcher: the corner itself is checked in a browser at 320 px
+describe("cookie panel close button", () => {
+  it("is a 40 px round button in the page colour, in the top right corner of the layout", () => {
+    const close = ruleBody(stylesheet, ".close");
+
+    expect(close).toMatch(/position:\s*absolute/);
+    expect(close).toMatch(/inset-block-start:\s*0/);
+    expect(close).toMatch(/inset-inline-end:\s*0/);
+    expect(close).toMatch(/width:\s*2\.5rem/);
+    expect(close).toMatch(/height:\s*2\.5rem/);
+    expect(close).toMatch(/border-radius:\s*50%/);
+    expect(close).toMatch(/color:\s*var\(--color-background\)/);
+  });
+
+  it("leaves room for it in the heading's row, as tall as the button, so no text runs under it", () => {
+    const heading = ruleBody(stylesheet, ".heading");
+
+    expect(heading).toMatch(/min-height:\s*2\.5rem/);
+    expect(heading).toMatch(/padding-inline-end:\s*3rem/);
+    expect(ruleBody(stylesheet, ".layout")).toMatch(/position:\s*relative/);
+  });
+});
+
+// implements FR-4 and NFR-1 of ui-polish-and-theme-switcher
+describe("cookie panel slide", () => {
+  const SLIDE_DOWN = /transform:\s*translateY\(100%\)/;
+  const REDUCED_MOTION_QUERY = "@media (prefers-reduced-motion: no-preference)";
+
+  it("slides down out of view while the save runs, and not under reduced motion", () => {
+    expect(ruleBody(stylesheet, '.panel[aria-busy="true"]')).toMatch(SLIDE_DOWN);
+    expect(stylesheet).toContain(REDUCED_MOTION_QUERY);
+  });
+
+  it("starts below the viewport, so it slides up when it appears", () => {
+    const startingStyle = stylesheet.match(/@starting-style\s*{\s*\.panel\s*{([^}]*)}/);
+
+    expect(startingStyle?.[1]).toMatch(SLIDE_DOWN);
+  });
+
+  it("moves over 0.3 s only inside the no-preference query", () => {
+    const queryStart = stylesheet.indexOf(REDUCED_MOTION_QUERY);
+    const outsideQuery = stylesheet.slice(0, queryStart);
+    const insideQuery = stylesheet.slice(queryStart);
+
+    expect(outsideQuery).not.toContain("transition");
+    expect(ruleBody(insideQuery, ".panel")).toMatch(/transition:\s*transform 0\.3s/);
   });
 });
 

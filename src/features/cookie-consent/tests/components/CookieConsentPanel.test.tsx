@@ -1,11 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 
 import { saveConsentAction } from "../../actions/cookie-consent.actions";
 import { CookieConsentPanel } from "../../components/CookieConsentPanel/CookieConsentPanel";
-import { CONSENT_CHOICE, CONSENT_PANEL_ID } from "../../model/cookie-consent.constants";
+import {
+  CONSENT_CHOICE,
+  CONSENT_PANEL_ID,
+  CONSENT_SETTINGS_BUTTON_ID,
+} from "../../model/cookie-consent.constants";
 
 vi.mock("../../actions/cookie-consent.actions", () => ({ saveConsentAction: vi.fn() }));
 vi.mock("@/shared/lib/error-reporting/report-rejected-call", () => ({ reportRejectedCall: vi.fn() }));
@@ -17,6 +22,7 @@ const TEXT =
   "Мы используем cookie. Необходимые нужны для входа в аккаунт и защиты сайта и работают всегда. Аналитические помогают понять, как читают сайт, и включаются только с вашего разрешения.";
 const ACCEPT_ALL = "Принять все";
 const NECESSARY_ONLY = "Только необходимые";
+const CLOSE = "Закрыть";
 const FAILURE_TEXT = "Не удалось сохранить выбор. Проверьте соединение и попробуйте ещё раз.";
 
 const SAVED = { data: { ok: true } } as SaveResult;
@@ -178,5 +184,118 @@ describe("CookieConsentPanel", () => {
     fireEvent.click(button(ACCEPT_ALL));
     await waitForSettled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  describe("close button", () => {
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it("saves the necessary-only answer", async () => {
+      render(<CookieConsentPanel />);
+
+      fireEvent.click(button(CLOSE));
+      await waitForSettled();
+
+      expect(saveConsentAction).toHaveBeenCalledExactlyOnceWith({ choice: CONSENT_CHOICE.necessary });
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it("comes after both answers in tab order and saves on Enter", async () => {
+      const user = userEvent.setup();
+      render(<CookieConsentPanel />);
+
+      await user.tab();
+      expect(screen.getByRole("link", { name: "Политика конфиденциальности" })).toHaveFocus();
+      await user.tab();
+      expect(button(ACCEPT_ALL)).toHaveFocus();
+      await user.tab();
+      expect(button(NECESSARY_ONLY)).toHaveFocus();
+      await user.tab();
+      expect(button(CLOSE)).toHaveFocus();
+      await user.keyboard("{Enter}");
+
+      expect(saveConsentAction).toHaveBeenCalledExactlyOnceWith({ choice: CONSENT_CHOICE.necessary });
+    });
+
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it("is an icon button whose mark is hidden from assistive technology", () => {
+      render(<CookieConsentPanel />);
+
+      expect(button(CLOSE).textContent).toBe("×");
+      expect(button(CLOSE).firstElementChild).toHaveAttribute("aria-hidden", "true");
+    });
+
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it.each([
+      ["a server error", SERVER_ERROR],
+      ["a rejected call", new TypeError("Failed to fetch")],
+    ])("shows the alert after %s and enables all three buttons again", async (_label, failure) => {
+      if (failure instanceof Error) vi.mocked(saveConsentAction).mockRejectedValue(failure);
+      else vi.mocked(saveConsentAction).mockResolvedValue(failure);
+      render(<CookieConsentPanel />);
+
+      fireEvent.click(button(CLOSE));
+      await waitForSettled();
+
+      expect(screen.getByRole("alert")).toHaveTextContent(FAILURE_TEXT);
+      expect(button(ACCEPT_ALL)).toBeEnabled();
+      expect(button(NECESSARY_ONLY)).toBeEnabled();
+      expect(button(CLOSE)).toBeEnabled();
+    });
+
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it("is disabled with the answers while the save runs", async () => {
+      const settle = holdSave();
+      render(<CookieConsentPanel />);
+
+      fireEvent.click(button(CLOSE));
+
+      expect(button(CLOSE)).toBeDisabled();
+      expect(button(ACCEPT_ALL)).toBeDisabled();
+      settle(SAVED);
+      await waitForSettled();
+    });
+
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it("moves no focus after a first-visit close", async () => {
+      const focus = vi.spyOn(HTMLElement.prototype, "focus");
+      render(<CookieConsentPanel />);
+
+      fireEvent.click(button(CLOSE));
+      await waitForSettled();
+
+      expect(focus).not.toHaveBeenCalled();
+    });
+
+    // implements FR-5 of ui-polish-and-theme-switcher
+    it("sends focus back to the footer's settings button when the panel was reached from it", async () => {
+      render(
+        <>
+          <CookieConsentPanel />
+          <button id={CONSENT_SETTINGS_BUTTON_ID}>Настройки cookie</button>
+        </>,
+      );
+      screen.getByRole("region", { name: TITLE }).dataset.reachedFromSettings = "true";
+
+      fireEvent.click(button(CLOSE));
+      await waitForSettled();
+
+      expect(screen.getByRole("button", { name: "Настройки cookie" })).toHaveFocus();
+    });
+  });
+
+  // implements FR-4 of ui-polish-and-theme-switcher
+  it("is marked busy while the save runs, which is what slides it away, and not busy once a failed save ends", async () => {
+    const settle = holdSave();
+    render(<CookieConsentPanel />);
+    const panel = screen.getByRole("region", { name: TITLE });
+    expect(panel).toHaveAttribute("aria-busy", "false");
+
+    fireEvent.click(button(NECESSARY_ONLY));
+    expect(panel).toHaveAttribute("aria-busy", "true");
+    settle(SERVER_ERROR);
+    await screen.findByRole("alert");
+    await waitForSettled();
+
+    expect(panel).toHaveAttribute("aria-busy", "false");
   });
 });

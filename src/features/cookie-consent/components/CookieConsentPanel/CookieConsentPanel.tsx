@@ -7,7 +7,7 @@ import { PRIVACY_PATH } from "@/shared/config/constants";
 import { Alert, Button } from "@/shared/ui";
 
 import type { ConsentChoice } from "../../model/consent-record";
-import { CONSENT_CHOICE, CONSENT_PANEL_ID } from "../../model/cookie-consent.constants";
+import { CONSENT_CHOICE, CONSENT_CLOSE_GLYPH, CONSENT_PANEL_ID } from "../../model/cookie-consent.constants";
 import { COOKIE_CONSENT_COPY } from "../../model/cookie-consent-messages";
 import { focusSettingsButton, wasReachedFromSettings } from "../consent-focus";
 
@@ -64,11 +64,11 @@ export function CookieConsentPanel(): ReactElement {
         {saveFailed && <Alert tone="danger">{COOKIE_CONSENT_COPY.saveFailed}</Alert>}
         <div className={styles.layout}>
           <div className={styles.text}>
-            <h2 id={headingId} className="text-base font-semibold">
+            <h2 id={headingId} className={`${styles.heading} text-base font-semibold`}>
               {COOKIE_CONSENT_COPY.title}
             </h2>
             <p className="text-sm">{COOKIE_CONSENT_COPY.text}</p>
-            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm text-accent`}>
+            <Link href={PRIVACY_PATH} className={`${styles.control} ${styles.privacyLink} text-sm`}>
               {COOKIE_CONSENT_COPY.privacyLink}
             </Link>
           </div>
@@ -80,6 +80,16 @@ export function CookieConsentPanel(): ReactElement {
               {COOKIE_CONSENT_COPY.necessaryOnly}
             </Button>
           </div>
+          {/* Last in the DOM, so it follows both answers in tab order; drawn in the heading's row. */}
+          <button
+            type="button"
+            aria-label={COOKIE_CONSENT_COPY.close}
+            disabled={saving}
+            onClick={handleNecessaryOnly}
+            className={`${styles.control} ${styles.close}`}
+          >
+            <span aria-hidden="true">{CONSENT_CLOSE_GLYPH}</span>
+          </button>
         </div>
       </div>
     </section>
