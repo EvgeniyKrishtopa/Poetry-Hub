@@ -22,7 +22,7 @@ import type { HomeSectionsProps } from "./HomeSections.types";
  * one cache scope. The closing invitation is not part of it: it depends on the session, which a shared cache
  * must never read.
  */
-export async function HomeSections({ authorAction }: HomeSectionsProps = {}) {
+export async function HomeSections({ authorAction }: HomeSectionsProps) {
   "use cache";
   // Cache Components rejects the `revalidate` segment config, so the body is its own cache scope. "minutes"
   // revalidates every 60 s, matching the Contentful client's default.

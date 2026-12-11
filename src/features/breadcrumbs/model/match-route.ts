@@ -7,7 +7,7 @@ import {
   NEW_COLLECTION_PATH,
 } from "@/features/collection-management";
 import { PUBLIC_COLLECTIONS_SEGMENT } from "@/features/collections";
-import { EDIT_SEGMENT, NEW_POEM_PATH, POEM_MANAGEMENT_TRAIL_LABELS } from "@/features/poem-management";
+import { EDIT_SEGMENT, POEM_MANAGEMENT_TRAIL_LABELS } from "@/features/poem-management";
 import { POEMS_SEGMENT } from "@/features/poems";
 import {
   ACCOUNT_PATH,
@@ -15,6 +15,7 @@ import {
   ADMIN_PATH,
   ADMIN_VERIFY_PATH,
   ADMIN_VIOLATIONS_PATH,
+  NEW_POEM_PATH,
   POEM_MANAGEMENT_PATH,
   RESET_PASSWORD_PATH,
   SIGN_IN_PATH,

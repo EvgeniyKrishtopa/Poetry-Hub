@@ -4,7 +4,6 @@
 
 export const HERO_COPY = {
   readWorks: "Читать произведения",
-  becomeAuthor: "Стать автором",
 } as const;
 
 export const SECTION_HEADINGS = {
