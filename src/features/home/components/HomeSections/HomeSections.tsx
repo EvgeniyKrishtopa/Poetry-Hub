@@ -15,12 +15,14 @@ import { HomeFeaturedWorks } from "../HomeFeaturedWorks/HomeFeaturedWorks";
 import { HomeHero } from "../HomeHero/HomeHero";
 import { HomeLatestWorks } from "../HomeLatestWorks/HomeLatestWorks";
 
+import type { HomeSectionsProps } from "./HomeSections.types";
+
 /**
  * The five sections every visitor sees alike: hero, featured poems, about, project authors and latest poems, as
  * one cache scope. The closing invitation is not part of it: it depends on the session, which a shared cache
  * must never read.
  */
-export async function HomeSections() {
+export async function HomeSections({ authorAction }: HomeSectionsProps = {}) {
   "use cache";
   // Cache Components rejects the `revalidate` segment config, so the body is its own cache scope. "minutes"
   // revalidates every 60 s, matching the Contentful client's default.
@@ -44,7 +46,7 @@ export async function HomeSections() {
 
   return (
     <>
-      <HomeHero banner={banner} />
+      <HomeHero banner={banner} authorAction={authorAction} />
       <HomeFeaturedWorks result={featuredWorks} />
       <HomeAbout copy={aboutCopy} />
       <HomeAuthors result={featuredAuthors} />

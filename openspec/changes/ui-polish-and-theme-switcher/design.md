@@ -43,11 +43,14 @@ The current CSP has no `script-src`, so the inline script needs no nonce (ADR 00
 must hash it.
 
 Rejected: a cookie read on the server (makes the whole root layout request-bound, against NFR-3);
-`next-themes` (a dependency for about 30 lines); a Zustand store (the DOM attribute and storage already
-hold the state).
+`next-themes` (a dependency for about 30 lines); Zustand's `persist` middleware (it wraps the value in JSON
+that the head script would have to parse).
 
-`data-theme` is the control's only source: `useSyncExternalStore` reads the attribute, never storage, so the
-shown choice stays right when storage is refused.
+A Zustand store in `features/theme` holds the current choice and is the control's source (owner,
+2026-12-11, replacing the earlier plan to read the attribute only). One action updates the store, sets or
+removes `data-theme` and writes or removes the stored plain word. The server and the first client render show
+«Как на устройстве»; after mounting, the control syncs the store from `data-theme`, never from storage, so
+the shown choice stays right when storage is refused.
 
 ### D3. Tokens use `light-dark()`
 
@@ -143,6 +146,7 @@ sequenceDiagram
   participant B as Browser
   participant H as Head script
   participant T as Theme control
+  participant Z as Theme store
   participant L as localStorage
   B->>H: parse document
   H->>L: read choice
@@ -151,10 +155,12 @@ sequenceDiagram
   else none, unknown value or storage throws
     H->>B: leave the device theme
   end
-  T->>B: set or remove data-theme
-  T->>L: write or remove choice
+  T->>Z: sync from data-theme after mounting
+  T->>Z: choose
+  Z->>B: set or remove data-theme
+  Z->>L: write or remove choice
   alt storage throws
-    L-->>T: error swallowed, theme holds until reload
+    L-->>Z: error swallowed, theme holds until reload
   end
 ```
 
@@ -186,3 +192,23 @@ sequenceDiagram
 - [`next build` marks `/` dynamic] → the boundary sits outside the cache scope; a build task checks it.
 - [The panel is off screen while a slow save runs] → it returns with the alert on failure; no data is lost.
 - [Position-based backgrounds break if a non-section `section` is added to `main`] → covered by a style test.
+
+## Scaffold map
+
+| File | Responsibility | Exports |
+| --- | --- | --- |
+| src/shared/config/theme.ts | theme attribute and values, shared by both readers | `THEME_ATTRIBUTE`, `THEME`, `Theme`, `readDocumentTheme` |
+| src/features/theme/index.ts | public API of the feature | `ThemeScript`, `ThemeSelect` |
+| src/features/theme/model/theme.constants.ts | storage key and the three choices | `THEME_STORAGE_KEY`, `THEME_CHOICE`, `ThemeChoice` |
+| src/features/theme/model/theme-messages.ts | control copy | `THEME_CONTROL_LABEL`, `THEME_CHOICE_LABELS` |
+| src/features/theme/model/theme-ui.store.ts | current choice; writes attribute and storage | `useThemeStore`, `ThemeState` |
+| src/features/theme/model/build-theme-init-script.ts | source of the pre-paint script | `buildThemeInitScript` |
+| src/features/theme/components/ThemeScript/ThemeScript.tsx | the script in `<head>` | `ThemeScript` |
+| src/features/theme/components/ThemeSelect/ThemeSelect.tsx | header control | `ThemeSelect` |
+| src/features/authors/components/HeroAuthorAction/HeroAuthorAction.tsx | Suspense boundary of the hero button | `HeroAuthorAction` |
+| src/features/authors/components/HeroAuthorAction/HeroAuthorActionContent.tsx | session and profile read | `HeroAuthorActionContent` |
+| src/features/authors/components/HeroAuthorActionView/HeroAuthorActionView.tsx | one-width slot with the chosen button | `HeroAuthorActionView` |
+| src/features/authors/components/HeroAuthorActionView/HeroAuthorActionView.types.ts | which button to show | `HeroAction`, `HeroAuthorActionViewProps` |
+| src/features/home/components/HomeSections/HomeSections.types.ts | the slot the route fills | `HomeSectionsProps` |
+| src/features/home/components/HomeSections/HomeSections.tsx | hands the slot to the hero | `HomeSections` |
+| src/features/home/components/HomeHero/HomeHero.types.ts | the slot in the hero | `HomeHeroProps` |
