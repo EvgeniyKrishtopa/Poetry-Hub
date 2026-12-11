@@ -1,10 +1,25 @@
-/* Sticky, not fixed: at the end of the page the panel rests below the footer, so it never hides content for good. */
+/* Fixed, out of the flow: in the flow it would push the footer up on a short page. The room below keeps content reachable. */
 .panel {
-  position: sticky;
+  position: fixed;
+  inset-inline: 0;
   bottom: 0;
   z-index: 10;
-  background: var(--color-surface);
+  /* The card fill differs from the page and from the tinted section bands; the line and the shadow mark its top edge. */
+  background: var(--card-bg);
   border-top: 1px solid var(--color-border);
+  box-shadow: 0 -10px 28px -6px color-mix(in srgb, black 28%, transparent);
+}
+
+/* The answer is being saved: the panel is out of view, and slides back if the save fails (design D6). */
+.panel[aria-busy="true"] {
+  transform: translateY(100%);
+}
+
+/* Where it slides up from when it appears. */
+@starting-style {
+  .panel {
+    transform: translateY(100%);
+  }
 }
 
 /*
@@ -33,6 +48,24 @@
   }
 }
 
+/*
+ * The same room as scrollable space under the page, so the end of the content and the footer scroll fully above the
+ * panel. An absolutely placed block adds scroll length without taking room in the layout, so the footer keeps its
+ * place on a short page instead of being lifted by padding.
+ */
+:global(html):has(.panel) :global(body) {
+  position: relative;
+}
+
+:global(html):has(.panel) :global(body)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  width: 1px;
+  height: var(--cookie-panel-room);
+}
+
 /* The panel and its controls sit inside that room: cancel it, or focusing one would scroll the page. */
 .panel,
 .panel .control {
@@ -57,9 +90,43 @@
 }
 
 .layout {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-stack);
+}
+
+/* As tall as the close button and clear of it, so no text runs under the button in the top right corner. */
+.heading {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline-end: 3rem;
+}
+
+/* A 40 px round icon button in the corner of the heading's row; last in the DOM, so it follows the answers in tab order. */
+.close {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--color-foreground);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.close:disabled {
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .close:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  }
 }
 
 .text {
@@ -109,4 +176,11 @@
 
 .privacyLink:hover {
   text-decoration: underline;
+}
+
+/* Last in the file: the slide's duration is only for visitors who allow motion; others see it appear and go at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: transform 0.3s ease;
+  }
 }

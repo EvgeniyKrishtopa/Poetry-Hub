@@ -77,8 +77,7 @@ const COPPER_PAIRS: readonly [string, string, number, string][] = [
   ["muted", "background", TEXT_MIN_RATIO, "muted text on the page"],
   ["muted", "surface", TEXT_MIN_RATIO, "muted text on a band"],
   ["muted", "card-bg", TEXT_MIN_RATIO, "muted text on a card"],
-  ["foreground", "card-bg", TEXT_MIN_RATIO, "body text on a card"],
-];
+  ["foreground", "card-bg", TEXT_MIN_RATIO, "body text on a card"],];
 
 describe("feedback tone contrast", () => {
   // implements NFR-1 of add-feedback-color-tokens: thresholds only; design D1 has the measured values

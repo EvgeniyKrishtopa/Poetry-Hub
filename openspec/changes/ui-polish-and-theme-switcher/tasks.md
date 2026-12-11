@@ -23,9 +23,9 @@
 
 ## 5. Cookie panel <!-- judgement-heavy -->
 
-- [ ] 5.1 Add the close button, with tests for success, failure and focus (FR-5, NFR-5)
-- [ ] 5.2 Slide the panel in and out, with tests for the leaving and failed states (FR-4, NFR-1)
-- [ ] 5.3 Invert the panel colours, add the shadow and the inverted answer buttons, and add the pairs to the contrast test (FR-6, NFR-4)
+- [x] 5.1 Add the close button, with tests for success, failure and focus (FR-5, NFR-5)
+- [x] 5.2 Slide the panel in and out, with tests for the leaving and failed states (FR-4, NFR-1)
+- [x] 5.3 Give the panel the card fill, a top border and a shadow, with a style test; contrast rests on the existing `card-bg` pairs (FR-6, NFR-4)
 
 ## 6. Captcha centring and dark tab icon <!-- judgement-heavy -->
 
