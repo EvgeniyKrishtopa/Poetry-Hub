@@ -14,8 +14,8 @@
 
 ## 3. Home backgrounds and hover <!-- judgement-heavy -->
 
-- [ ] 3.1 Alternate section backgrounds by position and adjust the invitation frame, with a style test (FR-11, NFR-4)
-- [ ] 3.2 Add the grow-and-shift hover to latest titles and directory names, with style tests (FR-2, FR-3, NFR-1, NFR-2)
+- [x] 3.1 Alternate section backgrounds by position and adjust the invitation frame, with a style test (FR-11, NFR-4)
+- [x] 3.2 Add the grow-and-shift hover to latest titles and directory names, with style tests (FR-2, FR-3, NFR-1, NFR-2)
 
 ## 4. Whole pictures <!-- isolated -->
 

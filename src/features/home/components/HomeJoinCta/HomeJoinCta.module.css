@@ -1,0 +1,5 @@
+/* A fill that differs from both section backgrounds, inside a copper-tinted border. */
+.frame {
+  background: var(--card-bg);
+  border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+}

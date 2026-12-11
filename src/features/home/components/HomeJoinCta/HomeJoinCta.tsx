@@ -9,6 +9,8 @@ import { resolveSectionCopy } from "../../model/resolve-home-content";
 import { HomeSection } from "../HomeSection/HomeSection";
 import { SectionHeading } from "../SectionHeading/SectionHeading";
 
+import styles from "./HomeJoinCta.module.css";
+
 /**
  * The closing invitation: a framed block with the heading, the text as plain-text paragraphs and the button to
  * `/signup`, which stays in code; always shown to a visitor who is not signed in. It reads its own copy here, not
@@ -23,7 +25,9 @@ export async function HomeJoinCta() {
   return (
     <HomeSection>
       {/* Narrower than the 896 px page column, the frame leaves the column's side padding and spans the screen. */}
-      <div className="flex flex-col items-center gap-stack rounded-card border border-card-border bg-surface px-block py-page-y text-center max-[896px]:-mx-page-x max-[896px]:rounded-none max-[896px]:border-x-0">
+      <div
+        className={`${styles.frame} flex flex-col items-center gap-stack rounded-[14px] border px-block py-page-y text-center max-[896px]:-mx-page-x max-[896px]:rounded-none max-[896px]:border-x-0`}
+      >
         <SectionHeading size="large">{copy.heading}</SectionHeading>
         <div className="flex flex-col gap-4">
           {paragraphs.map((paragraph, index) => (
