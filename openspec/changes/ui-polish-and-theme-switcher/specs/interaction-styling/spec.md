@@ -18,6 +18,11 @@ clips what grows past its edge.
 - **WHEN** a latest title receives focus
 - **THEN** it reacts the same way
 
+#### Scenario: Pointer resting at the left edge (added by defect fix)
+- **GIVEN** a device that can hover
+- **WHEN** the pointer rests just inside the left edge of a latest title
+- **THEN** the title stays grown and shifted and does not jump back and forth
+
 #### Scenario: Long title on a phone width
 - **GIVEN** a 320 px viewport with a mouse and a title that wraps
 - **WHEN** it is hovered
