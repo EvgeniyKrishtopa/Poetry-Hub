@@ -35,9 +35,11 @@ the session inside the cache scope; a client hero that asks for the session.
 The attribute name, the `light` / `dark` set and a `readDocumentTheme()` guard live in
 `shared/config/theme.ts`, read by both consumers. A new `features/theme` holds the storage key, the inline
 script (built from those constants) and the header control. The root layout renders the script in `<head>` with `suppressHydrationWarning` on `<html>`.
-The script reads `localStorage`, accepts only `light` or `dark`, and sets `data-theme`; «Как на устройстве»
-removes the attribute and the stored value. The control is a native `<select>` in a client component: three
-choices, keyboard and screen reader support for free, fits the phone menu.
+The script reads `localStorage`, accepts only `light` or `dark`, and sets `data-theme`; with no stored value it leaves the
+attribute off and the device decides. The control is a native `<button>` in a client component (owner, 2026-12-11,
+replacing the first plan of a three-choice `<select>` with a monitor icon): icon only, `aria-pressed` while dark
+is in effect, keyboard and screen reader support for free, fits the phone menu. There is no way back to the device;
+nothing is stored before the first press.
 
 The current CSP has no `script-src`, so the inline script needs no nonce (ADR 0023). A future `script-src`
 must hash it.
@@ -46,11 +48,25 @@ Rejected: a cookie read on the server (makes the whole root layout request-bound
 `next-themes` (a dependency for about 30 lines); Zustand's `persist` middleware (it wraps the value in JSON
 that the head script would have to parse).
 
-A Zustand store in `features/theme` holds the current choice and is the control's source (owner,
-2026-12-11, replacing the earlier plan to read the attribute only). One action updates the store, sets or
-removes `data-theme` and writes or removes the stored plain word. The server and the first client render show
-«Как на устройстве»; after mounting, the control syncs the store from `data-theme`, never from storage, so
-the shown choice stays right when storage is refused.
+There is no store for the theme (owner, 2026-12-11, replacing the earlier plan of a Zustand store after the
+architecture review: the theme in effect is `data-theme`, else the device, so a stored copy of it is derived state
+that can disagree with both sources, and a press before the copy synced could do nothing on a dark device). The
+theme in effect is read from the browser at the moment it is needed: `readThemeInEffect()` returns
+`readDocumentTheme()`, else the `matchMedia` answer for the named dark-scheme query. The control subscribes with
+`useSyncExternalStore`, as `use-connection-status` does for the network: its `subscribe` attaches a `change`
+listener to the media query and a listener for the toggle's own notice, and React removes both on unmount; the
+server snapshot is `null`, so `aria-pressed` is left off before hydration. A plain `toggleTheme()` in `model/`
+reads the theme in effect at press time, sets `data-theme` to the opposite, writes the stored plain word (a refusal
+is swallowed) and notifies the subscribers. While `data-theme` is set the snapshot is the attribute, so a device
+change after a press changes nothing, with no extra guard. It never reads storage, so the pressed state stays right
+when storage is refused. The icon needs no state: both icons are in the markup and CSS shows the one for the theme
+in effect, by `data-theme`, else by `prefers-color-scheme` (as D4 does for the logo), so the first paint is right
+with no script.
+
+`applyStoredTheme` (`features/theme/model`, used by `app/global-error.tsx`) is the TypeScript twin of the head
+script: the crash screen replaces the document, and a script React inserts while rendering does not run. It is part
+of the feature's public API. Its light-or-dark check reuses the guard of `shared/config/theme.ts` (exported for it);
+only the head-script string repeats the check, as it must.
 
 ### D3. Tokens use `light-dark()`
 
@@ -160,7 +176,7 @@ sequenceDiagram
   participant B as Browser
   participant H as Head script
   participant T as Theme control
-  participant Z as Theme store
+  participant Z as toggleTheme and the subscribers
   participant L as localStorage
   B->>H: parse document
   H->>L: read choice
@@ -169,10 +185,12 @@ sequenceDiagram
   else none, unknown value or storage throws
     H->>B: leave the device theme
   end
-  T->>Z: sync from data-theme after mounting
-  T->>Z: choose
-  Z->>B: set or remove data-theme
-  Z->>L: write or remove choice
+  T->>B: subscribe; read the theme in effect (data-theme, else the device)
+  B-->>T: device scheme changes (read again; nothing changes once data-theme is set)
+  T->>Z: press
+  Z->>B: read the theme in effect, set data-theme to the opposite
+  Z->>L: write choice
+  Z-->>T: notify, read again
   alt storage throws
     L-->>Z: error swallowed, theme holds until reload
   end
@@ -211,14 +229,15 @@ sequenceDiagram
 
 | File | Responsibility | Exports |
 | --- | --- | --- |
-| src/shared/config/theme.ts | theme attribute and values, shared by both readers | `THEME_ATTRIBUTE`, `THEME`, `Theme`, `readDocumentTheme` |
-| src/features/theme/index.ts | public API of the feature | `ThemeScript`, `ThemeSelect` |
-| src/features/theme/model/theme.constants.ts | storage key and the three choices | `THEME_STORAGE_KEY`, `THEME_CHOICE`, `ThemeChoice` |
-| src/features/theme/model/theme-messages.ts | control copy | `THEME_CONTROL_LABEL`, `THEME_CHOICE_LABELS` |
-| src/features/theme/model/theme-ui.store.ts | current choice; writes attribute and storage | `useThemeStore`, `ThemeState` |
+| src/shared/config/theme.ts | theme attribute and values and their guard, shared by all readers | `THEME_ATTRIBUTE`, `THEME`, `Theme`, `isTheme`, `readDocumentTheme` |
+| src/features/theme/index.ts | public API of the feature | `ThemeScript`, `ThemeToggle`, `applyStoredTheme` |
+| src/features/theme/model/theme.constants.ts | storage key and the dark-scheme query | `THEME_STORAGE_KEY`, `DARK_SCHEME_QUERY` |
+| src/features/theme/model/theme-messages.ts | control copy | `THEME_TOGGLE_LABEL` |
+| src/features/theme/model/theme-in-effect.ts | theme in effect from the attribute, else the device; `toggleTheme` writes attribute and storage and notifies | `readThemeInEffect`, `subscribeToTheme`, `toggleTheme` |
+| src/features/theme/model/use-theme-in-effect.ts | `useSyncExternalStore` over the above; `null` on the server | `useThemeInEffect` |
 | src/features/theme/model/build-theme-init-script.ts | source of the pre-paint script | `buildThemeInitScript` |
 | src/features/theme/components/ThemeScript/ThemeScript.tsx | the script in `<head>` | `ThemeScript` |
-| src/features/theme/components/ThemeSelect/ThemeSelect.tsx | header control | `ThemeSelect` |
+| src/features/theme/components/ThemeToggle/ThemeToggle.tsx | header icon button | `ThemeToggle` |
 | src/features/authors/components/HeroAuthorAction/HeroAuthorAction.tsx | Suspense boundary of the hero button | `HeroAuthorAction` |
 | src/features/authors/components/HeroAuthorAction/HeroAuthorActionContent.tsx | session and profile read | `HeroAuthorActionContent` |
 | src/features/authors/components/HeroAuthorActionView/HeroAuthorActionView.tsx | one-width slot with the chosen button | `HeroAuthorActionView` |

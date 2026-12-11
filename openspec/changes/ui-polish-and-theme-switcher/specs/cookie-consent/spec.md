@@ -110,17 +110,17 @@ The consent text SHALL be: «Мы используем cookie. Необходи�
 - **WHEN** a page is opened
 - **THEN** nothing in the panel reaches past the viewport's width, and each button label is on one line
 
-#### Scenario: On the privacy page (ui-polish-and-theme-switcher)
+#### Scenario: On the privacy page (ui-polish-and-theme-switcher FR-14)
 - **GIVEN** no answer
 - **WHEN** `/privacy` is opened
 - **THEN** the panel shows the consent text and both buttons, and no link to `/privacy`
 
-#### Scenario: Panel appears without moving the page (ui-polish-and-theme-switcher)
+#### Scenario: Panel appears without moving the page (ui-polish-and-theme-switcher FR-14)
 - **GIVEN** the visitor has scrolled down and answered
 - **WHEN** they activate «Настройки cookie» and the panel comes back
 - **THEN** the page does not scroll
 
-#### Scenario: Footer stays put (ui-polish-and-theme-switcher)
+#### Scenario: Footer stays put (ui-polish-and-theme-switcher FR-14)
 - **GIVEN** a page shorter than the viewport
 - **WHEN** the panel is shown or answered
 - **THEN** the footer stays at the bottom of the page in both cases, and the panel covers it only while it is shown

@@ -32,8 +32,13 @@
 - [ ] 6.1 Centre the captcha widget in `TurnstileField` and render the compact size where the column is under 300 px, with tests (FR-12)
 - [ ] 6.2 Add the dark colour set to `src/app/icon.svg` under the device-theme media query, with an asset test (FR-13)
 
-## 7. Whole-change check <!-- judgement-heavy -->
+## 7. Theme toggle <!-- judgement-heavy -->
 
-- [ ] 7.1 Check `/`, `/authors`, a poem page, the cookie panel and the captcha forms in a browser at 320, 640, 896 and 1280 px, both themes and reduced motion, and the tab icon with a light and a dark device (FR-1 to FR-13)
-- [ ] 7.2 Update `docs/design-system.md` (tokens, theme control, cookie panel, sections), the `theme` feature in `docs/architecture.md` and the theme store in `docs/state-management.md` (FR-6, FR-8)
-- [ ] 7.3 Add a decision record for the theme mechanism, and a line in `docs/security-post-deploy.md` that a future `script-src` must hash the inline theme script (FR-9)
+- [ ] 7.1 Remove the Zustand theme store and its `system` choice, labels and `removeItem`; add `readThemeInEffect`, `subscribeToTheme` and `toggleTheme` (the opposite of the theme in effect read at press time; sets `data-theme`, writes the stored word, swallows a refusal, notifies) and `useThemeInEffect` over `useSyncExternalStore` with a `null` server snapshot; name the dark-scheme query in `theme.constants.ts`; export `isTheme` from `shared/config/theme.ts` and use it in `applyStoredTheme`; keep the head script; tests for a press on a dark device before any effect, a device change before and after a press, unsubscribing on unmount, a refused storage, and that a page load and a device change write nothing to storage or cookies (FR-8, FR-9)
+- [ ] 7.2 Replace `ThemeSelect` by `ThemeToggle`: an icon-only 40 px button named «Тёмная тема», `aria-pressed` from `useThemeInEffect` (absent while it is `null`), both icons in the markup and shown by CSS from `data-theme`, else `prefers-color-scheme`; remove the monitor icon, the arrow and the compact-width CSS; keep it after the navigation and on its own row in the phone menu; update the header wiring and the control and style tests (FR-8, NFR-5)
+
+## 8. Whole-change check <!-- judgement-heavy -->
+
+- [ ] 8.1 Check `/`, `/authors`, a poem page, the add and edit poem form preview (a tall portrait picture; `80vh` or `dvh`), the cookie panel (slide-up on reopen, slide-back on a failed save, no extra scroll at the page bottom, fixed place on a short page), the theme toggle and the captcha forms in a browser at 320, 390, 640, 896, 1280 and 1440 px, both themes and reduced motion, and the tab icon with a light and a dark device; re-tag the three cookie-panel test markers that cite FR-1 (`CookieConsentPanel.test.tsx`, `CookieConsentPanel.styles.test.ts`) as FR-14 of this change (FR-1 to FR-14)
+- [ ] 8.2 Update `docs/design-system.md` (tokens, theme toggle, cookie panel, sections), the `theme` feature in `docs/architecture.md` and in `docs/state-management.md` how the theme is held with no store (the `data-theme` attribute, else the device, read through `useSyncExternalStore` with a `null` server snapshot; no copy in Zustand, because it is derived from two outside sources) (FR-6, FR-8)
+- [ ] 8.3 Add a decision record for the theme mechanism, and a line in `docs/security-post-deploy.md` that a future `script-src` must hash the inline theme script (FR-9)

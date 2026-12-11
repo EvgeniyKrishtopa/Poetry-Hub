@@ -17,11 +17,11 @@ included) shows the light icon. Page titles SHALL keep their current form.
 
 #### Scenario: Dark device
 - **GIVEN** a dark device and a browser that applies the device setting to SVG icons
-- **WHEN** any page is opened, even with a «Светлая» choice
+- **WHEN** any page is opened, even after the toggle chose the light theme
 - **THEN** the tab icon has the dark colour set
 
 #### Scenario: Light device
-- **GIVEN** a light device and a «Тёмная» choice
+- **GIVEN** a light device and the dark theme chosen by the toggle
 - **WHEN** any page is opened
 - **THEN** the tab icon has the light colour set
 
@@ -47,6 +47,6 @@ the mark SHALL start on the page column's edge.
 - **THEN** the logo and the menu button stand on one row and the page does not scroll sideways
 
 #### Scenario: Logo follows the chosen theme
-- **GIVEN** a light device and a «Тёмная» choice
+- **GIVEN** a light device and the dark theme chosen by the toggle
 - **WHEN** any page renders
 - **THEN** the dark-theme logo is shown

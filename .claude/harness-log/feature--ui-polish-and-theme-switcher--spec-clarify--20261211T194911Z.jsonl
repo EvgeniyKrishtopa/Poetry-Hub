@@ -1,0 +1,2 @@
+{"ts":"2026-12-11T19:49:11Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"Theme toggle accessible name: proposal said «Тема оформления», spec said «Тёмная тема»","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T19:49:11Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"Task 8.2 named a theme store that no longer exists in state-management.md","outcome":"fixed","ruleNumber":""}
