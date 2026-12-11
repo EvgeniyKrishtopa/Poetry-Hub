@@ -46,8 +46,9 @@ describe("PoemView", () => {
     const image = screen.getByRole("img");
     expect(image).toHaveClass("w-auto", "max-w-full", "h-auto", "max-h-[80vh]", "object-contain", "rounded-2xl");
     expect(image).toHaveClass("aspect-[auto_16/9]");
-    // The frame hugs the picture and sits in the middle: no empty band beside it.
-    expect(image).toHaveClass("mx-auto");
+    // The frame hugs the picture and starts at the text's left edge: no empty band beside it.
+    expect(image).toHaveClass("self-start");
+    expect(image).not.toHaveClass("mx-auto");
     expect(image).not.toHaveClass("w-full", "bg-surface");
     expect(image).not.toHaveClass("object-cover");
   });
