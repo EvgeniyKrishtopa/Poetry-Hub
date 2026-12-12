@@ -54,6 +54,7 @@ async function open(page: Page, path: string, viewport: { width: number; height:
 const wordmark = (page: Page) => page.getByRole("banner").getByRole("link", { name: "Поэтический Хаб" });
 const trailStart = (page: Page) => page.getByRole("navigation", { name: "Навигационная цепочка" }).getByRole("link").first();
 const footerStart = (page: Page) => page.getByRole("contentinfo").getByText("©");
+const themeToggle = (page: Page) => page.getByRole("banner").getByRole("button", { name: "Тёмная тема" });
 
 // implements FR-6 of responsive-header-and-layout-polish
 test("the sign-in page keeps the column's left edge around a centred form", CHANGE_TAG, async ({ page }) => {
@@ -106,7 +107,8 @@ test("the home page's bands share the header's and the footer's edges", CHANGE_T
     expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
     // Only the wide layout sets header and footer items against the right side; the cards' edges are pinned in home-sections.spec.ts.
     if (viewport !== DESKTOP) continue;
-    const headerLast = await textEdges(page.getByRole("banner").getByRole("link", { name: "Войти" }));
+    // The theme button is the header's last item, and its own box, not an icon, sits on the edge.
+    const headerLast = await boxEdges(themeToggle(page));
     const footerLast = await textEdges(page.getByRole("contentinfo").getByRole("button", { name: "Настройки cookie" }));
     const columnRight = column.right - FULL_PADDING_PX;
     expectSameEdge(headerLast.right, columnRight, "last header item");
@@ -115,16 +117,16 @@ test("the home page's bands share the header's and the footer's edges", CHANGE_T
 });
 
 // implements FR-6 of responsive-header-and-layout-polish
-test("a signed-in reader's «Выйти» ends at the column's right edge", CHANGE_TAG, async ({ page }) => {
+test("a signed-in reader's header ends at the column's right edge", CHANGE_TAG, async ({ page }) => {
   await signIn(page, AUTHOR_EMAIL);
   await open(page, "/authors", DESKTOP);
 
-  const signOut = await textEdges(page.getByRole("banner").getByRole("button", { name: "Выйти" }));
+  const toggle = await boxEdges(themeToggle(page));
   const mark = await textEdges(wordmark(page));
   const heading = await textEdges(page.getByRole("main").getByRole("heading", { level: 1 }));
 
   expectSameEdge(heading.left, mark.left, "heading");
-  expectSameEdge(signOut.right, DESKTOP.width - mark.left, "sign-out");
+  expectSameEdge(toggle.right, DESKTOP.width - mark.left, "theme button");
 });
 
 // implements FR-6 of responsive-header-and-layout-polish

@@ -48,7 +48,7 @@ export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) 
           {breadcrumbs}
           {children}
           <SiteFooter />
-          {/* Last, and sticky: it stays at the bottom of the viewport and rests below the footer at the page's end. */}
+          {/* Fixed to the bottom of the viewport, out of the page's flow, so it never moves the footer. */}
           <CookieConsent />
         </Providers>
       </body>

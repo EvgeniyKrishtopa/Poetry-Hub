@@ -70,6 +70,9 @@ Closes A02-1 fully. The baseline CSP has no `script-src`, so XSS protection stil
 - ADR: a nonce makes every page render dynamically and conflicts with the static shells of Cache Components.
   The alternative is script hashes through Next's experimental `sri` option; check it against the Next 16 docs
   (context7).
+- The theme script is inline in `<head>` (ADR 0034): the policy must allow it by its hash, or the stored theme is
+  not applied before the first paint. Its source is `buildThemeInitScript()` in `features/theme`; the hash changes
+  whenever that text does.
 - Ship the policy as `Content-Security-Policy-Report-Only` first, with Turnstile (`challenges.cloudflare.com`)
   allowed and reports sent to Sentry. Collect violations on real traffic for a week.
 - Switch to an enforced `Content-Security-Policy` once the reports are clean.
