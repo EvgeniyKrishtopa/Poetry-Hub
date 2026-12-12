@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { AUTHOR_EDITOR_PATH, AUTHORS_PATH } from "@/features/authors";
 import { NEW_COLLECTION_PATH } from "@/features/collection-management";
-import { NEW_POEM_PATH } from "@/features/poem-management";
 import {
   ACCOUNT_PATH,
   ADMIN_HOME_PATH,
   ADMIN_PATH,
   ADMIN_VERIFY_PATH,
   ADMIN_VIOLATIONS_PATH,
+  NEW_POEM_PATH,
   POEM_MANAGEMENT_PATH,
   RESET_PASSWORD_PATH,
   SIGN_IN_PATH,

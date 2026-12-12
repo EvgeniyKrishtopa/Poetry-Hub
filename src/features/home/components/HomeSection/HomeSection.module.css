@@ -1,0 +1,7 @@
+/*
+ * Bands alternate by position among the page's sections, so an absent section never leaves two alike side by side.
+ * The hero is the first section: the one after it is plain, the next tinted, and so on.
+ */
+.band:nth-of-type(odd) {
+  background: var(--color-surface);
+}

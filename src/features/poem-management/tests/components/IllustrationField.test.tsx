@@ -38,7 +38,9 @@ describe("IllustrationField", () => {
     const preview = screen.getByRole("presentation");
     expect(preview).toHaveAttribute("src", STORED_URL);
     expect(preview).toHaveAttribute("alt", "");
-    expect(preview).toHaveClass("aspect-video", "object-cover");
+    // implements FR-7 of ui-polish-and-theme-switcher: the whole picture, never cropped
+    expect(preview).toHaveClass("self-start", "w-auto", "max-w-full", "h-auto", "max-h-[80vh]", "object-contain");
+    expect(preview).not.toHaveClass("object-cover");
     expect(screen.getByText("Заменить иллюстрацию")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Удалить иллюстрацию" })).toBeInTheDocument();
   });

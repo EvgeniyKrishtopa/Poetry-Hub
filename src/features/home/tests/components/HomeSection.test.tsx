@@ -17,20 +17,13 @@ function renderSection(props: Partial<Parameters<typeof HomeSection>[0]> = {}) {
 describe("HomeSection", () => {
   // implements NFR-4 of home-page-sections
   // implements FR-6 of responsive-header-and-layout-polish
-  it("sits on the page background in the page column by default", () => {
+  it("is a band in the page column that sets no background of its own", () => {
     const { section, column } = renderSection();
 
+    expect(section).toHaveClass("band", "py-(--section-y)");
     expect(section).not.toHaveClass("bg-surface");
     expect(section).not.toHaveClass("border-t");
-    expect(section).toHaveClass("py-(--section-y)");
     expect(column).toHaveClass("max-w-measure-text", "px-page-x", "gap-block");
-  });
-
-  // implements NFR-4 of home-page-sections
-  it("draws the surface tone as a tinted band with a top line, so two in a row stay apart", () => {
-    const { section } = renderSection({ tone: "surface" });
-
-    expect(section).toHaveClass("bg-surface", "border-t", "border-border");
   });
 
   // implements NFR-4 of home-page-sections

@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { installFakeTurnstile } from "@/shared/ui/tests/fake-turnstile";
+
 import { GoogleSignInButtonWithError } from "../../components/GoogleSignInButtonWithError/GoogleSignInButtonWithError";
 import { SignInFormWithError } from "../../components/SignInFormWithError/SignInFormWithError";
 import { SignUpForm } from "../../components/SignUpForm/SignUpForm";
@@ -18,6 +20,9 @@ vi.mock("../../actions/auth.actions", () => ({
   signUpAction: vi.fn(),
   startGoogleSignInAction: vi.fn(),
 }));
+
+// The password forms mount the captcha; without it each would show its "unavailable" alert.
+installFakeTurnstile({ autoPass: false });
 
 afterEach(() => {
   vi.clearAllMocks();

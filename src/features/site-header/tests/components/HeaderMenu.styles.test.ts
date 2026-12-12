@@ -77,7 +77,8 @@ describe("menu motion", () => {
     expect(ruleBody(panelStyles, '.nav[data-open="true"] > *')).toContain("calc(80ms + var(--enter-order, 0) * 50ms)");
     expect(ruleBody(panelStyles, '.nav[data-moving="true"] > *')).toContain("calc(var(--leave-order, 0) * 30ms)");
     expect(ruleBody(panelStyles, ".nav > :nth-child(4)")).toContain("--enter-order: 3");
-    expect(ruleBody(panelStyles, ".nav > :nth-last-child(4)")).toContain("--leave-order: 3");
+    // The settings row is not counted, so it does not hold the items back.
+    expect(ruleBody(panelStyles, ".nav > :nth-last-child(4 of :not(.settings))")).toContain("--leave-order: 3");
   });
 
   it("hides the closing menu only after it has moved", () => {
@@ -105,8 +106,9 @@ const COMMENT = /\/\*[\s\S]*?\*\//g;
 const HOVER_QUERY = "@media (hover: hover) {";
 const HOVER_MOTION_QUERY = "@media (hover: hover) and (prefers-reduced-motion: no-preference) {";
 const FOCUS_MOTION_QUERY = "@media (prefers-reduced-motion: no-preference) {";
-const ITEM_HOVER_SELECTORS = [".nav a:hover", ".nav button:enabled:hover"];
-const ITEM_FOCUS_SELECTORS = [".nav a:focus-visible", ".nav button:enabled:focus-visible"];
+// The settings row's button is left out of both: it is a setting, not an item.
+const ITEM_HOVER_SELECTORS = [".nav a:hover", ".nav button:enabled:not(.settings *):hover"];
+const ITEM_FOCUS_SELECTORS = [".nav a:focus-visible", ".nav button:enabled:not(.settings *):focus-visible"];
 /** Properties that would change the size or the place of an item or its neighbours. */
 const LAYOUT_PROPERTIES = /(?:^|[\s;])(?:font-weight|font-size|letter-spacing|margin[\w-]*|padding[\w-]*|width|height|border[\w-]*|display|transform|translate|scale)\s*:/;
 
@@ -177,6 +179,11 @@ describe("menu item hover", () => {
   it("does not react when the item is disabled", () => {
     expect(stylesheet).not.toMatch(/\.nav button:(?:hover|focus-visible)/);
   });
+
+  // implements FR-8 of ui-polish-and-theme-switcher
+  it("leaves the settings row's button out of the items' hover, focus and sway", () => {
+    expect(stylesheet).not.toMatch(/\.nav button:enabled:(?:hover|focus-visible)/);
+  });
 });
 
 // implements NFR-3 of vintage-design-upgrade (interaction-styling)
@@ -197,5 +204,27 @@ describe("menu item hover keeps the layout", () => {
       expect(declarations).not.toBe("");
       expect(declarations).not.toMatch(LAYOUT_PROPERTIES);
     }
+  });
+});
+
+// implements FR-8 of ui-polish-and-theme-switcher
+describe("setting row", () => {
+  const motionStyles = stylesheet.slice(stylesheet.indexOf("@media (prefers-reduced-motion: reduce)"));
+
+  it("stands under a line in the panel and neither slides nor waits its turn", () => {
+    expect(ruleBody(panelStyles, ".nav > .settings")).toMatch(/border-top:\s*1px solid/);
+    expect(ruleBody(panelStyles, ".nav > .settings")).toMatch(/transform:\s*none/);
+    const opening = ruleBody(panelStyles, '.nav[data-open="true"] > .settings');
+    // 80ms is when the first item starts: no place in the stagger, only the sheet's head start.
+    expect(opening).toContain("transition: opacity var(--spring-item-time) var(--spring-item) 80ms");
+    expect(opening).not.toContain("transform");
+    const closing = ruleBody(panelStyles, '.nav[data-moving="true"] > .settings');
+    expect(closing).toContain("transition: opacity var(--spring-item-time) var(--spring-item)");
+  });
+
+  it("has no line in the row, and moves nothing there or under reduced motion", () => {
+    expect(ruleBody(rowStyles, '.nav[data-open="true"] > .settings')).toMatch(/border-top:\s*0/);
+    expect(ruleBody(rowStyles, '.nav[data-open="true"] > .settings')).toMatch(/transition:\s*none/);
+    expect(ruleBody(motionStyles, '.nav[data-open="true"] > .settings')).toMatch(/transition:\s*none/);
   });
 });

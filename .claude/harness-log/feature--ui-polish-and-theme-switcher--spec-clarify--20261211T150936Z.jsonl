@@ -1,0 +1,2 @@
+{"ts":"2026-12-11T15:09:36Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"captcha centre rule was open for a column under 300 px","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T15:09:36Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"disc colour of the dark tab icon was open","outcome":"fixed","ruleNumber":""}

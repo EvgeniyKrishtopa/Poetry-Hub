@@ -169,23 +169,23 @@
   --enter-order: 5;
 }
 
-.nav > :nth-last-child(2) {
+.nav > :nth-last-child(2 of :not(.settings)) {
   --leave-order: 1;
 }
 
-.nav > :nth-last-child(3) {
+.nav > :nth-last-child(3 of :not(.settings)) {
   --leave-order: 2;
 }
 
-.nav > :nth-last-child(4) {
+.nav > :nth-last-child(4 of :not(.settings)) {
   --leave-order: 3;
 }
 
-.nav > :nth-last-child(5) {
+.nav > :nth-last-child(5 of :not(.settings)) {
   --leave-order: 4;
 }
 
-.nav > :nth-last-child(6) {
+.nav > :nth-last-child(6 of :not(.settings)) {
   --leave-order: 5;
 }
 
@@ -199,6 +199,26 @@
   display: none;
 }
 
+/*
+ * The settings row, last in the panel under a line. It is no navigation item: it neither slides in nor waits its
+ * turn, and only fades with the panel.
+ */
+.nav > .settings {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  transform: none;
+}
+
+.nav[data-moving="true"] > .settings {
+  transition: opacity var(--spring-item-time) var(--spring-item);
+}
+
+/* Opening: with the first item, so the row does not appear below the sheet that is still growing. */
+.nav[data-open="true"] > .settings {
+  transition: opacity var(--spring-item-time) var(--spring-item) 80ms;
+}
+
 .errorSlot > * {
   padding-bottom: var(--header-space);
 }
@@ -206,7 +226,8 @@
 /*
  * Item hover and keyboard focus: a pendulum sway on `rotate` (not `transform`, which the panel moves its items with),
  * the accent colour, and a bolder look drawn as a text shadow, because a heavier weight would widen the item and push
- * its neighbours. The items are other features' links and buttons, found by tag; a disabled button stays still. The
+ * its neighbours. The items are other features' links and buttons, found by tag; a disabled button stays still, and
+ * the settings row's button is no item, so it keeps its own look. The
  * hover half needs a device that can hover, so a tap does nothing; the sway stays out under reduced motion. No
  * transition here: it would replace the items' own `transition` lists in the panel and in the sign-out button.
  */
@@ -226,7 +247,7 @@
 
 @media (hover: hover) {
   .nav a:hover,
-  .nav button:enabled:hover {
+  .nav button:enabled:not(.settings *):hover {
     color: var(--color-accent);
     text-shadow:
       0.02em 0 currentColor,
@@ -235,7 +256,7 @@
 }
 
 .nav a:focus-visible,
-.nav button:enabled:focus-visible {
+.nav button:enabled:not(.settings *):focus-visible {
   color: var(--color-accent);
   text-shadow:
     0.02em 0 currentColor,
@@ -244,14 +265,14 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .nav a:hover,
-  .nav button:enabled:hover {
+  .nav button:enabled:not(.settings *):hover {
     animation: sway 0.55s ease-in-out;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .nav a:focus-visible,
-  .nav button:enabled:focus-visible {
+  .nav button:enabled:not(.settings *):focus-visible {
     animation: sway 0.55s ease-in-out;
   }
 }
@@ -292,6 +313,15 @@
     transition: none;
   }
 
+  .nav > .settings,
+  .nav[data-moving="true"] > .settings,
+  .nav[data-open="true"] > .settings {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    transition: none;
+  }
+
   /* In the row the placeholder keeps its width, so nothing shifts when the session arrives. */
   .nav > :empty {
     display: block;
@@ -309,6 +339,11 @@
   .nav[data-moving="true"]::before,
   .nav[data-moving="true"] > *,
   .nav[data-open="true"] > * {
+    transition: none;
+  }
+
+  .nav[data-moving="true"] > .settings,
+  .nav[data-open="true"] > .settings {
     transition: none;
   }
 }

@@ -4,6 +4,7 @@ import { SECTION_HEADINGS } from "../../model/home-messages";
 import { HomeSection } from "../HomeSection/HomeSection";
 import { SectionHeading } from "../SectionHeading/SectionHeading";
 
+import styles from "./HomeLatestWorks.module.css";
 import type { HomeLatestWorksProps } from "./HomeLatestWorks.types";
 
 /**
@@ -14,9 +15,9 @@ export function HomeLatestWorks({ result }: HomeLatestWorksProps) {
   if (!result.ok || result.items.length === 0) return null;
 
   return (
-    <HomeSection tone="surface" spacing="stack">
+    <HomeSection spacing="stack">
       <SectionHeading>{SECTION_HEADINGS.latestWorks}</SectionHeading>
-      <ul className="flex flex-col">
+      <ul className={`${styles.list} flex flex-col`}>
         {result.items.map((work) => (
           <li
             key={work.id}
@@ -24,7 +25,7 @@ export function HomeLatestWorks({ result }: HomeLatestWorksProps) {
           >
             <Link
               href={work.href}
-              className="font-display text-lg/7 transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover"
+              className={`${styles.title} font-display text-lg/7 transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover`}
             >
               {work.title}
             </Link>

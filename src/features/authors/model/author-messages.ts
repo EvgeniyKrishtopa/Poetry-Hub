@@ -36,6 +36,13 @@ export const ACCOUNT_LINK_LABELS = {
   managePoems: POEM_MANAGEMENT_LINK_LABEL,
 } as const;
 
+/** The home hero's second button, by who is looking (ui-polish-and-theme-switcher FR-1). */
+export const HERO_ACTION_LABELS = {
+  join: "Стать участником",
+  becomeAuthor: "Стать автором",
+  addPoem: "Добавить стихи",
+} as const;
+
 export const FIELD_LABELS: Readonly<Record<ProfileField, string>> = {
   first_name: "Имя",
   last_name: "Фамилия",

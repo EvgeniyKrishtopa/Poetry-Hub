@@ -6,6 +6,7 @@ import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { SiteHeader } from "@/features/site-header";
+import { ThemeScript, ThemeToggle } from "@/features/theme";
 import { CONTENT_LANG } from "@/shared/config/constants";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE, getSiteUrl } from "@/shared/lib/seo";
@@ -28,21 +29,26 @@ export function generateMetadata(): Metadata {
 
 export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) {
   return (
+    // The head script may set `data-theme` before React reads the document (design D2).
     <html
       lang={CONTENT_LANG}
       className={`${notoSans.variable} ${prata.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="flex min-h-full flex-col">
         <HydrationMarker />
         <Providers>
-          <SiteHeader>
+          <SiteHeader settings={<ThemeToggle />}>
             <AuthorsNavLink />
             <HeaderAuthLinks adminLink={<AdminNavLink />} />
           </SiteHeader>
           {breadcrumbs}
           {children}
           <SiteFooter />
-          {/* Last, and sticky: it stays at the bottom of the viewport and rests below the footer at the page's end. */}
+          {/* Fixed to the bottom of the viewport, out of the page's flow, so it never moves the footer. */}
           <CookieConsent />
         </Providers>
       </body>

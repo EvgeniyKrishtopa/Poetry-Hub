@@ -15,7 +15,8 @@ export function AuthorOwnerLinkView({ isOwner }: AuthorOwnerLinkViewProps) {
   if (!isOwner) return null;
 
   return (
-    <div lang={CONTENT_LANG} className="flex flex-wrap gap-x-4 gap-y-1">
+    // The bottom margin sets the links apart from the author's name below them.
+    <div lang={CONTENT_LANG} className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
       <Link href={AUTHOR_EDITOR_PATH} className={OWNER_LINK_CLASS}>
         {OWNER_LINK_LABELS.editProfile}
       </Link>

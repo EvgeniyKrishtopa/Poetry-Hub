@@ -10,6 +10,7 @@ import { CONTENTFUL_CACHE_TAG } from "@/shared/lib/contentful";
 import { getHomeBanner } from "../../dal/home-banner";
 import { getGreetingByKey } from "../../dal/home-greeting";
 import { getFeaturedAuthors, getFeaturedWorks, getLatestWorks } from "../../dal/home-sections";
+import { HomeJoinCta } from "../../components/HomeJoinCta/HomeJoinCta";
 import { HomeSections } from "../../components/HomeSections/HomeSections";
 import { ABOUT_GREETING_KEY } from "../../model/home.constants";
 import { ABOUT_COPY } from "../../model/home-messages";
@@ -63,7 +64,7 @@ function allSectionsUp() {
 }
 
 async function renderSections() {
-  const sections = await HomeSections();
+  const sections = await HomeSections({ authorAction: <a href="/second">second button</a> });
   const { container } = render(<main>{sections}</main>);
   return { main: screen.getByRole("main"), container };
 }
@@ -115,6 +116,17 @@ describe("HomeSections", () => {
 
     expect(within(main).getByRole("heading", { name: ABOUT_HEADING })).toBeInTheDocument();
     expect(within(main).getByText(ABOUT_COPY.text)).toBeInTheDocument();
+  });
+
+  // implements FR-1 of ui-polish-and-theme-switcher, home-banner FR-B5: the slot reaches the hero
+  it("hands the route's second button to the hero, also when the banner fails", async () => {
+    vi.mocked(getHomeBanner).mockResolvedValue({ ok: false, reason: "network" });
+
+    const { main } = await renderSections();
+
+    const hero = within(main).getByRole("heading", { level: 1 }).closest("section");
+    expect(hero).toContainElement(screen.getByRole("link", { name: "second button" }));
+    expect(hero).toContainElement(screen.getByRole("link", { name: "Читать произведения" }));
   });
 
   // implements NFR-B1 of home-contentful-content
@@ -190,5 +202,54 @@ describe("HomeSections", () => {
 
     expect(source).not.toMatch(/next\/headers|cookies\(|headers\(|getCurrentUserId|getSessionState|requireSession/);
     expect(source).toMatch(/["']use cache["']/);
+  });
+});
+
+describe("home section backgrounds", () => {
+  const BAND_STYLESHEET = join(process.cwd(), "src/features/home/components/HomeSection/HomeSection.module.css");
+  const TINT_RULE = /^([^\s/*{}][^{}]*?)\s*{\s*background:\s*var\(--color-surface\);\s*}/m;
+
+  /** For each section after the hero, in page order: whether the stylesheet's tint rule paints it. */
+  async function tintedBands(): Promise<boolean[]> {
+    const tintSelector = readFileSync(BAND_STYLESHEET, "utf8").match(TINT_RULE)?.[1];
+    if (!tintSelector) throw new Error("HomeSection.module.css: no tint rule");
+    const sections = await HomeSections({ authorAction: null });
+    const invitation = await HomeJoinCta();
+    const { container } = render(
+      <main>
+        {sections}
+        {invitation}
+      </main>,
+    );
+    const [, ...bands] = container.querySelectorAll("main > section");
+
+    return [...bands].map((band) => band.matches(tintSelector));
+  }
+
+  const alternating = (count: number) => Array.from({ length: count }, (_, index) => index % 2 === 1);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    allSectionsUp();
+  });
+
+  // implements FR-11 of ui-polish-and-theme-switcher (home-sections)
+  it("starts plain after the hero and alternates when every section is shown", async () => {
+    expect(await tintedBands()).toEqual(alternating(5));
+  });
+
+  // implements FR-11 of ui-polish-and-theme-switcher (home-sections)
+  it("keeps neighbours different without the authors section", async () => {
+    vi.mocked(getFeaturedAuthors).mockResolvedValue({ ok: true, items: [] });
+
+    expect(await tintedBands()).toEqual(alternating(4));
+  });
+
+  // implements FR-11 of ui-polish-and-theme-switcher (home-sections)
+  it("keeps neighbours different without any poem", async () => {
+    vi.mocked(getFeaturedWorks).mockResolvedValue({ ok: true, items: [] });
+    vi.mocked(getLatestWorks).mockResolvedValue({ ok: true, items: [] });
+
+    expect(await tintedBands()).toEqual(alternating(3));
   });
 });

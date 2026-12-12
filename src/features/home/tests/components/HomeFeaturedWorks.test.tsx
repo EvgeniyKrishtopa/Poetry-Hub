@@ -71,12 +71,30 @@ describe("HomeFeaturedWorks", () => {
   });
 
   // implements NFR-3, NFR-5 of home-page-sections
-  it("gives each cover a fixed 16:9 box, an empty alt and a sizes hint", () => {
+  it("gives each cover an empty alt, a sizes hint and room for 16:9 until it loads", () => {
     const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
 
     const image = container.querySelector("img");
     expect(image).toHaveAttribute("alt", "");
     expect(image).toHaveAttribute("sizes");
-    expect(image?.parentElement).toHaveClass("aspect-video");
+    expect(image).toHaveClass("aspect-[auto_16/9]");
+  });
+
+  // implements FR-7 of ui-polish-and-theme-switcher
+  it("shows each cover whole at its own ratio, as wide as the card, with no empty band", () => {
+    const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
+
+    const image = container.querySelector("img");
+    expect(image).toHaveClass("w-full", "h-auto");
+    expect(image).not.toHaveClass("object-cover", "object-contain");
+    expect(image?.parentElement).not.toHaveClass("bg-surface", "aspect-video");
+  });
+
+  // implements FR-7 of ui-polish-and-theme-switcher
+  it("keeps the 16:9 box for a card with no picture", () => {
+    const { container } = renderSection([work(1, null)]);
+
+    const placeholder = container.querySelector("[aria-hidden='true']");
+    expect(placeholder).toHaveClass("aspect-video", "w-full");
   });
 });

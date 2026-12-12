@@ -1,0 +1,8 @@
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"theme control: navigation item or setting","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"theme control name and visible label","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"pass rule for the panel standing out","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"close button place with the failure alert","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"hover and slide values","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"which home section is tinted first","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"focus effect without hover","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-11T12:33:23Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"spec-clarify","finding":"control value before hydration","outcome":"fixed","ruleNumber":""}

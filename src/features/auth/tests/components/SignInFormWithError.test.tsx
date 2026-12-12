@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { installFakeTurnstile } from "@/shared/ui/tests/fake-turnstile";
+
 import { SignInFormWithError } from "../../components/SignInFormWithError/SignInFormWithError";
 import { CONFIRM_FAILED_ERROR, RECOVERY_FAILED_ERROR } from "../../model/auth.constants";
 import { CONFIRM_FAILED_MESSAGE, RECOVERY_FAILED_MESSAGE, RECOVERY_OFFER_BUTTON_LABEL } from "../../model/auth-messages";
@@ -12,6 +14,9 @@ async function renderWithError(error?: string) {
 }
 
 describe("SignInFormWithError", () => {
+  // The form mounts the captcha; without it its "unavailable" alert would show.
+  installFakeTurnstile({ autoPass: false });
+
   // implements FR-5 of add-supabase-auth
   it("shows the confirm-failed alert when the error param asks for it", async () => {
     await renderWithError(CONFIRM_FAILED_ERROR);

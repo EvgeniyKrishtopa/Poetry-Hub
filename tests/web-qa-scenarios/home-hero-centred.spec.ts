@@ -7,7 +7,8 @@ const VIEWPORTS = [360, 768, 1280] as const;
 const CENTRE_TOLERANCE_PX = 2;
 
 const READ_BUTTON = "Читать произведения";
-const BECOME_AUTHOR_BUTTON = "Стать автором";
+/** A guest's second button; its label is the widest of the three, so it fills the slot. */
+const JOIN_BUTTON = "Стать участником";
 const ABOUT_LINK = "Подробнее о проекте";
 const INVITATION_BUTTON = "Присоединиться к проекту";
 
@@ -25,7 +26,8 @@ async function centreOfButtons(page: Page, names: readonly string[]): Promise<nu
   return (left + right) / 2;
 }
 
-// implements FR-B4, FR-B6 of home-contentful-content; FR-1, FR-3, FR-6 of home-sections.
+// implements FR-B4, FR-B6 of home-contentful-content; FR-1, FR-3, FR-6 of home-sections;
+// FR-1 of ui-polish-and-theme-switcher.
 // Whatever the content source: the Home banner, the about and closing entries from Contentful when they are
 // published, the static fallbacks when not. The run's report says which one it was.
 for (const width of VIEWPORTS) {
@@ -46,7 +48,7 @@ for (const width of VIEWPORTS) {
     const viewportCentre = width / 2;
     expect(Math.abs(titleBox.x + titleBox.width / 2 - viewportCentre)).toBeLessThanOrEqual(CENTRE_TOLERANCE_PX);
 
-    const buttonsCentre = await centreOfButtons(page, [READ_BUTTON, BECOME_AUTHOR_BUTTON]);
+    const buttonsCentre = await centreOfButtons(page, [READ_BUTTON, JOIN_BUTTON]);
     expect(Math.abs(buttonsCentre - viewportCentre)).toBeLessThanOrEqual(CENTRE_TOLERANCE_PX);
 
     await expect(main.getByRole("link", { name: ABOUT_LINK })).toBeVisible();
