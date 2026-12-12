@@ -76,7 +76,7 @@ describe("CookieConsentPanel", () => {
     expect(saveConsentAction).not.toHaveBeenCalled();
   });
 
-  // implements FR-1 of ui-polish-and-theme-switcher
+  // implements FR-14 of ui-polish-and-theme-switcher
   it("leaves the privacy link out on the privacy page and keeps the text and both answers", () => {
     navigation.pathname = "/privacy";
     render(<CookieConsentPanel />);
@@ -87,7 +87,7 @@ describe("CookieConsentPanel", () => {
     expect(button(NECESSARY_ONLY)).toBeVisible();
   });
 
-  // implements FR-1 of ui-polish-and-theme-switcher
+  // implements FR-14 of ui-polish-and-theme-switcher
   it("shows the privacy link on any other page, a lookalike path included", () => {
     navigation.pathname = "/privacy-notes";
     render(<CookieConsentPanel />);

@@ -13,7 +13,7 @@ const NARROWEST_ROW = { width: 640, height: 800 };
 const MIDDLE = { width: 896, height: 800 };
 const TABLET = { width: 1024, height: 800 };
 const DESKTOP = { width: 1440, height: 900 };
-const FULL_WORDMARK_PX = 18;
+const FULL_LOGO_PX = 40;
 const FULL_LABEL_PX = 14;
 const SMALLEST_LABEL_PX = 13;
 const PANEL_LABEL_PX = 16;
@@ -25,6 +25,7 @@ const SAME_ROW_TOLERANCE_PX = 2;
 const header = (page: Page) => page.getByRole("banner");
 const wordmark = (page: Page) => header(page).getByRole("link", { name: "Поэтический Хаб" });
 const menuButton = (page: Page) => header(page).getByRole("button", { name: "Меню" });
+const themeToggle = (page: Page) => header(page).getByRole("button", { name: "Тёмная тема" });
 
 function signedInItems(page: Page): readonly Locator[] {
   const banner = header(page);
@@ -121,7 +122,8 @@ test("a signed-in reader's header is one row of equal, unwrapped labels on wide 
     expect(mark.textLines).toBe(1);
     expectOneRow(mark, layouts);
     if (viewport === DESKTOP) {
-      expect(mark.fontPx).toBe(FULL_WORDMARK_PX);
+      // The wordmark is a picture: the whole mark is the link's height.
+      expect(mark.height).toBe(FULL_LOGO_PX);
       expect(layouts[0].fontPx).toBe(FULL_LABEL_PX);
     }
     expect(await sidewaysOverflow(page)).toBeLessThanOrEqual(0);
@@ -139,6 +141,9 @@ test("an admin's header is still one row at 640px", CHANGE_TAG, async ({ page })
   const mark = await layoutOf(wordmark(page));
 
   expectOneRow(mark, layouts);
+  // The theme button has an icon and no text, so only its place on the row is checked.
+  const toggle = await layoutOf(themeToggle(page));
+  expect(Math.abs(centre(toggle) - centre(mark))).toBeLessThanOrEqual(SAME_ROW_TOLERANCE_PX);
   const fontSizes = new Set(layouts.map((layout) => layout.fontPx));
   expect(fontSizes.size).toBe(1);
   expect(layouts[0].fontPx).toBeLessThan(FULL_LABEL_PX);
@@ -184,7 +189,9 @@ test("on a phone the menu is closed to the eye and to Tab, and opens one item pe
   }
 
   const heights = await rowHeights(page);
-  expect(heights).toHaveLength(items.length);
+  // The theme button has a row of its own after the items.
+  await expect(themeToggle(page)).toBeVisible();
+  expect(heights).toHaveLength(items.length + 1);
   for (const height of heights) expect(height).toBeGreaterThanOrEqual(SMALLEST_ROW_PX);
 
   await menuButton(page).click();

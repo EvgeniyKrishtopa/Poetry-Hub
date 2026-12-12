@@ -47,7 +47,7 @@ describe("cookie panel column", () => {
   });
 });
 
-// implements FR-1 of ui-polish-and-theme-switcher: the footer itself is checked in a browser on a short page
+// implements FR-14 of ui-polish-and-theme-switcher: the footer itself is checked in a browser on a short page
 describe("cookie panel position", () => {
   it("is fixed to the bottom edge, out of the page's flow", () => {
     const panel = ruleBody(stackedStyles, ".panel");
