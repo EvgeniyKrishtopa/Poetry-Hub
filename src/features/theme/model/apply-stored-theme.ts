@@ -1,4 +1,4 @@
-import { THEME, THEME_ATTRIBUTE } from "@/shared/config/theme";
+import { THEME_ATTRIBUTE, isTheme } from "@/shared/config/theme";
 
 import { THEME_STORAGE_KEY } from "./theme.constants";
 
@@ -17,5 +17,5 @@ function readStoredChoice(): string | null {
  */
 export function applyStoredTheme(): void {
   const stored = readStoredChoice();
-  if (stored === THEME.light || stored === THEME.dark) document.documentElement.setAttribute(THEME_ATTRIBUTE, stored);
+  if (isTheme(stored)) document.documentElement.setAttribute(THEME_ATTRIBUTE, stored);
 }

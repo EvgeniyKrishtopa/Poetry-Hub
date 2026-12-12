@@ -1,4 +1,4 @@
 // Public API of the theme feature.
 export { ThemeScript } from "./components/ThemeScript/ThemeScript";
-export { ThemeSelect } from "./components/ThemeSelect/ThemeSelect";
+export { ThemeToggle } from "./components/ThemeToggle/ThemeToggle";
 export { applyStoredTheme } from "./model/apply-stored-theme";

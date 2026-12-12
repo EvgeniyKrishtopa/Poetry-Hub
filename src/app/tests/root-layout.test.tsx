@@ -8,7 +8,7 @@ import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { SiteHeader } from "@/features/site-header";
-import { ThemeScript, ThemeSelect } from "@/features/theme";
+import { ThemeScript, ThemeToggle } from "@/features/theme";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE } from "@/shared/lib/seo";
 import { SITE_URL_ENV } from "@/shared/lib/seo/seo.constants";
@@ -71,7 +71,7 @@ describe("RootLayout header", () => {
 
     const header = pathTo(tree, SiteHeader)?.at(-1);
     const props = header?.props as { settings?: ReactElement } | undefined;
-    expect(props?.settings?.type).toBe(ThemeSelect);
+    expect(props?.settings?.type).toBe(ThemeToggle);
   });
 
   // implements FR-20 of admin-moderation
