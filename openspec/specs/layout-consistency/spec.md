@@ -24,7 +24,7 @@ at the panel's left edge, both as wide as the longer of the two.
 #### Scenario: Phone
 - **GIVEN** a viewport 390 px wide and no stored cookie answer
 - **WHEN** `/` renders
-- **THEN** «Читать произведения», «Стать автором», «Принять все» and «Только необходимые» are each narrower than their column
+- **THEN** «Читать произведения», the second hero button, «Принять все» and «Только необходимые» are each narrower than their column
 
 #### Scenario: Stacked dialog actions
 - **GIVEN** the unsaved-changes sign-out dialog at 390 px
@@ -33,7 +33,8 @@ at the panel's left edge, both as wide as the longer of the two.
 
 ### Requirement: The cookie panel's answers stand under its text (FR-10)
 
-At every width the cookie panel's heading and consent text SHALL span the panel's column, and the privacy link
+At every width the cookie panel's consent text SHALL span the panel's column, its heading the column less the close
+button at the right end of its row, and the privacy link
 (as wide as its label) and the two answers SHALL stand under them, never beside them. From 760 px at the default
 text size (47.5em, so later with larger browser text) the answers SHALL stand in a row, wrapping only if they do
 not fit, that ends at the column's right edge; below it they stand as FR-5 says. A failed-save notice stays above
@@ -187,4 +188,27 @@ that component's CSS Module.
 - **GIVEN** the finished change
 - **WHEN** the page containers and headings are inspected
 - **THEN** their fluid values come from the shared tokens
+
+### Requirement: The captcha is centred (ui-polish-and-theme-switcher FR-12)
+In every form that shows a captcha widget (sign-in, sign-up, the contact dialog), the widget's box SHALL be centred
+horizontally in the form's column, at every viewport width. Where the column is at least 300 px wide, the widget is the
+normal one (300 × 65 px). Where it is narrower, the widget SHALL be Cloudflare's compact one (150 × 140 px), so that
+nothing reaches past the column and neither the page nor the dialog scrolls sideways. The size is chosen when the widget
+is shown; one already on screen keeps it. The failure notice keeps its place, and the controls under the widget move
+down only by the compact widget's extra height.
+
+#### Scenario: Sign-in form on a wide screen
+- **GIVEN** `/login` at 1440 px
+- **WHEN** the captcha widget is shown
+- **THEN** the space left of its box equals the space right of it within the form's column
+
+#### Scenario: Smallest phone
+- **GIVEN** `/signup` at 320 px
+- **WHEN** the captcha widget is shown
+- **THEN** it is the compact one, centred in the column, and the page does not scroll sideways
+
+#### Scenario: Contact dialog on a small phone
+- **GIVEN** the contact dialog at 320 px
+- **WHEN** the captcha widget is shown
+- **THEN** it is the compact one, centred inside the dialog, and the dialog does not scroll sideways
 

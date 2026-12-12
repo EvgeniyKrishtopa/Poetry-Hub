@@ -4,7 +4,7 @@
 TBD - created by archiving change add-author-poems. Update Purpose after archive.
 ## Requirements
 ### Requirement: Poem page (FR-4)
-`/authors/<id>/poems/<poemId>` SHALL show, in order: the poem's illustration with alt text «Иллюстрация: <title>» when the poem has one (nothing in its place otherwise, so the page starts with the title) at full column width in a 16:9 frame that it fills, cropped at its edges when its own proportions differ (Claude Design artboard 14), the title as the level-1 heading, the poem's text, and a footer with the publication date and, when the poem has a genre that Contentful still lists, the line «Жанр: <genre name>». The text SHALL be rendered as safe Markdown (add-poem-creation NFR-5) with every line break inside a paragraph kept (add-poem-creation FR-10). The date SHALL be shown in Russian long form inside a `<time>` element whose `datetime` attribute is the ISO date.
+`/authors/<id>/poems/<poemId>` SHALL show, in order: the poem's illustration with alt text «Иллюстрация: <title>» when the poem has one (nothing in its place otherwise, so the page starts with the title) shown whole in its own proportions (FR-7 of ui-polish-and-theme-switcher): as wide as the column, and when that would make it taller than 80% of the viewport, 80% of the viewport high and narrower to match, its left edge on the same line as the title and the text, so no empty band stands beside it, never cropped or stretched, the title as the level-1 heading, the poem's text, and a footer with the publication date and, when the poem has a genre that Contentful still lists, the line «Жанр: <genre name>». The text SHALL be rendered as safe Markdown (add-poem-creation NFR-5) with every line break inside a paragraph kept (add-poem-creation FR-10). The date SHALL be shown in Russian long form inside a `<time>` element whose `datetime` attribute is the ISO date.
 
 #### Scenario: Full poem
 - **GIVEN** a poem «Осенний сад» of author `<id>` with an illustration, genre «Лирика», published 2026-03-12, whose text has two stanzas of four lines separated by a blank line
@@ -46,6 +46,11 @@ TBD - created by archiving change add-author-poems. Update Purpose after archive
 - **GIVEN** a poem published 2026-01-01 and a server whose time zone is behind UTC
 - **WHEN** its page renders
 - **THEN** the date reads «1 января 2026 г.»
+
+#### Scenario: Portrait illustration
+- **GIVEN** a poem with a 2:3 illustration
+- **WHEN** its page renders
+- **THEN** the whole picture is visible, no taller than 80% of the viewport, with its proportions kept
 
 ### Requirement: Not found and unavailable (FR-5)
 `/authors/<id>/poems`, for any `<id>`, SHALL respond with HTTP 404 and the 404 page («Страница не найдена»), with no breadcrumb trail and no redirect: the route no longer exists (refine-author-page-and-contact FR-6). On `/authors/<id>/poems/<poemId>`, an author id that is not a UUID or names no public author SHALL render the 404 page (its UI; the streamed status may be 200), and a `poemId` that is not one of that author's poems, unknown, malformed, or another author's, SHALL render the 404 page. The `poemId` SHALL match a poem's id exactly, case included: any other spelling, such as an uppercase one, is unknown. When the author or the poems can't be read because the service is unavailable, the poem page SHALL show the generic error screen.
