@@ -17,6 +17,7 @@ const FIRST_POEM_ID = "30000000-0000-4000-8000-000000000052";
 const SECOND_POEM_ID = "30000000-0000-4000-8000-000000000053";
 
 const FULL_PAGE_SIZE = 1000;
+const UPDATED_AT = "2026-05-01T10:15:00.123456+00:00";
 const CAPPED_PAGE_SIZE = 100;
 const MANY_POEMS = 2500;
 const UUID_SUFFIX_LENGTH = 12;
@@ -26,7 +27,7 @@ const HTTP_SERVER_ERROR = 500;
 /** The `index`-th row of a generated list: a valid lowercase id, always the same author, free. */
 function rowAt(index: number) {
   const suffix = index.toString(HEX_RADIX).padStart(UUID_SUFFIX_LENGTH, "0");
-  return { id: `00000000-0000-4000-8000-${suffix}`, author_id: AUTHOR_ID, collection_id: null };
+  return { id: `00000000-0000-4000-8000-${suffix}`, author_id: AUTHOR_ID, collection_id: null, updated_at: UPDATED_AT };
 }
 
 function rows(count: number, firstIndex = 0) {
@@ -53,11 +54,12 @@ describe("public poem refs DAL", () => {
   });
 
   // implements FR-9 of seo-metadata
-  it("maps the ids of one page, asks for the id columns ordered by id, and stops at the next empty page", async () => {
+  // implements FR-6 of web-vitals-and-search-visibility: each ref carries the time of the last save.
+  it("maps one page, asks for the ref columns ordered by id, and stops at the next empty page", async () => {
     supabase.queueQuery(
       okResponse([
-        { id: FIRST_POEM_ID, author_id: AUTHOR_ID, collection_id: COLLECTION_ID },
-        { id: SECOND_POEM_ID, author_id: AUTHOR_ID, collection_id: null },
+        { id: FIRST_POEM_ID, author_id: AUTHOR_ID, collection_id: COLLECTION_ID, updated_at: UPDATED_AT },
+        { id: SECOND_POEM_ID, author_id: AUTHOR_ID, collection_id: null, updated_at: UPDATED_AT },
       ]),
     );
     supabase.queueQuery(okResponse([]));
@@ -67,13 +69,13 @@ describe("public poem refs DAL", () => {
     expect(result).toEqual({
       ok: true,
       refs: [
-        { id: FIRST_POEM_ID, authorId: AUTHOR_ID, collectionId: COLLECTION_ID },
-        { id: SECOND_POEM_ID, authorId: AUTHOR_ID, collectionId: null },
+        { id: FIRST_POEM_ID, authorId: AUTHOR_ID, collectionId: COLLECTION_ID, updatedAt: UPDATED_AT },
+        { id: SECOND_POEM_ID, authorId: AUTHOR_ID, collectionId: null, updatedAt: UPDATED_AT },
       ],
     });
     expect(supabase.queries[0]).toEqual([
       ["from", ["poems"]],
-      ["select", ["id, author_id, collection_id"]],
+      ["select", ["id, author_id, collection_id, updated_at"]],
       ["order", ["id", { ascending: true }]],
       ["range", [0, FULL_PAGE_SIZE - 1]],
     ]);
@@ -143,7 +145,7 @@ describe("public poem refs DAL", () => {
 
   // implements FR-9 of seo-metadata
   it("fails the read on a row that is not a lowercase UUID, logging the kind and no value", async () => {
-    supabase.queueQuery(okResponse([{ id: "NOT-A-UUID", author_id: AUTHOR_ID, collection_id: null }]));
+    supabase.queueQuery(okResponse([{ id: "NOT-A-UUID", author_id: AUTHOR_ID, collection_id: null, updated_at: UPDATED_AT }]));
 
     await expect(listPublicPoemRefs()).resolves.toEqual({ ok: false, reason: "unavailable" });
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[poems] read public poem refs failed: invalid row");

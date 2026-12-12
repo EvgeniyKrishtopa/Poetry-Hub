@@ -111,6 +111,14 @@ describe("reencodeImage", () => {
     expect(bottom).toBe("blue");
   });
 
+  // implements FR-3 of web-vitals-and-search-visibility
+  it("answers the size of the upright result, not of the file as stored", async () => {
+    const original = await blankImage().withMetadata({ orientation: ROTATED_90_CLOCKWISE }).jpeg().toBuffer();
+    const file = toFile(original);
+
+    await expect(reencodeImage(file, "jpeg")).resolves.toMatchObject({ ok: true, width: HEIGHT, height: WIDTH });
+  });
+
   it("does not turn an image that has no orientation tag", async () => {
     const original = await blankImage().jpeg().toBuffer();
 

@@ -48,6 +48,7 @@ const OLD_PATH = `${AUTHOR_ID}/0f1e2d3c-4b5a-4968-8776-5a4b3c2d1e0f.png`;
 const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_BYTES = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0];
 const CLEAN_BYTES = Buffer.from("re-encoded");
+const CLEAN_SIZE = { width: 800, height: 1200 };
 
 function file(bytes: readonly number[], name: string, type: string): File {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -89,7 +90,7 @@ describe("updatePoemAction", () => {
     vi.mocked(listPoemGenres).mockResolvedValue({ ok: true, genres: [{ id: GENRE_ID, name: "Лирика" }] });
     vi.mocked(updateOwnPoem).mockResolvedValue({ ok: true, status: "updated", replacedPath: null });
     bucket.remove.mockResolvedValue({ data: [], error: null });
-    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES });
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES, ...CLEAN_SIZE });
     vi.mocked(createSupabaseServerClient).mockResolvedValue({
       storage: { from: () => bucket },
     } as unknown as SupabaseClient);
@@ -149,7 +150,9 @@ describe("updatePoemAction", () => {
 
     expect(result.data).toEqual({ status: "saved" });
     expect(updateOwnPoem).toHaveBeenCalledWith(
-      expect.objectContaining({ illustration: { kind: "replace", file: { body: CLEAN_BYTES, type: "png" } } }),
+      expect.objectContaining({
+        illustration: { kind: "replace", file: { body: CLEAN_BYTES, type: "png", ...CLEAN_SIZE } },
+      }),
     );
     expect(bucket.remove).toHaveBeenCalledExactlyOnceWith([OLD_PATH]);
   });

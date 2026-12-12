@@ -8,10 +8,10 @@
 
 ## 2. Stored illustration size and change date <!-- judgement-heavy -->
 
-- [ ] 2.1 (FR-3, FR-6, NFR-3) Migration of design D3 and D7; pgTAP covers the check, both RPCs, keep, replace, remove, a call without the new arguments, `has_function_privilege('anon', …)` false for both new signatures, and the column grants.
-- [ ] 2.2 (FR-3) Return the output size from the re-encode and pass it through both write actions; tests cover a rotated JPEG, replace and keep.
-- [ ] 2.3 (FR-6) Read the change date for the sitemap and set `lastModified` on poem entries only; unit tests cover both.
-- [ ] 2.4 (FR-3, FR-6) Verify with `supabase test db` and `npm run typecheck && npm run test:coverage`.
+- [x] 2.1 (FR-3, FR-6, NFR-3) Migration of design D3 and D7; pgTAP covers the check, both RPCs, keep, replace, remove, a call without the new arguments, `has_function_privilege('anon', …)` false for both new signatures, and the column grants.
+- [x] 2.2 (FR-3) Return the output size from the re-encode and pass it through both write actions; tests cover a rotated JPEG, replace and keep.
+- [x] 2.3 (FR-6) Read the change date for the sitemap and set `lastModified` on poem entries only; unit tests cover both.
+- [x] 2.4 (FR-3, FR-6) Verify with `supabase test db` and `npm run typecheck && npm run test:coverage`.
 
 ## 3. Structured data <!-- judgement-heavy -->
 

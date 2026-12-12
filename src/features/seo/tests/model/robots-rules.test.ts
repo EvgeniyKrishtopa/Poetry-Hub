@@ -25,7 +25,7 @@ describe("buildRobots", () => {
     const entries = buildSitemapEntries({
       siteUrl: SITE_URL,
       authorIds: [AUTHOR_ID],
-      poemRefs: [{ id: POEM_ID, authorId: AUTHOR_ID, collectionId: COLLECTION_ID }],
+      poemRefs: [{ id: POEM_ID, authorId: AUTHOR_ID, collectionId: COLLECTION_ID, updatedAt: "2026-05-01T10:15:00+00:00" }],
     });
     const listedPaths = entries.map((entry) => new URL(entry.url).pathname);
     const { rules } = buildRobots(SITE_URL);

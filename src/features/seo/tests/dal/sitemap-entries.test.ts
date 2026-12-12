@@ -24,7 +24,10 @@ const COLLECTION_ID = "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a";
 
 const AUTHOR = { id: AUTHOR_ID, firstName: "Ольга", lastName: "Северина", about: null, photoUrl: null };
 const AUTHORS_OK = { ok: true, authors: [AUTHOR] } as const;
-const REFS_OK = { ok: true, refs: [{ id: POEM_ID, authorId: AUTHOR_ID, collectionId: COLLECTION_ID }] } as const;
+const REFS_OK = {
+  ok: true,
+  refs: [{ id: POEM_ID, authorId: AUTHOR_ID, collectionId: COLLECTION_ID, updatedAt: "2026-05-01T10:15:00+00:00" }],
+} as const;
 const UNAVAILABLE = { ok: false, reason: "unavailable" } as const;
 
 function givenReads(authors: Awaited<ReturnType<typeof listPublicAuthors>>, refs: Awaited<ReturnType<typeof listPublicPoemRefs>>) {
