@@ -6,7 +6,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(24);
 
 delete from public.poems;
 delete from public.author_profiles;
@@ -198,6 +198,19 @@ select results_eq(
     from public.poems where id = 'b0000000-0000-4000-8000-000000000001'$$,
   $$values (true, true)$$,
   'moving a poem into a collection does not change its change time'
+);
+
+-- The other branch of move_my_poem(): the same list at both ends. Two free poems are left.
+select is(
+  public.move_my_poem((select id from public.poems where title = 'New app'), null, null, 1)->>'status',
+  'moved',
+  'a free poem is reordered'
+);
+
+select is(
+  (select count(*)::int from public.poems where collection_id is null and updated_at <> now() - interval '1 day'),
+  0,
+  'reordering does not change any change time'
 );
 
 select * from finish();
