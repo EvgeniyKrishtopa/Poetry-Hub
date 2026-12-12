@@ -3,7 +3,7 @@ import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-b
 import { describe, expect, it } from "vitest";
 
 import nextConfig from "../../../../next.config";
-import { HTML_LIMITED_BOTS } from "../html-limited-bots";
+import { HTML_LIMITED_BOTS, NEXT_DEFAULT_BOTS } from "../html-limited-bots";
 
 const CRAWLER_USER_AGENTS = [
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
@@ -46,10 +46,9 @@ describe("HTML_LIMITED_BOTS", () => {
   });
 
   // implements FR-2 of web-vitals-and-search-visibility
-  it("starts with the whole default list of the installed Next", () => {
-    const defaultList = `${HTML_LIMITED_BOT_UA_RE.source}|`;
-
-    expect(HTML_LIMITED_BOTS.source.startsWith(defaultList)).toBe(true);
+  it("copies the default list of the installed Next exactly and keeps all of it", () => {
+    expect(NEXT_DEFAULT_BOTS.source).toBe(HTML_LIMITED_BOT_UA_RE.source);
+    expect(HTML_LIMITED_BOTS.source.startsWith(`${NEXT_DEFAULT_BOTS.source}|`)).toBe(true);
   });
 
   // implements FR-2 of web-vitals-and-search-visibility
