@@ -106,8 +106,9 @@ const COMMENT = /\/\*[\s\S]*?\*\//g;
 const HOVER_QUERY = "@media (hover: hover) {";
 const HOVER_MOTION_QUERY = "@media (hover: hover) and (prefers-reduced-motion: no-preference) {";
 const FOCUS_MOTION_QUERY = "@media (prefers-reduced-motion: no-preference) {";
-const ITEM_HOVER_SELECTORS = [".nav a:hover", ".nav button:enabled:hover"];
-const ITEM_FOCUS_SELECTORS = [".nav a:focus-visible", ".nav button:enabled:focus-visible"];
+// The settings row's button is left out of both: it is a setting, not an item.
+const ITEM_HOVER_SELECTORS = [".nav a:hover", ".nav button:enabled:not(.settings *):hover"];
+const ITEM_FOCUS_SELECTORS = [".nav a:focus-visible", ".nav button:enabled:not(.settings *):focus-visible"];
 /** Properties that would change the size or the place of an item or its neighbours. */
 const LAYOUT_PROPERTIES = /(?:^|[\s;])(?:font-weight|font-size|letter-spacing|margin[\w-]*|padding[\w-]*|width|height|border[\w-]*|display|transform|translate|scale)\s*:/;
 
@@ -177,6 +178,11 @@ describe("menu item hover", () => {
 
   it("does not react when the item is disabled", () => {
     expect(stylesheet).not.toMatch(/\.nav button:(?:hover|focus-visible)/);
+  });
+
+  // implements FR-8 of ui-polish-and-theme-switcher
+  it("leaves the settings row's button out of the items' hover, focus and sway", () => {
+    expect(stylesheet).not.toMatch(/\.nav button:enabled:(?:hover|focus-visible)/);
   });
 });
 

@@ -5,7 +5,8 @@ export const THEME = { light: "light", dark: "dark" } as const;
 
 export type Theme = (typeof THEME)[keyof typeof THEME];
 
-function isTheme(value: string | null): value is Theme {
+/** Narrows a word read from the document or from storage. */
+export function isTheme(value: string | null): value is Theme {
   return value === THEME.light || value === THEME.dark;
 }
 

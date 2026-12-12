@@ -226,7 +226,8 @@
 /*
  * Item hover and keyboard focus: a pendulum sway on `rotate` (not `transform`, which the panel moves its items with),
  * the accent colour, and a bolder look drawn as a text shadow, because a heavier weight would widen the item and push
- * its neighbours. The items are other features' links and buttons, found by tag; a disabled button stays still. The
+ * its neighbours. The items are other features' links and buttons, found by tag; a disabled button stays still, and
+ * the settings row's button is no item, so it keeps its own look. The
  * hover half needs a device that can hover, so a tap does nothing; the sway stays out under reduced motion. No
  * transition here: it would replace the items' own `transition` lists in the panel and in the sign-out button.
  */
@@ -246,7 +247,7 @@
 
 @media (hover: hover) {
   .nav a:hover,
-  .nav button:enabled:hover {
+  .nav button:enabled:not(.settings *):hover {
     color: var(--color-accent);
     text-shadow:
       0.02em 0 currentColor,
@@ -255,7 +256,7 @@
 }
 
 .nav a:focus-visible,
-.nav button:enabled:focus-visible {
+.nav button:enabled:not(.settings *):focus-visible {
   color: var(--color-accent);
   text-shadow:
     0.02em 0 currentColor,
@@ -264,14 +265,14 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .nav a:hover,
-  .nav button:enabled:hover {
+  .nav button:enabled:not(.settings *):hover {
     animation: sway 0.55s ease-in-out;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .nav a:focus-visible,
-  .nav button:enabled:focus-visible {
+  .nav button:enabled:not(.settings *):focus-visible {
     animation: sway 0.55s ease-in-out;
   }
 }

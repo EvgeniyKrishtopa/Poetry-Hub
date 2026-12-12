@@ -6,7 +6,7 @@ import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { SiteHeader } from "@/features/site-header";
-import { ThemeScript, ThemeSelect } from "@/features/theme";
+import { ThemeScript, ThemeToggle } from "@/features/theme";
 import { CONTENT_LANG } from "@/shared/config/constants";
 import { siteConfig } from "@/shared/config/site";
 import { TITLE_TEMPLATE, getSiteUrl } from "@/shared/lib/seo";
@@ -41,7 +41,7 @@ export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) 
       <body className="flex min-h-full flex-col">
         <HydrationMarker />
         <Providers>
-          <SiteHeader settings={<ThemeSelect />}>
+          <SiteHeader settings={<ThemeToggle />}>
             <AuthorsNavLink />
             <HeaderAuthLinks adminLink={<AdminNavLink />} />
           </SiteHeader>

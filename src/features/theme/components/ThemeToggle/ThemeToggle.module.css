@@ -1,0 +1,55 @@
+/* A round icon button, 40px at every width. */
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-foreground);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    border-color: var(--color-accent);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  }
+}
+
+.toggle:focus-visible {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/*
+ * The icon shows the theme a press switches to: a moon on a light page, a sun on a dark one. The theme in effect is
+ * the reader's `data-theme`, else the device's colour scheme, so the first paint is right with no script.
+ */
+.sun {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .moon {
+    display: none;
+  }
+
+  :global(:root:not([data-theme="light"])) .sun {
+    display: block;
+  }
+}
+
+:global(:root[data-theme="dark"]) .moon {
+  display: none;
+}
+
+:global(:root[data-theme="dark"]) .sun {
+  display: block;
+}
