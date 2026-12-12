@@ -28,7 +28,11 @@ the rules against the sitemap's paths by prefix, so a future rule cannot hide a 
 ### D2. `htmlLimitedBots` is Next's default list plus named crawlers
 The pattern lives in `shared/config` and `next.config.ts` imports it: the default list, then `Googlebot`,
 `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`,
-`Perplexity-User`.
+`Perplexity-User`, `GrokBot`, `xAI-Grok`, `Bytespider`, `DeepSeekBot`, `MoonshotBot`, `ChatGLM-Spider`,
+`PetalBot`, `Qwen`.
+The last eight were added at the owner's request. Their vendors publish no crawler documentation we found, so the
+names come from third-party lists; a wrong one only never matches, and a crawler that sends a browser's user
+agent is not caught.
 Rejected: `/.*/`, which would take the prerendered shell away from every visitor. Rejected: leaving Googlebot
 streamed, which keeps the existing `crawler-discovery` requirement unmet.
 Trade-off: the copied default list can fall behind Next. A test names the preview bots the spec requires.

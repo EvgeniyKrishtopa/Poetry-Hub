@@ -21,7 +21,7 @@ The site SHALL serve `/robots.txt` that allows crawling of the public pages, dis
 - **THEN** the response is 200 and not a redirect to `/login`
 
 ### Requirement: Social crawlers receive the tags in the first response (NFR-6)
-For each of Googlebot, Yandex, Bingbot, Telegram, VK, WhatsApp, Facebook, X and Slack previews, and for the answer crawlers GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot and Perplexity-User, the `<head>` of a public page's HTML SHALL contain the title, description, canonical, Open Graph and Twitter tags in its initial response, not only after streaming. A crawler Next's default list does not cover SHALL be added through `htmlLimitedBots` in `next.config.ts`, whose value SHALL be the full default pattern plus the additions, since setting it replaces the default.
+For each of Googlebot, Yandex, Bingbot, Telegram, VK, WhatsApp, Facebook, X and Slack previews, and for the answer crawlers GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot and Perplexity-User, and for GrokBot, xAI-Grok, Bytespider, DeepSeekBot, MoonshotBot, ChatGLM-Spider, PetalBot and Qwen, the `<head>` of a public page's HTML SHALL contain the title, description, canonical, Open Graph and Twitter tags in its initial response, not only after streaming. A crawler Next's default list does not cover SHALL be added through `htmlLimitedBots` in `next.config.ts`, whose value SHALL be the full default pattern plus the additions, since setting it replaces the default.
 
 #### Scenario: Preview bot gets the tags
 - **GIVEN** a public poem page

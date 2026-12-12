@@ -11,7 +11,7 @@ none of this has cost traffic, and all of it should be fixed before the first de
 ## What Changes
 
 - **FR-1** `robots.txt` stops matching public pages: the auth rule covers only the paths under `/auth/`.
-- **FR-2** Googlebot and the AI answer crawlers receive a public page's metadata inside `<head>`.
+- **FR-2** Googlebot and the AI crawlers receive a public page's metadata inside `<head>`.
 - **FR-3** The poem page holds the exact space of its illustration before the file arrives. The illustration's
   width and height are stored at upload.
 - **FR-4** The poem page shows the author's name, linked to the author page, under the title.
