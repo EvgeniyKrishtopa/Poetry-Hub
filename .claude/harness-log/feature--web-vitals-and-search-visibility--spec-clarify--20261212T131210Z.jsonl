@@ -1,0 +1,6 @@
+{"ts":"2026-12-12T13:12:10Z","change":"web-vitals-and-search-visibility","kind":"finding","gate":"spec-clarify","finding":"illustration width: column or natural","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-12T13:12:10Z","change":"web-vitals-and-search-visibility","kind":"finding","gate":"spec-clarify","finding":"JSON-LD fields of home, author, collection","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-12T13:12:10Z","change":"web-vitals-and-search-visibility","kind":"finding","gate":"spec-clarify","finding":"BreadcrumbList on error screens","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-12T13:12:10Z","change":"web-vitals-and-search-visibility","kind":"finding","gate":"spec-clarify","finding":"BreadcrumbList on noindex auth pages","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-12T13:12:10Z","change":"web-vitals-and-search-visibility","kind":"finding","gate":"spec-clarify","finding":"URL of the current breadcrumb item","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-12T13:12:10Z","change":"web-vitals-and-search-visibility","kind":"finding","gate":"spec-clarify","finding":"JSON-LD in a streamed chunk","outcome":"fixed","ruleNumber":""}
