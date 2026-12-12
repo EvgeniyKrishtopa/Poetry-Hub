@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { THEME_ATTRIBUTE } from "@/shared/config/theme";
 
-import { TURNSTILE_SCRIPT_TIMEOUT_MS } from "../TurnstileField/load-turnstile-script";
+import { TURNSTILE_LOAD_TIMEOUT_MS } from "../TurnstileField/turnstile-field.constants";
 import { TurnstileField } from "../TurnstileField/TurnstileField";
 import type { TurnstileFieldHandle } from "../TurnstileField/TurnstileField.types";
 import { TURNSTILE_GROUP_LABEL, TURNSTILE_UNAVAILABLE_MESSAGE } from "../ui-messages";
@@ -14,6 +14,14 @@ import { FAKE_SITE_KEY, installFakeTurnstile } from "./fake-turnstile";
 
 // By attribute: a hidden element has no accessible name to query by.
 const block = () => document.querySelector("[data-turnstile]");
+/** The element the widget is rendered into; the library gives it the widget's size. */
+const widget = () => block()?.firstElementChild;
+
+async function passLoadTimeout() {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(TURNSTILE_LOAD_TIMEOUT_MS);
+  });
+}
 
 // implements FR-5, FR-6, NFR-6 of pre-deploy-security-hardening
 describe("TurnstileField", () => {
@@ -62,7 +70,7 @@ describe("TurnstileField", () => {
   it("shows the notice in place of the block when the widget fails, and brings the block back on a later success", async () => {
     const { onTokenChange } = await renderWidget();
 
-    let handled: boolean | undefined;
+    let handled: unknown;
     act(() => {
       handled = turnstile.options()["error-callback"]();
     });
@@ -124,7 +132,6 @@ describe("TurnstileField", () => {
           throw new Error("bad key");
         }),
     ],
-    ["a render that returns no widget", () => turnstile.render.mockImplementation(() => undefined)],
   ])("shows the notice with %s", async (_case, arrange) => {
     arrange();
 
@@ -133,80 +140,27 @@ describe("TurnstileField", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(TURNSTILE_UNAVAILABLE_MESSAGE);
   });
 
+  it("shows the notice when no widget has appeared in time", async () => {
+    turnstile.render.mockImplementation(() => undefined);
+    vi.useFakeTimers();
+    try {
+      render(<TurnstileField onTokenChange={vi.fn()} />);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+      await passLoadTimeout();
+
+      expect(screen.getByRole("alert")).toHaveTextContent(TURNSTILE_UNAVAILABLE_MESSAGE);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("carries the notice in the server-rendered page for a browser without JavaScript", () => {
     const html = renderToStaticMarkup(<TurnstileField onTokenChange={() => {}} />);
 
     const [, noscript] = html.split("<noscript>");
     expect(noscript).toContain(TURNSTILE_UNAVAILABLE_MESSAGE);
     expect(noscript).toContain('role="alert"');
-  });
-});
-
-describe("TurnstileField without Cloudflare's script", () => {
-  const scripts = () => document.head.querySelectorAll<HTMLScriptElement>('script[src*="turnstile"]');
-
-  afterEach(() => {
-    delete window.turnstile;
-    for (const script of scripts()) script.remove();
-    vi.unstubAllEnvs();
-  });
-
-  it("shows the notice when the script is blocked, and asks again on the next mount", async () => {
-    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", FAKE_SITE_KEY);
-
-    const first = render(<TurnstileField onTokenChange={vi.fn()} />);
-    expect(scripts()).toHaveLength(1);
-    act(() => {
-      scripts()[0]?.dispatchEvent(new Event("error"));
-    });
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(TURNSTILE_UNAVAILABLE_MESSAGE);
-    expect(scripts()).toHaveLength(0);
-    first.unmount();
-
-    render(<TurnstileField onTokenChange={vi.fn()} />);
-    expect(scripts()).toHaveLength(1);
-    act(() => {
-      scripts()[0]?.dispatchEvent(new Event("load"));
-    });
-    // Loaded, yet no `window.turnstile`: still no way to a token.
-    expect(await screen.findByRole("alert")).toHaveTextContent(TURNSTILE_UNAVAILABLE_MESSAGE);
-  });
-
-  it("shows the notice when the script neither loads nor errors in time", async () => {
-    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", FAKE_SITE_KEY);
-    vi.useFakeTimers();
-    try {
-      render(<TurnstileField onTokenChange={vi.fn()} />);
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(TURNSTILE_SCRIPT_TIMEOUT_MS);
-      });
-
-      expect(screen.getByRole("alert")).toHaveTextContent(TURNSTILE_UNAVAILABLE_MESSAGE);
-      expect(scripts()).toHaveLength(0);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("loads the script once for two widgets and renders both when it arrives", async () => {
-    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", FAKE_SITE_KEY);
-    const renderMock = vi.fn(() => "0");
-
-    render(
-      <>
-        <TurnstileField onTokenChange={vi.fn()} />
-        <TurnstileField onTokenChange={vi.fn()} />
-      </>,
-    );
-    expect(scripts()).toHaveLength(1);
-    window.turnstile = { render: renderMock, reset: vi.fn(), remove: vi.fn() };
-    act(() => {
-      scripts()[0]?.dispatchEvent(new Event("load"));
-    });
-
-    await waitFor(() => expect(renderMock).toHaveBeenCalledTimes(2));
   });
 });
 
@@ -224,33 +178,31 @@ describe("TurnstileField size and place", () => {
   });
 
   it.each([
-    ["a column of 300 px", COLUMN_WIDTH_PX.wide, "normal", "w-[300px]"],
-    ["a column under 300 px", COLUMN_WIDTH_PX.narrow, "compact", "w-[150px]"],
-    ["a block that is not laid out", COLUMN_WIDTH_PX.unmeasured, "normal", "w-[300px]"],
-  ])("renders %s as the %s widget, centred", async (_case, width, expectedSize, expectedWidthClass) => {
+    ["a column of 300 px", COLUMN_WIDTH_PX.wide, "normal", { width: "300px", height: "65px" }],
+    ["a column under 300 px", COLUMN_WIDTH_PX.narrow, "compact", { width: "150px", height: "140px" }],
+    ["a block that is not laid out", COLUMN_WIDTH_PX.unmeasured, "normal", { width: "300px", height: "65px" }],
+  ])("renders %s as the %s widget, centred", async (_case, width, expectedSize, expectedBox) => {
     stubColumnWidth(width);
 
     render(<TurnstileField onTokenChange={vi.fn()} />);
 
     await waitFor(() => expect(turnstile.render).toHaveBeenCalled());
     expect(turnstile.options().size).toBe(expectedSize);
-    await waitFor(() => expect(block()).toHaveClass(expectedWidthClass));
-    expect(block()).toHaveClass("mx-auto");
+    await waitFor(() => expect(widget()).toHaveStyle(expectedBox));
+    expect(widget()).toHaveClass("mx-auto");
   });
 
   it("measures again when a hidden page is revealed, so a column that has grown gets the normal widget", async () => {
     let columnWidth = COLUMN_WIDTH_PX.narrow;
-    // Like a real block: its own width is the compact box once that class is on it.
-    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
-      return this.className.includes("w-[150px]") ? 150 : columnWidth;
-    });
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => columnWidth);
     const page = (mode: "visible" | "hidden") => (
       <Activity mode={mode}>
         <TurnstileField onTokenChange={vi.fn()} />
       </Activity>
     );
     const view = render(page("visible"));
-    await waitFor(() => expect(block()).toHaveClass("w-[150px]"));
+    await waitFor(() => expect(turnstile.render).toHaveBeenCalledOnce());
+    expect(turnstile.options().size).toBe("compact");
 
     view.rerender(page("hidden"));
     columnWidth = COLUMN_WIDTH_PX.wide;
@@ -258,14 +210,6 @@ describe("TurnstileField size and place", () => {
 
     await waitFor(() => expect(turnstile.render).toHaveBeenCalledTimes(2));
     expect(turnstile.options().size).toBe("normal");
-  });
-
-  it("makes room for the compact widget's height", async () => {
-    stubColumnWidth(COLUMN_WIDTH_PX.narrow);
-
-    render(<TurnstileField onTokenChange={vi.fn()} />);
-
-    await waitFor(() => expect(block()).toHaveClass("h-[140px]"));
   });
 });
 

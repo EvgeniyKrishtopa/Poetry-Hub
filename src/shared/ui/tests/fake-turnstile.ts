@@ -1,8 +1,28 @@
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 
-import type { TurnstileApi, TurnstileRenderOptions } from "../TurnstileField/turnstile-api.types";
-
 export const FAKE_SITE_KEY = "1x00000000000000000000AA";
+
+/** The options of Cloudflare's `turnstile.render` that the tests read or call. */
+interface TurnstileRenderOptions {
+  readonly sitekey: string;
+  readonly language: string;
+  readonly theme: string;
+  readonly size: string;
+  readonly "response-field": boolean;
+  readonly callback: (token: string) => void;
+  readonly "expired-callback": () => void;
+  readonly "timeout-callback": () => void;
+  readonly "error-callback": (code?: string) => unknown;
+  readonly "unsupported-callback": () => void;
+}
+
+/** The part of Cloudflare's `window.turnstile` the widget calls. */
+interface TurnstileApi {
+  readonly render: (container: HTMLElement | string, options: TurnstileRenderOptions) => string | undefined;
+  readonly reset: (widgetId: string) => void;
+  readonly remove: (widgetId: string) => void;
+}
 
 export interface FakeTurnstile {
   /** Every token issued so far, oldest first; each is issued once. */
@@ -50,10 +70,13 @@ export function installFakeTurnstile({ autoPass = true }: { readonly autoPass?: 
       if (options) pass(options);
     });
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", FAKE_SITE_KEY);
-    window.turnstile = { render, reset, remove };
+    // Only the calls the widget makes, so not the whole of the library's `window.turnstile` type.
+    Object.assign(window, { turnstile: { render, reset, remove } });
   });
 
   afterEach(() => {
+    // Unmounted first: a widget on screen is removed through `window.turnstile`, as in a browser.
+    cleanup();
     delete window.turnstile;
     render.mockReset();
     reset.mockReset();

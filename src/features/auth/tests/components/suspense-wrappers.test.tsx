@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { Suspense, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { installFakeTurnstile } from "@/shared/ui/tests/fake-turnstile";
+
 import { GoogleSignInButtonWithError } from "../../components/GoogleSignInButtonWithError/GoogleSignInButtonWithError";
 import { GoogleSignInPanel } from "../../components/GoogleSignInPanel/GoogleSignInPanel";
 import { HeaderAuthLinks } from "../../components/HeaderAuthLinks/HeaderAuthLinks";
@@ -31,6 +33,9 @@ function panelParts(error: Promise<string | undefined>): [ReactElement, ReactEle
 }
 
 describe("SignInPanel", () => {
+  // The fallback form mounts the captcha; without it its "unavailable" alert would show.
+  installFakeTurnstile({ autoPass: false });
+
   // implements FR-6 of delete-poem: the notice sits above the form
   it("renders the session-expired notice before the form, outside the Suspense boundary", () => {
     const [notice, boundary] = panelParts(Promise.resolve(undefined));
