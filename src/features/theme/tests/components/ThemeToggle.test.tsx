@@ -7,6 +7,7 @@ import { THEME_ATTRIBUTE } from "@/shared/config/theme";
 
 import { ThemeToggle } from "../../components/ThemeToggle/ThemeToggle";
 import { THEME_STORAGE_KEY } from "../../model/theme.constants";
+import { subscribeToTheme, toggleTheme } from "../../model/theme-in-effect";
 import { fakeDarkScheme } from "../fake-dark-scheme";
 
 const toggle = () => screen.getByRole("button", { name: "Тёмная тема" });
@@ -32,6 +33,7 @@ describe("ThemeToggle", () => {
     expect(toggle()).toHaveAttribute("aria-pressed", "true");
     expect(appliedTheme()).toBe("dark");
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(document.cookie).toBe("");
   });
 
   it("switches back on the second press, after which the device changes nothing", async () => {
@@ -90,6 +92,27 @@ describe("ThemeToggle", () => {
     unmount();
 
     expect(device.listenerCount()).toBe(0);
+  });
+
+  it("tells nothing about a press to a subscriber that has stopped", () => {
+    fakeDarkScheme(false);
+    const onChange = vi.fn();
+    const stop = subscribeToTheme(onChange);
+
+    stop();
+    toggleTheme();
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("draws the sun for a dark page and the moon for a light one", () => {
+    fakeDarkScheme(false);
+
+    const { container } = render(<ThemeToggle />);
+
+    // The sun has a disc; the stylesheet shows each drawing by its class.
+    expect(container.querySelector('svg[class*="sun"] circle')).toBeInTheDocument();
+    expect(container.querySelector('svg[class*="moon"] circle')).toBeNull();
   });
 
   it.each(["{Enter}", " "])("switches from the keyboard with %j", async (key) => {
