@@ -155,6 +155,28 @@ describe("TurnstileField", () => {
     }
   });
 
+  it("keeps a widget that appeared in time after the load timeout has passed", async () => {
+    vi.useFakeTimers();
+    try {
+      const onTokenChange = vi.fn<(token: string | null) => void>();
+      render(<TurnstileField onTokenChange={onTokenChange} />);
+      // Lets the library render the widget and report it.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(turnstile.render).toHaveBeenCalled();
+      act(() => turnstile.options().callback("fresh"));
+
+      await passLoadTimeout();
+
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+      expect(block()).toBeVisible();
+      expect(onTokenChange).toHaveBeenLastCalledWith("fresh");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("carries the notice in the server-rendered page for a browser without JavaScript", () => {
     const html = renderToStaticMarkup(<TurnstileField onTokenChange={() => {}} />);
 
