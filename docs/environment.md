@@ -180,7 +180,8 @@ git-ignored `PROGRESS.md`, so every clone sees them.
 - **Illustration size migration** (`web-vitals-and-search-visibility`): `npx supabase db push` applies
   `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and `updated_at` on
   `poems`; `create_my_poem` and `update_my_poem` recreated with two optional size arguments). Push it **before the
-  app**: the running app keeps working against it, while the new app's sitemap read fails without the columns.
+  app**: the running app keeps working against it, while without the migration the new app's sitemap read fails and no
+  poem can be created or saved.
   No new variable. Rollback: revert the app first, then the down migration in the file's header.
 - **`poem-illustrations` bucket** (`add-poem-creation`): on the hosted project, confirm it exists,
   public, 5 MiB file size limit, MIME types `image/png` and `image/jpeg` — the same as
