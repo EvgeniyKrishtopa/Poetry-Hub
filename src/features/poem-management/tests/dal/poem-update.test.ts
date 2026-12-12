@@ -29,6 +29,8 @@ const POEM_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const TITLE = "Секрет";
 const TEXT = "тайна";
 const IMAGE_CONTENT = "private-pixels";
+const WIDTH = 800;
+const HEIGHT = 1200;
 const OLD_PATH = `${AUTHOR_ID}/0f1e2d3c-4b5a-4968-8776-5a4b3c2d1e0f.png`;
 
 const BUCKET = "poem-illustrations";
@@ -73,7 +75,7 @@ function createFakeSupabase() {
 
 function replace(): UpdateOwnPoemInput["illustration"] {
   const body = Buffer.from(IMAGE_CONTENT);
-  return { kind: "replace", file: { body, type: "png" } };
+  return { kind: "replace", file: { body, type: "png", width: WIDTH, height: HEIGHT } };
 }
 
 function input(overrides: Partial<UpdateOwnPoemInput> = {}): UpdateOwnPoemInput {
@@ -129,6 +131,8 @@ describe("updateOwnPoem", () => {
       genre_id: "lyric",
       keep_illustration: true,
       illustration_path: null,
+      illustration_width: null,
+      illustration_height: null,
     });
   });
 
@@ -167,7 +171,13 @@ describe("updateOwnPoem", () => {
     expect(options).toEqual({ contentType: "image/png", upsert: false });
     expect(supabase.rpc).toHaveBeenCalledWith(
       "update_my_poem",
-      expect.objectContaining({ keep_illustration: false, illustration_path: path }),
+      // implements FR-3 of web-vitals-and-search-visibility: the size goes in with the new path.
+      expect.objectContaining({
+        keep_illustration: false,
+        illustration_path: path,
+        illustration_width: WIDTH,
+        illustration_height: HEIGHT,
+      }),
     );
     expect(supabase.bucket.upload.mock.invocationCallOrder[0]).toBeLessThan(supabase.rpc.mock.invocationCallOrder[0]);
     expect(supabase.bucket.remove).not.toHaveBeenCalled();

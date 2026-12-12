@@ -24,18 +24,21 @@ function distinctCollectionPaths(poems: readonly SitemapPoemRef[]): string[] {
 
 /**
  * The sitemap's entries (FR-9): the fixed pages, each public author, each poem of a listed author, and each
- * distinct non-null collection per author; absolute URLs; never a private or auth page.
+ * distinct non-null collection per author; absolute URLs; never a private or auth page. Only a poem's entry has a
+ * date: authors and collections store none, and an invented one is worse than none.
  */
 export function buildSitemapEntries(source: SitemapSource): MetadataRoute.Sitemap {
   const listedAuthors = new Set(source.authorIds);
   // The two lists can differ when their cache lifetimes do: a poem of an author who has left the list is left out.
   const poems = source.poemRefs.filter((poem) => listedAuthors.has(poem.authorId));
 
-  const paths = [
-    ...FIXED_PATHS,
-    ...source.authorIds.map(authorPagePath),
-    ...poems.map((poem) => authorPoemPath(poem.authorId, poem.id)),
-    ...distinctCollectionPaths(poems),
-  ];
-  return paths.map((path) => ({ url: `${source.siteUrl}${path}` }));
+  const toEntry = (path: string) => ({ url: `${source.siteUrl}${path}` });
+  const pagePaths = [...FIXED_PATHS, ...source.authorIds.map(authorPagePath)];
+  const poemEntries = poems.map((poem) => {
+    const path = authorPoemPath(poem.authorId, poem.id);
+    return { ...toEntry(path), lastModified: poem.updatedAt };
+  });
+  const collectionPaths = distinctCollectionPaths(poems);
+
+  return [...pagePaths.map(toEntry), ...poemEntries, ...collectionPaths.map(toEntry)];
 }

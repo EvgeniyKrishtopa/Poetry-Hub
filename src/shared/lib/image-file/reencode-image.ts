@@ -53,10 +53,11 @@ export async function reencodeImage(file: File, type: ImageType): Promise<Reenco
     // sharp writes no metadata unless asked to, and its default `failOn` refuses damaged pixel data.
     const upright = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).autoOrient();
     const encoder = type === "png" ? upright.png() : upright.jpeg({ quality: JPEG_QUALITY });
-    const body = await encoder.toBuffer();
+    const { data: body, info } = await encoder.toBuffer({ resolveWithObject: true });
 
     if (body.byteLength > IMAGE_MAX_BYTES) return { ok: false, reason: "output-too-large" };
-    return { ok: true, body };
+    // The output's size, after the orientation is applied: the header's may be lying on its side.
+    return { ok: true, body, width: info.width, height: info.height };
   } catch (error) {
     logFailure(error, type, input.byteLength);
     return { ok: false, reason: "undecodable" };

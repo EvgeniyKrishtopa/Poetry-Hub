@@ -3,6 +3,8 @@ export interface SitemapPoemRef {
   readonly id: string;
   readonly authorId: string;
   readonly collectionId: string | null;
+  /** When the poem was last saved, ISO 8601 with an offset. */
+  readonly updatedAt: string;
 }
 
 /** Everything `buildSitemapEntries` needs, so the function stays pure (FR-9). */

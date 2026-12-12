@@ -36,6 +36,8 @@ async function writePoem(
   input: UpdateOwnPoemInput,
   illustrationPath: string | null,
 ): Promise<WriteResult> {
+  // Only a replacement has a new size; the database keeps the stored pair on `keep`.
+  const replacement = input.illustration.kind === ILLUSTRATION_CHANGE.replace ? input.illustration.file : null;
   try {
     const response = await supabase.rpc("update_my_poem", {
       poem_id: input.poemId,
@@ -44,6 +46,8 @@ async function writePoem(
       genre_id: input.genreId,
       keep_illustration: input.illustration.kind === ILLUSTRATION_CHANGE.keep,
       illustration_path: illustrationPath,
+      illustration_width: replacement?.width ?? null,
+      illustration_height: replacement?.height ?? null,
     });
     if (response.error) {
       return { ok: false, failure: toServiceFailure(UPDATE_OPERATION, withStatus(response.error, response.status)) };
