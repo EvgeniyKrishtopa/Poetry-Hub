@@ -12,3 +12,4 @@
 {"ts":"2026-12-12T12:22:12Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"code-review","finding":"layout comment still called the cookie panel sticky","outcome":"fixed","ruleNumber":"CR-03"}
 {"ts":"2026-12-12T12:22:12Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"code-review","finding":"docs missed captcha centring, dark tab icon and HeroAuthorAction","outcome":"fixed","ruleNumber":"CR-01"}
 {"ts":"2026-12-12T12:22:12Z","change":"ui-polish-and-theme-switcher","kind":"finding","gate":"test-coverage","finding":"phone menu scenario did not pin the theme button row position or its hiding","outcome":"fixed","ruleNumber":"CR-08"}
+{"ts":"2026-12-12T12:23:10Z","change":"ui-polish-and-theme-switcher","group":"8","gate":"integration","verdict":"skipped","skipReason":"integration not configured","durationMs":0,"tokensTotal":0,"tokensNote":"","model":"","reviewConfidence":"","fixIterations":0,"escalatedToHuman":false,"failureKind":""}
