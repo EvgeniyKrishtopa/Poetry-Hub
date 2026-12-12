@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TURNSTILE_LOAD_TIMEOUT_MS } from "../TurnstileField/turnstile-field.constants";
@@ -53,7 +53,8 @@ describe("TurnstileField without Cloudflare's script", () => {
     }
   });
 
-  it("loads the script once for two widgets", async () => {
+  // Last in the file: once the script has arrived, the library keeps it as loaded.
+  it("loads the script once for two widgets and renders both when it arrives after a failure", async () => {
     render(
       <>
         <TurnstileField onTokenChange={vi.fn()} />
@@ -62,5 +63,20 @@ describe("TurnstileField without Cloudflare's script", () => {
     );
 
     await waitFor(() => expect(scripts()).toHaveLength(1));
+
+    // Cloudflare defines its API, then calls the callback named in the script's address.
+    const renderWidget = vi.fn(() => "0");
+    Object.assign(window, { turnstile: { render: renderWidget, reset: vi.fn(), remove: vi.fn() } });
+    const callbackName = new URL(scripts()[0]?.src ?? "").searchParams.get("onload") ?? "";
+    const onLoad: unknown = Reflect.get(window, callbackName);
+    act(() => {
+      if (typeof onLoad === "function") onLoad();
+    });
+
+    await waitFor(() => expect(renderWidget).toHaveBeenCalledTimes(2));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    // Unmounted while `window.turnstile` still exists: the widgets are removed through it.
+    cleanup();
+    Reflect.deleteProperty(window, "turnstile");
   });
 });

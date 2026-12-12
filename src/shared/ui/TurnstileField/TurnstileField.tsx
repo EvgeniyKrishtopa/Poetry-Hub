@@ -71,7 +71,8 @@ export function TurnstileField({ onTokenChange, ref }: TurnstileFieldProps) {
     if (window.turnstile === undefined) removeDeadScript();
     reportFailure();
   });
-  const waiting = options !== null && !loaded;
+  // Nothing to wait for once a notice shows.
+  const waiting = options !== null && Boolean(siteKey) && !loaded && !failed;
 
   useEffect(() => {
     if (!waiting) return;
