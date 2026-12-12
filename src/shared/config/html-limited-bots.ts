@@ -17,6 +17,15 @@ const ADDED_BOTS = [
   "Claude-User",
   "PerplexityBot",
   "Perplexity-User",
+  // From third-party lists: these vendors publish no crawler documentation.
+  "GrokBot",
+  "xAI-Grok",
+  "Bytespider",
+  "DeepSeekBot",
+  "MoonshotBot",
+  "ChatGLM-Spider",
+  "PetalBot",
+  "Qwen",
 ];
 
 const BOT_PATTERNS = [NEXT_DEFAULT_BOTS.source, ...ADDED_BOTS];
