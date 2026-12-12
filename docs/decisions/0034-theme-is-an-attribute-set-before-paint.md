@@ -12,7 +12,7 @@ a reload with a stored dark choice must not flash light.
 
 ## Decision
 
-1. Each colour token is declared once as `light-dark(<light>, <dark>)`. `color-scheme` picks the side:
+1. Each colour token that differs between the themes is declared once as `light-dark(<light>, <dark>)`. `color-scheme` picks the side:
    `light dark` by default, narrowed by `data-theme="light"` or `"dark"` on `<html>`.
 2. The choice is the plain word `light` or `dark` in `localStorage`. An inline script in `<head>` applies it before
    the first paint; any other value, or storage that throws, leaves the page following the device.

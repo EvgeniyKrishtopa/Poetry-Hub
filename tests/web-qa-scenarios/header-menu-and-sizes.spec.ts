@@ -193,12 +193,15 @@ test("on a phone the menu is closed to the eye and to Tab, and opens one item pe
   await expect(themeToggle(page)).toBeVisible();
   expect(heights).toHaveLength(items.length + 1);
   for (const height of heights) expect(height).toBeGreaterThanOrEqual(SMALLEST_ROW_PX);
+  const toggle = await layoutOf(themeToggle(page));
+  expect(toggle.top).toBeGreaterThan(layouts[layouts.length - 1].top);
 
   await menuButton(page).click();
 
   // Still there while it moves, hidden once the closing movement has ended.
   expect(await navVisibility(page)).toBe("visible");
   for (const item of items) await expect(item).toBeHidden();
+  await expect(themeToggle(page)).toBeHidden();
 });
 
 // implements FR-3 of responsive-header-and-layout-polish
