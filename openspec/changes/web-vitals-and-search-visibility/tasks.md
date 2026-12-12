@@ -2,9 +2,9 @@
 
 ## 1. Crawler access <!-- judgement-heavy -->
 
-- [ ] 1.1 (FR-1) Disallow `/auth/` instead of `/auth`; a test checks every sitemap path against the rules by prefix.
-- [ ] 1.2 (FR-2) Add the `htmlLimitedBots` pattern (design D2); a test matches each required user agent and no ordinary browser.
-- [ ] 1.3 (FR-1, FR-2) Verify on a production build: `/robots.txt`, and `og:title` inside `<head>` for each user agent of the spec.
+- [x] 1.1 (FR-1) Disallow `/auth/` instead of `/auth`; a test checks every sitemap path against the rules by prefix.
+- [x] 1.2 (FR-2) Add the `htmlLimitedBots` pattern (design D2); a test matches each required user agent and no ordinary browser.
+- [x] 1.3 (FR-1, FR-2) Verify on a production build: `/robots.txt`, and `og:title` inside `<head>` for each user agent of the spec.
 
 ## 2. Stored illustration size and change date <!-- judgement-heavy -->
 

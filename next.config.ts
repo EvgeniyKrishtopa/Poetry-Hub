@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 import { IMAGE_QUALITY } from "./src/shared/config/constants";
 import { buildContentfulImagePatterns } from "./src/shared/config/contentful-image-patterns";
+import { HTML_LIMITED_BOTS } from "./src/shared/config/html-limited-bots";
 import { buildSupabaseImagePatterns } from "./src/shared/config/supabase-image-patterns";
 
 // implements NFR-1 of migrate-to-cache-components
@@ -11,6 +12,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   reactCompiler: true,
+  // These user agents wait for the metadata and get it inside `<head>`; everyone else gets the prerendered shell.
+  htmlLimitedBots: HTML_LIMITED_BOTS,
   experimental: {
     serverActions: {
       // An author photo (at most 5 MiB) travels inside a Server Action's body, plus multipart overhead.
