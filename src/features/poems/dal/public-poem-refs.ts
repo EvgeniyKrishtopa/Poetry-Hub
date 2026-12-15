@@ -11,13 +11,13 @@ import { createSupabasePublicClient } from "@/shared/lib/supabase/public";
 import { poemRefRowSchema, type PoemRefRow } from "../model/poem-row.schema";
 import type { PublicPoemRef, PublicPoemRefsResult } from "../model/public-poem-refs.types";
 
-// The sitemap's reader of `public.poems` (seo-metadata design D5): ids only, every author's poems at
+// The sitemap's reader of `public.poems` (seo-metadata design D5): ids and the last change, every author's poems at
 // once, so the entry has no single author to tag and carries no tag; it expires by lifetime (NFR-5).
 // It runs as anon through the cookie-less client, so RLS returns only poems of public authors.
 
 const READ_OPERATION = "read public poem refs";
 
-const REF_COLUMNS = "id, author_id, collection_id";
+const REF_COLUMNS = "id, author_id, collection_id, updated_at";
 
 /** The rows asked for per request: Supabase's `max_rows` default, so a hosted cap at or above it needs no more requests than it must. */
 const PAGE_SIZE = 1000;
@@ -47,7 +47,7 @@ function failPage(error: unknown): PageResult {
 }
 
 function toRef(row: PoemRefRow): PublicPoemRef {
-  return { id: row.id, authorId: row.author_id, collectionId: row.collection_id };
+  return { id: row.id, authorId: row.author_id, collectionId: row.collection_id, updatedAt: row.updated_at };
 }
 
 /** One page of rows from `offset`, ordered by id so the pages never overlap or skip. */

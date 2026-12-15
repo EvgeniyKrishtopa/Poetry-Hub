@@ -101,6 +101,8 @@ async function insertPoem(
       text: input.text,
       genre_id: input.genreId,
       illustration_path: illustrationPath,
+      illustration_width: input.illustration?.width ?? null,
+      illustration_height: input.illustration?.height ?? null,
     });
     if (response.error) {
       return { ok: false, failure: toServiceFailure(CREATE_OPERATION, withStatus(response.error, response.status)) };

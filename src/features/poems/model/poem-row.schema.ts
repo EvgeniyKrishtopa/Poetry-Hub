@@ -33,11 +33,12 @@ export const poemSummaryRowSchema = z.object({
 
 export type PoemSummaryRow = z.infer<typeof poemSummaryRowSchema>;
 
-/** One `public.poems` row as the sitemap's read selects it: the ids only (seo-metadata design D5). */
+/** One `public.poems` row as the sitemap's read selects it: the ids and the time of the last save. */
 export const poemRefRowSchema = z.object({
   id: lowercaseUuidSchema,
   author_id: lowercaseUuidSchema,
   collection_id: lowercaseUuidSchema.nullable(),
+  updated_at: z.iso.datetime({ offset: true }),
 });
 
 export type PoemRefRow = z.infer<typeof poemRefRowSchema>;

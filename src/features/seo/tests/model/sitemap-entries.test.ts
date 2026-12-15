@@ -11,7 +11,7 @@ import { ABOUT_PATH, HOME_PATH, PRIVACY_PATH } from "@/shared/config/constants";
 import { AUTH_PATH } from "@/shared/lib/seo";
 
 import { buildSitemapEntries } from "../../model/sitemap-entries";
-import type { SitemapSource } from "../../model/sitemap.types";
+import type { SitemapPoemRef, SitemapSource } from "../../model/sitemap.types";
 
 const SITE_URL = "https://example.org";
 const AUTHOR_A = "8f14e45f-ceea-4e67-a1b2-3c4d5e6f7a8b";
@@ -26,6 +26,12 @@ const COLLECTION_C = "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c2b1a";
 const UNLISTED_COLLECTION = "6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b";
 
 const PRIVATE_PATHS = [ACCOUNT_PATH, ADMIN_PATH, SIGN_IN_PATH, SIGN_UP_PATH, RESET_PASSWORD_PATH, AUTH_PATH];
+
+const SAVED_AT = "2026-05-01T10:15:00.123456+00:00";
+
+function poemRef(ref: Omit<SitemapPoemRef, "updatedAt"> & { readonly updatedAt?: string }): SitemapPoemRef {
+  return { updatedAt: "2026-03-12T08:00:00+00:00", ...ref };
+}
 
 function sourceOf(overrides: Partial<SitemapSource>): SitemapSource {
   return { siteUrl: SITE_URL, authorIds: [], poemRefs: [], ...overrides };
@@ -46,11 +52,25 @@ describe("buildSitemapEntries", () => {
     ]);
   });
 
+  // implements FR-6 of web-vitals-and-search-visibility
+  it("gives a poem's entry the time of its last save, and every other entry no date", () => {
+    const source = sourceOf({
+      authorIds: [AUTHOR_A],
+      poemRefs: [poemRef({ id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C, updatedAt: SAVED_AT })],
+    });
+
+    const entries = buildSitemapEntries(source);
+
+    const poemUrl = `${SITE_URL}/authors/${AUTHOR_A}/poems/${POEM_P}`;
+    expect(entries.find((entry) => entry.url === poemUrl)).toEqual({ url: poemUrl, lastModified: SAVED_AT });
+    expect(entries.filter((entry) => entry.url !== poemUrl && entry.lastModified !== undefined)).toEqual([]);
+  });
+
   // implements FR-9 of seo-metadata
   it("lists a public author, the author's poem and the poem's collection under the site URL", () => {
     const source = sourceOf({
       authorIds: [AUTHOR_A],
-      poemRefs: [{ id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C }],
+      poemRefs: [poemRef({ id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C })],
     });
 
     const urls = urlsOf(source);
@@ -65,9 +85,9 @@ describe("buildSitemapEntries", () => {
     const source = sourceOf({
       authorIds: [AUTHOR_A],
       poemRefs: [
-        { id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C },
-        { id: POEM_Q, authorId: AUTHOR_A, collectionId: COLLECTION_C },
-        { id: POEM_FREE, authorId: AUTHOR_A, collectionId: null },
+        poemRef({ id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C }),
+        poemRef({ id: POEM_Q, authorId: AUTHOR_A, collectionId: COLLECTION_C }),
+        poemRef({ id: POEM_FREE, authorId: AUTHOR_A, collectionId: null }),
       ],
     });
 
@@ -82,7 +102,7 @@ describe("buildSitemapEntries", () => {
   it("lists no collection page when no poem points at one: an empty collection has no entry", () => {
     const source = sourceOf({
       authorIds: [AUTHOR_A],
-      poemRefs: [{ id: POEM_FREE, authorId: AUTHOR_A, collectionId: null }],
+      poemRefs: [poemRef({ id: POEM_FREE, authorId: AUTHOR_A, collectionId: null })],
     });
 
     expect(urlsOf(source).filter((url) => url.includes("/collections/"))).toEqual([]);
@@ -93,8 +113,8 @@ describe("buildSitemapEntries", () => {
     const source = sourceOf({
       authorIds: [AUTHOR_B],
       poemRefs: [
-        { id: UNLISTED_POEM, authorId: UNLISTED_AUTHOR, collectionId: UNLISTED_COLLECTION },
-        { id: POEM_OF_B, authorId: AUTHOR_B, collectionId: null },
+        poemRef({ id: UNLISTED_POEM, authorId: UNLISTED_AUTHOR, collectionId: UNLISTED_COLLECTION }),
+        poemRef({ id: POEM_OF_B, authorId: AUTHOR_B, collectionId: null }),
       ],
     });
 
@@ -110,8 +130,8 @@ describe("buildSitemapEntries", () => {
     const source = sourceOf({
       authorIds: [AUTHOR_A, AUTHOR_B],
       poemRefs: [
-        { id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C },
-        { id: POEM_OF_B, authorId: AUTHOR_B, collectionId: null },
+        poemRef({ id: POEM_P, authorId: AUTHOR_A, collectionId: COLLECTION_C }),
+        poemRef({ id: POEM_OF_B, authorId: AUTHOR_B, collectionId: null }),
       ],
     });
 

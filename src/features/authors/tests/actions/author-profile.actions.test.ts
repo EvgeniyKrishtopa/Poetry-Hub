@@ -60,7 +60,7 @@ describe("author profile actions", () => {
       vi.mocked(write).mockResolvedValue({ ok: true, profile: PROFILE });
     }
     vi.mocked(consumeWriteAllowance).mockResolvedValue({ ok: true });
-    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES });
+    vi.mocked(reencodeImage).mockResolvedValue({ ok: true, body: CLEAN_BYTES, width: 1, height: 1 });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
