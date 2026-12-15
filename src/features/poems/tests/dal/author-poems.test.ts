@@ -85,7 +85,6 @@ describe("author poems DAL", () => {
   });
 
   describe("listAuthorPoems", () => {
-    // implements FR-9 and NFR-4 of add-poem-creation; implements FR-9 of drag-and-drop-ordering
     // implements FR-3 of web-vitals-and-search-visibility
     it("gives no illustration size when the stored pair is incomplete", async () => {
       supabase.queueQuery(okResponse([{ ...STATION_ROW, illustration_height: null }]));
@@ -95,6 +94,7 @@ describe("author poems DAL", () => {
       expect(result.ok && result.poems[0].illustrationSize).toBeNull();
     });
 
+    // implements FR-9 and NFR-4 of add-poem-creation; implements FR-9 of drag-and-drop-ordering
     it("maps the author's rows in their order, asks for the stored position, tagged with the author's works tag and kept for hours", async () => {
       supabase.queueQuery(okResponse([STATION_ROW, GARDEN_ROW]));
 
