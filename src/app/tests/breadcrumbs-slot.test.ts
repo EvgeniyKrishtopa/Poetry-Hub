@@ -9,6 +9,19 @@ const PAGE_GROUPS = ["(public)", "(authorized)"];
 const SLOT_DIR = join(APP_DIR, "@breadcrumbs");
 const PAGE_FILE = "page.tsx";
 
+/** A slot page that passes the JSON-LD prop to `Breadcrumbs`: the word in a comment would not count. */
+const JSON_LD_OPT_IN = /<Breadcrumbs\b(?:(?!\/>)[\s\S])*?\bwithJsonLd\b/;
+
+/** The slots of the indexable pages: the authors list, an author, a poem, a collection, about and privacy. */
+const JSON_LD_SLOT_PATHS = [
+  "about",
+  "privacy",
+  "authors",
+  "authors/[id]",
+  "authors/[id]/poems/[poemId]",
+  "authors/[id]/collections/[collectionId]",
+];
+
 /** A static slot page's segments, as it passes them: `Promise.resolve(["account", "author"])`. */
 const STATIC_SEGMENTS = /Promise\.resolve\((\[[^\]]*\])\)/;
 
@@ -82,6 +95,13 @@ describe("@breadcrumbs slot", () => {
 
     expect(source).toMatch(/import \{ AdminOnly \} from "@\/features\/admin";/);
     expect(source).toMatch(/<AdminOnly>[\s\S]*<Breadcrumbs[\s\S]*<\/AdminOnly>/);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility: only an indexable page's trail is described to crawlers
+  it("opts into the trail's JSON-LD on the indexable pages' slots and on no other", () => {
+    const optedIn = slotPages.filter((path) => JSON_LD_OPT_IN.test(readFileSync(join(SLOT_DIR, path, PAGE_FILE), "utf8")));
+
+    expect(optedIn.sort()).toEqual([...JSON_LD_SLOT_PATHS].sort());
   });
 
   // implements FR-2 of add-breadcrumbs

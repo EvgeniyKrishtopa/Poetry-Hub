@@ -26,8 +26,9 @@ export function AuthorPhoto({ photoUrl, fullName }: AuthorPhotoProps) {
           sizes={PHOTO_SIZES}
           quality={IMAGE_QUALITY}
           // The page's largest above-the-fold element: fetch it with the HTML, not after layout,
-          // which matters most on a slow mobile connection.
+          // which matters most on a slow mobile connection. `preload` sets no priority of its own.
           preload
+          fetchPriority="high"
           unoptimized={isUnoptimizableImage(photoUrl)}
         />
       )}

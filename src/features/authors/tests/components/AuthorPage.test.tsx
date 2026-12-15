@@ -4,6 +4,7 @@ import { Suspense, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getCurrentUserId } from "@/features/auth";
+import { JsonLd, type JsonLdNode } from "@/shared/lib/seo";
 
 import { AuthorOwnerLink } from "../../components/AuthorOwnerLink/AuthorOwnerLink";
 import { AuthorOwnerLinkView } from "../../components/AuthorOwnerLinkView/AuthorOwnerLinkView";
@@ -13,6 +14,7 @@ import { AuthorProfileView } from "../../components/AuthorProfileView/AuthorProf
 import { getMyAuthorProfile } from "../../dal/my-author-profile";
 import { getPublicAuthor } from "../../dal/public-authors";
 import type { PublicAuthor } from "../../model/author.types";
+import { buildAuthorJsonLd } from "../../model/author-json-ld";
 
 vi.mock("@/features/auth", () => ({ getCurrentUserId: vi.fn() }));
 vi.mock("../../dal/my-author-profile", () => ({ getMyAuthorProfile: vi.fn() }));
@@ -185,17 +187,35 @@ describe("AuthorOwnerLink", () => {
   });
 });
 
+/** The two children of the content's fragment: the JSON-LD block, then the profile view. */
+function partsOf<ViewProps>(content: unknown): { jsonLd: ReactElement<{ data: JsonLdNode }>; view: ReactElement<ViewProps> } {
+  const { children } = (content as ReactElement<{ children: [ReactElement<{ data: JsonLdNode }>, ReactElement<ViewProps>] }>)
+    .props;
+  return { jsonLd: children[0], view: children[1] };
+}
+
 describe("AuthorPageContent", () => {
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("opens with the author's ProfilePage block, built from the stored profile", async () => {
+    vi.mocked(getPublicAuthor).mockResolvedValue({ ok: true, author: ANNA });
+
+    const { jsonLd } = partsOf(await AuthorPageContent({ id: Promise.resolve(PROFILE_ID), poems: null }));
+
+    expect(jsonLd.type).toBe(JsonLd);
+    expect(jsonLd.props.data["@type"]).toBe("ProfilePage");
+    expect(jsonLd.props.data).toEqual(buildAuthorJsonLd(ANNA));
+  });
+
   // implements FR-14 of add-author-profiles
   it("renders the profile view, with the owner check in its own Suspense boundary", async () => {
     vi.mocked(getPublicAuthor).mockResolvedValue({ ok: true, author: ANNA });
 
     const poems = <p data-poems-slot />;
-    const element = (await AuthorPageContent({ id: Promise.resolve(PROFILE_ID), poems })) as ReactElement<{
+    const { view: element } = partsOf<{
       author: PublicAuthor;
       ownerLink: ReactElement<{ children: ReactElement<{ profileId: string }> }>;
       poems: ReactNode;
-    }>;
+    }>(await AuthorPageContent({ id: Promise.resolve(PROFILE_ID), poems }));
 
     expect(getPublicAuthor).toHaveBeenCalledWith(PROFILE_ID);
     expect(element.type).toBe(AuthorProfileView);
@@ -212,11 +232,9 @@ describe("AuthorPageContent", () => {
     const control = <p data-moderation-slot />;
     const renderModeration = vi.fn(() => control);
 
-    const element = (await AuthorPageContent({
-      id: Promise.resolve(PROFILE_ID),
-      poems: null,
-      renderModeration,
-    })) as ReactElement<{ moderation: ReactNode }>;
+    const { view: element } = partsOf<{ moderation: ReactNode }>(
+      await AuthorPageContent({ id: Promise.resolve(PROFILE_ID), poems: null, renderModeration }),
+    );
 
     expect(renderModeration).toHaveBeenCalledWith({ authorId: PROFILE_ID, authorName: "Anna Akhmatova" });
     expect(element.props.moderation).toBe(control);
@@ -225,9 +243,9 @@ describe("AuthorPageContent", () => {
   // implements FR-2 of admin-violations-feedback
   it("passes no moderation control when the route gives no function, and never calls it for a missing author", async () => {
     vi.mocked(getPublicAuthor).mockResolvedValueOnce({ ok: true, author: ANNA });
-    const withoutFunction = (await AuthorPageContent({ id: Promise.resolve(PROFILE_ID), poems: null })) as ReactElement<{
-      moderation: ReactNode;
-    }>;
+    const { view: withoutFunction } = partsOf<{ moderation: ReactNode }>(
+      await AuthorPageContent({ id: Promise.resolve(PROFILE_ID), poems: null }),
+    );
     expect(withoutFunction.props.moderation).toBeNull();
 
     vi.mocked(getPublicAuthor).mockResolvedValueOnce({ ok: false, reason: "not-found" });

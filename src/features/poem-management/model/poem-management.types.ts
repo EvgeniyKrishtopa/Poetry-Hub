@@ -49,6 +49,9 @@ export interface PoemIllustration {
   /** The re-encoded bytes, the only ones that may be stored; never the uploaded `File`. */
   readonly body: Buffer;
   readonly type: ImageType;
+  /** The re-encoded picture's pixel size, stored with the poem; never taken from the client. */
+  readonly width: number;
+  readonly height: number;
 }
 
 /** What `createOwnPoem` stores: already trimmed and checked by the action. */

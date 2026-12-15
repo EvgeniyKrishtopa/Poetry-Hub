@@ -7,7 +7,7 @@ import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
 import { checkCanCreatePoem, createOwnPoem } from "../../dal/poem-writes";
-import type { CreateOwnPoemInput } from "../../model/poem-management.types";
+import type { CreateOwnPoemInput, PoemIllustration } from "../../model/poem-management.types";
 
 vi.mock("@/shared/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
 // The real reporter, watched: its line still reaches `console.error`.
@@ -27,6 +27,8 @@ const POEM_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const TITLE = "Секрет";
 const TEXT = "тайна";
 const IMAGE_CONTENT = "private-pixels";
+const WIDTH = 800;
+const HEIGHT = 1200;
 
 const BUCKET = "poem-illustrations";
 const ILLUSTRATION_PATH = new RegExp(`^${AUTHOR_ID}/[0-9a-f-]{36}\\.(png|jpg)$`);
@@ -76,6 +78,10 @@ function createFakeSupabase() {
 /** Stands for the re-encoded bytes the action hands over. */
 function imageBytes(): Buffer {
   return Buffer.from(IMAGE_CONTENT);
+}
+
+function illustration(type: PoemIllustration["type"]): PoemIllustration {
+  return { body: imageBytes(), type, width: WIDTH, height: HEIGHT };
 }
 
 function input(overrides: Partial<CreateOwnPoemInput> = {}): CreateOwnPoemInput {
@@ -162,6 +168,8 @@ describe("poem writes", () => {
         text: TEXT,
         genre_id: "lyric",
         illustration_path: null,
+        illustration_width: null,
+        illustration_height: null,
       });
     });
 
@@ -169,7 +177,7 @@ describe("poem writes", () => {
     it("uploads the illustration into the author's folder under the sniffed type, then stores its path", async () => {
       supabase.onRpc("create_my_poem", ok({ status: "created", id: POEM_ID }));
 
-      const result = await createOwnPoem(input({ genreId: null, illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ genreId: null, illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: true, poemId: POEM_ID });
       expect(supabase.storage.from).toHaveBeenCalledWith(BUCKET);
@@ -179,14 +187,23 @@ describe("poem writes", () => {
       expect(body.type).toBe("image/png");
       await expect(body.text()).resolves.toBe(IMAGE_CONTENT);
       expect(options).toEqual({ contentType: "image/png", upsert: false });
-      expect(supabase.rpc).toHaveBeenCalledWith("create_my_poem", expect.objectContaining({ illustration_path: path, genre_id: null }));
+      // implements FR-3 of web-vitals-and-search-visibility: the size goes in with the path.
+      expect(supabase.rpc).toHaveBeenCalledWith(
+        "create_my_poem",
+        expect.objectContaining({
+          illustration_path: path,
+          illustration_width: WIDTH,
+          illustration_height: HEIGHT,
+          genre_id: null,
+        }),
+      );
       expect(supabase.bucket.remove).not.toHaveBeenCalled();
     });
 
     it("names a JPEG upload .jpg", async () => {
       supabase.onRpc("create_my_poem", ok({ status: "created", id: POEM_ID }));
 
-      await createOwnPoem(input({ illustration: { body: imageBytes(), type: "jpeg" } }));
+      await createOwnPoem(input({ illustration: illustration("jpeg") }));
 
       const [path, , options] = supabase.bucket.upload.mock.calls[0];
       expect(path.endsWith(".jpg")).toBe(true);
@@ -197,7 +214,7 @@ describe("poem writes", () => {
     it("calls no RPC when the upload fails", async () => {
       supabase.bucket.upload.mockResolvedValue({ data: null, error: { name: "StorageUnknownError" } });
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
       expect(supabase.rpc).not.toHaveBeenCalled();
@@ -207,7 +224,7 @@ describe("poem writes", () => {
     it("calls no RPC when the upload throws", async () => {
       supabase.bucket.upload.mockRejectedValue(new TypeError("fetch failed"));
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
       expect(supabase.rpc).not.toHaveBeenCalled();
@@ -219,7 +236,7 @@ describe("poem writes", () => {
       const refusal = { name: "StorageApiError", status: 400, statusCode: "403", code: "AccessDenied" };
       supabase.bucket.upload.mockResolvedValue({ data: null, error: refusal });
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unknown" });
       expect(supabase.rpc).not.toHaveBeenCalled();
@@ -229,7 +246,7 @@ describe("poem writes", () => {
     it("removes the upload when the RPC fails, and logs no poem content", async () => {
       supabase.onRpc("create_my_poem", rpcError("23514", HTTP_UNAVAILABLE));
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
       const [path] = supabase.bucket.upload.mock.calls[0];
@@ -242,7 +259,7 @@ describe("poem writes", () => {
     it("is restricted when the account was blocked after the pre-check, and removes the upload", async () => {
       supabase.onRpc("create_my_poem", rpcError("AM001", HTTP_BAD_REQUEST));
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "restricted" });
       const [path] = supabase.bucket.upload.mock.calls[0];
@@ -254,7 +271,7 @@ describe("poem writes", () => {
     it("is too-many-poems on over-limit (a race) and removes the upload", async () => {
       supabase.onRpc("create_my_poem", ok({ status: "over-limit" }));
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "too-many-poems" });
       expect(supabase.bucket.remove).toHaveBeenCalledOnce();
@@ -271,7 +288,7 @@ describe("poem writes", () => {
     it("is unknown for an unexpected shape, removing the upload", async () => {
       supabase.onRpc("create_my_poem", ok({ status: "created", id: "not-a-uuid" }));
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unknown" });
       expect(supabase.bucket.remove).toHaveBeenCalledOnce();
@@ -281,7 +298,7 @@ describe("poem writes", () => {
       supabase.onRpc("create_my_poem", rpcError("XX000", HTTP_UNAVAILABLE));
       supabase.bucket.remove.mockResolvedValueOnce({ data: null, error: { name: "StorageApiError", statusCode: "500" } });
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
       expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: StorageApiError (unavailable)");
@@ -291,7 +308,7 @@ describe("poem writes", () => {
       supabase.rpc.mockRejectedValueOnce(new TypeError("fetch failed"));
       supabase.bucket.remove.mockRejectedValueOnce(new TypeError("fetch failed"));
 
-      const result = await createOwnPoem(input({ illustration: { body: imageBytes(), type: "png" } }));
+      const result = await createOwnPoem(input({ illustration: illustration("png") }));
 
       expect(result).toEqual({ ok: false, failure: "unavailable" });
       expect(console.error).toHaveBeenCalledWith("[poem-management] remove illustration failed: TypeError (unavailable)");

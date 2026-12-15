@@ -50,7 +50,8 @@ export async function checkIllustrationFile(file: File): Promise<IllustrationFil
 
   const encoded = await reencodeImage(file, check.type);
   if (!encoded.ok) return refusedIllustration(REENCODE_ERRORS[encoded.reason]);
-  return { ok: true, illustration: { body: encoded.body, type: check.type } };
+  const { body, width, height } = encoded;
+  return { ok: true, illustration: { body, type: check.type, width, height } };
 }
 
 /** No file, or an empty one, is no illustration; any other is checked by size and content. */

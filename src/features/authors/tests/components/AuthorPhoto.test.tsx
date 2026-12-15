@@ -24,6 +24,13 @@ describe("AuthorPhoto", () => {
     expect(image.getAttribute("src")).toContain("/_next/image");
   });
 
+  // implements NFR-1 of web-vitals-and-search-visibility
+  it("asks for the photo with high fetch priority", () => {
+    render(<AuthorPhoto photoUrl={REMOTE_URL} fullName="Анна Ахматова" />);
+
+    expect(screen.getByRole("img")).toHaveAttribute("fetchpriority", "high");
+  });
+
   // implements FR-16 of add-author-profiles
   it("serves a local-stack photo unoptimized", () => {
     render(<AuthorPhoto photoUrl={LOCAL_URL} fullName="Анна Ахматова" />);

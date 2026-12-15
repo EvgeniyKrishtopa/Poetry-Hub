@@ -17,7 +17,9 @@ function poem(id: string, title: string, collectionId: string | null): Poem {
     title,
     text: "Текст",
     illustrationUrl: null,
+    illustrationSize: null,
     publishedAt: "2026-10-01",
+    modifiedAt: "2026-10-01",
     genreId: null,
     collectionId,
   };

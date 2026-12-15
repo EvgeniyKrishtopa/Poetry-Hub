@@ -59,7 +59,7 @@ describe("PublicCollectionContent", () => {
     const { container } = await renderContent();
 
     expect(getPublicCollection).toHaveBeenCalledWith(AUTHOR_ID, COLLECTION_ID);
-    expect(container.firstElementChild).toHaveAttribute("lang", "ru");
+    expect(container.querySelector("article")).toHaveAttribute("lang", "ru");
     expect(screen.getByRole("heading", { level: 1, name: "Осенний цикл" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: "Произведения" })).toBeInTheDocument();
 
@@ -76,6 +76,29 @@ describe("PublicCollectionContent", () => {
       `/authors/${AUTHOR_ID}/poems/${AUTUMN.poems[0].id}`,
       `/authors/${AUTHOR_ID}/poems/${AUTUMN.poems[1].id}`,
     ]);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("holds one CollectionPage JSON-LD block that names the author and lists both poems", async () => {
+    mockFoundAuthor();
+    vi.mocked(getPublicCollection).mockResolvedValue({ ok: true, collection: AUTUMN });
+
+    const { container } = await renderContent();
+
+    const blocks = container.querySelectorAll('script[type="application/ld+json"]');
+    expect(blocks).toHaveLength(1);
+    const data = JSON.parse(blocks[0].textContent ?? "");
+    expect(data["@type"]).toBe("CollectionPage");
+    expect(data.author.name).toBe("Анна Ахматова");
+    expect(data.hasPart).toHaveLength(AUTUMN.poems.length);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("carries no JSON-LD for a collection that isn't there: the page is a 404 before anything renders", async () => {
+    mockFoundAuthor();
+    vi.mocked(getPublicCollection).mockResolvedValue({ ok: false, reason: "not-found" });
+
+    await expect(callContent()).rejects.toThrow("404");
   });
 
   // implements FR-5, FR-8 of public-collections

@@ -7,6 +7,7 @@ import { getOwnPublicAuthor, getPublicAuthorName } from "@/features/authors";
 import { getOwnCollectionTitle } from "@/features/collection-management";
 import { getPublicCollection } from "@/features/collections";
 import { getAuthorPoem } from "@/features/poems";
+import { JsonLd, type JsonLdNode } from "@/shared/lib/seo";
 
 import { Breadcrumbs } from "../../components/Breadcrumbs/Breadcrumbs";
 import { BreadcrumbsLoader } from "../../components/BreadcrumbsLoader/BreadcrumbsLoader";
@@ -122,7 +123,9 @@ describe("BreadcrumbsLoader", () => {
         title: "Осенний сад",
         text: "Строка",
         illustrationUrl: null,
+        illustrationSize: null,
         publishedAt: "2026-03-12",
+        modifiedAt: "2026-03-12",
         genreId: null,
         collectionId: null,
       },
@@ -226,7 +229,9 @@ describe("BreadcrumbsLoader", () => {
         title: "Первый снег",
         text: "Строка",
         illustrationUrl: null,
+        illustrationSize: null,
         publishedAt: "2026-10-29",
+        modifiedAt: "2026-10-29",
         genreId: null,
         collectionId: null,
       },
@@ -320,5 +325,95 @@ describe("BreadcrumbsLoader", () => {
 
     await expect(load(["authors", ANNA_ID])).resolves.toBeNull();
     await expect(load(["no-such-page"])).resolves.toBeNull();
+  });
+});
+
+describe("BreadcrumbsLoader with JSON-LD", () => {
+  const POEM_ID = "30000000-0000-4000-8000-000000000021";
+
+  async function loadWithJsonLd(segments: readonly string[]): Promise<ReactNode> {
+    return BreadcrumbsLoader({ segments: Promise.resolve(segments), withJsonLd: true });
+  }
+
+  async function loadWithoutJsonLd(segments: readonly string[]): Promise<ReactNode> {
+    return BreadcrumbsLoader({ segments: Promise.resolve(segments) });
+  }
+
+  /** The view and the block of a trail that is shown with its list. */
+  function partsOf(node: ReactNode): { view: ReactElement; jsonLd: ReactElement<{ data: JsonLdNode }> } {
+    const { children } = (node as ReactElement<{ children: [ReactElement, ReactElement<{ data: JsonLdNode }>] }>).props;
+    return { view: children[0], jsonLd: children[1] };
+  }
+
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("passes the opt-in on from the wrapper to the loader", () => {
+    const element = Breadcrumbs({ segments: Promise.resolve(["about"]), withJsonLd: true });
+
+    const { children } = element.props as { children: ReactElement<{ withJsonLd: boolean }> };
+    expect(children.props.withJsonLd).toBe(true);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("shows the trail and then its BreadcrumbList when a static page opts in", async () => {
+    const { view, jsonLd } = partsOf(await loadWithJsonLd(["about"]));
+
+    expect(view.type).toBe(BreadcrumbsView);
+    expect(jsonLd.type).toBe(JsonLd);
+    expect(jsonLd.props.data["@type"]).toBe("BreadcrumbList");
+    expect(jsonLd.props.data.itemListElement).toHaveLength(2);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility: the three auth pages never opt in
+  it("carries no JSON-LD for a page that doesn't opt in", async () => {
+    for (const segment of ["login", "signup", "reset-password"]) {
+      const element = (await loadWithoutJsonLd([segment])) as ReactElement;
+
+      expect(element.type).toBe(BreadcrumbsView);
+    }
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("lists the poem trail with the poem as its last, unlinked item", async () => {
+    vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Анна Ахматова" });
+    vi.mocked(getAuthorPoem).mockResolvedValue({
+      ok: true,
+      poem: {
+        id: POEM_ID,
+        title: "Осенний сад",
+        text: "Листва ложится на дорожки,",
+        illustrationUrl: null,
+        illustrationSize: null,
+        publishedAt: "2026-03-12",
+        modifiedAt: "2026-03-12",
+        genreId: null,
+        collectionId: null,
+      },
+    });
+
+    const { jsonLd } = partsOf(await loadWithJsonLd(["authors", ANNA_ID, "poems", POEM_ID]));
+
+    const items = jsonLd.props.data.itemListElement as readonly { position: number; name: string; item?: string }[];
+    expect(items.map((item) => item.name)).toEqual(["Главная", "Наши авторы", "Анна Ахматова", "Осенний сад"]);
+    expect(items.map((item) => item.position)).toEqual([1, 2, 3, 4]);
+    expect(items[3].item).toBeUndefined();
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility: a shown trail keeps its list when the poem can't be read
+  it("keeps the list, ending at the author, when the poem can't be read", async () => {
+    vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Анна Ахматова" });
+    vi.mocked(getAuthorPoem).mockResolvedValue({ ok: false, reason: "unavailable" });
+
+    const { jsonLd } = partsOf(await loadWithJsonLd(["authors", ANNA_ID, "poems", POEM_ID]));
+
+    const items = jsonLd.props.data.itemListElement as readonly { name: string }[];
+    expect(items.map((item) => item.name)).toEqual(["Главная", "Наши авторы", "Анна Ахматова"]);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility: no trail on a 404, so nothing to describe
+  it("renders nothing, JSON-LD included, for a poem that isn't there", async () => {
+    vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Анна Ахматова" });
+    vi.mocked(getAuthorPoem).mockResolvedValue({ ok: false, reason: "not-found" });
+
+    await expect(loadWithJsonLd(["authors", ANNA_ID, "poems", POEM_ID])).resolves.toBeNull();
   });
 });

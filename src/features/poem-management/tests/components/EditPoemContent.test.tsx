@@ -37,7 +37,9 @@ const POEM: Poem = {
   title: "Первый снег",
   text: "строка",
   illustrationUrl: ILLUSTRATION_URL,
+  illustrationSize: null,
   publishedAt: "2026-10-01",
+  modifiedAt: "2026-10-01",
   genreId: "lyric",
   collectionId: null,
 };

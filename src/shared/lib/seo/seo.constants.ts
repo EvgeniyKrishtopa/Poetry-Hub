@@ -19,6 +19,9 @@ export const VERCEL_PRODUCTION_HOST_ENV = "VERCEL_PROJECT_PRODUCTION_URL";
 /** The origin used when neither variable holds a usable address, so local development and CI need no setup. */
 export const LOCAL_SITE_URL = "http://localhost:3000";
 
+/** The `@context` of every JSON-LD block. */
+export const SCHEMA_ORG_CONTEXT = "https://schema.org";
+
 /** The sign-up email link's route handler; named once so `robots.txt` and the sitemap rules agree on it. */
 export const AUTH_PATH = "/auth";
 

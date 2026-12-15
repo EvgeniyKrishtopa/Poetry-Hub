@@ -39,6 +39,49 @@ describe("PoemView", () => {
     expect(container.firstElementChild).toHaveAttribute("lang", "ru");
   });
 
+  // implements FR-4 of web-vitals-and-search-visibility
+  it("shows the author line between the title and the text, linking to the author's page", () => {
+    const author = { name: "Anna Akhmatova", href: "/authors/8f14e45f" };
+    const { container } = render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} author={author} />);
+
+    const image = screen.getByRole("img", { name: "Иллюстрация: Осенний сад" });
+    const heading = screen.getByRole("heading", { level: 1, name: "Осенний сад" });
+    const link = screen.getByRole("link", { name: "Anna Akhmatova" });
+    const footer = container.querySelector("article > footer");
+    const [firstStanza] = container.querySelectorAll("p");
+
+    expect(link).toHaveAttribute("href", "/authors/8f14e45f");
+    expect(follows(image, heading)).toBe(true);
+    expect(follows(heading, link)).toBe(true);
+    expect(follows(link, firstStanza)).toBe(true);
+    expect(follows(firstStanza, footer as Node)).toBe(true);
+  });
+
+  // implements FR-4 of web-vitals-and-search-visibility
+  it("keeps the title and the author line together, closer than the article's block gap", () => {
+    render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} author={{ name: "Anna", href: "/authors/a" }} />);
+
+    const group = screen.getByRole("heading", { level: 1 }).parentElement;
+    expect(group).toHaveClass("gap-2");
+    expect(group).toContainElement(screen.getByRole("link", { name: "Anna" }));
+  });
+
+  // implements FR-4 of web-vitals-and-search-visibility
+  it("shows no author line when none is passed, so the poem's only link target stays absent", () => {
+    render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
+
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  // implements FR-4 of web-vitals-and-search-visibility
+  it("starts with the heading group when the poem has no illustration but an author line", () => {
+    const poem: Poem = { ...AUTUMN_GARDEN, illustrationUrl: null };
+    const { container } = render(<PoemView poem={poem} genre={LYRIC} author={{ name: "Anna", href: "/authors/a" }} />);
+
+    const first = container.querySelector("article")?.firstElementChild;
+    expect(first).toContainElement(screen.getByRole("heading", { level: 1 }));
+  });
+
   // implements FR-7 of ui-polish-and-theme-switcher
   it("shows the illustration whole: column-wide, at most 80% of the viewport high, never cropped", () => {
     render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
@@ -51,6 +94,38 @@ describe("PoemView", () => {
     expect(image).not.toHaveClass("mx-auto");
     expect(image).not.toHaveClass("w-full", "bg-surface");
     expect(image).not.toHaveClass("object-cover");
+  });
+
+  // implements FR-3 of web-vitals-and-search-visibility
+  it("holds the box of a stored size: its ratio and a width capped by the viewport share, no 16:9 classes", () => {
+    const poem = { ...AUTUMN_GARDEN, illustrationSize: { width: 1024, height: 1536 } };
+    render(<PoemView poem={poem} genre={LYRIC} />);
+
+    const image = screen.getByRole("img");
+    expect(image).toHaveAttribute("width", "1024");
+    expect(image).toHaveAttribute("height", "1536");
+    expect(image.style.aspectRatio).toBe("1024 / 1536");
+    // jsdom folds the calc into a number; the exact string is covered by the illustration-box test.
+    expect(image.style.width).toMatch(/^min\(100%, .*vh\)$/);
+    expect(image).not.toHaveClass("aspect-[auto_16/9]", "max-h-[80vh]", "w-auto");
+    expect(image).toHaveClass("self-start", "max-w-full", "object-contain");
+  });
+
+  // implements FR-3 of web-vitals-and-search-visibility
+  it("keeps the 16:9 classes and sets no inline box for an illustration without a stored size", () => {
+    render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
+
+    const image = screen.getByRole("img");
+    expect(image).toHaveClass("aspect-[auto_16/9]", "max-h-[80vh]", "w-auto");
+    expect(image.style.aspectRatio).toBe("");
+    expect(image.style.width).toBe("");
+  });
+
+  // implements NFR-1 of web-vitals-and-search-visibility
+  it("asks for the illustration with high fetch priority", () => {
+    render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
+
+    expect(screen.getByRole("img")).toHaveAttribute("fetchpriority", "high");
   });
 
   // implements FR-9 of add-poem-creation

@@ -25,7 +25,8 @@ describe("SiteHeader", () => {
   });
 
   // implements FR-1 of vintage-design-upgrade and FR-10 of ui-polish-and-theme-switcher (visual-identity)
-  it("names the home link from two lazy logo images, one per theme", () => {
+  // implements NFR-1 of web-vitals-and-search-visibility: neither logo image is lazy
+  it("names the home link from two eager logo images, one per theme", () => {
     render(<SiteHeader>{null}</SiteHeader>);
 
     const link = screen.getByRole("link", { name: new RegExp(siteConfig.name) });
@@ -34,7 +35,8 @@ describe("SiteHeader", () => {
     expect(images.map((image) => image.getAttribute("src"))).toEqual(["/logo-light.svg", "/logo-dark.svg"]);
     for (const image of images) {
       expect(link).toContainElement(image);
-      expect(image).toHaveAttribute("loading", "lazy");
+      expect(image).not.toHaveAttribute("loading", "lazy");
+      expect(image).toHaveAttribute("loading", "eager");
     }
   });
 

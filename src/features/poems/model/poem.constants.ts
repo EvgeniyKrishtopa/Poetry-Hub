@@ -21,4 +21,8 @@ export const POEM_ILLUSTRATIONS_BUCKET = "poem-illustrations";
 export const POEM_SUMMARY_COLUMNS = "id, author_id, title, illustration_path, created_at";
 
 /** The `public.poems` columns the public read selects (design D3). */
-export const POEM_COLUMNS = "id, title, text, genre_id, illustration_path, created_at, collection_id";
+export const POEM_COLUMNS =
+  "id, title, text, genre_id, illustration_path, illustration_width, illustration_height, created_at, updated_at, collection_id";
+
+/** The tallest the illustration may be, as a share of the viewport height (author-poems FR-4). */
+export const ILLUSTRATION_MAX_HEIGHT_VH = 80;
