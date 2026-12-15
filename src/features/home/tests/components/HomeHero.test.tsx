@@ -93,4 +93,12 @@ describe("HomeHero", () => {
     expect(document.head.querySelector("link[rel='preload'][as='image'][imagesizes='100vw']")).not.toBeNull();
     expect(decodeURIComponent(image?.getAttribute("src") ?? "")).toContain(CMS_IMAGE);
   });
+
+  // implements NFR-1 of web-vitals-and-search-visibility
+  it("asks for the photo with high fetch priority, on the image and on its preload link", () => {
+    const { container } = renderHero("Hello, reader.");
+
+    expect(container.querySelector("img")).toHaveAttribute("fetchpriority", "high");
+    expect(document.head.querySelector("link[rel='preload'][as='image'][fetchpriority='high']")).not.toBeNull();
+  });
 });

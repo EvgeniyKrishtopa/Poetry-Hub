@@ -53,6 +53,38 @@ describe("PoemView", () => {
     expect(image).not.toHaveClass("object-cover");
   });
 
+  // implements FR-3 of web-vitals-and-search-visibility
+  it("holds the box of a stored size: its ratio and a width capped by the viewport share, no 16:9 classes", () => {
+    const poem = { ...AUTUMN_GARDEN, illustrationSize: { width: 1024, height: 1536 } };
+    render(<PoemView poem={poem} genre={LYRIC} />);
+
+    const image = screen.getByRole("img");
+    expect(image).toHaveAttribute("width", "1024");
+    expect(image).toHaveAttribute("height", "1536");
+    expect(image.style.aspectRatio).toBe("1024 / 1536");
+    // jsdom folds the calc into a number; the exact string is covered by the illustration-box test.
+    expect(image.style.width).toMatch(/^min\(100%, .*vh\)$/);
+    expect(image).not.toHaveClass("aspect-[auto_16/9]", "max-h-[80vh]", "w-auto");
+    expect(image).toHaveClass("self-start", "max-w-full", "object-contain");
+  });
+
+  // implements FR-3 of web-vitals-and-search-visibility
+  it("keeps the 16:9 classes and sets no inline box for an illustration without a stored size", () => {
+    render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
+
+    const image = screen.getByRole("img");
+    expect(image).toHaveClass("aspect-[auto_16/9]", "max-h-[80vh]", "w-auto");
+    expect(image.style.aspectRatio).toBe("");
+    expect(image.style.width).toBe("");
+  });
+
+  // implements NFR-1 of web-vitals-and-search-visibility
+  it("asks for the illustration with high fetch priority", () => {
+    render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);
+
+    expect(screen.getByRole("img")).toHaveAttribute("fetchpriority", "high");
+  });
+
   // implements FR-9 of add-poem-creation
   it("serves a hosted illustration through the image optimizer", () => {
     const hostedUrl = "https://abc.supabase.co/storage/v1/object/public/poem-illustrations/a/b.png";

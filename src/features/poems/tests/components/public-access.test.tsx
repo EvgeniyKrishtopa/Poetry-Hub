@@ -39,6 +39,8 @@ const POEM_ROW = {
   text: "Листва ложится на дорожки,",
   genre_id: null,
   illustration_path: null,
+  illustration_width: null,
+  illustration_height: null,
   created_at: "2026-03-12T12:00:00+00:00",
   updated_at: "2026-03-12T12:00:00+00:00",
   collection_id: null,

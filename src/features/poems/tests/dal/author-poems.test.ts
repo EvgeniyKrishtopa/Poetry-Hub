@@ -46,6 +46,8 @@ const STATION_ROW = {
   text: "Табло мигает",
   genre_id: "lyric",
   illustration_path: ILLUSTRATION_PATH,
+  illustration_width: 1024,
+  illustration_height: 1536,
   created_at: "2026-10-02T08:00:00.123456+00:00",
   updated_at: "2026-10-05T10:15:00+00:00",
   collection_id: COLLECTION_ID,
@@ -56,6 +58,8 @@ const GARDEN_ROW = {
   text: "Листва ложится",
   genre_id: null,
   illustration_path: null,
+  illustration_width: null,
+  illustration_height: null,
   created_at: "2026-10-01T23:30:00+00:00",
   updated_at: "2026-10-01T23:30:00+00:00",
   collection_id: null,
@@ -81,6 +85,15 @@ describe("author poems DAL", () => {
   });
 
   describe("listAuthorPoems", () => {
+    // implements FR-3 of web-vitals-and-search-visibility
+    it("gives no illustration size when the stored pair is incomplete", async () => {
+      supabase.queueQuery(okResponse([{ ...STATION_ROW, illustration_height: null }]));
+
+      const result = await listAuthorPoems(AUTHOR_ID);
+
+      expect(result.ok && result.poems[0].illustrationSize).toBeNull();
+    });
+
     // implements FR-9 and NFR-4 of add-poem-creation; implements FR-9 of drag-and-drop-ordering
     it("maps the author's rows in their order, asks for the stored position, tagged with the author's works tag and kept for hours", async () => {
       supabase.queueQuery(okResponse([STATION_ROW, GARDEN_ROW]));
@@ -95,6 +108,7 @@ describe("author poems DAL", () => {
             title: "Ночной вокзал",
             text: "Табло мигает",
             illustrationUrl: `${ILLUSTRATIONS_URL_BASE}/${ILLUSTRATION_PATH}`,
+            illustrationSize: { width: 1024, height: 1536 },
             publishedAt: "2026-10-02",
             modifiedAt: "2026-10-05",
             genreId: "lyric",
@@ -105,6 +119,7 @@ describe("author poems DAL", () => {
             title: "Осенний сад",
             text: "Листва ложится",
             illustrationUrl: null,
+            illustrationSize: null,
             publishedAt: "2026-10-01",
             modifiedAt: "2026-10-01",
             genreId: null,

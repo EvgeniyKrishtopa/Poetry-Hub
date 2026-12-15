@@ -14,6 +14,9 @@ export const poemRowSchema = z.object({
   text: z.string().min(1),
   genre_id: z.string().min(1).nullable(),
   illustration_path: z.string().min(1).nullable(),
+  // Both or neither: the database check keeps them a pair (web-vitals-and-search-visibility D3).
+  illustration_width: z.number().int().positive().nullable(),
+  illustration_height: z.number().int().positive().nullable(),
   // PostgREST sends `timestamptz` with an offset, e.g. `2026-10-01T23:30:00+00:00`.
   created_at: z.iso.datetime({ offset: true }),
   // The time of the last save of the poem's own fields, never of a move or a reorder (web-vitals-and-search-visibility D7).
