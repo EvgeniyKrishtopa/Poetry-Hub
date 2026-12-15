@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { getPublicAuthorName } from "@/features/authors";
 import { authorPoemPath, PoemTitleList } from "@/features/poems";
 import { CONTENT_LANG } from "@/shared/config/constants";
+import { JsonLd } from "@/shared/lib/seo";
 import { splitParagraphs } from "@/shared/lib/split-paragraphs";
 
 import { getPublicCollection } from "../../dal/public-collections";
+import { buildCollectionJsonLd } from "../../model/collection-json-ld";
 import { PUBLIC_COLLECTIONS_COPY } from "../../model/public-collections-messages";
 
 import type { PublicCollectionContentProps } from "./PublicCollectionContent.types";
@@ -34,29 +36,33 @@ export async function PublicCollectionContent({ authorId, collectionId, renderMo
   }
 
   const { id: collectionIdValue, title, description, poems } = result.collection;
+  const jsonLd = buildCollectionJsonLd({ collection: result.collection, authorId: id, authorName: author.name });
   const moderationControl = renderModeration
     ? renderModeration({ id: collectionIdValue, title, authorId: id, authorName: author.name })
     : null;
 
   return (
-    <article lang={CONTENT_LANG} className="flex flex-col gap-block">
-      <h1 className="text-page-title font-bold tracking-tight">{title}</h1>
-      {description !== null && (
-        <div className="flex flex-col gap-3">
-          {splitParagraphs(description).map((paragraph, index) => (
-            // A single line break stays inside its paragraph, as on the owner's collection page.
-            <p key={index} className="whitespace-pre-line text-base leading-relaxed">
-              {paragraph}
-            </p>
-          ))}
-        </div>
-      )}
-      {/* A collection read here always has poems (D5), so the heading never sits over an empty list. */}
-      <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-semibold tracking-[-0.01em]">{PUBLIC_COLLECTIONS_COPY.poemsHeading}</h2>
-        <PoemTitleList poems={poems} poemHref={(poemId) => authorPoemPath(id, poemId)} />
-      </section>
-      {moderationControl}
-    </article>
+    <>
+      <JsonLd data={jsonLd} />
+      <article lang={CONTENT_LANG} className="flex flex-col gap-block">
+        <h1 className="text-page-title font-bold tracking-tight">{title}</h1>
+        {description !== null && (
+          <div className="flex flex-col gap-3">
+            {splitParagraphs(description).map((paragraph, index) => (
+              // A single line break stays inside its paragraph, as on the owner's collection page.
+              <p key={index} className="whitespace-pre-line text-base leading-relaxed">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        )}
+        {/* A collection read here always has poems (D5), so the heading never sits over an empty list. */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl font-semibold tracking-[-0.01em]">{PUBLIC_COLLECTIONS_COPY.poemsHeading}</h2>
+          <PoemTitleList poems={poems} poemHref={(poemId) => authorPoemPath(id, poemId)} />
+        </section>
+        {moderationControl}
+      </article>
+    </>
   );
 }

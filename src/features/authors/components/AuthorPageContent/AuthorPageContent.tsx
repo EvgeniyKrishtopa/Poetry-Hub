@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { JsonLd } from "@/shared/lib/seo";
+
 import { getPublicAuthor } from "../../dal/public-authors";
+import { buildAuthorJsonLd } from "../../model/author-json-ld";
 import { fullName } from "../../model/full-name";
 import { AuthorOwnerLink } from "../AuthorOwnerLink/AuthorOwnerLink";
 import { AuthorProfileView } from "../AuthorProfileView/AuthorProfileView";
@@ -25,18 +28,21 @@ export async function AuthorPageContent({ id, poems, renderModeration }: AuthorP
     : null;
 
   return (
-    <AuthorProfileView
-      author={author}
-      moderation={moderation}
-      ownerLink={
-        // Its own boundary: the owner check reads the session per request, the profile stays cached.
-        // No placeholder while it resolves: most visitors aren't the owner, and a skeleton would
-        // flash and vanish for them on every visit.
-        <Suspense fallback={null}>
-          <AuthorOwnerLink profileId={author.id} />
-        </Suspense>
-      }
-      poems={poems}
-    />
+    <>
+      <JsonLd data={buildAuthorJsonLd(author)} />
+      <AuthorProfileView
+        author={author}
+        moderation={moderation}
+        ownerLink={
+          // Its own boundary: the owner check reads the session per request, the profile stays cached.
+          // No placeholder while it resolves: most visitors aren't the owner, and a skeleton would
+          // flash and vanish for them on every visit.
+          <Suspense fallback={null}>
+            <AuthorOwnerLink profileId={author.id} />
+          </Suspense>
+        }
+        poems={poems}
+      />
+    </>
   );
 }

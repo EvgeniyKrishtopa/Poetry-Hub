@@ -68,6 +68,11 @@ with `/account`: home (`WebSite`, `Organization`), authors (`ProfilePage` with `
 (`CreativeWork` with `author`, `datePublished`, `dateModified`, `genre`, `inLanguage`), collections
 (`CollectionPage`), breadcrumbs (`BreadcrumbList`, opted into by a prop that only the `@breadcrumbs`
 slot pages of indexable routes pass, so not the three `noindex` auth pages). schema.org has no poem type, so a poem is a `CreativeWork`; its full text is not repeated.
+Settled while building it: `JsonLd` adds `@context`, so a builder returns a node without it; the home's `WebSite`
+and `Organization` are one `@graph`, so the page carries a single block; the poem's `dateModified` comes from
+`updated_at`, read with the poem's other columns (a column, not a new query) and kept as `Poem.modifiedAt`, a UTC
+date like `publishedAt`; an author's `Person.description` is the «О себе» text as plain text, cut at the same
+length as the page's meta description, and a collection's is its own text whole.
 
 ### D6. The author line is an optional prop of the shared poem article
 The public page passes `{ name, href }`; the author's own pages under `/account` pass nothing.

@@ -2,11 +2,13 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { HOME_FEATURED_TAG } from "@/shared/config/cache-tags";
 import { CONTENTFUL_CACHE_TAG } from "@/shared/lib/contentful";
+import { JsonLd } from "@/shared/lib/seo";
 
 import { getHomeBanner } from "../../dal/home-banner";
 import { getGreetingByKey } from "../../dal/home-greeting";
 import { getFeaturedAuthors, getFeaturedWorks, getLatestWorks } from "../../dal/home-sections";
 import { ABOUT_GREETING_KEY } from "../../model/home.constants";
+import { buildHomeJsonLd } from "../../model/home-json-ld";
 import { ABOUT_COPY } from "../../model/home-messages";
 import { resolveBanner, resolveSectionCopy } from "../../model/resolve-home-content";
 import { HomeAbout } from "../HomeAbout/HomeAbout";
@@ -46,6 +48,7 @@ export async function HomeSections({ authorAction }: HomeSectionsProps) {
 
   return (
     <>
+      <JsonLd data={buildHomeJsonLd()} />
       <HomeHero banner={banner} authorAction={authorAction} />
       <HomeFeaturedWorks result={featuredWorks} />
       <HomeAbout copy={aboutCopy} />

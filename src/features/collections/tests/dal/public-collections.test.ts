@@ -57,6 +57,7 @@ function poemRow(id: string, title: string, collectionId: string | null, created
     genre_id: null,
     illustration_path: null,
     created_at: createdAt,
+    updated_at: createdAt,
     collection_id: collectionId,
   };
 }

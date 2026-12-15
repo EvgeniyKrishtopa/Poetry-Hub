@@ -36,3 +36,10 @@ export type AuthorCollectionsResult =
 export type PublicCollectionResult =
   | { readonly ok: true; readonly collection: PublicCollection }
   | { readonly ok: false; readonly reason: "not-found" | "unavailable" };
+
+/** What a public collection page's JSON-LD is built from: the data the page already reads (web-vitals-and-search-visibility D5). */
+export interface PublicCollectionJsonLdInput {
+  readonly collection: PublicCollection;
+  readonly authorId: string;
+  readonly authorName: string;
+}

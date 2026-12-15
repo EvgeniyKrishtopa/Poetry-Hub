@@ -3,8 +3,10 @@ import { getOwnCollectionTitle, type OwnCollectionTitleResult } from "@/features
 import { getPublicCollection, type PublicCollectionResult } from "@/features/collections";
 import { getOwnPoemTitle, type OwnPoemTitleResult } from "@/features/poem-management";
 import { getAuthorPoem, type AuthorPoemResult } from "@/features/poems";
+import { JsonLd } from "@/shared/lib/seo";
 
 import type { RouteMatch } from "../../model/breadcrumb.types";
+import { buildBreadcrumbJsonLd } from "../../model/breadcrumb-json-ld";
 import { buildTrail } from "../../model/build-trail";
 import { matchRoute } from "../../model/match-route";
 import { BreadcrumbsView } from "../BreadcrumbsView/BreadcrumbsView";
@@ -55,12 +57,23 @@ async function readForMatch(match: RouteMatch): Promise<TrailReads> {
   }
 }
 
-/** Awaits the segments, reads what the matched page needs, renders the view or nothing. */
-export async function BreadcrumbsLoader({ segments }: BreadcrumbsLoaderProps) {
+/**
+ * Awaits the segments, reads what the matched page needs, renders the view or nothing. With `withJsonLd`, a shown
+ * trail also gets its `BreadcrumbList`: a trail that is not shown, as on a 404, has none either.
+ */
+export async function BreadcrumbsLoader({ segments, withJsonLd = false }: BreadcrumbsLoaderProps) {
   const match = matchRoute(await segments);
   const { authorName, poem, ownPoemTitle, ownCollectionTitle, publicCollection } = await readForMatch(match);
   const trail = buildTrail(match, authorName, poem, ownPoemTitle, ownCollectionTitle, publicCollection);
 
   if (trail.kind === "none") return null;
-  return <BreadcrumbsView items={trail.items} />;
+  if (!withJsonLd) return <BreadcrumbsView items={trail.items} />;
+
+  const jsonLd = buildBreadcrumbJsonLd(trail.items);
+  return (
+    <>
+      <BreadcrumbsView items={trail.items} />
+      <JsonLd data={jsonLd} />
+    </>
+  );
 }

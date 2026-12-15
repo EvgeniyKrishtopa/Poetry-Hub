@@ -38,6 +38,7 @@ const POEM: Poem = {
   text: "строка",
   illustrationUrl: ILLUSTRATION_URL,
   publishedAt: "2026-10-01",
+  modifiedAt: "2026-10-01",
   genreId: "lyric",
   collectionId: null,
 };

@@ -16,6 +16,8 @@ export const poemRowSchema = z.object({
   illustration_path: z.string().min(1).nullable(),
   // PostgREST sends `timestamptz` with an offset, e.g. `2026-10-01T23:30:00+00:00`.
   created_at: z.iso.datetime({ offset: true }),
+  // The time of the last save of the poem's own fields, never of a move or a reorder (web-vitals-and-search-visibility D7).
+  updated_at: z.iso.datetime({ offset: true }),
   // The collection the poem belongs to, `null` for a free poem (public-collections D3).
   collection_id: lowercaseUuidSchema.nullable(),
 });
