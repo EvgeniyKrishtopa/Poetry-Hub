@@ -324,6 +324,13 @@ git-ignored `PROGRESS.md`, so every clone sees them.
         11 read tools allowed for `sonarqube` in `.claude/settings.json`. A write tool in the list means the header is not honoured.
         Restore the headers afterwards, then record the outcome in `docs/deferred.md` 4.2 and replace "not confirmed"
         in ADR 0032 and `docs/assistant-reports.md`.
+- **Illustration size migration** (`web-vitals-and-search-visibility`, design D3 and D7): `npx supabase db push`
+  applies `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and
+  `updated_at` on `poems`, a check on the size pair, and `create_my_poem` / `update_my_poem` recreated with two
+  optional size arguments). Apply it after the admin moderation migrations and **before the app**: the poem
+  read now selects `updated_at` and the illustration size, so the new app fails every poem read without it.
+  An older app keeps working against it (the new arguments default to null). Rollback: revert the app first,
+  then the down migration in the file's header.
 - **Hosted config check** (`pre-deploy-security-hardening`): mandatory, the last step **right before every deploy**,
   after the items above.
   - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables).
