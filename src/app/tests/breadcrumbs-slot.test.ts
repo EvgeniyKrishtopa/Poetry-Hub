@@ -9,8 +9,8 @@ const PAGE_GROUPS = ["(public)", "(authorized)"];
 const SLOT_DIR = join(APP_DIR, "@breadcrumbs");
 const PAGE_FILE = "page.tsx";
 
-/** The prop a slot page passes to describe its trail in JSON-LD. */
-const JSON_LD_PROP = "withJsonLd";
+/** A slot page that passes the JSON-LD prop to `Breadcrumbs`: the word in a comment would not count. */
+const JSON_LD_OPT_IN = /<Breadcrumbs\b(?:(?!\/>)[\s\S])*?\bwithJsonLd\b/;
 
 /** The slots of the indexable pages: the authors list, an author, a poem, a collection, about and privacy. */
 const JSON_LD_SLOT_PATHS = [
@@ -99,9 +99,7 @@ describe("@breadcrumbs slot", () => {
 
   // implements FR-5 of web-vitals-and-search-visibility: only an indexable page's trail is described to crawlers
   it("opts into the trail's JSON-LD on the indexable pages' slots and on no other", () => {
-    const optedIn = slotPages.filter((path) =>
-      readFileSync(join(SLOT_DIR, path, PAGE_FILE), "utf8").includes(JSON_LD_PROP),
-    );
+    const optedIn = slotPages.filter((path) => JSON_LD_OPT_IN.test(readFileSync(join(SLOT_DIR, path, PAGE_FILE), "utf8")));
 
     expect(optedIn.sort()).toEqual([...JSON_LD_SLOT_PATHS].sort());
   });

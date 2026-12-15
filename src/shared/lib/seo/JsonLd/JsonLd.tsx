@@ -1,3 +1,5 @@
+import "server-only";
+
 import { SCHEMA_ORG_CONTEXT } from "../seo.constants";
 import { serializeJsonLd } from "../serialize-json-ld";
 
