@@ -9,6 +9,8 @@ import { getHeldBoxStyle } from "../../model/illustration-box";
 import { ILLUSTRATION_HEIGHT, ILLUSTRATION_SIZES, ILLUSTRATION_WIDTH } from "../../model/poem.constants";
 import { formatGenreLine, getIllustrationAlt } from "../../model/poems-messages";
 
+import { PoemAuthorLine } from "../PoemAuthorLine/PoemAuthorLine";
+
 import type { PoemViewProps } from "./PoemView.types";
 
 // `max-h-[80vh]` repeats ILLUSTRATION_MAX_HEIGHT_VH: Tailwind cannot read a constant, so change both together.
@@ -19,12 +21,13 @@ const UNSIZED_CLASS_NAME =
 const SIZED_CLASS_NAME = "self-start h-auto max-w-full rounded-2xl object-contain";
 
 /**
- * One poem: the illustration when it has one, title heading, the text as poem Markdown, then the date
+ * One poem: the illustration when it has one, title heading, the author line on the public page, the text as poem Markdown, then the date
  * and, when named, the genre footer. Raw HTML in the text is skipped and links show as their text
  * (add-poem-creation NFR-5).
  */
-export function PoemView({ poem, genre }: PoemViewProps) {
+export function PoemView({ poem, genre, author }: PoemViewProps) {
   const { illustrationUrl, illustrationSize } = poem;
+  const heading = <h1 className="text-page-title font-bold tracking-tight">{poem.title}</h1>;
 
   return (
     <article lang={CONTENT_LANG} className="flex flex-col gap-block">
@@ -49,7 +52,15 @@ export function PoemView({ poem, genre }: PoemViewProps) {
           fetchPriority="high"
         />
       )}
-      <h1 className="text-page-title font-bold tracking-tight">{poem.title}</h1>
+      {author === undefined ? (
+        heading
+      ) : (
+        // The title and the author line read as one group, closer together than the article's block gap.
+        <div className="flex flex-col gap-2">
+          {heading}
+          <PoemAuthorLine name={author.name} href={author.href} />
+        </div>
+      )}
       <MarkdownText markdown={poem.text} variant="poem" />
       <footer className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
         <time dateTime={poem.publishedAt}>{formatPublishedDate(poem.publishedAt)}</time>

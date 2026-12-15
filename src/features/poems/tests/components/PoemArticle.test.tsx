@@ -27,6 +27,18 @@ describe("PoemArticle", () => {
     expect(element.props.genre).toEqual({ kind: "named", name: "Лирика" });
   });
 
+  // implements FR-4 of web-vitals-and-search-visibility
+  it("passes the author line on when given one, and none when not", async () => {
+    vi.mocked(getPoemGenreName).mockResolvedValue({ kind: "none" });
+    const author = { name: "Anna Akhmatova", href: "/authors/a" };
+
+    const withAuthor = (await PoemArticle({ poem: AUTUMN_GARDEN, author })) as ReactElement<PoemViewProps>;
+    const withoutAuthor = (await PoemArticle({ poem: AUTUMN_GARDEN })) as ReactElement<PoemViewProps>;
+
+    expect(withAuthor.props.author).toBe(author);
+    expect(withoutAuthor.props.author).toBeUndefined();
+  });
+
   // implements FR-10 of add-poem-creation
   it("passes a none genre on, so the article shows no genre line", async () => {
     vi.mocked(getPoemGenreName).mockResolvedValue({ kind: "none" });

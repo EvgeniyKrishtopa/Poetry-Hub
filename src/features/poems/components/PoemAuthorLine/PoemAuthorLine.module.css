@@ -1,0 +1,25 @@
+/* Values of the approved mockup (ui-plan.md). Colour sits here with the hover colour so the two never compete. */
+.link {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.link:hover {
+  color: var(--color-title-hover);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Unlike the title links, keyboard focus keeps the accent colour: the outline alone marks it. */
+.link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

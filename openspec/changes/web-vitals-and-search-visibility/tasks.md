@@ -28,5 +28,5 @@
 
 ## 5. Author line <!-- judgement-heavy -->
 
-- [ ] 5.1 (FR-4) Author line under the title on the public page only, from the approved mockup; component tests cover both pages.
-- [ ] 5.2 (FR-4) Verify in a browser on a production build: the line links to the author page and is absent under `/account`.
+- [x] 5.1 (FR-4) Author line under the title on the public page only, from the approved mockup; component tests cover both pages.
+- [x] 5.2 (FR-4) Verify in a browser on a production build: the line links to the author page and is absent under `/account`.
