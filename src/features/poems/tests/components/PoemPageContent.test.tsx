@@ -98,6 +98,16 @@ describe("PoemPageContent", () => {
     expect(element.props.poem).toBe(AUTUMN_GARDEN);
   });
 
+  // implements FR-4 of web-vitals-and-search-visibility
+  it("passes the author's name and page path on, so the article shows the author line", async () => {
+    vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Anna Akhmatova" });
+    vi.mocked(getAuthorPoem).mockResolvedValue({ ok: true, poem: AUTUMN_GARDEN });
+
+    const element = articleOf(await renderContent());
+
+    expect(element.props.author).toEqual({ name: "Anna Akhmatova", href: `/authors/${AUTHOR_ID}` });
+  });
+
   // implements FR-1 of edit-poem: the public poem page offers no editing, even to its author
   it("shows no «Редактировать произведение» link", async () => {
     vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Anna Akhmatova" });
@@ -106,7 +116,7 @@ describe("PoemPageContent", () => {
     // The async article can't render in jsdom: the page is the article alone, and the view it renders has no link.
     const element = articleOf(await renderContent());
     expect(element.type).toBe(PoemArticle);
-    expect(Object.keys(element.props)).toEqual(["poem"]);
+    expect(Object.keys(element.props)).toEqual(["poem", "author"]);
 
     render(<PoemView poem={AUTUMN_GARDEN} genre={{ kind: "none" }} />);
     expect(screen.getByText(AUTUMN_GARDEN.title)).toBeInTheDocument();

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { getPublicAuthorName } from "@/features/authors";
+import { authorPagePath, getPublicAuthorName } from "@/features/authors";
 import { JsonLd } from "@/shared/lib/seo";
 
 import { getAuthorPoem } from "../../dal/author-poems";
@@ -41,7 +41,7 @@ export async function PoemPageContent({ authorId, poemId, renderModeration }: Po
   return (
     <>
       <JsonLd data={jsonLd} />
-      <PoemArticle poem={poem} />
+      <PoemArticle poem={poem} author={{ name: author.name, href: authorPagePath(id) }} />
       {moderationControl}
     </>
   );

@@ -70,6 +70,8 @@ describe("OwnPoemContent", () => {
     expect(notice.props.poemId).toBe(POEM_ID);
     expect(article.type).toBe(PoemArticle);
     expect(article.props.poem).toBe(POEM);
+    // implements FR-4 of web-vitals-and-search-visibility: the owner's page shows no author line
+    expect(Object.keys(article.props)).toEqual(["poem"]);
   });
 
   // implements FR-5 of web-vitals-and-search-visibility: the page is private, so it describes itself to no crawler
