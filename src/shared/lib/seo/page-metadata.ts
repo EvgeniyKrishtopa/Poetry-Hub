@@ -24,7 +24,11 @@ export function toCanonicalPath(path: string): string {
   return pathname.toLowerCase();
 }
 
-function toAbsoluteUrl(path: string): string {
+/**
+ * A page's canonical address: the site origin and the canonical path. The canonical link, `og:url` and every
+ * JSON-LD `url` are built here, so they cannot differ from one another.
+ */
+export function toCanonicalUrl(path: string): string {
   return `${getSiteUrl()}${toCanonicalPath(path)}`;
 }
 
@@ -33,7 +37,7 @@ function toAbsoluteUrl(path: string): string {
  * share image chosen per FR-5 (FR-1 to FR-5).
  */
 export function buildPageMetadata({ title, description, path, type, image }: PageMetadataInput): Metadata {
-  const canonicalUrl = toAbsoluteUrl(path);
+  const canonicalUrl = toCanonicalUrl(path);
   const shareImage = image ?? `${getSiteUrl()}${DEFAULT_SHARE_IMAGE_PATH}`;
   // The Open Graph block is set whole: a child page's `openGraph` replaces its parent's rather than merging.
   return {
@@ -57,5 +61,5 @@ export function buildPageMetadata({ title, description, path, type, image }: Pag
 export function buildNoIndexMetadata({ title, follow, canonicalPath }: NoIndexMetadataInput): Metadata {
   const metadata: Metadata = { title, robots: { index: false, follow } };
   if (canonicalPath === undefined) return metadata;
-  return { ...metadata, alternates: { canonical: toAbsoluteUrl(canonicalPath) } };
+  return { ...metadata, alternates: { canonical: toCanonicalUrl(canonicalPath) } };
 }

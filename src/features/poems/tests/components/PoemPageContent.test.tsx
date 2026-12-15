@@ -1,9 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getPublicAuthorName } from "@/features/authors";
+import { JsonLd, type JsonLdNode } from "@/shared/lib/seo";
 
 import { PoemArticle } from "../../components/PoemArticle/PoemArticle";
 import type { PoemArticleProps } from "../../components/PoemArticle/PoemArticle.types";
@@ -12,10 +13,16 @@ import { PoemPageContent } from "../../components/PoemPageContent/PoemPageConten
 import { PoemPageSkeleton } from "../../components/PoemPageSkeleton/PoemPageSkeleton";
 import { PoemView } from "../../components/PoemView/PoemView";
 import { getAuthorPoem } from "../../dal/author-poems";
+import { getPoemGenreName } from "../../dal/poem-genres";
+import { buildPoemJsonLd } from "../../model/poem-json-ld";
 import { AUTUMN_GARDEN, FIXTURE_AUTHOR_ID } from "../poem-fixtures";
 
-vi.mock("@/features/authors", () => ({ getPublicAuthorName: vi.fn() }));
+vi.mock("@/features/authors", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/authors")>()),
+  getPublicAuthorName: vi.fn(),
+}));
 vi.mock("../../dal/author-poems", () => ({ getAuthorPoem: vi.fn() }));
+vi.mock("../../dal/poem-genres", () => ({ getPoemGenreName: vi.fn() }));
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
@@ -29,18 +36,56 @@ function renderContent(poemId = POEM_ID) {
   return PoemPageContent({ authorId: Promise.resolve(AUTHOR_ID), poemId: Promise.resolve(poemId) });
 }
 
-/** The article inside the content's fragment; with no moderation function nothing follows it. */
+/** The article inside the content's fragment, after the JSON-LD block; with no moderation function nothing follows it. */
 function articleOf(content: unknown): ReactElement<PoemArticleProps> {
-  const { children } = (content as ReactElement<{ children: [ReactElement<PoemArticleProps>, unknown] }>).props;
-  expect(children[1]).toBeNull();
-  return children[0];
+  const { children } = (content as ReactElement<{ children: [unknown, ReactElement<PoemArticleProps>, unknown] }>).props;
+  expect(children[2]).toBeNull();
+  return children[1];
 }
+
+beforeEach(() => {
+  vi.mocked(getPoemGenreName).mockResolvedValue({ kind: "none" });
+});
 
 afterEach(() => {
   vi.clearAllMocks();
 });
 
 describe("PoemPageContent", () => {
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("opens with the poem's CreativeWork block: author, both dates and the genre read from the current list", async () => {
+    vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Anna Akhmatova" });
+    vi.mocked(getAuthorPoem).mockResolvedValue({ ok: true, poem: AUTUMN_GARDEN });
+    vi.mocked(getPoemGenreName).mockResolvedValue({ kind: "named", name: "Лирика" });
+
+    const content = (await renderContent()) as ReactElement<{ children: [ReactElement<{ data: JsonLdNode }>] }>;
+    const jsonLd = content.props.children[0];
+
+    expect(getPoemGenreName).toHaveBeenCalledWith(AUTUMN_GARDEN.genreId);
+    expect(jsonLd.type).toBe(JsonLd);
+    expect(jsonLd.props.data).toEqual(
+      buildPoemJsonLd({
+        poem: AUTUMN_GARDEN,
+        authorId: AUTHOR_ID,
+        authorName: "Anna Akhmatova",
+        genre: { kind: "named", name: "Лирика" },
+      }),
+    );
+    expect(jsonLd.props.data["@type"]).toBe("CreativeWork");
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("builds no JSON-LD for a poem that isn't there or can't be read", async () => {
+    vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Anna Akhmatova" });
+    vi.mocked(getAuthorPoem).mockResolvedValueOnce({ ok: false, reason: "not-found" });
+    await expect(renderContent()).rejects.toThrow("404");
+
+    vi.mocked(getAuthorPoem).mockResolvedValueOnce({ ok: false, reason: "unavailable" });
+    await expect(renderContent()).rejects.toThrow("Poem page unavailable");
+
+    expect(getPoemGenreName).not.toHaveBeenCalled();
+  });
+
   // implements FR-4, FR-5 of add-author-poems
   it("renders a found author's poem as the shared poem article", async () => {
     vi.mocked(getPublicAuthorName).mockResolvedValue({ ok: true, name: "Anna Akhmatova" });
@@ -79,8 +124,8 @@ describe("PoemPageContent", () => {
       authorId: Promise.resolve(AUTHOR_ID),
       poemId: Promise.resolve(POEM_ID),
       renderModeration,
-    })) as ReactElement<{ children: [ReactElement, ReactElement] }>;
-    const [article, control] = element.props.children;
+    })) as ReactElement<{ children: [ReactElement, ReactElement, ReactElement] }>;
+    const [, article, control] = element.props.children;
 
     expect(renderModeration).toHaveBeenCalledWith({
       id: AUTUMN_GARDEN.id,

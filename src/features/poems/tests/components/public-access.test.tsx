@@ -40,6 +40,7 @@ const POEM_ROW = {
   genre_id: null,
   illustration_path: null,
   created_at: "2026-03-12T12:00:00+00:00",
+  updated_at: "2026-03-12T12:00:00+00:00",
   collection_id: null,
 };
 
@@ -54,9 +55,9 @@ const PUBLIC_VIEWS: readonly (readonly [string, Render, string])[] = [
       const content = (await PoemPageContent({
         authorId: Promise.resolve(AUTHOR_ID),
         poemId: Promise.resolve(POEM_ROW.id),
-      })) as ReactElement<{ children: [ReactElement<PoemArticleProps>, unknown] }>;
-      // An async Server Component can't render in jsdom, so the article is resolved here too.
-      return PoemArticle(content.props.children[0].props);
+      })) as ReactElement<{ children: [unknown, ReactElement<PoemArticleProps>, unknown] }>;
+      // An async Server Component can't render in jsdom, so the article (after the JSON-LD block) is resolved here too.
+      return PoemArticle(content.props.children[1].props);
     },
     "<time ",
   ],

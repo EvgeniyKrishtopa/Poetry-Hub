@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 
 import { getPublicAuthorName } from "@/features/authors";
+import { JsonLd } from "@/shared/lib/seo";
 
 import { getAuthorPoem } from "../../dal/author-poems";
+import { getPoemGenreName } from "../../dal/poem-genres";
+import { buildPoemJsonLd } from "../../model/poem-json-ld";
 import { PoemArticle } from "../PoemArticle/PoemArticle";
 
 import type { PoemPageContentProps } from "./PoemPageContent.types";
@@ -27,12 +30,17 @@ export async function PoemPageContent({ authorId, poemId, renderModeration }: Po
   }
 
   const { poem } = result;
+  // The article reads the genre too; the list is one cache entry, so this costs no second request.
+  const genre = await getPoemGenreName(poem.genreId);
+  const jsonLd = buildPoemJsonLd({ poem, authorId: id, authorName: author.name, genre });
   const moderationControl = renderModeration
     ? renderModeration({ id: poem.id, title: poem.title, authorId: id, authorName: author.name })
     : null;
 
+  // The JSON-LD sits here, not in `PoemArticle`: the owner's own poem page shares the article and carries none.
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PoemArticle poem={poem} />
       {moderationControl}
     </>

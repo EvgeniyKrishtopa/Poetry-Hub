@@ -119,6 +119,7 @@ describe("buildTrail on the poem routes", () => {
       text: "Строка",
       illustrationUrl: null,
       publishedAt: "2026-03-12",
+      modifiedAt: "2026-03-12",
       genreId: null,
       collectionId: null,
     },

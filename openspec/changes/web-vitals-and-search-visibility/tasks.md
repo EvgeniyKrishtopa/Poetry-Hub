@@ -15,10 +15,10 @@
 
 ## 3. Structured data <!-- judgement-heavy -->
 
-- [ ] 3.1 (NFR-2) Serialiser, `JsonLd` component and exported `toCanonicalUrl` in `shared/lib/seo`; tests cover the hostile strings and an uppercase id.
-- [ ] 3.2 (FR-5) Builders for home, author, poem, collection and breadcrumbs, rendered on public routes only; tests per page type, plus not-found and `/account`.
-- [ ] 3.3 (FR-5) Describe the new `shared/lib/seo` files and the builders in `docs/architecture.md`; verify every named file exists.
-- [ ] 3.4 (FR-5, NFR-2) Verify by parsing the JSON-LD blocks of a production build's pages.
+- [x] 3.1 (NFR-2) Serialiser, `JsonLd` component and exported `toCanonicalUrl` in `shared/lib/seo`; tests cover the hostile strings and an uppercase id.
+- [x] 3.2 (FR-5) Builders for home, author, poem, collection and breadcrumbs, rendered on public routes only; tests per page type, plus not-found and `/account`.
+- [x] 3.3 (FR-5) Describe the new `shared/lib/seo` files and the builders in `docs/architecture.md`; verify every named file exists.
+- [x] 3.4 (FR-5, NFR-2) Verify by parsing the JSON-LD blocks of a production build's pages.
 
 ## 4. Image loading and the held illustration box <!-- judgement-heavy -->
 

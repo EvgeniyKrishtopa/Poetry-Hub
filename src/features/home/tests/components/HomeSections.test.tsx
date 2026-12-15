@@ -90,6 +90,16 @@ describe("HomeSections", () => {
     ]);
   });
 
+  // implements FR-5 of web-vitals-and-search-visibility
+  it("holds one JSON-LD block with the WebSite and the Organization, in the server's output", async () => {
+    const { container } = await renderSections();
+
+    const blocks = container.querySelectorAll('script[type="application/ld+json"]');
+    expect(blocks).toHaveLength(1);
+    const data = JSON.parse(blocks[0].textContent ?? "");
+    expect(data["@graph"].map((node: { "@type": string }) => node["@type"])).toEqual(["WebSite", "Organization"]);
+  });
+
   // implements FR-3 of home-contentful-content: the about read asks for its own key and its copy reaches the section
   it("reads the about key and renders the CMS text in the about section", async () => {
     const { main } = await renderSections();

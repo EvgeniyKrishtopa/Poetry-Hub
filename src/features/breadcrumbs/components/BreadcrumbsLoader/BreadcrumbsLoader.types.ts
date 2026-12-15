@@ -1,3 +1,3 @@
-export interface BreadcrumbsLoaderProps {
-  readonly segments: Promise<readonly string[]>;
-}
+import type { BreadcrumbsProps } from "../Breadcrumbs/Breadcrumbs.types";
+
+export type BreadcrumbsLoaderProps = Pick<BreadcrumbsProps, "segments" | "withJsonLd">;

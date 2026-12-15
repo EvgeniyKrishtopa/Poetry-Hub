@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { siteConfig } from "@/shared/config/site";
 
-import { buildNoIndexMetadata, buildPageMetadata, FALLBACK_METADATA, toCanonicalPath } from "../page-metadata";
+import {
+  buildNoIndexMetadata,
+  buildPageMetadata,
+  FALLBACK_METADATA,
+  toCanonicalPath,
+  toCanonicalUrl,
+} from "../page-metadata";
 import { DEFAULT_SHARE_IMAGE_PATH, OG_LOCALE, SITE_URL_ENV } from "../seo.constants";
 import type { PageMetadataInput } from "../seo.types";
 
@@ -44,6 +50,20 @@ describe("page metadata builders", () => {
       ["the root", "/", "/"],
     ])("drops %s", (_name, path, expected) => {
       expect(toCanonicalPath(path)).toBe(expected);
+    });
+  });
+
+  describe("toCanonicalUrl", () => {
+    // implements NFR-2 of web-vitals-and-search-visibility
+    it("is the site origin and the canonical path, with an uppercase id lowercased", () => {
+      expect(toCanonicalUrl("/authors/0A1B2C3D-AAAA-BBBB-CCCC-0123456789AB?x=1")).toBe(
+        "https://example.org/authors/0a1b2c3d-aaaa-bbbb-cccc-0123456789ab",
+      );
+    });
+
+    // implements FR-5 of web-vitals-and-search-visibility
+    it("is the very address the canonical link carries", () => {
+      expect(buildPageMetadata(POEM_INPUT).alternates?.canonical).toBe(toCanonicalUrl(POEM_PATH));
     });
   });
 

@@ -31,7 +31,7 @@ export function toPoemSummary(supabase: SupabaseClient, row: PoemSummaryRow): Po
   };
 }
 
-/** A checked row → `Poem`: the illustration's public-bucket URL and `created_at`'s UTC date (design D3). */
+/** A checked row → `Poem`: the illustration's public-bucket URL and the UTC dates of `created_at` and `updated_at` (design D3). */
 export function toPoem(supabase: SupabaseClient, row: PoemRow): Poem {
   return {
     id: row.id,
@@ -39,6 +39,7 @@ export function toPoem(supabase: SupabaseClient, row: PoemRow): Poem {
     text: row.text,
     illustrationUrl: illustrationPublicUrl(supabase, row.illustration_path),
     publishedAt: utcDate(row.created_at),
+    modifiedAt: utcDate(row.updated_at),
     genreId: row.genre_id,
     collectionId: row.collection_id,
   };

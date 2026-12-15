@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { requireSession } from "@/features/auth";
 import { PoemArticle, PoemPageSkeleton, type Poem } from "@/features/poems";
+import { JsonLd } from "@/shared/lib/seo";
 
 import { CreatedPoemNotice } from "../../components/CreatedPoemNotice/CreatedPoemNotice";
 import { DeletePoemButton } from "../../components/DeletePoemButton/DeletePoemButton";
@@ -30,6 +31,7 @@ const POEM: Poem = {
   text: "строка",
   illustrationUrl: null,
   publishedAt: "2026-10-01",
+  modifiedAt: "2026-10-01",
   genreId: null,
   collectionId: null,
 };
@@ -67,6 +69,15 @@ describe("OwnPoemContent", () => {
     expect(notice.props.poemId).toBe(POEM_ID);
     expect(article.type).toBe(PoemArticle);
     expect(article.props.poem).toBe(POEM);
+  });
+
+  // implements FR-5 of web-vitals-and-search-visibility: the page is private, so it describes itself to no crawler
+  it("holds no JSON-LD block among its children", async () => {
+    vi.mocked(getOwnPoem).mockResolvedValue({ ok: true, poem: POEM });
+
+    const children = (await content()).props.children;
+
+    expect(children.map((child) => child.type)).not.toContain(JsonLd);
   });
 
   // implements FR-1 of delete-poem

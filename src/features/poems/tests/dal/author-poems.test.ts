@@ -47,6 +47,7 @@ const STATION_ROW = {
   genre_id: "lyric",
   illustration_path: ILLUSTRATION_PATH,
   created_at: "2026-10-02T08:00:00.123456+00:00",
+  updated_at: "2026-10-05T10:15:00+00:00",
   collection_id: COLLECTION_ID,
 };
 const GARDEN_ROW = {
@@ -56,6 +57,7 @@ const GARDEN_ROW = {
   genre_id: null,
   illustration_path: null,
   created_at: "2026-10-01T23:30:00+00:00",
+  updated_at: "2026-10-01T23:30:00+00:00",
   collection_id: null,
 };
 
@@ -94,6 +96,7 @@ describe("author poems DAL", () => {
             text: "Табло мигает",
             illustrationUrl: `${ILLUSTRATIONS_URL_BASE}/${ILLUSTRATION_PATH}`,
             publishedAt: "2026-10-02",
+            modifiedAt: "2026-10-05",
             genreId: "lyric",
             collectionId: COLLECTION_ID,
           },
@@ -103,6 +106,7 @@ describe("author poems DAL", () => {
             text: "Листва ложится",
             illustrationUrl: null,
             publishedAt: "2026-10-01",
+            modifiedAt: "2026-10-01",
             genreId: null,
             collectionId: null,
           },
@@ -138,6 +142,25 @@ describe("author poems DAL", () => {
 
       expect(result.ok && result.poems[0].publishedAt).toBe("2026-10-01");
       vi.unstubAllEnvs();
+    });
+
+    // implements FR-5 of web-vitals-and-search-visibility
+    it("takes the change date from the UTC date of updated_at, whatever the server's time zone", async () => {
+      vi.stubEnv("TZ", "Asia/Tokyo");
+      supabase.queueQuery(okResponse([{ ...GARDEN_ROW, updated_at: "2026-10-04T23:30:00+00:00" }]));
+
+      const result = await listAuthorPoems(AUTHOR_ID);
+
+      expect(result.ok && result.poems[0].modifiedAt).toBe("2026-10-04");
+      vi.unstubAllEnvs();
+    });
+
+    // implements FR-5 of web-vitals-and-search-visibility
+    it("returns unavailable on a row with no valid updated_at", async () => {
+      supabase.queueQuery(okResponse([{ ...GARDEN_ROW, updated_at: null }]));
+
+      await expect(listAuthorPoems(AUTHOR_ID)).resolves.toEqual({ ok: false, reason: "unavailable" });
+      expect(console.error).toHaveBeenCalledExactlyOnceWith("[poems] read author poems failed: invalid row");
     });
 
     // implements NFR-4 and NFR-10 of add-poem-creation

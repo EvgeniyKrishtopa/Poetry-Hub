@@ -8,6 +8,7 @@ export const NIGHT_STATION: Poem = {
   text: "Табло мигает жёлтыми словами,\nПоследний поезд медлит у перрона.",
   illustrationUrl: null,
   publishedAt: "2026-07-01",
+  modifiedAt: "2026-07-01",
   genreId: null,
   collectionId: null,
 };
@@ -30,6 +31,8 @@ export const AUTUMN_GARDEN: Poem = {
   // rejects selectors over 2048 characters, which a real-length Storage URL exceeds.
   illustrationUrl: "http://127.0.0.1:54321/storage/v1/object/public/poem-illustrations/a.jpg",
   publishedAt: "2026-03-12",
+  // A later date than the publication, so a test can tell the two apart.
+  modifiedAt: "2026-04-02",
   genreId: "lyric",
   collectionId: null,
 };
