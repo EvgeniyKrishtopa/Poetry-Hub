@@ -4,9 +4,11 @@ The order of work for the first deploy, on Vercel (ADR 0017) with a hosted Supab
 **what to do and in which order**; the exact values and the reasons are in `docs/environment.md`. Where the two
 disagree, `docs/environment.md` wins: fix this file.
 
-Written 2026-11-28, updated 2026-11-30 (error tracker, group 7) and 2026-12-04 (owner decisions; the security
-change is merged; the cookie section of the privacy policy). Items marked **[hardening]** belong to the change
-`pre-deploy-security-hardening`, in `main` since 2026-12-02; their details are in `docs/environment.md`.
+Written 2026-11-28, updated 2026-11-30 (error tracker, group 7), 2026-12-04 (owner decisions; the security
+change is merged; the cookie section of the privacy policy) and 2026-12-15 (review against the project: the
+Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration). Items
+marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since 2026-12-02; their
+details are in `docs/environment.md`.
 
 | When | Sections |
 | --- | --- |
@@ -38,7 +40,17 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
       tracker (groups 9 and 10), the hosted configuration check (group 11; its run is step 9 of section 6), static
       analysis (group 12).
 - [x] **[hardening]** Merge the change into `main` (PR #314).
+- [x] `web-vitals-and-search-visibility` is in `main` (PR #380, 2026-12-15). Its migration
+      `20261212180000_poem_illustration_size.sql` is applied by the push in section 3.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
+
+Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
+
+- [ ] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
+      themes (`docs/deferred.md`, `vintage-design-upgrade` 6.1).
+- [ ] The captcha, the theme button and the cookie panel on a real phone (`ui-polish-and-theme-switcher`).
+- [ ] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
+      it loads (`web-vitals-and-search-visibility`; the local storage had no landscape file).
 
 ## 1. Accounts and services to create
 
@@ -46,6 +58,10 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [ ] A Vercel project for this repository. Note its production address. A connected repository deploys `main`
       to production by itself, so a build can go out before steps 2 to 5 are done: connect it late, or keep the
       address private until step 6 and redeploy then. Check the Deployments tab right after the import.
+- [ ] In that Vercel project, Settings → Build and Deployment → Node.js Version: 24.x, the version of `.nvmrc` and
+      CI. A new project otherwise builds on Vercel's default (Node 26 as of 2026-12-15).
+- [ ] The Vercel plan: Hobby allows one Firewall rate-limiting rule per project, and section 6 asks for two (see
+      "Owner decisions still open").
 - [ ] A Contentful space and a Content Delivery API token.
 - [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
       `https://<project-ref>.supabase.co/auth/v1/callback`.
@@ -89,8 +105,8 @@ Push every migration **before** the app ships. On an empty project one command a
 ## 4. Supabase dashboard
 
 - [ ] URL Configuration: Site URL is the production address.
-- [ ] Redirect URLs, exact, no `**`: `<site>/auth/callback?from=sign-in` and
-      `<site>/auth/callback?from=sign-up`.
+- [ ] Redirect URLs, exact, no `**` and no `localhost`: only `<site>/auth/callback?from=sign-in` and
+      `<site>/auth/callback?from=sign-up`. The hosted config check fails on any extra entry.
 - [ ] Email template "Confirm sign up": link `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
 - [ ] Email template "Reset password": subject and body of `supabase/templates/recovery.html`, once the wording
       is confirmed.
@@ -149,7 +165,8 @@ In this order:
 5. [ ] **[hardening]** At once, open `/admin/verify` and enrol the authenticator app. Until then anyone with the
        owner's password could enrol theirs.
 6. [ ] **[hardening]** Vercel Firewall, per IP, counting Server Action POSTs only: 10 per minute on `/login`
-       and `/signup`, 60 per minute on all paths.
+       and `/signup`, 60 per minute on all paths. Both rules need the Pro plan; on Hobby, only the one the owner
+       chose.
 7. [ ] **[hardening]** Check that the captcha works, and only then raise Supabase's Rate Limits, per 5 minutes:
        sign-ups and sign-ins 300, token verifications 300, token refreshes 1800.
 8. [ ] On `/admin/home`, choose the poems and authors for the home page.
@@ -197,6 +214,11 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
       not show the new address, and update the settings tied to the host: Supabase's Site URL and Redirect URLs,
       the Turnstile widget, the Contentful webhook, Sentry's "Allowed Domains" and `EXPECTED_SITE_URL` of the
       hosted configuration check. The address check in section 7 still applies.
+- [ ] The Vercel plan: Pro, for both Firewall rate rules of section 6, or Hobby, which allows one rate-limiting rule
+      per project, and then which rule to keep.
+- [ ] The "Confirm sign up" letter: unlike the recovery letter, the repository has no template for it, so the
+      hosted project sends Supabase's default English text unless its subject and body are written in the dashboard
+      (section 4 sets only its link).
 - [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
       `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
       `action-notice-copy.ts` and `admin-messages.ts`.
@@ -207,6 +229,9 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 ## Recommended, not blocking
 
 - [ ] GitHub → Settings → Security: turn on Dependabot alerts. The audit in CI runs only when code is pushed.
+- [ ] The assistant's SonarQube connection: check that its read-only header is honoured (`docs/environment.md`,
+      Deploy checklist, Assistant connection; `docs/deferred.md`, `assistant-mcp-reports` 4.2). It concerns the
+      assistant's tooling, not the site.
 - [ ] In the weeks after the deploy, work through the rest of `docs/security-post-deploy.md` (section 2 onwards).
 - [ ] **[hardening]** Sentry's "Allowed Domains": limit browser events to the production address. The DSN is public,
       so anyone can otherwise post events to the project.

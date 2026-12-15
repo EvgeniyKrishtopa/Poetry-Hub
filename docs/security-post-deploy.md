@@ -83,7 +83,7 @@ Closes A10-2 and A10-3. When Supabase is down, the proxy does not redirect `/acc
 open), which is safe only while every page calls `requireSession()` itself. And if the global sign-out after a
 password change fails, other sessions stay alive with no retry. Small effort, OpenSpec change without UI.
 
-- A test goes over every page of the `(authorized)` route group (13 today) and fails when a page without a
+- A test goes over every page of the `(authorized)` route group (14 as of 2026-12-15) and fails when a page without a
   session does not end on `/login`. A new page without `requireSession()` then fails CI.
 - When the global sign-out after a password change fails, retry once or twice with a pause before showing
   today's message.
