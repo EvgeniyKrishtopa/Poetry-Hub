@@ -11,6 +11,7 @@ import { formatGenreLine, getIllustrationAlt } from "../../model/poems-messages"
 
 import type { PoemViewProps } from "./PoemView.types";
 
+// `max-h-[80vh]` repeats ILLUSTRATION_MAX_HEIGHT_VH: Tailwind cannot read a constant, so change both together.
 const UNSIZED_CLASS_NAME =
   "self-start aspect-[auto_16/9] h-auto max-h-[80vh] w-auto max-w-full rounded-2xl object-contain";
 
