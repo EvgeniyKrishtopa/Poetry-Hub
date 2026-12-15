@@ -5,10 +5,17 @@ import { isUnoptimizableImage } from "@/shared/lib/image-file/is-unoptimizable-i
 import { MarkdownText } from "@/shared/ui";
 
 import { formatPublishedDate } from "../../model/format-published-date";
+import { getHeldBoxStyle } from "../../model/illustration-box";
 import { ILLUSTRATION_HEIGHT, ILLUSTRATION_SIZES, ILLUSTRATION_WIDTH } from "../../model/poem.constants";
 import { formatGenreLine, getIllustrationAlt } from "../../model/poems-messages";
 
 import type { PoemViewProps } from "./PoemView.types";
+
+const UNSIZED_CLASS_NAME =
+  "self-start aspect-[auto_16/9] h-auto max-h-[80vh] w-auto max-w-full rounded-2xl object-contain";
+
+// The held box (`getHeldBoxStyle`) sets the ratio and the width, which already stays within the viewport share.
+const SIZED_CLASS_NAME = "self-start h-auto max-w-full rounded-2xl object-contain";
 
 /**
  * One poem: the illustration when it has one, title heading, the text as poem Markdown, then the date
@@ -16,23 +23,29 @@ import type { PoemViewProps } from "./PoemView.types";
  * (add-poem-creation NFR-5).
  */
 export function PoemView({ poem, genre }: PoemViewProps) {
+  const { illustrationUrl, illustrationSize } = poem;
+
   return (
     <article lang={CONTENT_LANG} className="flex flex-col gap-block">
-      {poem.illustrationUrl !== null && (
+      {illustrationUrl !== null && (
         <Image
           // Whole and in its own proportions (FR-7): at most column-wide and 80% of the viewport high, on the text's
           // left edge. The frame takes the picture's ratio, so a tall picture leaves no empty band beside it.
-          // `auto 16/9` holds room until the file's own ratio is known.
-          className="self-start aspect-[auto_16/9] h-auto max-h-[80vh] w-auto max-w-full rounded-2xl object-contain"
-          src={poem.illustrationUrl}
+          // With a stored size the box is held from it before the file arrives; without one, `auto 16/9` holds
+          // room until the file's own ratio is known.
+          className={illustrationSize === null ? UNSIZED_CLASS_NAME : SIZED_CLASS_NAME}
+          style={illustrationSize === null ? undefined : getHeldBoxStyle(illustrationSize)}
+          src={illustrationUrl}
           alt={getIllustrationAlt(poem.title)}
-          width={ILLUSTRATION_WIDTH}
-          height={ILLUSTRATION_HEIGHT}
+          width={illustrationSize?.width ?? ILLUSTRATION_WIDTH}
+          height={illustrationSize?.height ?? ILLUSTRATION_HEIGHT}
           sizes={ILLUSTRATION_SIZES}
           quality={IMAGE_QUALITY}
-          unoptimized={isUnoptimizableImage(poem.illustrationUrl)}
-          // The page's largest above-the-fold element: fetch it with the HTML, not after layout.
+          unoptimized={isUnoptimizableImage(illustrationUrl)}
+          // The page's largest above-the-fold element: fetch it with the HTML, not after layout. `preload` sets no
+          // priority of its own.
           preload
+          fetchPriority="high"
         />
       )}
       <h1 className="text-page-title font-bold tracking-tight">{poem.title}</h1>

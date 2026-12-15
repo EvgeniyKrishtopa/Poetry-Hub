@@ -31,8 +31,10 @@ export function HomeHero({ banner, authorAction }: HomeHeroProps) {
         fill
         sizes={HERO_IMAGE_SIZES}
         quality={IMAGE_QUALITY}
-        // The page's largest above-the-fold element: fetch it with the HTML, not after layout.
+        // The page's largest above-the-fold element: fetch it with the HTML, not after layout. `preload` sets no
+        // priority of its own.
         preload
+        fetchPriority="high"
       />
       <div className={styles.scrim} />
       <div className="mx-auto flex w-full max-w-measure-text flex-col items-center gap-block px-page-x">

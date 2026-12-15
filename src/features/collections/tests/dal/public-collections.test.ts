@@ -56,6 +56,8 @@ function poemRow(id: string, title: string, collectionId: string | null, created
     text: "Текст",
     genre_id: null,
     illustration_path: null,
+    illustration_width: null,
+    illustration_height: null,
     created_at: createdAt,
     updated_at: createdAt,
     collection_id: collectionId,

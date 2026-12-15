@@ -22,9 +22,9 @@
 
 ## 4. Image loading and the held illustration box <!-- judgement-heavy -->
 
-- [ ] 4.1 (FR-3) Hold the illustration's box from the stored size (design D4); component tests cover with and without a size.
-- [ ] 4.2 (NFR-1) `fetchPriority="high"` on the hero, author photo and illustration, eager header logo; component tests check the attributes.
-- [ ] 4.3 (FR-3, NFR-1) Verify in a browser on a production build: portrait and landscape files with CLS 0.1 or less at 412 px, and `fetchpriority="high"` on the hero preload.
+- [x] 4.1 (FR-3) Hold the illustration's box from the stored size (design D4); component tests cover with and without a size.
+- [x] 4.2 (NFR-1) `fetchPriority="high"` on the hero, author photo and illustration, eager header logo; component tests check the attributes.
+- [x] 4.3 (FR-3, NFR-1) Verify in a browser on a production build: portrait and landscape files with CLS 0.1 or less at 412 px, and `fetchpriority="high"` on the hero preload.
 
 ## 5. Author line <!-- judgement-heavy -->
 

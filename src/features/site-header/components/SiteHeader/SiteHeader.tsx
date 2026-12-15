@@ -14,11 +14,18 @@ const LOGO_WIDTH = 230;
 const LOGO_HEIGHT = 40;
 
 /**
- * The logo: one image per theme, the stylesheet hides the other (design D4). Both load lazily, so a browser fetches
- * only the displayed one. The files are static (unoptimised) and the alt text is the link's accessible name.
+ * The logo: one image per theme, the stylesheet hides the other (design D4). Both load eagerly: a lazy image waits
+ * for layout, which delays the logo on every page, and the hidden one costs only a small SVG request. The files are
+ * static (unoptimised) and the alt text is the link's accessible name.
  */
 function SiteLogo(): ReactElement {
-  const common = { alt: siteConfig.name, width: LOGO_WIDTH, height: LOGO_HEIGHT, unoptimized: true };
+  const common = {
+    alt: siteConfig.name,
+    width: LOGO_WIDTH,
+    height: LOGO_HEIGHT,
+    unoptimized: true,
+    loading: "eager",
+  } as const;
   const lightClassName = `${styles.logo} ${styles.logoLight}`;
   const darkClassName = `${styles.logo} ${styles.logoDark}`;
   return (

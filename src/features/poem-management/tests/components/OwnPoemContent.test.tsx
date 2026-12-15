@@ -30,6 +30,7 @@ const POEM: Poem = {
   title: "Осенний сад",
   text: "строка",
   illustrationUrl: null,
+  illustrationSize: null,
   publishedAt: "2026-10-01",
   modifiedAt: "2026-10-01",
   genreId: null,

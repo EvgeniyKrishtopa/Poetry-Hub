@@ -118,6 +118,7 @@ describe("buildTrail on the poem routes", () => {
       title: "Осенний сад",
       text: "Строка",
       illustrationUrl: null,
+      illustrationSize: null,
       publishedAt: "2026-03-12",
       modifiedAt: "2026-03-12",
       genreId: null,
