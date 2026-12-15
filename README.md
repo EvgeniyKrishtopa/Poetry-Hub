@@ -10,20 +10,22 @@ by anyone. The full catalogue of built behaviour and its rules is in
 
 - **Accounts** — email and password sign-up with email confirmation, Google sign-in (Supabase OAuth), password recovery by email link, sign-out, and a reader account page. Credentials go through Server Actions built with `next-safe-action` and validated with Zod. See [ADR 0003](docs/decisions/0003-supabase-auth-and-content-split.md) and [ADR 0004](docs/decisions/0004-server-side-header-session.md).
 - **Author profiles** — a profile (first name, last name, about in Markdown, photo) is public once both names are set. Public directory at `/authors` and a page per author.
-- **Poems** — authors create, edit and delete poems with a genre (from Contentful), Markdown text and an optional illustration, with per-user write limits enforced in Postgres.
+- **Poems** — authors create, edit and delete poems with a genre (from Contentful), Markdown text and an optional illustration, with per-user write limits enforced in Postgres. The poem page names its author under the title, and the illustration's stored size holds its place before it loads.
 - **Collections** — authors group their own poems into collections; a collection is public once its author is public and it holds a poem. A poem belongs to at most one collection.
 - **Drag-and-drop ordering** — authors reorder poems and collections and move poems between collections and the free poems, with keyboard and touch support; public pages show the author's order.
 - **Home page** — hero, featured poems and authors (chosen by the admin), about, latest publications and a closing invitation. Texts come from Contentful with static fallbacks; each section fails independently.
 - **Admin and moderation** — `/admin` (admins only): user list, block, ban, revoke sessions, delete any poem or collection, a violation review list with a 24-hour warning period, an audit log, and home page curation at `/admin/home`. Moderation emails go through Resend.
 - **Contact form** — a dialog opened from the footer, delivered to a Telegram chat, with a honeypot field.
 - **Editorial pages** — `/about` and `/privacy` from Contentful; `POST /api/revalidate` is the Contentful publish webhook that expires cached content immediately (shared secret, fails closed when unset).
-- **Navigation** — header, breadcrumbs on every page but home, footer, and branded not-found, error and loading screens.
-- **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter cards, `robots.txt` and `sitemap.xml`. Signed-in and auth pages are `noindex`.
+- **Navigation** — header (a menu button on narrow screens), breadcrumbs on every page but home, footer, and branded not-found, error and loading screens.
+- **Themes** — light and dark. The site follows the device setting until the reader presses the header's theme button; the choice is kept in the browser and applied before the first paint ([ADR 0034](docs/decisions/0034-theme-is-an-attribute-set-before-paint.md)).
+- **Cookie consent** — a panel at the bottom of every page until the visitor answers; the answer is kept for 180 days in a first-party cookie and can be changed with «Настройки cookie» in the footer ([ADR 0033](docs/decisions/0033-consent-answer-lives-in-a-first-party-cookie.md)). No analytics is connected yet.
+- **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter cards, JSON-LD structured data (site, author, poem, collection and breadcrumb trail), `robots.txt` and `sitemap.xml` (poem entries carry their last change date). Signed-in and auth pages are `noindex`.
 - **Security** — `src/proxy.ts` refreshes the Supabase session and redirects guests away from account routes, then adds a baseline Content-Security-Policy, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`. Session cookies are HttpOnly. Cloudflare Turnstile guards sign-in, sign-up, the recovery request and the contact form. Passwords need 12 characters with mixed kinds, and a password changes only from a recovery link. The admin tools need a TOTP second factor. Uploaded images are re-encoded and capped per author. Row-level security on every table; admin power lives in guarded SQL functions, and the app never uses a service-role key.
 - **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of cookies, headers and query strings, with personal data masked in the error message ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)). Unexpected failures the server answers itself, such as a database or content outage, are sent too ([ADR 0030](docs/decisions/0030-handled-server-and-browser-failures-reach-the-error-tracker.md)).
 - **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request.
 
-Not yet built: a deployed production environment (the order of work is in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md)), the hosted configuration check, static analysis, and `/admin` numbered pagination.
+Not yet built: a deployed production environment (the order of work is in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md)) and `/admin` numbered pagination.
 
 ## Stack
 
@@ -74,7 +76,7 @@ Schema lives in `supabase/migrations/`. A local stack needs Docker:
 
 ```bash
 npx supabase start      # local Postgres, Auth and Storage
-npx supabase db reset   # apply migrations and supabase/seed.sql (five test authors, author1@example.test … author5@example.test)
+npx supabase db reset   # apply migrations and supabase/seed.sql (six test accounts: public authors author1@example.test … author5@example.test, and draft-author@example.test, the admin, with no public profile)
 npx supabase test db    # run the pgTAP tests in supabase/tests/
 ```
 
@@ -119,7 +121,8 @@ src/
     work-ordering/                                   drag-and-drop order
     admin/                                           moderation, review list, home curation
     home/  content-page/  contact/                   home sections, about and privacy, contact form
-    breadcrumbs/  site-footer/  seo/                 navigation and crawler discovery
+    site-header/  breadcrumbs/  site-footer/  seo/   navigation and crawler discovery
+    theme/  cookie-consent/                          colour theme, cookie consent panel
   shared/             feature-agnostic code; never imports from features/ or app/
   proxy.ts            session refresh, account-route redirect, security headers
 supabase/             migrations, seed.sql, pgTAP tests, email templates
@@ -135,6 +138,8 @@ Tests live in a `tests/` folder at each feature or module root, not next to sour
 - **CI** (`.github/workflows/ci.yml`) — runs typecheck, lint, test:coverage, build, knip, and deps:audit as separate status checks on every PR. A ruleset on `main` blocks merging until all six pass and rejects direct pushes.
 - **Dependency freshness** (`.github/workflows/deps-outdated.yml`) — `deps:outdated` runs weekly and on manual dispatch. It checks for available upgrades only; vulnerabilities are checked by `deps:audit` on every PR and push.
 - **Audit exceptions** — `scripts/audit-allowlist.json` lists advisories with no available fix, each with a reason and an expiry date; an expired entry fails the audit again.
+- **Static analysis** — SonarQube Cloud analyses `main` and pull requests into `main` (automatic analysis, settings in `.sonarcloud.properties`). It reports only and is not a required check ([ADR 0027](docs/decisions/0027-static-analysis-is-report-only.md)).
+- **Hosted configuration check** — `npm run check:hosted` compares the hosted Supabase project with the expected setup; run by hand right before a deploy, never in CI ([`docs/environment.md`](docs/environment.md)).
 
 ## Development workflow
 
@@ -156,6 +161,9 @@ Changes are spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 | [`docs/environment.md`](docs/environment.md) | environment variables, the Contentful webhook, the Supabase dashboard setup and the Deploy checklist |
 | [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md) | the order of work before, during and after the first deploy |
 | [`docs/security-post-deploy.md`](docs/security-post-deploy.md) | security checks and follow-ups after the deploy |
+| [`docs/assistant-reports.md`](docs/assistant-reports.md) | SonarQube, Sentry and Core Web Vitals reports read by the assistant |
+| [`docs/claude-design.md`](docs/claude-design.md) | mockups from Claude Design for changes with user-facing screens |
+| [`docs/about-rules-proposal.md`](docs/about-rules-proposal.md) | the rules wording the owner pastes into the About page in Contentful |
 | [`docs/deferred.md`](docs/deferred.md) | work left blocked, skipped or obsolete by a change |
 | [`docs/decisions/`](docs/decisions) | architecture decision records |
 | [`.claude/docs/`](.claude/docs) | git conventions and review gates for the AI-assisted workflow |

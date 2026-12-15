@@ -26,7 +26,7 @@ about page, privacy policy, genre list) live in Contentful; everything users cre
 
 ## 3. Accounts and sign-in
 
-Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`.
+Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`, `bot-protection`, `session-hardening`.
 
 - **Sign-up with email and password** (`/signup`): the password has at least 12 characters with a lowercase and
   an uppercase Latin letter, a digit and a symbol. The form is replaced by a "check your email" message; the account is usable after the reader follows the confirmation link
@@ -41,6 +41,10 @@ Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`.
   with a session that may set a password for 15 minutes; a new password is validated, limited to 5 attempts per minute per account, and on success all
   the account's sessions on every device end and the reader is sent to sign in again. Invalid, expired or reused
   links go back to `/login` with a notice.
+- **Captcha**: sign-in, sign-up and the recovery request each need a Cloudflare Turnstile check, verified by
+  Supabase Auth; a token is used once. Without JavaScript, or when the check cannot load, the form says it needs
+  the check and cannot be sent. Google sign-in needs none.
+- **Session cookies** cannot be read by page scripts (HttpOnly).
 - **Sign-out** from the header. While an edit form holds unsaved changes, sign-out asks first.
 - **Account page** (`/account`): shows the author section (create or edit the author profile, link to the public
   page, link to poem management when the profile is public). Every page under `(authorized)` needs a session:
@@ -50,7 +54,7 @@ Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`.
 
 ## 4. Author profile
 
-Specs: `author-profiles`, `author-poems` (author page part).
+Specs: `author-profiles`, `author-poems` (author page part), `safe-image-uploads`.
 
 - One profile per user, edited field by field at `/account/author`: first name, last name, about, photo.
   Each field has its own save and delete, with pending, success and error states.
@@ -59,6 +63,10 @@ Specs: `author-profiles`, `author-poems` (author page part).
 - Name fields: 1 to 60 characters each. About: 1 to 1000 characters of Markdown, with a toolbar (bold, italic,
   heading, subheading, bulleted and numbered lists, quote) and an edit/preview toggle. Photo: PNG or JPEG, up to
   5 MB, checked by content rather than by file name.
+- **Stored images are re-encoded** on the server (photos here, illustrations in section 5): turned upright, with no
+  EXIF or other metadata and nothing after the image. A file that cannot be decoded or is larger than 50 million
+  pixels is refused. The database caps each author's folder: 3 files for the photo, and the poem count plus 2 for
+  illustrations.
 - Rendered Markdown never contains raw HTML; links and images are shown as plain text.
 - **Write limits** per user: 10 profile writes per minute and 5 photo uploads per hour.
 - **Author directory** (`/authors`): every public author, sorted by last name, then first name.
@@ -82,8 +90,10 @@ Specs: `poem-management`, `author-poems`.
   author hops between the poem page and the edit page. Limit: 10 save attempts per minute per account.
 - **Delete**: only from the owner's poem page, behind a confirmation dialog naming the poem. The illustration file
   is removed best-effort. Deleting an already-deleted poem is reported, not an error.
-- **Public poem page** (`/authors/<id>/poems/<poemId>`): title, author link, genre, illustration, text rendered from
-  safe Markdown, and the collection it belongs to. Missing, malformed or non-public poems render the 404 screen.
+- **Public poem page** (`/authors/<id>/poems/<poemId>`): the illustration (whole, in its own proportions), the title,
+  a line naming the author that links to their page, the text rendered from safe Markdown, and a footer with the
+  publication date and the genre. When the illustration's size is stored, its space is held before it loads, so the
+  text does not move. Missing, malformed or non-public poems render the 404 screen.
 - Every write refreshes the affected public pages on the next request, with no wait for a cache lifetime.
 
 ## 6. Collections
@@ -141,13 +151,17 @@ Specs: `home-sections`, `home-banner`, `home-curation`, `home-greeting`, `about-
 
 ## 9. Moderation
 
-Specs: `admin-moderation`, `violation-review`, `moderation-notifications`.
+Specs: `admin-moderation`, `violation-review`, `moderation-notifications`, `admin-second-factor`.
 
 All admin power lives in guarded SQL functions that check `is_admin()` first and are closed to the web; the app
 uses only the publishable key, never a service-role key.
 
 - **Admin area** (`/admin`): admins only. Guests go to `/login`; signed-in non-admins get the same not-found screen
   as an unknown URL; an unreadable check shows "service unavailable". The header shows an admin link to admins only.
+- **Second factor**: after sign-in an admin enters a code from an authenticator app (TOTP) on `/admin/verify`
+  before any admin page shows data; an admin with no factor enrols there (QR code or the secret as text). The
+  database refuses every admin function without it, and only an admin can have a factor at all. Code attempts:
+  5 per minute per account.
 - **User list**: newest first, 10 per page with keyset paging in the URL; shows email, author name, join and last
   sign-in dates, and state (active, blocked, banned). Admins are not listed.
 - **Block / unblock**: ends all sessions, sets an auth ban so sign-in and refresh are refused; reversible.
@@ -183,57 +197,93 @@ Spec: `home-curation`.
 
 ## 11. Contact form
 
-Spec: `contact-form`.
+Specs: `contact-form`, `bot-protection`.
 
 - A footer button opens a dialog open to everyone: name (1 to 80), email (valid, at most 254), message (optional,
   at most 300). Validated by one Zod schema in the browser and again on the server.
 - Delivered as one Telegram Bot API message. Failures (missing settings, timeout after 10 seconds, API error) keep
   the form with an error. Success shows a thank-you and closes the dialog after 3 seconds.
+- A Cloudflare Turnstile check, loaded once the dialog opens, is verified on the server before anything is sent;
+  a missing or rejected check keeps the form with its input.
 - A hidden honeypot field makes bots look successful while nothing is sent.
 - Closing the dialog keeps unsent input.
 
 ## 12. Navigation and shared UI
 
-Specs: `breadcrumbs`, `site-footer`, `route-states`, `route-groups`, `feedback-tones`.
+Specs: `site-header`, `breadcrumbs`, `site-footer`, `route-states`, `route-groups`, `feedback-tones`,
+`visual-identity`, `interaction-styling`, `layout-consistency`, `form-motion`.
 
-- **Header**: site link, authors link, session part (sign in or sign out), admin link for admins.
+- **Header**: the logo linking home, authors link, session part (sign in or sign out), admin link for admins, and
+  the theme button (section 13). Below 640 px the links fold into a menu button that opens a panel under the header.
 - **Breadcrumbs** on every page except home, per route, consistent for every visitor, following client-side
   navigation; none on unknown URLs.
-- **Footer**: copyright from the founding year to the current year, links to about and privacy, contact button.
+- **Footer**: copyright from the founding year to the current year, links to about and privacy, the contact button
+  and «Настройки cookie» (section 13).
+- **Look**: graphite and copper palette, two type roles (Noto Sans for text, Prata for headings and titles), one page
+  column whose sizes shrink on narrow screens, buttons as wide as their labels; hover and field movement switch off
+  under reduced motion.
 - **Route states**: branded not-found, error (with retry) and loading screens; error details are never shown.
 - **Feedback**: shared danger and success tones for every message, with contrast requirements.
 
-## 13. Search engines and sharing
+## 13. Theme and cookie consent
 
-Specs: `page-metadata`, `crawler-discovery`.
+Specs: `theme-selection`, `cookie-consent`.
+
+- **Theme**: light and dark. Until the visitor presses the header's theme button, the site follows the device
+  setting; a press switches at once and holds from then on, with no way back to following the device. The choice
+  is kept in the browser (no cookie) and applied before the first paint, so the other theme never flashes.
+- **Cookie consent panel**: fixed at the bottom of every page until the visitor answers, not modal. «Принять все»
+  allows analytics, «Только необходимые» and the close button refuse it; either answer keeps sign-in and every
+  feature working. No analytics is connected yet.
+- The answer is kept for 180 days in the first-party `cookie_consent` cookie (HttpOnly), holding only the consent
+  version, the choice and its time. «Настройки cookie» in the footer removes it and shows the panel again. A failed
+  save keeps the page and shows an alert.
+
+## 14. Search engines and sharing
+
+Specs: `page-metadata`, `crawler-discovery`, `structured-data`, `page-speed`.
 
 - Every public page has its own title (site-name template), description from its text, absolute canonical URL,
   Open Graph and Twitter tags; the share image is the poem illustration, the author photo, or a default image.
 - `/account`, `/admin`, `/login`, `/signup` and `/reset-password` are `noindex`.
 - Missing or non-public content is `noindex` and shows the not-found screen.
-- `/robots.txt` allows public pages and disallows `/account`, `/auth`, `/api`; `/sitemap.xml` lists the home page,
-  directory, about, privacy, and every public author, poem and non-empty collection.
+- `/robots.txt` allows public pages and disallows `/account`, `/auth/`, `/api`; it does not name `/admin`.
+  `/sitemap.xml` lists the home page, directory, about, privacy, and every public author, poem and non-empty
+  collection; each poem entry carries the time the poem was created or last saved.
+- **Structured data**: public pages carry JSON-LD in the server's response: the site and its organisation on the
+  home page, the author's profile, the poem as a creative work (author, dates, language, genre, image), the
+  collection with its poems, and the breadcrumb trail of every indexable page. A user's text cannot end the block.
+- Search engines, messenger previews and answer crawlers get the title, description, canonical, Open Graph and
+  Twitter tags in the first part of the HTML, not only after streaming.
+- **Page speed**: the home hero photo, the author photo and the poem illustration are requested first; the header
+  logo is never lazy.
 - The public address comes from `SITE_URL` (falling back to Vercel's production URL).
 
-## 14. Cross-cutting rules
+## 15. Cross-cutting rules
 
-- **Security**: Supabase RLS on every table; row-creating and write operations go through `security definer`
-  functions that derive the owner from the session; per-user write limits live in Postgres (ADR 0007);
-  security headers on every page response; no secrets, content or ids in logs (error kind only).
+- **Security** (specs `security-headers`, `security-observability`, `static-analysis`, `deploy-readiness`):
+  Supabase RLS on every table; row-creating and write operations go through `security definer` functions that
+  derive the owner from the session; per-user write limits live in Postgres (ADR 0007); security headers and a
+  baseline Content-Security-Policy on every page response, which does not name the framework; no secrets, content
+  or ids in logs (error kind only). Refusals (failed sign-in, captcha, rate limit, admin, password change) are one
+  structured log line each; unexpected errors go to Sentry, scrubbed. SonarQube Cloud reports on the code without
+  blocking merges. A hosted config check compares the hosted Supabase project with the expected setup before a
+  deploy, and the seed data refuses to load next to real accounts.
 - **Accessibility**: one `h1` per page, labelled controls, errors linked by `aria-describedby`, status and alert
   roles for notices, modal dialogs with focus management, keyboard-operable drag and drop.
 - **Rendering**: public pages are cached or partially prerendered and session-free; account, admin and
   reset-password pages render per request.
 - **Language**: all user-facing copy is Russian and verbatim from each change's UI copy table.
 
-## 15. Limits at a glance
+## 16. Limits at a glance
 
 | Rule | Value |
 | --- | --- |
 | New password | at least 12; lowercase, uppercase, digit, symbol |
 | Profile name fields | 1 to 60 each |
 | About | 1 to 1000 |
-| Photo / illustration | PNG or JPEG, up to 5 MB, by content |
+| Photo / illustration | PNG or JPEG, up to 5 MB, by content; at most 50 million pixels |
+| Stored files per author | photos 3; illustrations the poem count plus 2 |
 | Profile writes / photo uploads | 10 per minute / 5 per hour per user |
 | Poem title / text | at most 80 / 10000 |
 | Poem creation | 100 per rolling 30 days per author |
@@ -243,6 +293,8 @@ Specs: `page-metadata`, `crawler-discovery`.
 | Collection edit saves, collection poems saves | 10 per minute each |
 | Drag-and-drop moves | 30 per minute |
 | New-password attempts | 5 per minute per account |
+| Admin second-factor code attempts | 5 per minute per account |
+| Cookie consent answer | kept 180 days |
 | Home page picks | 4 poems and 4 authors |
 | Admin user list page | 10 |
 | Review list | at most 100 open cases shown |

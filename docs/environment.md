@@ -21,7 +21,7 @@ Read before adding, renaming, or reading an environment variable.
   - Schema changes are versioned migrations in `supabase/migrations/` (`<UTC timestamp>_<name>.sql`; each documents its down migration in a header comment). Locally, `npx supabase db reset` re-creates the database and applies them all; storage buckets are also declared in `supabase/config.toml` for the local stack. At deploy, `npx supabase db push` applies new migrations to the remote project, before the app that needs them ships.
   - `supabase/seed.sql` is local test data: six sign-in accounts sharing a placeholder password written in the repo. `npx supabase db reset` loads it locally. Never pass `--include-seed` to `db push`, never run `supabase bootstrap` against a hosted project, and before turning on Supabase Branching add a `[remotes.<branch>.db.seed] enabled = false` override: each of these loads the seed into a hosted database. Never run `supabase db reset` with `--linked`, or with `--db-url` pointing at a hosted database: it wipes that database before seeding it, so the seed's guard against real accounts finds none and passes.
 - Supabase dashboard setup (manual; see the Migration Plan in `openspec/changes/add-supabase-auth/design.md`, or its archived copy):
-  1. Authentication → URL Configuration: Site URL `http://localhost:3000` for dev (the deployed URL at deploy time); add both to Redirect URLs.
+  1. Authentication → URL Configuration: on the hosted project, the Site URL is the deployed address, and Redirect URLs hold exactly the two Google sign-in addresses (the Google sign-in section below), never `localhost`: `npm run check:hosted` fails on any extra entry. `http://localhost:3000` belongs to the local stack only (`site_url` and `additional_redirect_urls` in `supabase/config.toml`).
   2. Authentication → Emails → "Confirm sign up": the link `href` becomes `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
   3. Authentication → Providers → Email: "Confirm email" on; minimum password length 12 and required characters "lowercase, uppercase letters, digits and symbols" (ADR 0028).
   4. Authentication → Rate Limits: raise "sign-ups and sign-ins" above the default 30 per 5 minutes, and only after the captcha works (the Bot protection item of the Deploy checklist has the values). Every sign-in and sign-up runs in a Server Action, so they all reach Supabase from the server's IP and share one per-IP budget; forwarding each reader's IP would need a secret key, which this project does not use.
@@ -84,8 +84,21 @@ Read before adding, renaming, or reading an environment variable.
 ## Deploy checklist
 
 Manual steps before the app that needs them ships, in each environment. Kept here, not in the
-git-ignored `PROGRESS.md`, so every clone sees them.
+git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the first production deploy is in
+`docs/pre-deploy-checklist.md`.
 
+- **Database on a first deploy**: on an empty hosted project one `npx supabase db push` (after
+  `npx supabase link --project-ref <ref>`) applies every migration in `supabase/migrations/` in order, before the
+  first build of the app. The "before the app" and "after the app" notes of the migration items below matter only
+  when a later deploy ships onto a project that already runs an earlier app.
+- **Variables on the hosting platform**: every app variable this file describes (never the Hosted config check's
+  shell-only ones), in Vercel's Production environment, before the build. The `NEXT_PUBLIC_…` ones, `SITE_URL`
+  and the Contentful space id, token and environment are read during the build, and a variable change takes
+  effect only after a redeploy. The full list, with build or runtime for each, is section 5 of
+  `docs/pre-deploy-checklist.md`.
+- **Node.js version** (Vercel): Settings → Build and Deployment → Node.js Version 24.x, the version of `.nvmrc`
+  and CI. A new Vercel project builds on its own default (Node 26 as of 2026-12-15), and `package.json` has no
+  `engines` field to override it.
 - **Poems migration** (`add-poem-creation`): `npx supabase db push` applies `20261028160000_poems.sql`
   (the `poems` table, `create_my_poem` / `can_create_poem`, the rewritten `author_profiles` public
   policy, the `poem-illustrations` bucket policies). Ship it before the app: without it every poem read
@@ -142,7 +155,8 @@ git-ignored `PROGRESS.md`, so every clone sees them.
      function, schema `public`, function `reject_banned_signup`. The local stack reads it from
      `supabase/config.toml`; the hosted project does not. Without it a banned address can sign up again. The hook
      allows on any error, so a mistake weakens a ban and never blocks every sign-up.
-  3. Make the owner the admin, by SQL in the dashboard's SQL editor (nothing in the app grants it):
+  3. The owner signs up on the site first: without the account the statement below inserts no row. Then make the
+     owner the admin, by SQL in the dashboard's SQL editor (nothing in the app grants it):
      `insert into public.admins (user_id) select id from auth.users where email = '<owner email>';`
      Check that the statement inserted one row. Then open `/admin` signed in as the owner.
   4. Run the hosted half of the Auth check (`docs/deferred.md`, `admin-moderation` 2.8): the `postgres` role can
@@ -177,18 +191,20 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   No new variable. Rollback: revert the app first, then the down migration in the file's header (the chosen lists
   are lost). After the first deploy, an admin picks the poems and authors on `/admin/home`; until then those two
   sections are not shown.
-- **Illustration size migration** (`web-vitals-and-search-visibility`): `npx supabase db push` applies
-  `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and `updated_at` on
-  `poems`; `create_my_poem` and `update_my_poem` recreated with two optional size arguments). Push it **before the
-  app**: the running app keeps working against it, while without the migration the new app's sitemap read fails and no
-  poem can be created or saved.
-  No new variable. Rollback: revert the app first, then the down migration in the file's header.
-- **`poem-illustrations` bucket** (`add-poem-creation`): on the hosted project, confirm it exists,
-  public, 5 MiB file size limit, MIME types `image/png` and `image/jpeg` — the same as
-  `supabase/config.toml`, which configures the local stack only.
+- **Illustration size migration** (`web-vitals-and-search-visibility`, design D3 and D7): `npx supabase db push`
+  applies `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and `updated_at`
+  on `poems`, a check on the size pair, and `create_my_poem` / `update_my_poem` recreated with two optional size
+  arguments). Apply it after the admin moderation migrations and **before the app**: the new app's poem reads select
+  `updated_at` and the illustration size, so without the migration every poem read and the sitemap fail, and no poem
+  can be created or saved. An older app keeps working against it (the new arguments default to null). No new
+  variable. Rollback: revert the app first, then the down migration in the file's header.
 - **Contentful `tag` content type** (`add-poem-creation`): in each Contentful environment, a content type
   with id `tag` and fields `name` and `slug` (both short text, required), plus one published entry per
   genre. Without it the add form shows the genres-unavailable alert and poem pages show no genre line.
+- **About and privacy pages in Contentful** (`content-page`): in each Contentful environment, published `greeting`
+  entries (`key`, `title`, `message`) with the keys `about_page` and `privacy_policy`. Without them `/about` and
+  `/privacy` show the error screen. Their texts are the owner's: the About page's rules (the Violation review
+  migration and Resend item, step 4) and the privacy policy (the Error tracker and Cookie consent items).
 - **Home page content from Contentful** (`home-contentful-content`): no migration.
   1. Set `CONTENTFUL_SPACE_ID` in the hosting platform's build environment as well as at runtime, with the same value.
   2. In each Contentful environment, publish one Home banner entry and the Greeting entries `about_project_home` and
@@ -269,9 +285,12 @@ git-ignored `PROGRESS.md`, so every clone sees them.
   - [ ] After the deploy, check one sign-in, one sign-up, one recovery request, one contact message and one Google
         sign-in.
   - [ ] Vercel Firewall rate rules, per IP, counting **Server Action POSTs only** (page requests are not counted):
-        10 per minute on `/login` and `/signup`; 60 per minute on all paths.
+        10 per minute on `/login` and `/signup`; 60 per minute on all paths. The Hobby plan allows one rate-limiting
+        rule per project (Pro: 40), so both rules need Pro; on Hobby the owner picks the one rule to keep
+        (`docs/pre-deploy-checklist.md`, Owner decisions).
   - [ ] Only after the captcha works, raise Supabase's Authentication → Rate Limits, per 5 minutes: sign-ups and
-        sign-ins 300, token verifications 300, token refreshes 1800. Leave the email limits as they are.
+        sign-ins 300, token verifications 300, token refreshes 1800. The email limit is not part of this step: it is
+        raised once, with the custom SMTP sender (Password recovery, step 3).
   - Rollback: turning Supabase's captcha protection off. The forms still send a token and still need the widget.
 - **Admin second factor** (`pre-deploy-security-hardening`; ADR 0025), in this order:
   - [ ] `npx supabase db push` applies `20261128120000_admin_second_factor.sql` (`assert_admin()`,
@@ -318,26 +337,24 @@ git-ignored `PROGRESS.md`, so every clone sees them.
         cookie, and that it can be changed with «Настройки cookie» in the footer. Name the analytics service when
         one is connected.
   - Rollback: revert the change; a leftover cookie is ignored.
-- **Assistant connection** (`assistant-mcp-reports`, `docs/deferred.md` 4.2): before the first deploy.
+- **Assistant connection** (`assistant-mcp-reports`, `docs/deferred.md` 4.2): before the first deploy, by the
+  owner's choice (2026-12-02). It checks the assistant's tooling, not the site, so it does not block the deploy.
   - [ ] Check that SonarQube's read-only header is honoured: in `.mcp.json` temporarily remove the `SONARQUBE_READ_ONLY`
         and `SONARQUBE_TOOLSETS` headers, sign in to `sonarqube` again with `/mcp`, and compare the tool list with the
         11 read tools allowed for `sonarqube` in `.claude/settings.json`. A write tool in the list means the header is not honoured.
         Restore the headers afterwards, then record the outcome in `docs/deferred.md` 4.2 and replace "not confirmed"
         in ADR 0032 and `docs/assistant-reports.md`.
-- **Illustration size migration** (`web-vitals-and-search-visibility`, design D3 and D7): `npx supabase db push`
-  applies `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and
-  `updated_at` on `poems`, a check on the size pair, and `create_my_poem` / `update_my_poem` recreated with two
-  optional size arguments). Apply it after the admin moderation migrations and **before the app**: the poem
-  read now selects `updated_at` and the illustration size, so the new app fails every poem read without it.
-  An older app keeps working against it (the new arguments default to null). Rollback: revert the app first,
-  then the down migration in the file's header.
-- **Hosted config check** (`pre-deploy-security-hardening`): mandatory, the last step **right before every deploy**,
-  after the items above.
-  - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables).
+- **Hosted config check** (`pre-deploy-security-hardening`): mandatory **right before every deploy**, after the
+  items above that are done before it.
+  - [ ] `npm run check:hosted` exits zero (the Hosted config check section above has the variables). On the first
+        deploy the captcha is switched on together with the app (Bot protection), so the run before it may report
+        only the captcha; run the check once more after the captcha is on.
   - What no API covers, by hand in the dashboards:
   - [ ] Supabase → Storage: `author-photos` and `poem-illustrations` are public, with a 5 MiB file size limit and the
-        MIME types `image/png` and `image/jpeg` only.
+        MIME types `image/png` and `image/jpeg` only. The migrations create both buckets with these settings, but
+        never change a bucket that already exists.
   - [ ] Supabase → Project Settings → JWT Keys: the project signs with asymmetric keys.
-  - [ ] Vercel → Firewall: the two rate rules of the Bot protection item exist and are enabled.
-- Also before a first deploy: the Supabase dashboard setup and the Contentful webhook above, and the
-  hosting-layer per-IP rate rules (the Bot protection item above).
+  - [ ] Vercel → Firewall: the rate rules of the Bot protection item exist and are enabled (both on Pro, the one
+        chosen on Hobby).
+- Also before a first deploy: the Supabase dashboard setup above. Right after the first deploy, once the site's
+  address answers: the Contentful webhook above (it posts to `https://<deployed-host>/api/revalidate`).
