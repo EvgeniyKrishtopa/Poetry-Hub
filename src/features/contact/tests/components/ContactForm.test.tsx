@@ -260,7 +260,8 @@ describe("ContactForm", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent(CONTACT_COPY.sent);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(onSent).toHaveBeenCalledTimes(1);
+    // Called from an effect, which may run after the thank-you view is on screen.
+    await waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
 
     const close = screen.getByRole("button", { name: CONTACT_COPY.close });
     await waitFor(() => expect(close).toHaveFocus());
