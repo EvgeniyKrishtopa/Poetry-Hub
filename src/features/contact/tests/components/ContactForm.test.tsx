@@ -238,7 +238,8 @@ describe("ContactForm", () => {
 
     await fill(user, { email: EMAIL });
     await submit(user);
-    expect(screen.getByText(CONTACT_FIELD_ERRORS.nameRequired)).toBeInTheDocument();
+    // The errors arrive with the form action's state, which may commit after the click has returned.
+    expect(await screen.findByText(CONTACT_FIELD_ERRORS.nameRequired)).toBeInTheDocument();
 
     await fill(user, { name: NAME });
     await submit(user);
@@ -259,7 +260,8 @@ describe("ContactForm", () => {
 
     expect(await screen.findByRole("status")).toHaveTextContent(CONTACT_COPY.sent);
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(onSent).toHaveBeenCalledTimes(1);
+    // Called from an effect, which may run after the thank-you view is on screen.
+    await waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
 
     const close = screen.getByRole("button", { name: CONTACT_COPY.close });
     await waitFor(() => expect(close).toHaveFocus());
