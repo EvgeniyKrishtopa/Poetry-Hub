@@ -350,6 +350,22 @@ describe("proxy redirect for guest-only pages", () => {
     expectHomeRedirect(response);
   });
 
+  it("lets the first error value decide when the address carries two", async () => {
+    withSession("signed-in");
+
+    const response = await proxy(request("/login?error=confirm-failed&error=recovery-failed"));
+
+    expectHomeRedirect(response);
+  });
+
+  it("lets a signed-in POST without Next-Action through", async () => {
+    withSession("signed-in");
+
+    const response = await proxy(request("/login", { method: "POST" }));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
+
   it.each(["/reset-password", "/auth/confirm", "/auth/callback"])("lets a signed-in %s through", async (path) => {
     withSession("signed-in");
 
