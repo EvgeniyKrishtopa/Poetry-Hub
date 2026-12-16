@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
+import Link from "next/link";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -79,9 +80,9 @@ function Page({ mode = "visible" }: { readonly mode?: "visible" | "hidden" }) {
   return (
     <Activity mode={mode}>
       {/* The anchor `next/link` renders in the header: the guard sees only the DOM. */}
-      <a href={AUTHORS_PATH}>Наши авторы</a>
-      <a href={COLLECTION_PATH}>К сборнику</a>
-      <a href={`${EDIT_PATH}#top`}>Наверх</a>
+      <Link href={AUTHORS_PATH}>Наши авторы</Link>
+      <Link href={COLLECTION_PATH}>К сборнику</Link>
+      <Link href={`${EDIT_PATH}#top`}>Наверх</Link>
       <EditCollectionForm collectionId={COLLECTION_ID} stored={STORED} />
     </Activity>
   );
@@ -420,7 +421,7 @@ describe("a changed form behind the header menu", () => {
     render(
       <>
         <SiteHeader>
-          <a href={AUTHORS_PATH}>Наши авторы</a>
+          <Link href={AUTHORS_PATH}>Наши авторы</Link>
         </SiteHeader>
         <EditCollectionForm collectionId={COLLECTION_ID} stored={STORED} />
       </>,

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
+import Link from "next/link";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -81,9 +82,9 @@ function Page({ mode = "visible" }: { readonly mode?: "visible" | "hidden" }) {
   return (
     <Activity mode={mode}>
       {/* The anchor `next/link` renders in the header: the guard sees only the DOM. */}
-      <a href={AUTHORS_PATH}>Наши авторы</a>
-      <a href={OWN_POEM_PATH}>Первый снег</a>
-      <a href={`${EDIT_PATH}#top`}>Наверх</a>
+      <Link href={AUTHORS_PATH}>Наши авторы</Link>
+      <Link href={OWN_POEM_PATH}>Первый снег</Link>
+      <Link href={`${EDIT_PATH}#top`}>Наверх</Link>
       <EditPoemForm poemId={POEM_ID} stored={STORED} genres={GENRES} />
     </Activity>
   );
