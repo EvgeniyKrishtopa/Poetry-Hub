@@ -1,7 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { isAccountPath, SIGN_IN_PATH } from "@/shared/config/account-paths";
-import { SESSION_STATE } from "@/shared/config/constants";
+import {
+  isAccountPath,
+  isGuestOnlyPath,
+  isSignInPath,
+  RECOVERY_FAILED_ERROR,
+  SIGN_IN_PATH,
+} from "@/shared/config/account-paths";
+import { HOME_PATH, SESSION_STATE } from "@/shared/config/constants";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { getSupabaseConfig } from "@/shared/lib/supabase/config";
 import { refreshSession, SESSION_CACHE_CONTROL } from "@/shared/lib/supabase/session";
@@ -60,22 +66,49 @@ export function applySecurityHeaders(response: NextResponse): NextResponse {
   return response;
 }
 
+/** A reader asking for a page. Never a Server Action, so a submit is never redirected mid-way. */
+function isPageRequest(request: NextRequest): boolean {
+  return PAGE_REQUEST_METHODS.has(request.method) && !request.headers.has(SERVER_ACTION_HEADER);
+}
+
 /**
- * A signed-out page request under `/account` (add-author-profiles FR-19). Never a Server Action,
- * so an expired session still gets the action's own field error; never `unknown`, which fails open.
+ * A signed-out page request under `/account` (add-author-profiles FR-19). An expired session still gets
+ * a Server Action's own field error; `unknown` fails open.
  */
 function isSignedOutAccountPageRequest(request: NextRequest, session: string): boolean {
+  return session === SESSION_STATE.signedOut && isAccountPath(request.nextUrl.pathname) && isPageRequest(request);
+}
+
+/**
+ * `/login` asked to offer a new recovery letter. A reader whose recovery session went stale is still
+ * signed in and is sent there, so redirecting it would leave them no way to reset the password.
+ */
+function isRecoveryOfferRequest(request: NextRequest): boolean {
+  const { pathname, searchParams } = request.nextUrl;
+  const error = searchParams.get("error");
+  return isSignInPath(pathname) && error === RECOVERY_FAILED_ERROR;
+}
+
+/** A signed-in page request for sign-in or sign-up. `unknown` fails open. */
+function isSignedInGuestPageRequest(request: NextRequest, session: string): boolean {
   return (
-    session === SESSION_STATE.signedOut &&
-    isAccountPath(request.nextUrl.pathname) &&
-    PAGE_REQUEST_METHODS.has(request.method) &&
-    !request.headers.has(SERVER_ACTION_HEADER)
+    session === SESSION_STATE.signedIn &&
+    isGuestOnlyPath(request.nextUrl.pathname) &&
+    isPageRequest(request) &&
+    !isRecoveryOfferRequest(request)
   );
 }
 
-/** The 307 to `/login`, carrying the refresh's cookies (a dead session's clearing included). */
-function redirectToSignIn(request: NextRequest, refreshed: NextResponse): NextResponse {
-  const redirect = NextResponse.redirect(new URL(SIGN_IN_PATH, request.url), TEMPORARY_REDIRECT);
+/** Where the session does not belong on the requested page, or `null` to serve it. */
+function getRedirectPath(request: NextRequest, session: string): string | null {
+  if (isSignedOutAccountPageRequest(request, session)) return SIGN_IN_PATH;
+  if (isSignedInGuestPageRequest(request, session)) return HOME_PATH;
+  return null;
+}
+
+/** A 307 to `path`, carrying the refresh's cookies (a dead session's clearing included). */
+function redirectTo(request: NextRequest, refreshed: NextResponse, path: string): NextResponse {
+  const redirect = NextResponse.redirect(new URL(path, request.url), TEMPORARY_REDIRECT);
   for (const cookie of refreshed.cookies.getAll()) redirect.cookies.set(cookie);
   // It depends on the session, cookies or not, so no shared cache may keep it.
   redirect.headers.set("Cache-Control", SESSION_CACHE_CONTROL);
@@ -83,13 +116,15 @@ function redirectToSignIn(request: NextRequest, refreshed: NextResponse): NextRe
 }
 
 /**
- * Refreshes the Supabase session first; a signed-out page request under `/account` is then sent to
- * `/login` before anything renders (an optimistic layer: each page still checks the session itself,
- * NFR-2). The security headers go on last, so every response carries them (design D4, D9).
+ * Refreshes the Supabase session first; before anything renders, a signed-out page request under
+ * `/account` is then sent to `/login`, and a signed-in one for sign-in or sign-up home (an optimistic
+ * layer: each account page still checks the session itself, NFR-2). The security headers go on last,
+ * so every response carries them (design D4, D9).
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { response, session } = await refreshSession(request);
-  const next = isSignedOutAccountPageRequest(request, session) ? redirectToSignIn(request, response) : response;
+  const redirectPath = getRedirectPath(request, session);
+  const next = redirectPath ? redirectTo(request, response, redirectPath) : response;
   return applySecurityHeaders(next);
 }
 

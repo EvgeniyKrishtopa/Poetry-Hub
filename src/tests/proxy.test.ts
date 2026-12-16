@@ -252,6 +252,133 @@ describe("proxy redirect for account routes", () => {
   });
 });
 
+// implements FR-1 of guest-only-auth-pages
+describe("proxy redirect for guest-only pages", () => {
+  const ORIGIN = "http://localhost:3000";
+
+  function request(path: string, init?: { method?: string; headers?: Record<string, string> }): NextRequest {
+    return new NextRequest(`${ORIGIN}${path}`, init);
+  }
+
+  function withSession(session: "signed-in" | "signed-out" | "unknown", response = NextResponse.next()) {
+    vi.mocked(refreshSession).mockResolvedValue({ response, session });
+  }
+
+  function expectHomeRedirect(response: NextResponse): void {
+    expect(response.status).toBe(307);
+    const location = new URL(response.headers.get("location") ?? "", REQUEST_URL);
+    expect(location.origin).toBe(ORIGIN);
+    expect(location.pathname).toBe("/");
+    expect(location.search).toBe("");
+  }
+
+  it("sends a signed-in GET for /login home with a 307, headers, and no-store", async () => {
+    withSession("signed-in");
+
+    const response = await proxy(request("/login"));
+
+    expectHomeRedirect(response);
+    expect(response.headers.get("Cache-Control")).toBe(SESSION_CACHE_CONTROL);
+    expectSecurityHeaders(response);
+  });
+
+  it.each(["/signup", "/signup/", "/login?error=confirm-failed", "/signup?error=recovery-failed"])(
+    "sends a signed-in %s home without the query",
+    async (path) => {
+      withSession("signed-in");
+
+      const response = await proxy(request(path));
+
+      expectHomeRedirect(response);
+    },
+  );
+
+  it("treats a HEAD like a GET", async () => {
+    withSession("signed-in");
+
+    const response = await proxy(request("/login", { method: "HEAD" }));
+
+    expectHomeRedirect(response);
+  });
+
+  it.each(["/login-help", "/signups"])("lets a signed-in %s through", async (path) => {
+    withSession("signed-in");
+
+    const response = await proxy(request(path));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it.each([
+    ["signed-out", "/login"],
+    ["signed-out", "/signup"],
+    ["unknown", "/login"],
+  ] as const)("lets a %s request for %s through", async (session, path) => {
+    withSession(session);
+
+    const response = await proxy(request(path));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("never redirects the sign-in Server Action", async () => {
+    withSession("signed-in");
+
+    const response = await proxy(request("/login", { method: "POST", headers: { "Next-Action": "abc123" } }));
+
+    expect(response.headers.get("location")).toBeNull();
+    expectSecurityHeaders(response);
+  });
+
+  it.each([
+    "/login?error=recovery-failed",
+    "/login/?error=recovery-failed",
+    "/login?error=recovery-failed&x=1",
+  ])("lets a signed-in %s through, so the new-letter offer stays reachable", async (path) => {
+    withSession("signed-in");
+
+    const response = await proxy(request(path));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("redirects a signed-in error value that only starts like the exempt one", async () => {
+    withSession("signed-in");
+
+    const response = await proxy(request("/login?error=recovery-failed-x"));
+
+    expectHomeRedirect(response);
+  });
+
+  it.each(["/reset-password", "/auth/confirm", "/auth/callback"])("lets a signed-in %s through", async (path) => {
+    withSession("signed-in");
+
+    const response = await proxy(request(path));
+
+    expect(response.headers.get("location")).toBeNull();
+  });
+
+  it("carries the refreshed session cookies on the redirect", async () => {
+    const refreshed = NextResponse.next();
+    refreshed.cookies.set(SESSION_COOKIE, "refreshed");
+    withSession("signed-in", refreshed);
+
+    const response = await proxy(request("/login"));
+
+    expectHomeRedirect(response);
+    expect(response.cookies.get(SESSION_COOKIE)?.value).toBe("refreshed");
+  });
+
+  // implements NFR-1 of guest-only-auth-pages
+  it("reads the session once for a redirected request", async () => {
+    withSession("signed-in");
+
+    await proxy(request("/login"));
+
+    expect(refreshSession).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("proxy matcher", () => {
   it.each(MATCHED_PATHS)("runs for %s", (url) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(true);

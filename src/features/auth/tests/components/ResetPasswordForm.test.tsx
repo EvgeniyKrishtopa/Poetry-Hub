@@ -114,7 +114,7 @@ describe("ResetPasswordForm", () => {
     expect(field()).toHaveValue("");
   });
 
-  // implements FR-8 of password-recovery
+  // implements FR-8 of password-recovery, FR-1 of guest-only-auth-pages
   it("replaces the form with the alert and the link to sign-in when the session ended", async () => {
     answer({ data: { status: "failed", failure: "link-expired" } });
     render(<ResetPasswordForm />);
@@ -122,7 +122,7 @@ describe("ResetPasswordForm", () => {
     await submit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Ссылка для восстановления устарела. Запросите новое письмо.");
-    expect(screen.getByRole("link", { name: BACK_TO_SIGN_IN_LABEL })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: BACK_TO_SIGN_IN_LABEL })).toHaveAttribute("href", "/login?error=recovery-failed");
     expect(screen.queryByLabelText(NEW_PASSWORD_LABEL)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: NEW_PASSWORD_SUBMIT_LABEL })).not.toBeInTheDocument();
   });

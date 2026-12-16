@@ -11,6 +11,28 @@ export const SIGN_UP_PATH = "/signup";
  */
 export const RESET_PASSWORD_PATH = "/reset-password";
 
+/** The pages with nothing to offer a signed-in reader, so the proxy sends that reader home. */
+const GUEST_ONLY_PATHS: readonly string[] = [SIGN_IN_PATH, SIGN_UP_PATH];
+
+/**
+ * The `error` value on `/login` that offers a new recovery letter (password-recovery design D1). Here, not in
+ * `features/auth`, because the proxy lets a signed-in reader through to it and `shared/` cannot import a feature.
+ */
+export const RECOVERY_FAILED_ERROR = "recovery-failed";
+
+/** The exact path, with or without a trailing slash; never a longer path that starts the same way. */
+function isSamePage(pathname: string, path: string): boolean {
+  return pathname === path || pathname === `${path}/`;
+}
+
+export function isSignInPath(pathname: string): boolean {
+  return isSamePage(pathname, SIGN_IN_PATH);
+}
+
+export function isGuestOnlyPath(pathname: string): boolean {
+  return GUEST_ONLY_PATHS.some((path) => isSamePage(pathname, path));
+}
+
 /** Whether the proxy gates this path: the account page and anything under it, never `/accounts`. */
 export function isAccountPath(pathname: string): boolean {
   return pathname === ACCOUNT_PATH || pathname.startsWith(`${ACCOUNT_PATH}/`);
