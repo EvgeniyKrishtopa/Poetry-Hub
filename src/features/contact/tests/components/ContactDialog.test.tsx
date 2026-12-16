@@ -145,7 +145,8 @@ describe("ContactDialog", () => {
     await user.click(trigger());
     await user.type(nameInput(), NAME);
     await submit(user);
-    expect(within(dialog()).getByText(CONTACT_FIELD_ERRORS.emailInvalid)).toBeInTheDocument();
+    // The errors arrive with the form action's state, which may commit after the click has returned.
+    expect(await within(dialog()).findByText(CONTACT_FIELD_ERRORS.emailInvalid)).toBeInTheDocument();
 
     await closeWithButton(user);
     expect(dialog()).not.toHaveAttribute("open");
