@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   // These user agents wait for the metadata and get it inside `<head>`; everyone else gets the prerendered shell.
   htmlLimitedBots: HTML_LIMITED_BOTS,
   experimental: {
+    // `next dev` would add upgrade instructions for AI agents to AGENTS.md. Versions are watched by
+    // `deps:outdated` and `deps:audit` instead.
+    agentUpgrade: false,
     serverActions: {
       // An author photo (at most 5 MiB) travels inside a Server Action's body, plus multipart overhead.
       // The default 1 MB would reject it before the action's own checks run.
