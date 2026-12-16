@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 
+import { SIGN_IN_PATH } from "@/shared/config/account-paths";
 import { useConnection } from "@/shared/lib/network/use-connection";
 import { Alert, Button, ButtonLink, ConnectionNotice, TextField } from "@/shared/ui";
 
@@ -12,7 +13,6 @@ import {
   NEW_PASSWORD_SUBMIT_LABEL,
 } from "../../model/auth-messages";
 import type { ResetPasswordFormState } from "../../model/auth.types";
-import { RECOVERY_FAILED_TARGET } from "../../model/confirm-target";
 import { focusFormField } from "../focus-form-field";
 
 import { submitNewPassword } from "./submit-new-password";
@@ -23,8 +23,7 @@ const PASSWORD_FIELD_NAME = "password";
 
 /**
  * The new-password form: one field, a submit button, field and form errors, and the connection guard. When the
- * session ended there is nothing left to save, so the form gives way to the alert and the link to `/login` with
- * the recovery-failed error: a signed-in reader still reaches it and its offer of a new letter
+ * session ended there is nothing left to save, so the form gives way to the alert and the link to `/login`
  * (password-recovery design D5, D7).
  */
 // implements NFR-3 of password-recovery: token utilities only, no color literals
@@ -45,7 +44,7 @@ export function ResetPasswordForm() {
         <Alert tone="danger" className="self-stretch">
           {getFailureMessage("update-password", state.failure)}
         </Alert>
-        <ButtonLink href={RECOVERY_FAILED_TARGET}>{BACK_TO_SIGN_IN_LABEL}</ButtonLink>
+        <ButtonLink href={SIGN_IN_PATH}>{BACK_TO_SIGN_IN_LABEL}</ButtonLink>
       </div>
     );
   }

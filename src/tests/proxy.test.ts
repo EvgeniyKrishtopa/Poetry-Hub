@@ -282,7 +282,7 @@ describe("proxy redirect for guest-only pages", () => {
     expectSecurityHeaders(response);
   });
 
-  it.each(["/signup", "/signup/", "/login?error=confirm-failed", "/signup?error=recovery-failed"])(
+  it.each(["/signup", "/signup/", "/login?error=confirm-failed"])(
     "sends a signed-in %s home without the query",
     async (path) => {
       withSession("signed-in");
@@ -333,27 +333,11 @@ describe("proxy redirect for guest-only pages", () => {
   it.each([
     "/login?error=recovery-failed",
     "/login/?error=recovery-failed",
-    "/login?error=recovery-failed&x=1",
-  ])("lets a signed-in %s through, so the new-letter offer stays reachable", async (path) => {
+    "/signup?error=google-failed",
+  ])("sends a signed-in %s home too: no query opens a guest page", async (path) => {
     withSession("signed-in");
 
     const response = await proxy(request(path));
-
-    expect(response.headers.get("location")).toBeNull();
-  });
-
-  it("redirects a signed-in error value that only starts like the exempt one", async () => {
-    withSession("signed-in");
-
-    const response = await proxy(request("/login?error=recovery-failed-x"));
-
-    expectHomeRedirect(response);
-  });
-
-  it("lets the first error value decide when the address carries two", async () => {
-    withSession("signed-in");
-
-    const response = await proxy(request("/login?error=confirm-failed&error=recovery-failed"));
 
     expectHomeRedirect(response);
   });

@@ -1,13 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import {
-  AUTH_ERROR_PARAM,
-  isAccountPath,
-  isGuestOnlyPath,
-  isSignInPath,
-  RECOVERY_FAILED_ERROR,
-  SIGN_IN_PATH,
-} from "@/shared/config/account-paths";
+import { isAccountPath, isGuestOnlyPath, SIGN_IN_PATH } from "@/shared/config/account-paths";
 import { HOME_PATH, SESSION_STATE } from "@/shared/config/constants";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { getSupabaseConfig } from "@/shared/lib/supabase/config";
@@ -80,24 +73,9 @@ function isSignedOutAccountPageRequest(request: NextRequest, session: string): b
   return session === SESSION_STATE.signedOut && isAccountPath(request.nextUrl.pathname) && isPageRequest(request);
 }
 
-/**
- * `/login` asked to offer a new recovery letter. A reader whose recovery session went stale is still
- * signed in and is sent there, so redirecting it would leave them no way to reset the password.
- */
-function isRecoveryOfferRequest(request: NextRequest): boolean {
-  const { pathname, searchParams } = request.nextUrl;
-  const error = searchParams.get(AUTH_ERROR_PARAM);
-  return isSignInPath(pathname) && error === RECOVERY_FAILED_ERROR;
-}
-
-/** A signed-in page request for sign-in or sign-up. `unknown` fails open. */
+/** A signed-in page request for sign-in or sign-up, whatever its query. `unknown` fails open. */
 function isSignedInGuestPageRequest(request: NextRequest, session: string): boolean {
-  return (
-    session === SESSION_STATE.signedIn &&
-    isGuestOnlyPath(request.nextUrl.pathname) &&
-    isPageRequest(request) &&
-    !isRecoveryOfferRequest(request)
-  );
+  return session === SESSION_STATE.signedIn && isGuestOnlyPath(request.nextUrl.pathname) && isPageRequest(request);
 }
 
 /** Where the session does not belong on the requested page, or `null` to serve it. */

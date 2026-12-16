@@ -25,9 +25,7 @@
 
 **D5. `/reset-password` stays reachable.** `/auth/confirm` verifies a recovery link, which signs the reader in, and then sends the browser to `/reset-password`. Redirecting it would make password recovery impossible.
 
-**D6. `/login?error=recovery-failed` stays reachable for a signed-in reader.** A recovery link signs the reader in, but the new-password form accepts that session for 15 minutes only. After that, `/reset-password` (and `/auth/confirm` for a dead link opened by a signed-in reader) sends the reader to `/login?error=recovery-failed`, the only place that offers a new recovery letter (password-recovery FR-3, FR-4). Redirecting it would strand that reader signed in with no way to reset the password. The proxy lets exactly that one value of the `error` parameter through; any other value or none is redirected. The value is a constant that `shared/config/account-paths.ts` owns and `features/auth` re-exports, because `shared/` cannot import `features/` and a duplicated literal could drift; with one literal, a test in `features/auth` pins that the redirect target the pages use is built from it. Alternative rejected: also redirecting it and changing password-recovery FR-3/FR-4, which leaves a signed-in reader with no recovery path short of signing out.
-
-The redirect chain for that reader, for the record:
+**D6. No exemption by query (owner, 2026-12-16).** A signed-in reader is redirected from `/login` and `/signup` whatever the query says. An earlier draft let `/login?error=recovery-failed` through so that a reader with a stale recovery session could ask for a new letter; the owner rejected it: until sign-out these pages are closed. Such a reader lands on `/`, signs out, and asks for the letter as a guest.
 
 ```mermaid
 sequenceDiagram
@@ -38,14 +36,12 @@ sequenceDiagram
     P->>R: pass through (not a guest page)
     R-->>B: streamed redirect to /login?error=recovery-failed (200 plus client navigation)
     B->>P: GET /login?error=recovery-failed (signed in)
-    P-->>B: pass through (D6), the page offers a new letter
-    B->>P: GET /login (signed in, no such error)
     P-->>B: 307 /
 ```
 
 ## Risks / Trade-offs
 
-- [A signed-in reader following a failed sign-up link to `/login?error=confirm-failed`, or a failed Google sign-in, loses the message] → accepted: that reader is already signed in, so the message is not actionable. The recovery-failed message is the exception (D6).
+- [A signed-in reader sent to `/login?error=...` loses the message and, for a stale recovery session, the offer of a new letter] → accepted by the owner: signing out restores both (D6).
 - [The browser's Back button may show `/login` from the client router cache without a request, so the proxy never sees it] → not covered by the proxy; checked by hand in task 1.7, and accepted if it shows the form (the form then submits as usual).
 - [A reader signs in and the form's own navigation targets `/login` again] → the sign-in action navigates away on success; the redirect only fires on a later page request. Verified by the existing sign-in tests plus the new proxy tests.
 - [A cached redirect reaching a guest] → the redirect carries `Cache-Control: private, no-store`.

@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { RECOVERY_FAILED_ERROR, SIGN_IN_PATH } from "@/shared/config/account-paths";
-
 import type { ConfirmOutcome } from "../../model/auth.types";
-import { getConfirmTarget, RECOVERY_FAILED_TARGET } from "../../model/confirm-target";
+import { getConfirmTarget } from "../../model/confirm-target";
 
 describe("getConfirmTarget", () => {
   // implements FR-3 of password-recovery, FR-5 of auth
@@ -23,11 +21,6 @@ describe("getConfirmTarget", () => {
   // implements FR-3 of password-recovery
   it("sends a failed recovery link and a failed sign-up link to different notices", () => {
     expect(getConfirmTarget("recovery", "failed")).not.toBe(getConfirmTarget("email", "failed"));
-  });
-
-  // implements FR-1 of guest-only-auth-pages
-  it("builds the recovery-failed target from the value the proxy exempts", () => {
-    expect(RECOVERY_FAILED_TARGET).toBe(`${SIGN_IN_PATH}?error=${RECOVERY_FAILED_ERROR}`);
   });
 
   // implements FR-5 of auth
