@@ -1,6 +1,6 @@
 ## Why
 
-`/authors/nonexistent` and `/authors/<unused-uuid>` answer HTTP 200 with the not-found text and `noindex`; only unknown routes such as `/no-such-page` answer 404 (production smoke run, 2026-12-15; PROGRESS item 18 records the same for collections). Readers do not notice, but a search engine can treat these pages as live. The existing spec accepts it («the streamed status may be 200»); this change tests whether it can be fixed at a fair price.
+`/authors/nonexistent` and `/authors/<unused-uuid>` answer HTTP 200 with the not-found text and `noindex`; only unknown routes such as `/no-such-page` answer 404 (production smoke run, 2026-12-15; a PROGRESS follow-up records the same for collections). Readers do not notice, but a search engine can treat these pages as live. The existing spec accepts it («the streamed status may be 200»); this change tests whether it can be fixed at a fair price.
 
 ## What Changes
 
