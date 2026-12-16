@@ -238,7 +238,8 @@ describe("ContactForm", () => {
 
     await fill(user, { email: EMAIL });
     await submit(user);
-    expect(screen.getByText(CONTACT_FIELD_ERRORS.nameRequired)).toBeInTheDocument();
+    // The errors arrive with the form action's state, which may commit after the click has returned.
+    expect(await screen.findByText(CONTACT_FIELD_ERRORS.nameRequired)).toBeInTheDocument();
 
     await fill(user, { name: NAME });
     await submit(user);
