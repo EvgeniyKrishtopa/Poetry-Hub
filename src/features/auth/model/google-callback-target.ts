@@ -1,4 +1,4 @@
-import { SIGN_IN_PATH, SIGN_UP_PATH } from "@/shared/config/account-paths";
+import { AUTH_ERROR_PARAM, SIGN_IN_PATH, SIGN_UP_PATH } from "@/shared/config/account-paths";
 import { HOME_PATH } from "@/shared/config/constants";
 
 import { AUTH_NOTICE, AUTH_NOTICE_PARAM, GOOGLE_ERROR, GOOGLE_FLOW } from "./auth.constants";
@@ -23,7 +23,7 @@ function parseGoogleFlow(from: string | null): GoogleFlow {
 export function getGoogleCallbackTarget(result: GoogleSignInResult, from: string | null): string {
   const flow = parseGoogleFlow(from);
 
-  if (!result.ok) return `${PAGE_BY_FLOW[flow]}?error=${GOOGLE_ERROR[result.reason]}`;
+  if (!result.ok) return `${PAGE_BY_FLOW[flow]}?${AUTH_ERROR_PARAM}=${GOOGLE_ERROR[result.reason]}`;
 
   const isSignUpIntoExistingAccount = flow === GOOGLE_FLOW.signUp && result.accountExisted;
   return isSignUpIntoExistingAccount ? ACCOUNT_EXISTS_TARGET : HOME_PATH;

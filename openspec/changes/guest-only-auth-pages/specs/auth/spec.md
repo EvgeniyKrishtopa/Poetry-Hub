@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Sign-in and sign-up pages are for guests (guest-only-auth-pages FR-1, NFR-1)
-The proxy SHALL redirect a signed-in page request for `/login` or `/signup` to `/` with HTTP 307, before any page renders. A page request is a GET or HEAD without a `Next-Action` header. Signed-out requests, requests whose session state is unknown, and other methods (Server Action calls included, so a sign-in or sign-up submit is never interrupted) SHALL pass through. The redirect SHALL carry the session refresh's cookies, the four security headers, and `Cache-Control: private, no-store`, and SHALL NOT carry the request's query string or any return-to parameter. `/reset-password`, `/auth/confirm` and `/auth/callback` SHALL NOT be redirected. A request for `/login` whose first `error` query parameter equals `recovery-failed` (other parameters do not matter, a trailing slash is allowed) SHALL NOT be redirected either, because a signed-in reader whose recovery session is no longer fresh, or who opens a dead recovery link, is sent there to be offered a new recovery letter (password-recovery FR-3, FR-4); any other `error` value, or none, is redirected. The decision SHALL use the session state the refresh already reports (auth FR-6), with no extra Supabase call (guest-only-auth-pages NFR-1).
+The proxy SHALL redirect a signed-in page request for `/login` or `/signup` to `/` with HTTP 307, before any page renders. A page request is a GET or HEAD without a `Next-Action` header. Signed-out requests, requests whose session state is unknown, and other methods (Server Action calls included, so a sign-in or sign-up submit is never interrupted) SHALL pass through. The redirect SHALL carry the session refresh's cookies, the four security headers, and `Cache-Control: private, no-store`, and SHALL NOT carry the request's query string or any return-to parameter. `/reset-password`, `/auth/confirm` and `/auth/callback` SHALL NOT be redirected. The query SHALL NOT exempt a signed-in request: a reader whose recovery session is no longer fresh, or who opens a dead recovery link, is sent to `/login?error=recovery-failed` (password-recovery FR-3, FR-4) and from there to `/`; the offer of a new letter is for guests. The decision SHALL use the session state the refresh already reports (auth FR-6), with no extra Supabase call (guest-only-auth-pages NFR-1).
 
 #### Scenario: Signed-in reader opens the sign-in page
 - **GIVEN** a GET request for `/login` whose session state is signed-in
@@ -40,12 +40,10 @@ The proxy SHALL redirect a signed-in page request for `/login` or `/signup` to `
 - **WHEN** the proxy handles it
 - **THEN** it passes through
 
-#### Scenario: Signed-in reader with an expired recovery session
-- **GIVEN** a signed-in GET request for `/login?error=recovery-failed`
-- **WHEN** the proxy handles it
-- **THEN** it passes through (the page's own message and offer are covered by the password-recovery tests)
-- **AND** a signed-in GET for `/login/?error=recovery-failed` or `/login?error=recovery-failed&x=1` passes through too
-- **AND** a signed-in GET for `/login?error=confirm-failed` or `/login?error=recovery-failed-x` is redirected to `/`
+#### Scenario: No query opens a guest page to a signed-in reader
+- **GIVEN** signed-in GET requests for `/login?error=recovery-failed`, `/login/?error=recovery-failed` and `/signup?error=google-failed`
+- **WHEN** the proxy handles them
+- **THEN** each is redirected to `/` with no query string
 
 #### Scenario: Recovery and link routes stay reachable
 - **GIVEN** a signed-in GET request for `/reset-password`, `/auth/confirm` or `/auth/callback`
