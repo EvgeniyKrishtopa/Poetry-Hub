@@ -7,6 +7,8 @@ const SLIDE_MS = 300;
 function panelWithTransition(duration: string): HTMLElement {
   const panel = document.createElement("section");
   panel.style.transitionDuration = duration;
+  // Like in a browser, an element outside the document has no computed style.
+  document.body.append(panel);
   return panel;
 }
 
@@ -18,6 +20,7 @@ describe("waitForSlide", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    document.body.replaceChildren();
   });
 
   it("resolves only once the panel's transition duration has passed", async () => {
