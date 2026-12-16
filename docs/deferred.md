@@ -44,7 +44,7 @@ A chore run with no OpenSpec change.
 - **Why:** `@fission-ai/openspec` pins `cross-spawn` 7.0.6 exactly, which the advisory covers.
 - **Verified instead:** the dependency audit and all project checks pass; `openspec --version` and `openspec list` run.
 - **Decision:** owner, 2026-12-01.
-- **Status:** open. To close it: once `@fission-ai/openspec` allows `cross-spawn` 7.1.0 or later, upgrade it, remove the override and set this entry to `resolved`.
+- **Status:** open. To close it: once `@fission-ai/openspec` allows `cross-spawn` 7.1.0 or later, upgrade it, remove the override and set this entry to `resolved`. As of 2026-12-16 the 1.x line (1.17.0) still pins 7.0.6; 2.4.1 declares 7.1.2, so moving to openspec 2 closes it.
 
 ## add-contentful-home-greeting
 
