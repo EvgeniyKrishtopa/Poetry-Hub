@@ -26,12 +26,14 @@ Effort: **small** is up to a day of work, **medium** is two to four days with th
 Closes A02-4 and confirms the pre-deploy protections work on the hosted stack. Small effort, no code.
 
 - [ ] The response carries `Strict-Transport-Security`. Vercel adds it itself; check it again for a custom
-      domain. If it is missing, add it to `SECURITY_HEADERS` in `src/proxy.ts`.
+      domain (`curl -I https://<production domain>`). If it is missing, add it to `SECURITY_HEADERS` in
+      `src/proxy.ts`.
 - [ ] The CSP header is present, the `sb-*` cookies are HttpOnly and Secure, and there is no `X-Powered-By`.
 - [ ] Password sign-in, Google sign-in and password recovery work; the captcha shows on the sign-in, sign-up,
       recovery and contact forms.
 - [ ] The Vercel Firewall rule fires on a burst of POST requests from one IP.
-- [ ] The admin has enrolled TOTP, and `/admin` is closed without the code.
+- [ ] The admin has enrolled TOTP, and `/admin` is closed without the code. Signed out, `/admin` answers 200, not
+      307: the redirect to `/login` is streamed inside the page (seen on a local production build, accepted).
 - [ ] Signing up with a banned test address answers 403 `signup not allowed`, so the `reject_banned_signup` hook
       is registered. This is the hosted half of `admin-moderation` 2.8 in `docs/deferred.md`.
 - [ ] A test error from the server and one from the browser reach Sentry, with no cookie or email address in

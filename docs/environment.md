@@ -85,7 +85,8 @@ Read before adding, renaming, or reading an environment variable.
 
 Manual steps before the app that needs them ships, in each environment. Kept here, not in the
 git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the first production deploy is in
-`docs/pre-deploy-checklist.md`.
+`docs/pre-deploy-checklist.md`. Once the site is live, check the address itself (HTTPS header, cookies, sign-in):
+[`docs/security-post-deploy.md`](security-post-deploy.md) §1.
 
 - **Database on a first deploy**: on an empty hosted project one `npx supabase db push` (after
   `npx supabase link --project-ref <ref>`) applies every migration in `supabase/migrations/` in order, before the
