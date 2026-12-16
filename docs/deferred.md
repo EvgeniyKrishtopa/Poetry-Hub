@@ -351,3 +351,25 @@ Archived at `openspec/changes/archive/2026-12-09-vintage-design-upgrade/`.
 - **Verified instead:** in Chromium, the right logo file loads under each colour scheme and the alternative text is the link's name; the icon links and files are served and the files exist (brand-assets test); the rest of 6.1 is in `openspec/changes/archive/2026-12-09-vintage-design-upgrade/page-check.md`.
 - **Decision:** owner, 2026-12-09: looks at both by hand before the deploy; the group does not wait for it.
 - **Status:** open. To close it: open the site in Firefox with a dark system theme and check the logo is the dark file, then check the tab icon in a real tab (light and dark browser themes); write the outcome here.
+
+## author-not-found-404
+
+### author-not-found-404 · 1.2–1.5 — Real 404 for a missing author withdrawn
+
+- **State:** obsolete
+- **Requirement:** FR-1, FR-2
+- **What is missing:** `/authors/<id>` for a missing or malformed id still answers 200 with the not-found screen and `noindex`. Tasks 1.2 to 1.5 (implementation, tests, scenario, verification) were not done.
+- **Why:** the fix the spike found (the proxy candidate was not tried) removes the root `loading.tsx`, needs an estimated seven pages moved into route groups and makes the author page wait for its read; the gain is small for a page that is already `noindex`.
+- **Verified instead:** the spike in design D1 of the change: the fix answers 404 for a missing author and 200 for a real one, and keeps an outage from reading as 404.
+- **Decision:** owner, 2026-12-16.
+- **Status:** open. Reopen if search tooling reports these pages as soft 404 errors that matter, or if the root `loading.tsx` is split for another reason; design D1 lists the four parts a fix needs.
+
+### author-not-found-404 · 1.1 — Parts of the spike not checked
+
+- **State:** skipped
+- **Requirement:** FR-1, FR-2
+- **What is missing:** client navigation to an author, the delay to the first byte on a deployed server, the loading state of the other routes after the restructure, the nested poem and collection pages, and the proxy candidate.
+- **Why:** the change was withdrawn before the restructure was built.
+- **Verified instead:** the HTTP statuses in design D1's table and the answer during a Supabase outage.
+- **Decision:** owner, 2026-12-16.
+- **Status:** open. Check these if the 404 is reopened.
