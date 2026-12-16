@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // Responses don't name the framework.
   poweredByHeader: false,
   cacheComponents: true,
+  // A link prefetches one shared shell per route, not every target page; the next major does this by default.
+  partialPrefetching: true,
   reactCompiler: true,
   // These user agents wait for the metadata and get it inside `<head>`; everyone else gets the prerendered shell.
   htmlLimitedBots: HTML_LIMITED_BOTS,
