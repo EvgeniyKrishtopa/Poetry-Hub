@@ -14,6 +14,9 @@ export const RESET_PASSWORD_PATH = "/reset-password";
 /** The pages with nothing to offer a signed-in reader, so the proxy sends that reader home. */
 const GUEST_ONLY_PATHS: readonly string[] = [SIGN_IN_PATH, SIGN_UP_PATH];
 
+/** The search parameter on `/login` and `/signup` that names which failure notice to show. */
+export const AUTH_ERROR_PARAM = "error";
+
 /**
  * The `error` value on `/login` that offers a new recovery letter (password-recovery design D1). Here, not in
  * `features/auth`, because the proxy lets a signed-in reader through to it and `shared/` cannot import a feature.

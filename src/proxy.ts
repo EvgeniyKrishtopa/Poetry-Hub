@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import {
+  AUTH_ERROR_PARAM,
   isAccountPath,
   isGuestOnlyPath,
   isSignInPath,
@@ -85,7 +86,7 @@ function isSignedOutAccountPageRequest(request: NextRequest, session: string): b
  */
 function isRecoveryOfferRequest(request: NextRequest): boolean {
   const { pathname, searchParams } = request.nextUrl;
-  const error = searchParams.get("error");
+  const error = searchParams.get(AUTH_ERROR_PARAM);
   return isSignInPath(pathname) && error === RECOVERY_FAILED_ERROR;
 }
 
