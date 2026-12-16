@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
+import Link from "next/link";
 import { Activity } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -85,9 +86,9 @@ function deferred<T>() {
 function Page({ mode = "visible" }: { readonly mode?: "visible" | "hidden" }) {
   return (
     <Activity mode={mode}>
-      {/* The anchor `next/link` renders in the header: the guard sees only the DOM. */}
-      <a href={`${AUTHORS_PATH}?page=2#list`}>Наши авторы</a>
-      <a href={`${POEMS_PATH}#top`}>Наверх</a>
+      {/* Links like the header's: the guard sees only the anchor `next/link` renders. */}
+      <Link href={`${AUTHORS_PATH}?page=2#list`}>Наши авторы</Link>
+      <Link href={`${POEMS_PATH}#top`}>Наверх</Link>
       <CollectionPoemsForm collectionId={COLLECTION_ID} choices={CHOICES} />
     </Activity>
   );
@@ -462,7 +463,7 @@ describe("leaving from the dialog behind the header menu", () => {
     return (
       <>
         <SiteHeader>
-          <a href={AUTHORS_PATH}>Наши авторы</a>
+          <Link href={AUTHORS_PATH}>Наши авторы</Link>
         </SiteHeader>
         <CollectionPoemsForm collectionId={COLLECTION_ID} choices={CHOICES} />
       </>

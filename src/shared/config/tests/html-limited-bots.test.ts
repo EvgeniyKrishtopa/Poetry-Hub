@@ -8,6 +8,8 @@ import { HTML_LIMITED_BOTS, NEXT_DEFAULT_BOTS } from "../html-limited-bots";
 const CRAWLER_USER_AGENTS = [
   "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
   "Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)",
+  "Mediapartners-Google",
+  "Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)",
   "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
   "TelegramBot (like TwitterBot)",
   "Mozilla/5.0 (compatible; vkShare; +http://vk.com/dev/Share)",
