@@ -81,7 +81,7 @@ function deferred<T>() {
 function Page({ mode = "visible" }: { readonly mode?: "visible" | "hidden" }) {
   return (
     <Activity mode={mode}>
-      {/* The anchor `next/link` renders in the header: the guard sees only the DOM. */}
+      {/* Links like the header's: the guard sees only the anchor `next/link` renders. */}
       <Link href={AUTHORS_PATH}>Наши авторы</Link>
       <Link href={OWN_POEM_PATH}>Первый снег</Link>
       <Link href={`${EDIT_PATH}#top`}>Наверх</Link>
