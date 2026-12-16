@@ -127,7 +127,10 @@ describe("RootError", () => {
     const reset = vi.fn();
     renderWithPendingRefresh(reset);
 
-    await user.click(retryButton());
+    // Enter starts the attempt from the focused button. The disabled button then loses focus, as in a browser.
+    retryButton().focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Enter}");
     await user.click(retryButton());
 
     expect(refresh).toHaveBeenCalledTimes(1);
