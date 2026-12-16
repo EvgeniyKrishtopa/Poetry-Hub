@@ -7,4 +7,9 @@ describe("next.config", () => {
   it("does not name the framework in responses", () => {
     expect(nextConfig.poweredByHeader).toBe(false);
   });
+
+  // Left unset, Next warns at server start.
+  it("prefetches one shared shell per route", () => {
+    expect(nextConfig.partialPrefetching).toBe(true);
+  });
 });
