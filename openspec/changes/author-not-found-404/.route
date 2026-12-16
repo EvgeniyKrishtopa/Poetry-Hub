@@ -1,0 +1,2 @@
+full
+# modules: yes (authors feature, app route, maybe proxy); schema: no; contract: no (HTTP status of a page)
