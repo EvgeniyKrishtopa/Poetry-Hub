@@ -9,7 +9,12 @@ const CONFIRM_LINK_PATTERN = /href="([^"]*\/auth\/confirm\?[^"]*)"/;
 
 interface MailpitMessage {
   readonly ID: string;
-  readonly Created: string;
+}
+
+async function findLetters(page: Page, email: string): Promise<MailpitMessage[]> {
+  const found = await page.request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}"` } });
+  const { messages } = (await found.json()) as { messages: MailpitMessage[] };
+  return messages;
 }
 
 /**
@@ -21,7 +26,8 @@ export async function requestRecoveryLink(page: Page, email: string): Promise<st
   await waitForHydration(page);
   const main = page.getByRole("main");
   const button = main.getByRole("button", { name: "Отправить письмо" });
-  const requestedAt = Date.now();
+  // Letters already there are told apart by id, not by time: the mail catcher's clock can lag the host's.
+  const earlierIds = new Set((await findLetters(page, email)).map((message) => message.ID));
   // Retried because the form hydrates after the body marker, and the button waits for the captcha.
   await expect(async () => {
     await expect(button).toBeEnabled();
@@ -32,9 +38,8 @@ export async function requestRecoveryLink(page: Page, email: string): Promise<st
 
   let link = "";
   await expect(async () => {
-    const found = await page.request.get(`${MAILPIT_URL}/api/v1/search`, { params: { query: `to:"${email}"` } });
-    const { messages } = (await found.json()) as { messages: MailpitMessage[] };
-    const letter = messages.find((message) => Date.parse(message.Created) >= requestedAt);
+    const messages = await findLetters(page, email);
+    const letter = messages.find((message) => !earlierIds.has(message.ID));
     expect(letter).toBeDefined();
     const answer = await page.request.get(`${MAILPIT_URL}/api/v1/message/${letter?.ID}`);
     const { HTML } = (await answer.json()) as { HTML: string };
