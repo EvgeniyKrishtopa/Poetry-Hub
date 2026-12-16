@@ -354,6 +354,8 @@ Archived at `openspec/changes/archive/2026-12-09-vintage-design-upgrade/`.
 
 ## author-not-found-404
 
+Archived at `openspec/changes/archive/2026-12-16-author-not-found-404/`.
+
 ### author-not-found-404 · 1.2–1.5 — Real 404 for a missing author withdrawn
 
 - **State:** obsolete
