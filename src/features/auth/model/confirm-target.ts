@@ -1,4 +1,4 @@
-import { RESET_PASSWORD_PATH, SIGN_IN_PATH } from "@/shared/config/account-paths";
+import { AUTH_ERROR_PARAM, RESET_PASSWORD_PATH, SIGN_IN_PATH } from "@/shared/config/account-paths";
 import { HOME_PATH } from "@/shared/config/constants";
 
 import { CONFIRM_FAILED_ERROR, RECOVERY_FAILED_ERROR } from "./auth.constants";
@@ -7,9 +7,9 @@ import type { ConfirmOutcome } from "./auth.types";
 /** The `type` values of a confirmation link: the sign-up letter's and the recovery letter's. */
 export const CONFIRM_TYPE = { signUp: "email", recovery: "recovery" } as const;
 
-const CONFIRM_FAILED_TARGET = `${SIGN_IN_PATH}?error=${CONFIRM_FAILED_ERROR}`;
+const CONFIRM_FAILED_TARGET = `${SIGN_IN_PATH}?${AUTH_ERROR_PARAM}=${CONFIRM_FAILED_ERROR}`;
 /** Where a dead recovery link, and a `/reset-password` request without a usable session, send the browser. */
-export const RECOVERY_FAILED_TARGET = `${SIGN_IN_PATH}?error=${RECOVERY_FAILED_ERROR}`;
+export const RECOVERY_FAILED_TARGET = `${SIGN_IN_PATH}?${AUTH_ERROR_PARAM}=${RECOVERY_FAILED_ERROR}`;
 
 /**
  * Where `/auth/confirm` sends the browser: always one of a few fixed paths, never a request parameter.

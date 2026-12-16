@@ -11,6 +11,17 @@ export const SIGN_UP_PATH = "/signup";
  */
 export const RESET_PASSWORD_PATH = "/reset-password";
 
+/** The pages with nothing to offer a signed-in reader, so the proxy sends that reader home. */
+const GUEST_ONLY_PATHS: readonly string[] = [SIGN_IN_PATH, SIGN_UP_PATH];
+
+/** The search parameter on `/login` and `/signup` that names which failure notice to show. */
+export const AUTH_ERROR_PARAM = "error";
+
+/** The exact path, with or without a trailing slash; never a longer path that starts the same way. */
+export function isGuestOnlyPath(pathname: string): boolean {
+  return GUEST_ONLY_PATHS.some((path) => pathname === path || pathname === `${path}/`);
+}
+
 /** Whether the proxy gates this path: the account page and anything under it, never `/accounts`. */
 export function isAccountPath(pathname: string): boolean {
   return pathname === ACCOUNT_PATH || pathname.startsWith(`${ACCOUNT_PATH}/`);

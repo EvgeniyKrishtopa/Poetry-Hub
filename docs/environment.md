@@ -258,8 +258,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      Rate Limits): the app answers «sent» even when the hour's cap refuses the letter.
   4. A blocked account gets nothing out of its letter (design D8). Run both checks on the hosted project:
      - The in-app run, task 6.4 of `password-recovery`: ask for a letter for a throwaway address, block that
-       account on `/admin`, and follow the link: it lands on `/login?error=recovery-failed` with no form and no
-       blocked wording; with a session opened before the block, `/reset-password` redirects to the same page;
+       account on `/admin`, and follow the link in a private window (a browser still signed in is sent on to `/`): it lands on `/login?error=recovery-failed` with no form and no
+       blocked wording; with a session opened before the block, `/reset-password` redirects to the same page, or ends on `/` while that session still reads as signed in;
        a save from a page opened before the block shows the link-expired or the generic failure notice, never
        a block wording, and the password stays unchanged. Unblock the account afterwards.
      - A direct call: with an access token from before the block, `PUT <project url>/auth/v1/user` must answer
