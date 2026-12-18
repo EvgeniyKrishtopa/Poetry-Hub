@@ -26,16 +26,16 @@
   `tests/web-qa-scenarios/` mentions the panel and the footer and column scenarios pass.
 ## 3. Documentation, deploy checklists, final checks <!-- isolated -->
 
-- [ ] 3.1 Write ADR 0035 and mark ADR 0033 superseded by it; update `README.md` and `docs/` (architecture, business
+- [x] 3.1 Write ADR 0035 and mark ADR 0033 superseded by it; update `README.md` and `docs/` (architecture, business
   features, design system, state management). Implements FR-1; verify no doc outside ADRs, archives and history notes
   describes the panel as present or says no analytics is connected.
-- [ ] 3.2 Update the `docs/environment.md` Deploy checklist and `docs/pre-deploy-checklist.md`: enable Web Analytics;
+- [x] 3.2 Update the `docs/environment.md` Deploy checklist and `docs/pre-deploy-checklist.md`: enable Web Analytics;
   rewrite the privacy policy's cookie section (only necessary cookies, no panel, visits counted by Vercel Web
   Analytics without cookies); drop the panel check on a phone; after the deploy check that visits and countries
   appear, addresses carry no query, no analytics cookie or storage
   entry appears, a guest is counted and the signed-in admin is not. Add the analytics script to the script list of
   the CSP plan in `docs/security-post-deploy.md`. Implements FR-1, FR-2, NFR-1; verify the items are there.
-- [ ] 3.3 Run `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` without
+- [x] 3.3 Run `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` without
   environment variables. Implements NFR-2; verify all pass and `/`, `/privacy`, `/about` are not marked `ƒ`.
 
 ## Workflow follow-up

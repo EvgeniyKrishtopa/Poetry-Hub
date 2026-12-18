@@ -217,27 +217,26 @@ Specs: `site-header`, `breadcrumbs`, `site-footer`, `route-states`, `route-group
   the theme button (section 13). Below 640 px the links fold into a menu button that opens a panel under the header.
 - **Breadcrumbs** on every page except home, per route, consistent for every visitor, following client-side
   navigation; none on unknown URLs.
-- **Footer**: copyright from the founding year to the current year, links to about and privacy, the contact button
-  and «Настройки cookie» (section 13).
+- **Footer**: copyright from the founding year to the current year, links to about and privacy, and the contact
+  button.
 - **Look**: graphite and copper palette, two type roles (Noto Sans for text, Prata for headings and titles), one page
   column whose sizes shrink on narrow screens, buttons as wide as their labels; hover and field movement switch off
   under reduced motion.
 - **Route states**: branded not-found, error (with retry) and loading screens; error details are never shown.
 - **Feedback**: shared danger and success tones for every message, with contrast requirements.
 
-## 13. Theme and cookie consent
+## 13. Theme and analytics
 
-Specs: `theme-selection`, `cookie-consent`.
+Specs: `theme-selection`, `web-analytics`.
 
 - **Theme**: light and dark. Until the visitor presses the header's theme button, the site follows the device
   setting; a press switches at once and holds from then on, with no way back to following the device. The choice
   is kept in the browser (no cookie) and applied before the first paint, so the other theme never flashes.
-- **Cookie consent panel**: fixed at the bottom of every page until the visitor answers, not modal. «Принять все»
-  allows analytics, «Только необходимые» and the close button refuse it; either answer keeps sign-in and every
-  feature working. No analytics is connected yet.
-- The answer is kept for 180 days in the first-party `cookie_consent` cookie (HttpOnly), holding only the consent
-  version, the choice and its time. «Настройки cookie» in the footer removes it and shows the panel again. A failed
-  save keeps the page and shows an alert.
+- **Page views**: counted for guests and signed-in readers by Vercel Web Analytics, without asking: it sets no
+  cookie and stores nothing in the browser. The address is sent without its query and fragment. The dashboard shows
+  visits, pages, countries and devices.
+- The signed-in admin and `/admin` pages are not counted. The site sets only necessary cookies, so it has no consent
+  panel.
 
 ## 14. Search engines and sharing
 
@@ -294,7 +293,6 @@ Specs: `page-metadata`, `crawler-discovery`, `structured-data`, `page-speed`.
 | Drag-and-drop moves | 30 per minute |
 | New-password attempts | 5 per minute per account |
 | Admin second-factor code attempts | 5 per minute per account |
-| Cookie consent answer | kept 180 days |
 | Home page picks | 4 poems and 4 authors |
 | Admin user list page | 10 |
 | Review list | at most 100 open cases shown |

@@ -49,7 +49,7 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 
 - [ ] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
       themes (`docs/deferred.md`, `vintage-design-upgrade` 6.1).
-- [ ] The captcha, the theme button and the cookie panel on a real phone (`ui-polish-and-theme-switcher`).
+- [ ] The captcha and the theme button on a real phone (`ui-polish-and-theme-switcher`).
 - [ ] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
       it loads (`web-vitals-and-search-visibility`; the local storage had no landscape file).
 
@@ -63,6 +63,7 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
       CI. A new project otherwise builds on Vercel's default (Node 26 as of 2026-12-15).
 - [ ] The Vercel plan: Hobby allows one Firewall rate-limiting rule per project, and section 6 asks for two (see
       "Owner decisions still open").
+- [ ] **[web-analytics]** In that project, Analytics → Enable, before the deploy of step 6.
 - [ ] A Contentful space and a Content Delivery API token.
 - [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
       `https://<project-ref>.supabase.co/auth/v1/callback`.
@@ -86,11 +87,9 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 - [ ] The privacy policy's text (the `privacy_policy` entry): cover the use of an account's address for moderation
       email. **[hardening]** Also name Sentry (receives error reports) and Cloudflare Turnstile (the bot check on
       the sign-in, sign-up, recovery and contact forms), and say that data is processed abroad.
-- [ ] **[cookie-consent]** Once `add-cookie-consent` is in `main`: add a cookie section to the privacy policy (the
-      `privacy_policy` entry). Say which cookies are necessary (sign-in, protection of the forms) and need no
-      permission, that analytics cookies are used only with the visitor's permission, that the answer is kept for
-      180 days in the `cookie_consent` cookie, and that it can be changed with «Настройки cookie» in the footer.
-      Name the analytics service when one is connected.
+- [ ] **[web-analytics]** The cookie section of the privacy policy (the `privacy_policy` entry): only necessary
+      cookies are set (sign-in, protection of the forms), there is no cookie panel, and visits are counted by Vercel
+      Web Analytics without cookies.
 
 ## 3. Database
 
@@ -178,6 +177,9 @@ In this order:
 - [ ] **[hardening]** On the same day, run section 1 of `docs/security-post-deploy.md`: it confirms the
       protections on the hosted stack.
 - [ ] `/about` and `/privacy` open.
+- [ ] **[web-analytics]** As a guest: the report goes to `/_vercel/insights/view`, visits and countries appear in
+      the dashboard, addresses carry no query, no analytics cookie or storage entry appears. Signed in as the admin,
+      no report is sent (`docs/environment.md`, Web Analytics).
 - [ ] Publish an edited home title in Contentful: the next load of `/` shows it. This proves the webhook and its
       secret (`docs/deferred.md`, `add-contentful-home-greeting` 9.5).
 - [ ] **[hardening]** Sign in with Google, return after more than an hour, and you are still signed in

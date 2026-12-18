@@ -19,7 +19,7 @@ by anyone. The full catalogue of built behaviour and its rules is in
 - **Editorial pages** — `/about` and `/privacy` from Contentful; `POST /api/revalidate` is the Contentful publish webhook that expires cached content immediately (shared secret, fails closed when unset).
 - **Navigation** — header (a menu button on narrow screens), breadcrumbs on every page but home, footer, and branded not-found, error and loading screens.
 - **Themes** — light and dark. The site follows the device setting until the reader presses the header's theme button; the choice is kept in the browser and applied before the first paint ([ADR 0034](docs/decisions/0034-theme-is-an-attribute-set-before-paint.md)).
-- **Cookie consent** — a panel at the bottom of every page until the visitor answers; the answer is kept for 180 days in a first-party cookie and can be changed with «Настройки cookie» in the footer ([ADR 0033](docs/decisions/0033-consent-answer-lives-in-a-first-party-cookie.md)). No analytics is connected yet.
+- **Analytics** — page views of guests and signed-in readers, counted by Vercel Web Analytics without cookies, with no query or fragment in the address; the signed-in admin is not counted. Only necessary cookies are set, so there is no consent panel ([ADR 0035](docs/decisions/0035-page-views-are-counted-without-cookies-or-consent.md)).
 - **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter cards, JSON-LD structured data (site, author, poem, collection and breadcrumb trail), `robots.txt` and `sitemap.xml` (poem entries carry their last change date). Signed-in and auth pages are `noindex`.
 - **Security** — `src/proxy.ts` refreshes the Supabase session and redirects guests away from account routes, then adds a baseline Content-Security-Policy, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`. Session cookies are HttpOnly. Cloudflare Turnstile guards sign-in, sign-up, the recovery request and the contact form. Passwords need 12 characters with mixed kinds, and a password changes only from a recovery link. The admin tools need a TOTP second factor. Uploaded images are re-encoded and capped per author. Row-level security on every table; admin power lives in guarded SQL functions, and the app never uses a service-role key.
 - **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of cookies, headers and query strings, with personal data masked in the error message ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)). Unexpected failures the server answers itself, such as a database or content outage, are sent too ([ADR 0030](docs/decisions/0030-handled-server-and-browser-failures-reach-the-error-tracker.md)).
@@ -35,7 +35,7 @@ Not yet built: a deployed production environment (the order of work is in [`docs
 - **Contentful** (Content Delivery API) for editorial content, **Zod** for validating it
 - **Supabase** (`@supabase/ssr`, `@supabase/supabase-js`) for auth, author profiles, poems, collections and moderation data (Postgres with RLS, Storage for photos and illustrations); **next-safe-action** for validated Server Actions; **react-markdown** for safe Markdown; **@dnd-kit** for drag and drop; **lucide-react** for icons
 - **Resend** for moderation emails and the **Telegram Bot API** for the contact form (both plain HTTP calls, no SDK)
-- **Cloudflare Turnstile** for bot protection, **sharp** for re-encoding uploads, **Sentry** (`@sentry/nextjs`) for error reports
+- **Cloudflare Turnstile** for bot protection, **sharp** for re-encoding uploads, **Sentry** (`@sentry/nextjs`) for error reports, **Vercel Web Analytics** (`@vercel/analytics`) for page views
 - **Vitest** + Testing Library for unit/component tests, **pgTAP** (`supabase/tests/`) for database rules, **Playwright** for recorded browser scenarios
 
 ## Getting started
@@ -122,7 +122,7 @@ src/
     admin/                                           moderation, review list, home curation
     home/  content-page/  contact/                   home sections, about and privacy, contact form
     site-header/  breadcrumbs/  site-footer/  seo/   navigation and crawler discovery
-    theme/  cookie-consent/                          colour theme, cookie consent panel
+    theme/  analytics/                               colour theme, page-view counter
   shared/             feature-agnostic code; never imports from features/ or app/
   proxy.ts            session refresh, account-route redirect, security headers
 supabase/             migrations, seed.sql, pgTAP tests, email templates
