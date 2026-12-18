@@ -44,7 +44,7 @@ A chore run with no OpenSpec change.
 - **Why:** `@fission-ai/openspec` pins `cross-spawn` 7.0.6 exactly, which the advisory covers.
 - **Verified instead:** the dependency audit and all project checks pass; `openspec --version` and `openspec list` run.
 - **Decision:** owner, 2026-12-01.
-- **Status:** open. To close it: once `@fission-ai/openspec` allows `cross-spawn` 7.1.0 or later, upgrade it, remove the override and set this entry to `resolved`. As of 2026-12-16 the 1.x line (1.17.0) still pins 7.0.6; 2.4.1 declares 7.1.2, so moving to openspec 2 closes it.
+- **Status:** open. To close it: once `@fission-ai/openspec` allows `cross-spawn` 7.1.0 or later, upgrade it, remove the override and set this entry to `resolved`. As of 2026-12-16 the 1.x line (1.17.0) still pins 7.0.6; 2.4.1 declares 7.1.2, so moving to openspec 2 closes it. That move is done with a harness plugin update, not in this project: since 2026-12-18 `@fission-ai/openspec` is held to its current major in `.ncurc.cjs` (change `upgrade-cli-majors` dropped its OpenSpec group), so this entry stays open until then.
 
 ## add-contentful-home-greeting
 
@@ -198,7 +198,7 @@ Archived at `openspec/changes/archive/2026-11-17-admin-moderation/`.
 - **Why:** the agent has no access to the hosted project, and the owner chose to run it at deploy.
 - **Verified instead:** the same checks on the local stack, recorded in `openspec/changes/archive/2026-11-17-admin-moderation/_debug/admin-functions-auth-and-storage-check.md`; pgTAP covers the Storage policies and the hook's answers.
 - **Decision:** user, 2026-11-13: defer to the deploy.
-- **Status:** open. Natural place to close it is the deploy step (design Migration Plan, steps 1 and 2): after `supabase db push` and registering the hook in the dashboard, run the local probe steps against the hosted project. If the `postgres` role may not write `auth`, design D3's fallback applies (a `security definer` function owned by a role that holds the grant).
+- **Status:** open. Natural place to close it is the deploy step (design Migration Plan, steps 1 and 2): after `supabase db push --remote=<ref>` and registering the hook in the dashboard, run the local probe steps against the hosted project. If the `postgres` role may not write `auth`, design D3's fallback applies (a `security definer` function owned by a role that holds the grant).
 
 ## admin-violations-feedback
 
@@ -284,7 +284,7 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 
 - **State:** skipped
 - **Requirement:** FR-14
-- **What is missing:** one run of `npm run check:hosted` against the hosted project. Not seen against a real answer: the Management API's read-only query response (expected: a list with one row), the stored form of the password character sets, and `supabase migration list --linked` as JSON (seen with `--local` only).
+- **What is missing:** one run of `npm run check:hosted` against the hosted project. Not seen against a real answer: the Management API's read-only query response (expected: a list with one row), the stored form of the password character sets, and `supabase migration list --remote=<ref>` as JSON (seen on the local stack only). Also unverified: that CLI 3 sends `SUPABASE_DB_PASSWORD` to the linked project when the ref is named with `--remote=<ref>`; no local check covers that path. Seen with a fake token on an IPv4-only network: `--remote=<ref>` stops on `DbConfigIpv6Error` (the direct database host has no IPv4 address) and suggests the connection pooler URL; if the real run hits it, `check:hosted` reports the migration list as unreadable, and the fix is a run from an IPv6 network or a pooler URL as the `--remote` value (not done in the script).
 - **Why:** more changes will land before the deploy, so a run now would go stale.
 - **Verified instead:** unit tests of every comparison and guard; the script without variables exits 1 and prints variable names only; field names read from the Management API's OpenAPI schema; the account query run on the local stack as `supabase_read_only_user` (the role bypasses row security and counted the six seeded accounts).
 - **Decision:** owner, 2026-12-01.

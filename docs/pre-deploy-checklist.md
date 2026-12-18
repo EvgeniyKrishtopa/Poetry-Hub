@@ -23,8 +23,9 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 
 - `npx supabase config push` against a hosted project: it would switch the captcha off and set localhost
   addresses.
-- Load the seed into a hosted database: no `db push --include-seed`, no `supabase bootstrap`, no
-  `supabase db reset --linked` or with a hosted `--db-url` (it wipes the database).
+- Load the seed into a hosted database: no `db push --remote=<ref> --include-seed`, no `supabase bootstrap`, no
+  `supabase db reset` with `--remote` (bare or `--remote=<ref>`) or the older `--linked`, or with a hosted
+  `--db-url` (it wipes the database).
 - Put Cloudflare's test keys on the hosting platform.
 - Create a secret or service-role key for the app: it uses the publishable key only.
 - Run Sentry's setup wizard (`@sentry/wizard`, `sentry init`): it adds its own config files with performance
@@ -95,7 +96,7 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 
 Push every migration **before** the app ships. On an empty project one command applies them all in order.
 
-- [ ] Link the CLI to the hosted project, then `npx supabase db push`.
+- [ ] Link the CLI to the hosted project, then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3).
 - [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
 - [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
   - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;

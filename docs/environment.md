@@ -18,8 +18,8 @@ Read before adding, renaming, or reading an environment variable.
   - Validated lazily on each client creation by `getSupabaseConfig()` in `src/shared/lib/supabase/config.ts`; a bad value raises `SupabaseConfigError` naming the variable, never its value.
   - `NEXT_PUBLIC_SUPABASE_URL` is also read **at build time**: `next.config.ts` derives `images.remotePatterns` from it (the `author-photos` and `poem-illustrations` public bucket paths, `src/shared/config/supabase-image-patterns.ts`). A build without it still succeeds but allows no remote image host, so author photos and poem illustrations fail to render; set it in the hosting platform's build environment, not only at runtime.
   - Local stack: `npx supabase start` (needs Docker; reads `supabase/config.toml`; the CLI is a pinned devDependency). `npx supabase status` prints the local API URL and publishable key to copy into `.env.local`; never commit them.
-  - Schema changes are versioned migrations in `supabase/migrations/` (`<UTC timestamp>_<name>.sql`; each documents its down migration in a header comment). Locally, `npx supabase db reset` re-creates the database and applies them all; storage buckets are also declared in `supabase/config.toml` for the local stack. At deploy, `npx supabase db push` applies new migrations to the remote project, before the app that needs them ships.
-  - `supabase/seed.sql` is local test data: six sign-in accounts sharing a placeholder password written in the repo. `npx supabase db reset` loads it locally. Never pass `--include-seed` to `db push`, never run `supabase bootstrap` against a hosted project, and before turning on Supabase Branching add a `[remotes.<branch>.db.seed] enabled = false` override: each of these loads the seed into a hosted database. Never run `supabase db reset` with `--linked`, or with `--db-url` pointing at a hosted database: it wipes that database before seeding it, so the seed's guard against real accounts finds none and passes.
+  - Schema changes are versioned migrations in `supabase/migrations/` (`<UTC timestamp>_<name>.sql`; each documents its down migration in a header comment). Locally, `npx supabase db reset` re-creates the database and applies them all; storage buckets are also declared in `supabase/config.toml` for the local stack. At deploy, `npx supabase db push --remote=<ref>` applies new migrations to the remote project, before the app that needs them ships. Name the project in every hosted command (`<ref>` is the project ref you linked): since Supabase CLI 3 a `db push` or `migration list` without `--remote` acts on the local stack and leaves the hosted database unchanged.
+  - `supabase/seed.sql` is local test data: six sign-in accounts sharing a placeholder password written in the repo. `npx supabase db reset` loads it locally. Never pass `--include-seed` to `db push --remote=<ref>`, never run `supabase bootstrap` against a hosted project, and before turning on Supabase Branching add a `[remotes.<branch>.db.seed] enabled = false` override: each of these loads the seed into a hosted database. Never run `supabase db reset` with `--remote` (bare or `--remote=<ref>`) or the older `--linked`, or with `--db-url` pointing at a hosted database: it wipes that database before seeding it, so the seed's guard against real accounts finds none and passes.
 - Supabase dashboard setup (manual; see the Migration Plan in `openspec/changes/add-supabase-auth/design.md`, or its archived copy):
   1. Authentication → URL Configuration: on the hosted project, the Site URL is the deployed address, and Redirect URLs hold exactly the two Google sign-in addresses (the Google sign-in section below), never `localhost`: `npm run check:hosted` fails on any extra entry. `http://localhost:3000` belongs to the local stack only (`site_url` and `additional_redirect_urls` in `supabase/config.toml`).
   2. Authentication → Emails → "Confirm sign up": the link `href` becomes `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
@@ -29,7 +29,7 @@ Read before adding, renaming, or reading an environment variable.
   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the widget's public site key, read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build environment. Unset → every guarded form shows «Для отправки формы нужна проверка…» and cannot be sent.
   - `TURNSTILE_SECRET_KEY`: server-only, never prefixed with `NEXT_PUBLIC_`. Only `src/shared/lib/turnstile/` reads it, for the contact form. Unset or malformed → every contact submit shows the failure alert and the server logs `[contact] captcha not checked` with reason `config` (never the value).
   - The auth forms' tokens are verified by Supabase Auth, which holds its own copy of the secret (dashboard; `[auth.captcha]` in `supabase/config.toml` for the local stack).
-  - **Never run `npx supabase config push`** against a hosted project: `supabase/config.toml` configures the local stack, and pushing it would carry the always-pass test captcha secret (switching the hosted captcha off without any sign) and the localhost addresses. Schema changes go through `db push` only. Before turning on Supabase Branching, add a `[remotes.<branch>.auth.captcha]` override.
+  - **Never run `npx supabase config push`** against a hosted project: `supabase/config.toml` configures the local stack, and pushing it would carry the always-pass test captcha secret (switching the hosted captcha off without any sign) and the localhost addresses. Schema changes go through `db push --remote=<ref>` only. Before turning on Supabase Branching, add a `[remotes.<branch>.auth.captcha]` override.
   - Local development uses Cloudflare's published test keys, which always pass: site key `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`. Put both into `.env.local`. They are public test values; the real keys never go into the repository. After changing `[auth.captcha]`, restart the stack (`npx supabase stop && npx supabase start`).
 - Error tracker (`pre-deploy-security-hardening`; ADR 0029, 0030): Sentry receives unexpected server and browser errors, and nothing else. On the server that includes failures the app catches and answers itself (a database or Contentful outage, a refused secret, a failed best-effort step), as events named `HandledFailure` whose message is the logged line. Expected refusals and the proxy's session check are not sent.
   - `NEXT_PUBLIC_SENTRY_DSN`: the Sentry project's DSN, a public write-only address. Read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build and runtime environment. Unset → the tracker is off and the app behaves the same. Leave it unset locally unless you are checking the tracker.
@@ -71,9 +71,9 @@ Read before adding, renaming, or reading an environment variable.
   - Set it only when the final address differs from Vercel's production URL (for example a custom domain): until then the Vercel fallback already gives the right address. Set it in the Vercel Production environment for both the build and the runtime: `robots.txt` and the fixed pages' `metadata` are built at build time, the rest at request time. Preview deployments inherit the production address for canonical links, which is acceptable because Vercel marks previews `noindex` itself.
 - Hosted config check (`pre-deploy-security-hardening`): `npm run check:hosted` compares the hosted Supabase project with the expected setup and exits non-zero naming each mismatch. Run it by hand, never in CI.
   - It checks: the applied migrations equal to `supabase/migrations/` (nothing missing or extra); the Before User Created hook `reject_banned_signup`; the Site URL and exactly the two Redirect URLs of the Google sign-in; captcha on with Turnstile; TOTP enrolment and verification; the password length, character sets and "secure password change"; no `example.test` account.
-  - Link the CLI first: `npx supabase link --project-ref <ref>`. It refuses to run when the linked project (`SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`) differs from `SUPABASE_PROJECT_REF`. It then starts the CLI with that ref set, so an env file in the repository cannot point the migration list elsewhere.
+  - Link the CLI first: `npx supabase link --project-ref <ref>`. It refuses to run when the linked project (`SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`) differs from `SUPABASE_PROJECT_REF`. It then starts the CLI with `--remote=<ref>` and that ref set in its environment, so neither a missing target (CLI 3 would read the local stack) nor an env file in the repository can point the migration list elsewhere.
   - Set in your shell only, never in a `.env*` file or the hosting platform: `SUPABASE_ACCESS_TOKEN` (a personal access token from the dashboard's Account → Access Tokens; delete it after the run), `SUPABASE_PROJECT_REF`, `EXPECTED_SITE_URL` (the site's `https://` address). The CLI may also ask for the database password: set `SUPABASE_DB_PASSWORD` the same way.
-  - It prints field names and expected values, never a value it read (the auth config holds secrets). Anything it cannot read fails the run. When the migration list fails, run `npx supabase migration list --linked` yourself to see why.
+  - It prints field names and expected values, never a value it read (the auth config holds secrets). Anything it cannot read fails the run. When the migration list fails, run `npx supabase migration list --remote=<ref>` yourself to see why.
 
 - Static analysis (`pre-deploy-security-hardening`; [ADR 0027](decisions/0027-static-analysis-is-report-only.md)): SonarQube Cloud analyses the repository by its automatic analysis, free plan, project `EvgeniyKrishtopa_Poetry-Hub`. It needs no environment variable and no secret, and no workflow runs it.
   - It is report-only: its status shows on a pull request into `main` and is not a required check, so a finding never blocks a merge. Pull requests between other branches (a group branch into its parent) are not analysed on the free plan.
@@ -88,7 +88,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
 `docs/pre-deploy-checklist.md`. Once the site is live, check the address itself (HTTPS header, cookies, sign-in):
 [`docs/security-post-deploy.md`](security-post-deploy.md) §1.
 
-- **Database on a first deploy**: on an empty hosted project one `npx supabase db push` (after
+- **Database on a first deploy**: on an empty hosted project one `npx supabase db push --remote=<ref>` (after
   `npx supabase link --project-ref <ref>`) applies every migration in `supabase/migrations/` in order, before the
   first build of the app. The "before the app" and "after the app" notes of the migration items below matter only
   when a later deploy ships onto a project that already runs an earlier app.
@@ -100,29 +100,29 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
 - **Node.js version** (Vercel): Settings → Build and Deployment → Node.js Version 24.x, the version of `.nvmrc`
   and CI. A new Vercel project builds on its own default (Node 26 as of 2026-12-15), and `package.json` has no
   `engines` field to override it.
-- **Poems migration** (`add-poem-creation`): `npx supabase db push` applies `20261028160000_poems.sql`
+- **Poems migration** (`add-poem-creation`): `npx supabase db push --remote=<ref>` applies `20261028160000_poems.sql`
   (the `poems` table, `create_my_poem` / `can_create_poem`, the rewritten `author_profiles` public
   policy, the `poem-illustrations` bucket policies). Ship it before the app: without it every poem read
   shows the unavailable state and every create fails. Rollback: revert the app first, then the down migration
   in the file's header.
-- **Delete migration** (`delete-poem`): `npx supabase db push` applies `20261029170000_delete_my_poem.sql`
+- **Delete migration** (`delete-poem`): `npx supabase db push --remote=<ref>` applies `20261029170000_delete_my_poem.sql`
   (`delete_my_poem`, the `poem_creations` log with its trigger and backfill, and `poem_create_status`
   counting creations instead of live poems). Ship it before the app: without it every delete fails
   with the dialog's error alert. Rollback: revert the app first, then the down migration in the
   file's header.
-- **Update migration** (`edit-poem`): `npx supabase db push` applies `20261103130000_update_my_poem.sql`
+- **Update migration** (`edit-poem`): `npx supabase db push --remote=<ref>` applies `20261103130000_update_my_poem.sql`
   (`update_my_poem`, and the `poem_edit` scope in `write_rate_limits` and `consume_write_allowance`,
   10 saves per minute). Ship it before the app: without it every save on the edit page fails with
   the form's error alert. Rollback: revert the app first, then the down migration in the file's
   header.
-- **Collections migration** (`add-poem-collections`): `npx supabase db push` applies
+- **Collections migration** (`add-poem-collections`): `npx supabase db push --remote=<ref>` applies
   `20261104180000_collections.sql` (the private `collections` table, the `collection_creations` log with
   its trigger, `create_my_collection` / `update_my_collection` / `delete_my_collection`, 50 collections
   per 30 days, and the `collection_edit` scope in `write_rate_limits` and `consume_write_allowance`,
   10 saves per minute). Ship it before the app: without it the collections section on `/account/poems`
   shows its error alert and every collection page and write fails. Rollback: revert the app first, then
   the down migration in the file's header.
-- **Collection poems migration** (`add-poems-to-collections`): `npx supabase db push` applies
+- **Collection poems migration** (`add-poems-to-collections`): `npx supabase db push --remote=<ref>` applies
   `20261107140000_collection_poems.sql` (`poems.collection_id` with no client grant and its composite
   foreign key to `collections`, `my_collection_poem_choices` / `my_collected_poems` /
   `save_my_collection_poems`, and the `collection_poems_save` scope in `write_rate_limits` and
@@ -130,14 +130,14 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   collection pages and the collections section on `/account/poems` fail their reads. Existing poems
   start free. Rollback: revert the app first, then the down migration in the file's header (every
   membership is lost).
-- **Public collections migration** (`public-collections`): `npx supabase db push` applies
+- **Public collections migration** (`public-collections`): `npx supabase db push --remote=<ref>` applies
   `20261110180000_public_collections.sql` (a select policy and an `anon` column grant that let anyone read
   a public author's non-empty collections, a select grant on `poems.collection_id`, and
   `delete_my_collection` returning `author_id`; ADR 0013). Apply it after the collection poems migration
   and before the app: without it the public collections reads return no rows and `collection_id` can't be
   selected, so the author page fails its poems read. Rollback: revert the app first, then the down
   migration in the file's header.
-- **Work ordering migration** (`drag-and-drop-ordering`): `npx supabase db push` applies
+- **Work ordering migration** (`drag-and-drop-ordering`): `npx supabase db push --remote=<ref>` applies
   `20261111160000_work_ordering.sql` (`position` on `collections` and `poems` with a newest-first backfill and
   an insert trigger on each, the `move_my_poem` / `move_my_collection` functions, the changed
   `save_my_collection_poems` / `delete_my_collection` / `my_collected_poems`, and the `order_move` scope in
@@ -146,7 +146,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   without the order), but the board and every read that orders by `position` fail without it. Rollback: revert
   the app first, then the down migration in the file's header (every stored order is lost).
 - **Admin moderation migrations** (`admin-moderation`; ADR 0015), in this order and before the app:
-  1. `npx supabase db push` applies `20261113170000_admin_moderation.sql` (`admins`, `account_restrictions`,
+  1. `npx supabase db push --remote=<ref>` applies `20261113170000_admin_moderation.sql` (`admins`, `account_restrictions`,
      `banned_emails`, `moderation_log`, `is_admin()` and the restriction check in every writer and in the profile
      and Storage policies) and `20261113180000_admin_moderation_functions.sql` (the `admin_*` functions, the
      internal delete functions, the admin Storage policies and `reject_banned_signup`). The app before the
@@ -163,14 +163,14 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   4. Run the hosted half of the Auth check (`docs/deferred.md`, `admin-moderation` 2.8): the `postgres` role can
      update `auth.users` and delete `auth.sessions`, and the hook's rejection reaches the app as status 403 with
      the message `signup not allowed`.
-- **Admin list migration** (`admin-moderation`, revision 2026-11-17; design D15): `npx supabase db push` applies
+- **Admin list migration** (`admin-moderation`, revision 2026-11-17; design D15): `npx supabase db push --remote=<ref>` applies
   `20261117150000_admin_list_hides_admins.sql` (`admin_list_users` leaves out admins and drops its `is_admin`
   column). On a project that has none of the admin migrations yet, push it with the other two, before the app. On a
   project already running the earlier app, deploy the app first and push this migration after it, never before: the
   earlier app's row schema requires `is_admin`, so its `/admin` list shows the unavailable state against the new
   function. Rollback: revert the app first, then the down migration in the file's header.
 - **Violation review migration and Resend** (`admin-violations-feedback`; ADR 0016), in this order:
-  1. `npx supabase db push` applies `20261117170000_violation_review.sql` (`violation_cases`, the guarded
+  1. `npx supabase db push --remote=<ref>` applies `20261117170000_violation_review.sql` (`violation_cases`, the guarded
      `admin_*_violation_case` and warning functions, and the extra `notice_email`, `ground` and `user_id` keys
      in the answers of block, ban and the two admin deletes). Push it **before the app**: an old app keeps
      working against it, but the new app's review list and notices call functions that do not exist without it.
@@ -183,7 +183,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      (`docs/deferred.md`, `admin-violations-feedback` 6.4, if it is still open).
   4. Owner's own work, outside the code: paste the wording from `docs/about-rules-proposal.md` into the About
      page in Contentful, and review the privacy policy for the new email use of an account's address.
-- **Home featured migration** (`home-page-sections`): `npx supabase db push` applies
+- **Home featured migration** (`home-page-sections`): `npx supabase db push --remote=<ref>` applies
   `20261121140000_home_featured.sql` (the `home_featured_poems` and `home_featured_authors` tables with no client
   grant, the guarded `admin_add_home_poem` / `admin_add_home_author` / `admin_move_home_entry` /
   `admin_remove_home_entry` / `admin_list_home_entries`, and `home_featured_ids()` for the public page). Apply it
@@ -192,7 +192,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   No new variable. Rollback: revert the app first, then the down migration in the file's header (the chosen lists
   are lost). After the first deploy, an admin picks the poems and authors on `/admin/home`; until then those two
   sections are not shown.
-- **Illustration size migration** (`web-vitals-and-search-visibility`, design D3 and D7): `npx supabase db push`
+- **Illustration size migration** (`web-vitals-and-search-visibility`, design D3 and D7): `npx supabase db push --remote=<ref>`
   applies `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and `updated_at`
   on `poems`, a check on the size pair, and `create_my_poem` / `update_my_poem` recreated with two optional size
   arguments). Apply it after the admin moderation migrations and **before the app**: the new app's poem reads select
@@ -247,7 +247,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   5. After the deploy, sign in with Google from `/login` and sign up from `/signup` with a real account, and check
      that both land on `/` signed in.
 - **Password recovery** (`password-recovery`; ADR 0021, ADR 0022): one migration and dashboard settings, no app variable.
-  1. `npx supabase db push` applies `20261125150000_password_reset_limit.sql` (the `password_reset` scope, 5 per
+  1. `npx supabase db push --remote=<ref>` applies `20261125150000_password_reset_limit.sql` (the `password_reset` scope, 5 per
      minute, in `write_rate_limits` and `consume_write_allowance`). Push it **before the app**: without it
      the new-password save fails closed with the generic failure notice. Rollback: revert the app first, then the
      down migration in the file's header.
@@ -294,7 +294,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         raised once, with the custom SMTP sender (Password recovery, step 3).
   - Rollback: turning Supabase's captcha protection off. The forms still send a token and still need the widget.
 - **Admin second factor** (`pre-deploy-security-hardening`; ADR 0025), in this order:
-  - [ ] `npx supabase db push` applies `20261128120000_admin_second_factor.sql` (`assert_admin()`,
+  - [ ] `npx supabase db push --remote=<ref>` applies `20261128120000_admin_second_factor.sql` (`assert_admin()`,
         `may_moderate_author()` and the admin Storage policies need `aal2`; the `totp_verify` limit). Push it
         together with the app: without the app an admin has no way to reach `aal2`, so every admin tool is refused.
         Rollback: revert the app first, then the down migration in the file's header.
@@ -307,7 +307,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         Until a factor is verified, whoever holds the owner's password can enrol their own.
 - **Safe image uploads** (`pre-deploy-security-hardening`; ADR 0026): one migration, no app variable. The app
   re-encodes images with `sharp`, which installs a prebuilt binary for the build platform.
-  - [ ] `npx supabase db push` applies `20261128180000_upload_caps.sql` (a trigger that caps the objects of an
+  - [ ] `npx supabase db push --remote=<ref>` applies `20261128180000_upload_caps.sql` (a trigger that caps the objects of an
         author's folder: 3 photos, illustrations up to the poem count plus 2). It does not depend on the app.
         Rollback: the down migration in the file's header.
   - [ ] Check that the push created the trigger `cap_author_folder_objects` on `storage.objects` (SQL editor:
