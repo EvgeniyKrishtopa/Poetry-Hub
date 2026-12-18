@@ -23,7 +23,7 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 
 - `npx supabase config push` against a hosted project: it would switch the captcha off and set localhost
   addresses.
-- Load the seed into a hosted database: no `db push --remote=<ref> --include-seed`, no `supabase bootstrap`, no
+- Load the seed into a hosted database: no `db push --include-seed` with `--remote` (bare or with a value), `--linked` or a hosted `--db-url`, no `supabase bootstrap`, no
   `supabase db reset` with `--remote` (bare or `--remote=<ref>`) or the older `--linked`, or with a hosted
   `--db-url` (it wipes the database).
 - Put Cloudflare's test keys on the hosting platform.
