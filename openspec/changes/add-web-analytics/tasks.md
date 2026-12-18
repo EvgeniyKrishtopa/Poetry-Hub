@@ -17,10 +17,10 @@
 
 ## 2. Remove the cookie panel <!-- isolated -->
 
-- [ ] 2.1 Delete `src/features/cookie-consent/` and its use in `src/app/layout.tsx` and `SiteFooter`, with the styles
+- [x] 2.1 Delete `src/features/cookie-consent/` and its use in `src/app/layout.tsx` and `SiteFooter`, with the styles
   and comments that exist only for the panel. Implements the cookie-consent removals and site-footer FR-3; verify
   the footer and root layout tests pass with three items and no panel, and `npm run knip` is clean.
-- [ ] 2.2 Delete the `cookie-consent-*` browser scenarios and their support file; remove the panel steps from the
+- [x] 2.2 Delete the `cookie-consent-*` browser scenarios and their support file; remove the panel steps from the
   other scenarios. Implements site-footer FR-3, layout-consistency FR-5, FR-6 and FR-10, and interaction-styling FR-6 (its hover
   check moves to «Связаться с нами»); verify no file under
   `tests/web-qa-scenarios/` mentions the panel and the footer and column scenarios pass.

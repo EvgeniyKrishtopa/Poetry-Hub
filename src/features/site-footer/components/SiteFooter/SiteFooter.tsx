@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ReactElement } from "react";
 
 import { ContactDialog } from "@/features/contact";
-import { CookieSettingsButton } from "@/features/cookie-consent";
 import { siteConfig } from "@/shared/config/site";
 
 import { formatCopyrightYears } from "../../model/copyright-years";
@@ -19,7 +18,7 @@ import styles from "./SiteFooter.module.css";
 
 // implements NFR-2, NFR-3, NFR-4 of add-site-footer: a Server Component with no client JS, token utilities only,
 // and the year read inside its own cache scope so every page stays prerendered.
-/** The site footer the root layout renders on every page: copyright notice, the about and privacy links, and the contact and cookie settings buttons. */
+/** The site footer the root layout renders on every page: copyright notice, the about and privacy links, and the contact button. */
 export async function SiteFooter(): Promise<ReactElement> {
   "use cache";
   // Cache Components allows `new Date()` during prerender only inside a cache scope. "days" re-renders the
@@ -47,8 +46,6 @@ export async function SiteFooter(): Promise<ReactElement> {
             <li>
               <ContactDialog triggerClassName={FOOTER_LINK_CLASS} />
             </li>
-            {/* Brings its own list items: its failure alert takes a row under all of them. */}
-            <CookieSettingsButton triggerClassName={FOOTER_LINK_CLASS} />
           </ul>
         </nav>
       </div>

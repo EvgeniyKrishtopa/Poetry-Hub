@@ -45,7 +45,7 @@
   --card-bg: light-dark(#ffffff, #1c1a18);
   /* Vertical rhythm between home sections: 48 px at 320 px wide to 96 px from 1024 px. */
   --section-y: clamp(3rem, 1.6364rem + 6.8182vw, 6rem);
-  /* The page column every page, the header, the footer and the cookie panel share, side padding included. */
+  /* The page column every page, the header and the footer share, side padding included. */
   --measure-text: 896px;
   /* Springs of the phone menu (site-header FR-5): linear() curves of a spring's stiffness and damping, from rest,
      with the time each takes to settle. A test recomputes them. */

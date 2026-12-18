@@ -28,7 +28,6 @@ const OTHER_COLUMN_FILES = [
 
 /** The column's users that draw it in their CSS Module. */
 const COLUMN_STYLESHEETS = [
-  "src/features/cookie-consent/components/CookieConsentPanel/CookieConsentPanel.module.css",
   "src/features/site-footer/components/SiteFooter/SiteFooter.module.css",
 ];
 
