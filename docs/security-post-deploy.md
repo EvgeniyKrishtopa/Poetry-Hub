@@ -75,6 +75,8 @@ Closes A02-1 fully. The baseline CSP has no `script-src`, so XSS protection stil
 - The theme script is inline in `<head>` (ADR 0034): the policy must allow it by its hash, or the stored theme is
   not applied before the first paint. Its source is `buildThemeInitScript()` in `features/theme`; the hash changes
   whenever that text does.
+- The page-view counter (ADR 0035) loads its script from the site's own origin, on a path that changes with each
+  build, and reports to `/_vercel/insights/`: the policy must allow same-origin scripts and requests.
 - Ship the policy as `Content-Security-Policy-Report-Only` first, with Turnstile (`challenges.cloudflare.com`)
   allowed and reports sent to Sentry. Collect violations on real traffic for a week.
 - Switch to an enforced `Content-Security-Policy` once the reports are clean.

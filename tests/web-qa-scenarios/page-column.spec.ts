@@ -64,7 +64,6 @@ test("the sign-in page keeps the column's left edge around a centred form", CHAN
     const mark = await textEdges(wordmark(page));
     const columnItems = {
       trail: await textEdges(trailStart(page)),
-      cookieTitle: await textEdges(page.getByRole("heading", { name: /cookie/i })),
       footer: await textEdges(footerStart(page)),
     };
     const email = await boxEdges(main.getByLabel("Электронная почта"));
@@ -109,7 +108,7 @@ test("the home page's bands share the header's and the footer's edges", CHANGE_T
     if (viewport !== DESKTOP) continue;
     // The theme button is the header's last item, and its own box, not an icon, sits on the edge.
     const headerLast = await boxEdges(themeToggle(page));
-    const footerLast = await textEdges(page.getByRole("contentinfo").getByRole("button", { name: "Настройки cookie" }));
+    const footerLast = await textEdges(page.getByRole("contentinfo").getByRole("button", { name: "Связаться с нами" }));
     const columnRight = column.right - FULL_PADDING_PX;
     expectSameEdge(headerLast.right, columnRight, "last header item");
     expectSameEdge(footerLast.right, columnRight, "last footer item");

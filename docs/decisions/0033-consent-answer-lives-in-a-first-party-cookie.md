@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-04)
+Superseded by 0035 (2026-12-18). Accepted 2026-12-04.
 
 ## Context
 

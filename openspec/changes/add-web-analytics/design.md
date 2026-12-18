@@ -29,7 +29,11 @@ its answer. The first deploy has not happened, so no visitor has one.
    theme choice in `localStorage` is a preference the visitor sets. A notice with one button was the alternative: UI
    and code that ask nothing. A later cookie-based tool restores the panel from git history under a new decision.
 6. **ADR 0035 supersedes ADR 0033**: vendor, no consent, panel removed.
-7. **Skip `/_vercel/` in the proxy matcher**, so a page view never runs the session refresh.
+7. **Skip `/_vercel/` in the proxy matcher**, so a page view never runs the session refresh. The component names the
+   page-view and event addresses under `/_vercel/insights/` itself (owner's decision, 2026-12-18): from version 2 the
+   platform otherwise passes a random path per build, which a static matcher cannot list. The script address stays the
+   package's: it has a dot, so the proxy skips it, and setting it would replace the debug script of development. Ad
+   blockers can block the fixed addresses more easily; accepted.
 8. **The admin is left out on the server.** `features/admin` exports a gate beside `AdminOnly` that renders its
    children to a guest and to a signed-in non-admin, and nothing to an admin (second factor or not) or when the
    check is unavailable; own Suspense boundary, empty fallback. The layout wraps `<SiteAnalytics />` in it, so

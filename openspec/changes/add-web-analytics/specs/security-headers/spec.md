@@ -24,3 +24,8 @@ The header-setting step SHALL NOT run for Next.js static build assets (`/_next/s
 - **GIVEN** the application is running
 - **WHEN** a browser sends a page view to a path under `/_vercel/`
 - **THEN** the header-setting step does not run for that request
+
+#### Scenario: Analytics report addresses are fixed
+- **GIVEN** a deployment where the platform offers the analytics package other, per-build addresses
+- **WHEN** the page-view counter is rendered
+- **THEN** its page-view and event addresses are under `/_vercel/insights/`
