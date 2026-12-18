@@ -6,7 +6,8 @@ disagree, `docs/environment.md` wins: fix this file.
 
 Written 2026-11-28, updated 2026-11-30 (error tracker, group 7), 2026-12-04 (owner decisions; the security
 change is merged; the cookie section of the privacy policy) and 2026-12-15 (review against the project: the
-Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration). Items
+Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration) and
+2026-12-18 (Supabase CLI 3: every hosted command names `--remote=<ref>`). Items
 marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since 2026-12-02; their
 details are in `docs/environment.md`.
 
@@ -43,6 +44,8 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [x] **[hardening]** Merge the change into `main` (PR #314).
 - [x] `web-vitals-and-search-visibility` is in `main` (PR #380, 2026-12-15). Its migration
       `20261212180000_poem_illustration_size.sql` is applied by the push in section 3.
+- [ ] `upgrade-cli-majors` (Supabase CLI 3.7) is in `main`: its parent branch `chore/upgrade-cli-majors` is merged
+      after archive PR #394.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
@@ -153,7 +156,9 @@ No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in
 
 - [ ] **[hardening]** Right before step 1, run `npm run check:hosted` (`docs/environment.md`, "Hosted config
       check") and fix every mismatch. On the first deploy the only one to expect is the captcha, if it is not on
-      yet (section 4). Step 9 runs the check again with the captcha on.
+      yet (section 4). Step 9 runs the check again with the captcha on. This is the first run against a real project
+      (`docs/deferred.md` 11.3): if the migration list is unreadable with `DbConfigIpv6Error`, the network has no
+      IPv6; run it from one that has.
 
 In this order:
 
