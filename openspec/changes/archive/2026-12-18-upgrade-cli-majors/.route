@@ -1,0 +1,2 @@
+full
+# modules>1: yes (package.json, scripts/hosted-config, docs, .claude/.agents); schema: no; contract: yes (documented deploy commands, assistant skills)

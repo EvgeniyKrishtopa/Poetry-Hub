@@ -163,6 +163,23 @@ describe("listMigrations", () => {
     expect(options.cwd).toBe("/repository");
   });
 
+  // implements FR-1 of upgrade-cli-majors
+  it("names the checked ref as an explicit remote target and uses no deprecated flag", () => {
+    const spawn = vi.fn(() => ({ status: 0, stdout: MIGRATION_LIST }));
+    run(spawn);
+
+    const [[, cliArguments]] = spawn.mock.calls;
+    expect(cliArguments).toContain(`--remote=${REF}`);
+    expect(cliArguments).not.toContain("--linked");
+  });
+
+  it("names the ref, and no deprecated flag, in the hint it gives when the CLI fails", () => {
+    const spawn = vi.fn(() => ({ status: 1, stdout: "" }));
+
+    expect(() => run(spawn)).toThrow(`--remote=${REF}`);
+    expect(() => run(spawn)).not.toThrow("--linked");
+  });
+
   it("fails without the CLI's own error text, which is not even collected", () => {
     const spawn = vi.fn(() => ({ status: 1, stdout: "", stderr: "password=body-secret" }));
 

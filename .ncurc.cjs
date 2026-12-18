@@ -9,6 +9,9 @@ const HELD_TO_CURRENT_MAJOR = {
   typescript: true,
   // ESLint 10 is blocked by eslint-plugin-react/-import/-jsx-a11y peer ranges (eslint ≤9) as of 2026-09-29. See docs/deferred.md.
   eslint: true,
+  // OpenSpec 2 removes the /opsx:* commands and moves the skills, and the harness plugin drives both. Upgrade it together
+  // with a harness plugin update, not inside this project (2026-12-18). The cross-spawn override waits for it: docs/deferred.md.
+  "@fission-ai/openspec": true,
 };
 
 module.exports = {
