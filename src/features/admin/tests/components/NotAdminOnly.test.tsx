@@ -79,5 +79,8 @@ describe("NotAdminOnly", () => {
 
     expect(element.type).toBe(Suspense);
     expect(element.props.fallback).toBeNull();
+    // Without the check itself inside, every test above would still pass while the admin was counted.
+    expect(element.props.children.type).toBe(NotAdminOnlyContent);
+    expect(element.props.children.props.children).toBe(child);
   });
 });
