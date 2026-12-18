@@ -25,6 +25,7 @@ const PUBLIC_API = [
   "AdminVerifyPage",
   "AdminVerifyTrail",
   "HomeCurationPage",
+  "NotAdminOnly",
   "UserModerationPage",
   "ViolationReviewPage",
 ];

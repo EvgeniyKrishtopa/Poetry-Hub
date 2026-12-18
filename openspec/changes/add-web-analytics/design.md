@@ -74,3 +74,16 @@ sequenceDiagram
 
 No data or config migration; a leftover `cookie_consent` cookie is ignored. Before or after the deploy, the owner enables Web Analytics in the Vercel project; a
 deploy after enabling is needed for collection to start. Rollback: revert the change, or disable it in Vercel.
+
+## Scaffold map
+
+| File | Responsibility | Exports |
+| --- | --- | --- |
+| `src/features/analytics/index.ts` | public API of the feature | `SiteAnalytics` |
+| `src/features/analytics/components/SiteAnalytics/SiteAnalytics.tsx` | client component rendering the page-view counter | `SiteAnalytics` |
+| `src/features/analytics/model/redact-analytics-event.ts` | cuts a report's address down, or drops the report | `redactAnalyticsEvent` |
+| `src/features/analytics/model/analytics.types.ts` | the report shape the redaction needs | `AnalyticsEvent` |
+| `src/features/admin/components/NotAdminOnly/NotAdminOnly.tsx` | the not-admin gate with its own boundary | `NotAdminOnly` |
+| `src/features/admin/components/NotAdminOnly/NotAdminOnlyContent.tsx` | reads the session and the admin check | `NotAdminOnlyContent` |
+| `src/features/admin/components/NotAdminOnly/NotAdminOnly.types.ts` | the gate's props | `NotAdminOnlyProps` |
+| `src/features/admin/index.ts` | gains the gate's export | `NotAdminOnly` |

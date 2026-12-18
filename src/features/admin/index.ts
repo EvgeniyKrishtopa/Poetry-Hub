@@ -6,6 +6,7 @@ export { AdminDeleteControl } from "./components/AdminDeleteControl/AdminDeleteC
 export { AdminNavLink } from "./components/AdminNavLink/AdminNavLink";
 export { AdminOnly } from "./components/AdminOnly/AdminOnly";
 export { AdminVerifyTrail } from "./components/AdminVerifyTrail/AdminVerifyTrail";
+export { NotAdminOnly } from "./components/NotAdminOnly/NotAdminOnly";
 export { HomeCurationPage } from "./pages/HomeCurationPage/HomeCurationPage";
 export { AdminVerifyPage } from "./pages/AdminVerifyPage/AdminVerifyPage";
 export { UserModerationPage } from "./pages/UserModerationPage/UserModerationPage";
