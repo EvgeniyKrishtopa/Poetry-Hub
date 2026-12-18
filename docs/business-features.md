@@ -33,8 +33,9 @@ Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`, `bot-pro
   (`GET /auth/confirm`).
 - **Sign-in** (`/login`): wrong credentials show one error, and a recovery offer. A session that expired during
   a write sends the reader to `/login` with a one-time "session expired" notice.
-- **Guest-only pages**: `/login` and `/signup` are for guests. A signed-in reader who opens either one (a bookmark,
-  Back, an old tab) is redirected to `/` before the page renders, whatever the query. `/reset-password` stays open
+- **Guest-only pages**: `/login` and `/signup` are for guests. A reader whose session check confirms they are signed
+  in and who opens either one (a bookmark, Back, an old tab) is redirected to `/` before the page renders, whatever
+  the query; when the check cannot tell, the page opens. `/reset-password` stays open
   to them, because a recovery link signs the reader in before it opens that page.
 - **Google sign-in**: a button on both forms, through Supabase OAuth (`GET /auth/callback`). A visitor who
   cancels returns to the page they started on with a notice. Starting from `/signup` with an address that
