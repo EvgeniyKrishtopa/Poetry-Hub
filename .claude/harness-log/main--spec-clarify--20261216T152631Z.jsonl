@@ -1,0 +1,7 @@
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"pgTAP parity when the old run already fails","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"what happens when an OpenSpec 2 check fails","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"NFR-1 against the out-of-scope list","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"which open deferred.md entries change","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"whether the updated test covers the error message","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"what 'warnings aside' exempts","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-16T15:26:31Z","change":"upgrade-cli-majors","gate":"spec-clarify","kind":"finding","finding":"what proves the env file does not win","outcome":"fixed","ruleNumber":""}
