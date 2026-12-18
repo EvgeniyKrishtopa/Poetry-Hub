@@ -34,7 +34,9 @@ be sent.
 ### Requirement: The admin is not counted (FR-3)
 No page view SHALL be reported while the visitor is signed in as the site admin, with or without the second factor,
 on any page, nor for any `/admin` page. When the session cannot be read, or it cannot be told whether a signed-in
-visitor is the admin, nothing SHALL be reported. A signed-out visitor is a guest.
+visitor is the admin, nothing SHALL be reported. A signed-out visitor is a guest. Accepted exception (owner,
+2026-12-18): a tab loaded as a guest, while the admin then signs in in another tab, may keep reporting its in-site
+navigations until it is reloaded.
 
 #### Scenario: Admin on a public page
 - **GIVEN** a signed-in admin
