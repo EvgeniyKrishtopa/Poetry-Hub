@@ -22,7 +22,7 @@ One row per Then. Requirement ids name their capability.
 | site-footer FR-3, about and privacy pages open | Existing footer link scenario | end-to-end |
 | site-footer FR-3, layout at 390, 420, 899, 600 and 900 px | Updated footer column scenario with three items | end-to-end |
 | interaction-styling FR-6, footer button hover | Style test for the shared footer link class on the contact button | unit |
-| layout-consistency Buttons FR-5, sign-in, phone, dialog | Existing button width checks, without the panel | end-to-end |
+| layout-consistency Buttons FR-5, sign-in, phone, dialog | Existing `src/shared/ui/tests/Button.test.tsx`: the button style is as wide as its content; the rule itself is unchanged | unit |
 | layout-consistency FR-6, one page column | Updated page column style test and scenario, without the panel | unit and end-to-end |
 | cookie-consent removals | No source file or scenario refers to the panel; `npm run knip` is clean; scenarios for it are deleted | integration |
 
