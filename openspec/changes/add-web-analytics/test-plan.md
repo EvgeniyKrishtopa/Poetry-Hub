@@ -16,6 +16,7 @@ One row per Then. Requirement ids name their capability.
 | web-analytics NFR-1, no cookie or storage entry | On a deployment, a new browser opens `/`; cookies and storage hold no analytics entry | end-to-end (by hand, after deploy) |
 | web-analytics NFR-2, build succeeds, pages not dynamic | `npm run build` without environment variables; read the route table | integration (build) |
 | security-headers FR-8, analytics path skipped | Proxy matcher does not match `/_vercel/insights/view` | unit |
+| security-headers FR-8, analytics addresses are fixed | The component passes the `/_vercel/insights/` view and event addresses to the package, and no script address | unit |
 | security-headers FR-8, existing three scenarios | Existing header, static asset and dotted path tests stay green | unit |
 | site-footer FR-3, links, order, single button | Footer component test: two links, one contact button, no «Настройки cookie», nothing to `/contact` | unit |
 | site-footer FR-3, about and privacy pages open | Existing footer link scenario | end-to-end |

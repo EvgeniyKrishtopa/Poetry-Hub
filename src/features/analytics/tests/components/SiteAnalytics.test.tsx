@@ -13,6 +13,19 @@ describe("SiteAnalytics", () => {
     render(<SiteAnalytics />);
 
     const props = vi.mocked(Analytics).mock.calls[0]?.[0];
-    expect(props).toEqual({ beforeSend: redactAnalyticsEvent });
+    expect(props).toMatchObject({ beforeSend: redactAnalyticsEvent });
+  });
+
+  // implements FR-8 of add-web-analytics: the proxy skips only these, not the per-build path the platform would pass
+  it("sends the reports to the platform's fixed path and leaves the script address to the package", () => {
+    render(<SiteAnalytics />);
+
+    const props = vi.mocked(Analytics).mock.calls[0]?.[0];
+    expect(props).toMatchObject({
+      viewEndpoint: "/_vercel/insights/view",
+      eventEndpoint: "/_vercel/insights/event",
+    });
+    // A set script address would replace the debug script that logs in development.
+    expect(props).not.toHaveProperty("scriptSrc");
   });
 });
