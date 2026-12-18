@@ -30,8 +30,8 @@ devices that can hover; a tap on a touch screen SHALL trigger none of it. A disa
 - **THEN** the item sways once, changes colour and looks bolder
 
 #### Scenario: Footer button
-- **GIVEN** a device that can hover and an enabled «Настройки cookie»
-- **WHEN** the pointer enters «Настройки cookie»
+- **GIVEN** a device that can hover and the «Связаться с нами» button
+- **WHEN** the pointer enters «Связаться с нами»
 - **THEN** it reacts the same way as the footer links
 
 ### Requirement: Pen cursor (FR-7)
