@@ -205,7 +205,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
 - **About and privacy pages in Contentful** (`content-page`): in each Contentful environment, published `greeting`
   entries (`key`, `title`, `message`) with the keys `about_page` and `privacy_policy`. Without them `/about` and
   `/privacy` show the error screen. Their texts are the owner's: the About page's rules (the Violation review
-  migration and Resend item, step 4) and the privacy policy (the Error tracker and Cookie consent items).
+  migration and Resend item, step 4) and the privacy policy (the Error tracker and Web Analytics items).
 - **Home page content from Contentful** (`home-contentful-content`): no migration.
   1. Set `CONTENTFUL_SPACE_ID` in the hosting platform's build environment as well as at runtime, with the same value.
   2. In each Contentful environment, publish one Home banner entry and the Greeting entries `about_project_home` and
@@ -331,13 +331,16 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   - [ ] After the deploy, check that the Issues list receives errors and that an event shows no email or IP
         address, cookie or query string; the error message arrives with such values masked. No alert rules are set up.
   - Rollback: remove `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
-- **Cookie consent** (`add-cookie-consent`; ADR 0033): no variable and no migration.
-  - [ ] Add a cookie section to the privacy policy page in Contentful (owner; the `privacy_policy` entry): which
-        cookies are necessary (sign-in, protection of the forms) and need no permission, that analytics cookies are
-        used only with the visitor's permission, that the answer is kept for 180 days in the `cookie_consent`
-        cookie, and that it can be changed with «Настройки cookie» in the footer. Name the analytics service when
-        one is connected.
-  - Rollback: revert the change; a leftover cookie is ignored.
+- **Web Analytics** (`add-web-analytics`; ADR 0035): no variable and no migration.
+  - [ ] In the Vercel project, open Analytics and press Enable. Collection starts with the next deployment.
+  - [ ] Rewrite the cookie section of the privacy policy page in Contentful (owner; the `privacy_policy` entry):
+        only necessary cookies are set (sign-in, protection of the forms), there is no cookie panel, and visits are
+        counted by Vercel Web Analytics without cookies.
+  - [ ] After the deploy, open the site as a guest and check: the report request goes to
+        `/_vercel/insights/view`; visits and countries appear in the dashboard; addresses carry no query; no
+        analytics cookie or storage entry appears; one view per page opened.
+  - [ ] Then sign in as the admin and check that no further report request is sent.
+  - Rollback: disable Web Analytics in Vercel, or revert the change.
 - **Assistant connection** (`assistant-mcp-reports`, `docs/deferred.md` 4.2): before the first deploy, by the
   owner's choice (2026-12-02). It checks the assistant's tooling, not the site, so it does not block the deploy.
   - [ ] Check that SonarQube's read-only header is honoured: in `.mcp.json` temporarily remove the `SONARQUBE_READ_ONLY`

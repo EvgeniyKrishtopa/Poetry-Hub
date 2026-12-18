@@ -1,14 +1,13 @@
 // pages: /about
 import { expect, test, type Page } from "@playwright/test";
 
-import { answerPanel } from "./support/cookie-consent";
 import { waitForHydration } from "./support/hydration";
 
 const CHANGE_TAG = { tag: ["@responsive-header-and-layout-polish"] };
 const PAGE_HEIGHT = 900;
 const PHONE_WIDTH = 390;
-/** The two links and the two buttons. */
-const ITEM_COUNT = 4;
+/** The two links and the contact button. */
+const ITEM_COUNT = 3;
 const TWO_COLUMN_CASES = [
   { width: 420, notice: "above" },
   { width: 600, notice: "beside" },
@@ -52,7 +51,7 @@ async function openAt(page: Page, width: number): Promise<void> {
   await waitForHydration(page);
 }
 
-/** The footer's column, its notice and its four list items, as the browser laid them out. */
+/** The footer's column, its notice and its three list items, as the browser laid them out. */
 async function readFooter(page: Page): Promise<FooterBoxes> {
   return page.locator("footer").evaluate((footer) => {
     function boxOf(element: Element) {
@@ -90,12 +89,10 @@ function expectSameEdge(actual: number, expected: number): void {
 
 /** Both gaps are 1rem: 16 px at the default text size, and they grow with the reader's. */
 function expectTwoColumns({ items, labelLines }: FooterBoxes, gap = GAP_PX): void {
-  const [about, privacy, contact, settings] = items;
-  expect(labelLines).toEqual([1, 1, 1, 1]);
+  const [about, privacy, contact] = items;
+  expect(labelLines).toEqual([1, 1, 1]);
   expectSameEdge(privacy.top, about.top);
-  expectSameEdge(settings.top, contact.top);
   expectSameEdge(contact.left, about.left);
-  expectSameEdge(settings.left, privacy.left);
   expectSameEdge(contact.top - about.bottom, gap);
   expectSameEdge(privacy.left - about.right, gap);
 }
@@ -110,7 +107,7 @@ function expectNoticeAboveWithinColumn({ column, notice, items, sidewaysScroll }
 }
 
 // implements FR-3 of responsive-header-and-layout-polish
-test("on a phone the four footer items stand in one column", CHANGE_TAG, async ({ page }) => {
+test("on a phone the three footer items stand in one column", CHANGE_TAG, async ({ page }) => {
   await openAt(page, PHONE_WIDTH);
 
   const { items } = await readFooter(page);
@@ -144,33 +141,6 @@ for (const { width, notice } of TWO_COLUMN_CASES) {
     expect(boxes.sidewaysScroll).toBe(0);
   });
 }
-
-// implements FR-3 of responsive-header-and-layout-polish
-test("a failed save's alert is as wide as the two columns", CHANGE_TAG, async ({ page }) => {
-  await openAt(page, TIGHT_WIDTH);
-  await answerPanel(page, "Принять все");
-  await typeNotice(page, SHORT_NOTICE);
-  // Read before the failure: an alert that widened the columns would still match them afterwards.
-  const before = await readFooter(page);
-  await page.route("**/*", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
-  const footer = page.locator("footer");
-  await footer.getByRole("button", { name: "Настройки cookie" }).click();
-  const alert = footer.getByRole("alert");
-  await expect(alert).toBeVisible();
-
-  const alertBox = await alert.evaluate((element) => {
-    const { left, right } = element.getBoundingClientRect();
-    return { left, right };
-  });
-  const boxes = await readFooter(page);
-
-  const [about, privacy] = boxes.items;
-  expectSameEdge(about.left, before.items[0].left);
-  expectSameEdge(privacy.right, before.items[1].right);
-  expectSameEdge(alertBox.left, about.left);
-  expectSameEdge(alertBox.right, privacy.right);
-  expectTwoColumns(boxes);
-});
 
 // implements FR-3 of responsive-header-and-layout-polish
 test("at 900 px the footer items share one row at the right edge", CHANGE_TAG, async ({ page }) => {

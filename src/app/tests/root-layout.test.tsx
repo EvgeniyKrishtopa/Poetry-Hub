@@ -2,10 +2,10 @@ import { render, screen } from "@testing-library/react";
 import { Children, Suspense, isValidElement, type ReactElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AdminNavLink } from "@/features/admin";
+import { AdminNavLink, NotAdminOnly } from "@/features/admin";
+import { SiteAnalytics } from "@/features/analytics";
 import { HeaderAuthLinks } from "@/features/auth";
 import { AuthorsNavLink } from "@/features/authors";
-import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { SiteHeader } from "@/features/site-header";
 import { ThemeScript, ThemeToggle } from "@/features/theme";
@@ -94,8 +94,8 @@ describe("RootLayout header", () => {
   });
 
   // implements FR-1 of add-breadcrumbs
-  // implements FR-1 of add-cookie-consent: the panel comes after the footer, so it can rest below it
-  it("renders the breadcrumbs slot between the header and the page, and the consent panel last", () => {
+  // implements FR-1 of add-web-analytics: the list is closed, so no consent panel can stand among the items
+  it("renders the breadcrumbs slot between the header and the page, and no consent panel after the footer", () => {
     const breadcrumbs = <nav data-slot="breadcrumbs" />;
     const page = <main data-slot="page" />;
     const tree = RootLayout({ children: page, breadcrumbs, params: Promise.resolve({}) });
@@ -106,10 +106,17 @@ describe("RootLayout header", () => {
     const order = siblings.map((element) => {
       if (element.type === SiteHeader) return "header";
       if (element.type === SiteFooter) return "footer";
-      if (element.type === CookieConsent) return "cookie-consent";
+      if (element.type === NotAdminOnly) return "not-admin-only";
       return element.props["data-slot"];
     });
-    expect(order).toEqual(["header", "breadcrumbs", "page", "footer", "cookie-consent"]);
+    expect(order).toEqual(["header", "breadcrumbs", "page", "footer", "not-admin-only"]);
+  });
+
+  // implements FR-1, FR-3 of add-web-analytics
+  it("renders the page-view counter once, inside the not-admin gate", () => {
+    const path = pathTo(renderLayoutTree(), SiteAnalytics);
+
+    expect(path?.at(-2)?.type).toBe(NotAdminOnly);
   });
 
   // implements FR-3, NFR-8 of add-author-profiles

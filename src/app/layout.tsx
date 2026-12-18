@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { AdminNavLink } from "@/features/admin";
+import { AdminNavLink, NotAdminOnly } from "@/features/admin";
+import { SiteAnalytics } from "@/features/analytics";
 import { HeaderAuthLinks } from "@/features/auth";
 import { AuthorsNavLink } from "@/features/authors";
-import { CookieConsent } from "@/features/cookie-consent";
 import { SiteFooter } from "@/features/site-footer";
 import { SiteHeader } from "@/features/site-header";
 import { ThemeScript, ThemeToggle } from "@/features/theme";
@@ -48,8 +48,10 @@ export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) 
           {breadcrumbs}
           {children}
           <SiteFooter />
-          {/* Fixed to the bottom of the viewport, out of the page's flow, so it never moves the footer. */}
-          <CookieConsent />
+          {/* The admin's visits are not counted, and only the server knows who is asking. */}
+          <NotAdminOnly>
+            <SiteAnalytics />
+          </NotAdminOnly>
         </Providers>
       </body>
     </html>

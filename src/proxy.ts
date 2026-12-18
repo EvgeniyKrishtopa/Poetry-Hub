@@ -108,6 +108,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  // Skips Next's static assets, images, the favicon, and any path containing a dot.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  // Skips Next's static assets, images, the favicon, the platform's own `/_vercel/` paths, and any path containing
+  // a dot.
+  matcher: ["/((?!_next/static|_next/image|_vercel/|favicon.ico|.*\\..*).*)"],
 };

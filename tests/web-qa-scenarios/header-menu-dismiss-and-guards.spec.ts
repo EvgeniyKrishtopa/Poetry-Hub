@@ -1,7 +1,6 @@
 // pages: /login, /account/poems, /account/poems/<poem id>/edit
 import { expect, test, type Page } from "@playwright/test";
 
-import { answerPanel } from "./support/cookie-consent";
 import { waitForHydration } from "./support/hydration";
 import { signIn } from "./support/sign-in";
 
@@ -25,8 +24,6 @@ test(
     await page.setViewportSize(PHONE);
     await page.goto("/account/poems");
     await waitForHydration(page);
-    // The unanswered cookie panel is stuck to the bottom and would take the press meant for the page.
-    await answerPanel(page, "Только необходимые");
     const main = page.getByRole("main");
     const button = menuButton(page);
     const authorsLink = banner(page).getByRole("link", { name: "Наши авторы" });

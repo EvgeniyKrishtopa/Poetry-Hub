@@ -1,0 +1,2 @@
+{"ts":"2026-12-18T14:47:08Z","change":"add-web-analytics","group":"full","gate":"spec-review","verdict":"confirmed","skipReason":"","durationMs":408144,"tokensTotal":117670,"tokensNote":"","model":"opus","reviewConfidence":"low","fixIterations":0,"escalatedToHuman":false}
+{"ts":"2026-12-18T14:47:08Z","change":"add-web-analytics","kind":"finding","gate":"spec-review","finding":"readiness condition 2: proposal.md defined no FR/NFR identifiers; added","outcome":"fixed","ruleNumber":""}

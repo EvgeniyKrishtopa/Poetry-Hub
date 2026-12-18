@@ -26,6 +26,8 @@ const EXCLUDED_PATHS = [
   "/favicon.ico",
   "/robots.txt",
   "/poems/mr.smith",
+  // implements FR-8 of add-web-analytics: the platform's own paths, where page views are reported
+  "/_vercel/insights/view",
 ];
 const REQUEST_URL = "http://localhost:3000/";
 const SESSION_COOKIE = "sb-test-auth-token";
