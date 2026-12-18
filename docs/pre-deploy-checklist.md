@@ -56,8 +56,6 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 - [ ] The captcha and the theme button on a real phone (`ui-polish-and-theme-switcher`).
 - [ ] The phone menu on a real iPhone (`responsive-header-and-layout-polish`).
 - [ ] The hover states and the pen cursor (`url(/cursor-pen.svg)`) on a production build (`vintage-design-upgrade`).
-- [ ] The header height: 73 px at 896 px and wider, while the spec of `vintage-design-upgrade` (FR-1) said it keeps
-      its height and the old height was never measured. The owner accepts it or asks for a fix.
 - [ ] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
       it loads (`web-vitals-and-search-visibility`; the local storage had no landscape file).
 
