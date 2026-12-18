@@ -10,6 +10,7 @@ Web app for discovering, reading, and collecting poems.
 - **TanStack Query v5** (server state), **Zustand v5** (client UI state)
 - **Supabase** (`@supabase/supabase-js`, `@supabase/ssr`): auth and session; user-owned content (poems, collections) in Supabase. Contentful holds editorial content.
 - **Sentry** (`@sentry/nextjs`): scrubbed error reports only; off unless `NEXT_PUBLIC_SENTRY_DSN` is set (ADR 0029). Never run its setup wizard.
+- **Vercel Web Analytics** (`@vercel/analytics`): cookieless page views of guests and readers; the admin is not counted.
 - **Tailwind CSS v4** (layout, basic styling) + **CSS Modules** (custom element styles)
 - npm as package manager
 
