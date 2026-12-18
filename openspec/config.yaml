@@ -50,6 +50,7 @@ context: |
   Contentful; user-owned content (poems, collections) in Supabase. Errors go
   to Sentry (@sentry/nextjs), off unless NEXT_PUBLIC_SENTRY_DSN is set; see
   docs/architecture.md (error-reporting).
+  Page views are counted by Vercel Web Analytics (@vercel/analytics), without cookies; the admin is never counted.
 
 rules:
   proposal:

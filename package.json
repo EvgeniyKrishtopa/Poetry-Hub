@@ -24,6 +24,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-query": "^5.108.7",
+    "@vercel/analytics": "2.0.1",
     "lucide-react": "1.93.0",
     "next": "16.5.2",
     "next-safe-action": "^8.7.4",

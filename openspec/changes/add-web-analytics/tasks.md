@@ -2,15 +2,15 @@
 
 ## 1. Cookieless page-view analytics <!-- judgement-heavy -->
 
-- [ ] 1.1 Add `@vercel/analytics` at an exact version (the owner runs `npm install --save-exact @vercel/analytics`;
+- [x] 1.1 Add `@vercel/analytics` at an exact version (the owner runs `npm install --save-exact @vercel/analytics`;
   agents are denied installs). Implements FR-1; verify `npm run deps:audit` passes.
-- [ ] 1.2 Add the address-redacting function in `src/features/analytics/model/`. Implements FR-2, FR-3; it also
+- [x] 1.2 Add the address-redacting function in `src/features/analytics/model/`. Implements FR-2, FR-3; it also
   drops `/admin` paths; verify its unit tests for query, fragment, plain path, `/admin`, and unreadable address pass.
-- [ ] 1.3 Add `SiteAnalytics`, export it from `src/features/analytics/index.ts`, render it in `src/app/layout.tsx`.
+- [x] 1.3 Add `SiteAnalytics`, export it from `src/features/analytics/index.ts`, render it in `src/app/layout.tsx`.
   Implements FR-1, FR-2, NFR-1; verify the component and root layout tests pass.
-- [ ] 1.4 Add `_vercel/` to the exclusions of the `src/proxy.ts` matcher. Implements security-headers FR-8; verify the matcher test
+- [x] 1.4 Add `_vercel/` to the exclusions of the `src/proxy.ts` matcher. Implements security-headers FR-8; verify the matcher test
   shows `/_vercel/insights/view` is skipped and pages still match.
-- [ ] 1.5 Add the not-admin gate to `src/features/admin/` and wrap `<SiteAnalytics />` with it in the layout.
+- [x] 1.5 Add the not-admin gate to `src/features/admin/` and wrap `<SiteAnalytics />` with it in the layout.
   Implements FR-3; verify its tests for guest, reader, admin, admin without second factor, and unavailable pass, and
   on
   `npm run dev` that a guest's page view is logged in the console and, after signing in as admin, no further one is.

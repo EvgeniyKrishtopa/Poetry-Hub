@@ -67,6 +67,10 @@ sequenceDiagram
 - [The script stays loaded after a guest signs in as admin and may report on its own] → the group 1 check runs `npm run dev`, where the
   package logs each page view to the console: see a guest's view logged first, then sign in as admin and see none
   (repeated on the deployment, group 3); a `beforeSend` that reads the gate's state is the fallback.
+- [A tab loaded as a guest does not learn of an admin sign-in in another tab: shared layouts are not rendered again
+  on client navigation] → accepted by the owner (2026-12-18), reproduced on `npm run dev`. Only that tab, only until a
+  reload, only the admin's own views. The `beforeSend` fallback above would not help: the tab's gate state is as old
+  as the tab.
 - [Ad blockers hide some visitors] → accepted.
 - [Cookieless counting without consent is not legal advice] → name Vercel in the privacy policy before deploy.
 

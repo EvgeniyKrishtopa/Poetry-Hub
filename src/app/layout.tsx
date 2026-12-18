@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { AdminNavLink } from "@/features/admin";
+import { AdminNavLink, NotAdminOnly } from "@/features/admin";
+import { SiteAnalytics } from "@/features/analytics";
 import { HeaderAuthLinks } from "@/features/auth";
 import { AuthorsNavLink } from "@/features/authors";
 import { CookieConsent } from "@/features/cookie-consent";
@@ -50,6 +51,10 @@ export default function RootLayout({ children, breadcrumbs }: LayoutProps<"/">) 
           <SiteFooter />
           {/* Fixed to the bottom of the viewport, out of the page's flow, so it never moves the footer. */}
           <CookieConsent />
+          {/* The admin's visits are not counted, and only the server knows who is asking. */}
+          <NotAdminOnly>
+            <SiteAnalytics />
+          </NotAdminOnly>
         </Providers>
       </body>
     </html>
