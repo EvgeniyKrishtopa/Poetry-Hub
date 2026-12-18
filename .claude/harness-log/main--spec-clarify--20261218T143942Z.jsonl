@@ -1,0 +1,2 @@
+{"ts":"2026-12-18T14:39:42Z","change":"add-web-analytics","kind":"finding","gate":"spec-clarify","finding":"query-only navigation vs page view; owner excluded admin activity, a page is its path","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-18T14:39:42Z","change":"add-web-analytics","kind":"finding","gate":"spec-clarify","finding":"does redaction cover the referrer; owner chose the page address only","outcome":"fixed","ruleNumber":""}
