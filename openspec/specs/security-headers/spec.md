@@ -16,7 +16,7 @@ Every page response SHALL include:
 - **THEN** the response includes all four headers with exactly those values
 
 ### Requirement: Static assets are excluded (FR-8)
-The header-setting step SHALL NOT run for Next.js static build assets (`/_next/static/…`), optimized images (`/_next/image…`), `favicon.ico`, or any request path that contains a dot (`.`) anywhere. Page routes whose path contains a dot (for example `/poems/mr.smith`) are therefore also excluded; this is accepted, and page slugs are expected not to contain dots.
+The header-setting step SHALL NOT run for Next.js static build assets (`/_next/static/…`), optimized images (`/_next/image…`), `favicon.ico`, the hosting platform's own paths (`/_vercel/…`, where analytics reports go), or any request path that contains a dot (`.`) anywhere. Page routes whose path contains a dot (for example `/poems/mr.smith`) are therefore also excluded; this is accepted, and page slugs are expected not to contain dots.
 
 #### Scenario: Static asset request
 - **GIVEN** the application is running
@@ -32,6 +32,16 @@ The header-setting step SHALL NOT run for Next.js static build assets (`/_next/s
 - **GIVEN** the application is running
 - **WHEN** a browser requests `/poems/some-poem`
 - **THEN** the header-setting step runs for that request
+
+#### Scenario: Analytics report
+- **GIVEN** the application is running
+- **WHEN** a browser sends a page view to a path under `/_vercel/`
+- **THEN** the header-setting step does not run for that request
+
+#### Scenario: Analytics report addresses are fixed
+- **GIVEN** a deployment where the platform offers the analytics package other, per-build addresses
+- **WHEN** the page-view counter is rendered
+- **THEN** its page-view and event addresses are under `/_vercel/insights/`
 
 ### Requirement: Baseline Content-Security-Policy (pre-deploy-security-hardening FR-2)
 Every response that carries the security headers SHALL also carry `Content-Security-Policy` with `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` and `form-action 'self' <Supabase origin> https://accounts.google.com`, and no `script-src` or `default-src`. When the Supabase configuration is invalid the policy SHALL omit only the Supabase origin.
