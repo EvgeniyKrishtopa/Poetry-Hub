@@ -191,9 +191,8 @@ In this order:
 - [ ] One contact form message arrives in Telegram.
 - [ ] Upload one author photo and one poem illustration; both show.
 - [ ] Create, edit and delete a poem.
-- [ ] A blocked account: signing in with Google shows «Вход с этим адресом невозможен.», and `PUT
-      <project url>/auth/v1/user` with an access token from before the block answers `403 user_banned`. Note the
-      project's JWT signing mode. Unblock the account afterwards.
+- [ ] A blocked and a banned throwaway account, all steps of `docs/environment.md`, Blocked account, on the live
+      site: the refused Google sign-in, the direct call with a token from before the block, and the ban hook.
 - [ ] The hosted half of the admin check (`docs/deferred.md`, `admin-moderation` 2.8).
 - [ ] `/` signed out in both themes at 360, 768 and 1280 px: the hero text reads over the photo.
 - [ ] `/robots.txt`, `/sitemap.xml` and one poem page's `<head>` use the production address, not `localhost`.

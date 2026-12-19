@@ -128,6 +128,26 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         Each call must be refused with an error status. **An accepted call (a `2xx` answer) stops the launch**: delete
         any account it created and fix the hosted settings first. A refusal here proves the captcha only, which answers
         before the provider is looked at; only `npm run check:hosted` proves that the Email provider is off.
+- **Blocked account, on the live site** (`admin-moderation`): after the deploy, with a throwaway Google account that
+  has uploaded nothing.
+  - [ ] Sign up with it, then copy the value of its `sb-<ref>-auth-token` cookie from the browser's developer tools
+        (if it is split into `.0`, `.1`, …, join the parts in order). Block the account on `/admin`.
+  - [ ] Signing in with Google again shows «Вход с этим адресом невозможен.».
+  - [ ] A direct call with the token from before the block answers `403 user_banned`:
+
+        ```sh
+        read -r COOKIE                # the copied cookie value, starting with base64-
+        TOKEN=$(node -e 'console.log(JSON.parse(Buffer.from(process.argv[1].slice(7), "base64url")).access_token)' "$COOKIE")
+        curl -i -X PUT "$SUPABASE_URL/auth/v1/user" -H "apikey: $PUBLISHABLE_KEY" -H "Authorization: Bearer $TOKEN" \
+          -H "Content-Type: application/json" -d '{"data":{}}'
+        ```
+
+        Note the project's JWT signing mode (Project Settings → JWT Keys): it decides which save-time check catches a
+        held session.
+  - [ ] The ban list and its hook: ban the account, delete its row (`delete from auth.users where email =
+        '<test address>';`, the hash stays), then sign up with Google with the same address. In the developer tools'
+        Network panel the `/auth/callback` request carries `signup not allowed`, not `user_banned`. A sign-up that
+        succeeds means the hook is not registered.
 - **Poems migration** (`add-poem-creation`): `npx supabase db push --remote=<ref>` applies `20261028160000_poems.sql`
   (the `poems` table, `create_my_poem` / `can_create_poem`, the rewritten `author_profiles` public
   policy, the `poem-illustrations` bucket policies). Ship it before the app: without it every poem read
@@ -190,8 +210,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      Check that the statement inserted one row. Then open `/admin` signed in as the owner.
   4. Run the hosted half of the Auth check (`docs/deferred.md`, `admin-moderation` 2.8): the `postgres` role can
      update `auth.users` and delete `auth.sessions`, and the hook's rejection reaches the app as status 403 with
-     the message `signup not allowed`. With the Email provider off, try it by signing up with Google as a banned
-     address: `/signup` shows «Вход с этим адресом невозможен.».
+     the message `signup not allowed`. With the Email provider off, try the hook as the Blocked account item below
+     says.
 - **Admin list migration** (`admin-moderation`, revision 2026-11-17; design D15): `npx supabase db push --remote=<ref>` applies
   `20261117150000_admin_list_hides_admins.sql` (`admin_list_users` leaves out admins and drops its `is_admin`
   column). On a project that has none of the admin migrations yet, push it with the other two, before the app. On a
@@ -288,7 +308,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   3. Check the hosted `otp_expiry` is 3600 s, the pause between letters (`max_frequency`, 60 s by default) is
      what you want, and that a custom SMTP sender is set and the email rate limit raised (Authentication →
      Rate Limits): the app answers «sent» even when the hour's cap refuses the letter.
-  4. A blocked account gets nothing out of its letter (design D8). Run both checks on the hosted project:
+  4. A blocked account gets nothing out of its letter (design D8). Run both checks on the hosted project (the
+     launch has its own check of a blocked account, the Blocked account item above):
      - The in-app run, task 6.4 of `password-recovery`: ask for a letter for a throwaway address, block that
        account on `/admin`, and follow the link in a private window (a browser still signed in is sent on to `/`): it lands on `/login?error=recovery-failed` with no form and no
        blocked wording; with a session opened before the block, `/reset-password` redirects to the same page, or ends on `/` while that session still reads as signed in;

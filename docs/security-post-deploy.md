@@ -34,8 +34,8 @@ Closes A02-4 and confirms the pre-deploy protections work on the hosted stack. S
 - [ ] The Vercel Firewall rule fires on a burst of POST requests from one IP.
 - [ ] The admin has enrolled TOTP, and `/admin` is closed without the code. Signed out, `/admin` answers 200, not
       307: the redirect to `/login` is streamed inside the page (seen on a local production build, accepted).
-- [ ] Signing up with Google as a banned test address is refused (403 `signup not allowed` from the hook; the page
-      shows «Вход с этим адресом невозможен.»), so the `reject_banned_signup` hook
+- [ ] Signing up with Google as a banned test address whose account was deleted is refused with `signup not allowed`
+      (`docs/environment.md`, Blocked account, on the live site), so the `reject_banned_signup` hook
       is registered. This is the hosted half of `admin-moderation` 2.8 in `docs/deferred.md`.
 - [ ] A test error from the server and one from the browser reach Sentry, with no cookie or email address in
       the event.
