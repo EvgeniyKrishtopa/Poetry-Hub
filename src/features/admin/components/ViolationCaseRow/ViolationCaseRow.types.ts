@@ -7,4 +7,6 @@ export interface ViolationCaseRowProps {
    * browser's clock, so the server and the browser print the same status and a refresh recomputes it.
    */
   readonly renderedAt: string;
+  /** Read on the server. Off means no warning can be sent, so the row neither offers one nor misses it. */
+  readonly isEmailDeliveryEnabled: boolean;
 }

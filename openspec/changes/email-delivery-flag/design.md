@@ -13,7 +13,7 @@ notice result already has a `skipped` outcome that adds nothing to the admin's s
 ## Goals / Non-Goals
 
 **Goals:** one switch, fail-closed; refusal in two layers (the app and the hosted project); no new types or
-dependencies; on the client, only one new prop.
+dependencies; on the client, only boolean props.
 
 **Non-Goals:** a general feature-flag system, switching without a redeploy, changing Google sign-in.
 
@@ -32,8 +32,10 @@ for build and runtime; a change needs a redeploy.
 notice when off; a new `SignUpPanel` does the same job for `/signup` (renders `SignUpForm` or nothing);
 `GoogleSignInPanel` drops the separator and the hint (ADR 0021 point 3 applies only while a password path exists).
 The links between the two pages go with the forms. Route files stay composition only.
-One exception to untouched client components: per the mockups, `GoogleSignInButton` is `primary` and full width
-when off (a prop from `GoogleSignInPanel`); when on it stays `outline` and centred.
+One exception to untouched client components: per the mockups, `GoogleSignInButton` is `primary`
+when off (a prop from `GoogleSignInPanel`) and `outline` when on; it is as wide as its content and centred in both.
+When off, `/login` and `/signup` also centre the heading and the notices (owner, 2026-12-19, replacing the
+mockups' full-width button).
 
 **D4. Refusals reuse the existing failure values.** Each action checks first and returns its `unavailable` failure.
 The two confirmation reads return their failed outcome, so `/auth/confirm` needs no change. No security log line:
@@ -50,7 +52,8 @@ and `disable_signup`; confirm the three field names in the Management API refere
 
 **D7. Admin side.** The violations page passes the flag to the case rows as a prop: no warning button and no
 not-warned note. `sendWarning` returns the existing `config` failure first. `sendActionNotice` returns `skipped`
-first, so nothing is sent or logged. No migration.
+first, so nothing is sent or logged. The ground choice drops its warning sentence: `UserModerationPageContent` and
+`AddToViolationsControlContent` pass the flag down to `GroundChoiceDialog`. No migration.
 
 **D8. Tests run with the flag on** through `test.env` in `vitest.config.mts` and `webServer.env` in
 `playwright.config.ts`; off-state tests stub it per test. The local stack's `supabase/config.toml` is unchanged. An ADR records the launch with no email.

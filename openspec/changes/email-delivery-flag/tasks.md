@@ -17,13 +17,13 @@
 
 ## 2. Screens (waits for the approved Claude Design link) <!-- judgement-heavy -->
 
-- [ ] 2.1 Sign-in and Google panels show Google only when off. FR-2; verify component tests for both states,
+- [x] 2.1 Sign-in and Google panels show Google only when off. FR-2; verify component tests for both states,
   including the error values and the session-expired notice. Per the mockups the Google button is `primary` and
   full width when off; check in a browser that both labels stay on one line at 320 px.
-- [ ] 2.2 Add `SignUpPanel` and use it in `/signup`. FR-3; verify component tests for both states.
-- [ ] 2.3 Redirect from the new-password page when off. FR-5; verify its test for both states.
+- [x] 2.2 Add `SignUpPanel` and use it in `/signup`. FR-3; verify component tests for both states.
+- [x] 2.3 Redirect from the new-password page when off. FR-5; verify its test for both states.
 
-- [ ] 2.4 Hide the warning button and the not-warned note on the violations page. FR-9, FR-11; verify component
+- [x] 2.4 Hide the warning button and the not-warned note on the violations page. FR-9, FR-11; verify component
   tests for both states.
 
 ## 3. Hosted check <!-- judgement-heavy -->

@@ -29,7 +29,7 @@ import { ViolationAddContext } from "./violation-add-context";
  * draggables, and a drop or a row's button opens the one ground choice for that user (FR-3). The result shows above
  * the link once the dialog is closed; while it is open a failure shows inside it, as the ban dialog does.
  */
-export function ViolationDndArea({ children }: ViolationDndAreaProps) {
+export function ViolationDndArea({ children, isEmailDeliveryEnabled }: ViolationDndAreaProps) {
   const dndId = useId();
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: VIOLATION_MOUSE_DRAG_DISTANCE_PX } }),
@@ -99,6 +99,7 @@ export function ViolationDndArea({ children }: ViolationDndAreaProps) {
         content={null}
         onConfirm={handleConfirm}
         onClose={handleDialogClose}
+        isEmailDeliveryEnabled={isEmailDeliveryEnabled}
       />
     </ViolationAddContext>
   );

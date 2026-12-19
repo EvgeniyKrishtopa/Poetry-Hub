@@ -8,18 +8,27 @@ import type { CaseStatus, ViolationGround } from "./violation.types";
 export type EarlyBlockNote =
   { readonly kind: "not-warned" } | { readonly kind: "deadline-open"; readonly deadlineIso: string };
 
+/** The warning is a letter, so only `harmful-content` has that step, and only while letters can be sent. */
+export function hasWarningStep(ground: ViolationGround, isEmailDeliveryEnabled: boolean): boolean {
+  return isEmailDeliveryEnabled && ground === VIOLATION_GROUND.harmfulContent;
+}
+
 /**
  * The note an early block or ban carries, or `null` when the restriction is not early: a `malicious-activity` case
- * has no warning step, and a `harmful-content` case whose deadline passed has had its reminder (FR-8). `warnedAt` is
- * set whenever the status is not `waiting`.
+ * has no warning step, and a `harmful-content` case whose deadline passed has had its reminder (FR-8). A missing
+ * warning is worth asking about only when one can be sent; an open deadline always is. `warnedAt` is set whenever
+ * the status is not `waiting`.
  */
 export function earlyBlockNoteOf(
   ground: ViolationGround,
   status: CaseStatus,
   warnedAt: string | null,
+  isEmailDeliveryEnabled: boolean,
 ): EarlyBlockNote | null {
   if (ground !== VIOLATION_GROUND.harmfulContent) return null;
-  if (status === CASE_STATUS.waiting) return { kind: "not-warned" };
+  if (status === CASE_STATUS.waiting) {
+    return hasWarningStep(ground, isEmailDeliveryEnabled) ? { kind: "not-warned" } : null;
+  }
   if (status === CASE_STATUS.warned && warnedAt !== null) {
     return { kind: "deadline-open", deadlineIso: deriveCaseDeadline(warnedAt) };
   }

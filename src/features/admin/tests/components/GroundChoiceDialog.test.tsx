@@ -7,7 +7,13 @@ import { stubModalDialog } from "@/shared/ui/tests/stub-modal-dialog";
 
 import { GroundChoiceDialog } from "../../components/GroundChoiceDialog/GroundChoiceDialog";
 import type { GroundChoiceDialogProps } from "../../components/GroundChoiceDialog/GroundChoiceDialog.types";
-import { CASE_FAILURE_MESSAGES, CONTENT_GONE_MESSAGES, GROUND_CHOICE_COPY, GROUND_COPY } from "../../model/admin-messages";
+import {
+  CASE_FAILURE_MESSAGES,
+  CONTENT_GONE_MESSAGES,
+  GROUND_CHOICE_COPY,
+  GROUND_COPY,
+  WARNING_STEP_DESCRIPTION,
+} from "../../model/admin-messages";
 
 stubModalDialog();
 afterEach(() => vi.clearAllMocks());
@@ -35,6 +41,7 @@ function Host(overrides: Overrides) {
         content={null}
         onConfirm={onConfirm}
         onClose={onClose}
+        isEmailDeliveryEnabled
         {...overrides}
       />
     </>
@@ -60,6 +67,16 @@ describe("GroundChoiceDialog", () => {
     expect(radio("harmful-content")).toBeChecked();
     expect(radio("malicious-activity")).not.toBeChecked();
     expect(within(dialog).getByText(GROUND_COPY["malicious-activity"].description)).toBeInTheDocument();
+  });
+
+  // implements FR-9 of email-delivery-flag
+  it.each([
+    [true, `${GROUND_COPY["harmful-content"].description} ${WARNING_STEP_DESCRIPTION}`],
+    [false, GROUND_COPY["harmful-content"].description],
+  ])("describes the warning step only when email delivery is %s", async (isEmailDeliveryEnabled, expected) => {
+    await renderOpen({ isEmailDeliveryEnabled });
+
+    expect(radio("harmful-content")).toHaveAccessibleDescription(expected);
   });
 
   // implements FR-1 of admin-violations-feedback
@@ -97,7 +114,7 @@ describe("GroundChoiceDialog", () => {
   it.each(["harmful-content", "malicious-activity"] as const)(
     "names the %s radio by its title and describes it by its explanation",
     async (ground) => {
-      await renderOpen();
+      await renderOpen({ isEmailDeliveryEnabled: false });
 
       const option = screen.getByRole("radio", { name: GROUND_COPY[ground].label });
 

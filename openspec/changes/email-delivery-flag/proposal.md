@@ -54,8 +54,8 @@ Claude Design, approved by the owner 2026-12-19: [canvas](https://claude.ai/arti
 | `/signup` | `Register-*`, `RegisterStates-*` (states a–g) |
 | `/admin/violations` | `Violations-*`, `ViolationsBan-*`, `ViolationsBlocked-*` |
 
-Each exists at 1280, 640 and 320 px, light and dark. With delivery off the Google button is the page's primary,
-full-width button.
+Each exists at 1280, 640 and 320 px, light and dark. With delivery off the Google button is the page's primary
+button, as wide as its content, centred with the heading.
 
 ## Capabilities
 

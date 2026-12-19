@@ -6,4 +6,6 @@ export interface AddToViolationsButtonProps {
   readonly authorName: string;
   /** Set on a poem or collection page; absent on the author page. */
   readonly content?: ViolationContent;
+  /** Read on the server, for the ground dialog. */
+  readonly isEmailDeliveryEnabled: boolean;
 }
