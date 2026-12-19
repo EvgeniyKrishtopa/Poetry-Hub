@@ -46,7 +46,7 @@ export function NameFieldEditor({ field, savedValue, ...controls }: NameFieldEdi
 
   return (
     <ProfileFieldRow caption={FIELD_LABELS[field]}>
-      {editor.shownValue && <p className="pt-1.5 break-words">{editor.shownValue}</p>}
+      {editor.shownValue && <p className="pt-1.5">{editor.shownValue}</p>}
       {editor.error && <FieldErrorText id={errorId} message={editor.error} />}
       <FieldActions
         hasValue={Boolean(editor.shownValue)}

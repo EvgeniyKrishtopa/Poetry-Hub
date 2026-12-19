@@ -1,0 +1,2 @@
+full
+# more than one module: yes (poem-management, collection-management, global styles, docs); data schema: no; contract: no (title read signatures unchanged)

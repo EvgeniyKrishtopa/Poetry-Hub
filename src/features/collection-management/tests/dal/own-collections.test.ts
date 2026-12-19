@@ -2,12 +2,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { getSessionState } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
 import { getOwnCollection, getOwnCollectionTitle } from "../../dal/own-collections";
 
 vi.mock("@/shared/lib/supabase/server", () => ({ createSupabaseServerClient: vi.fn() }));
+vi.mock("@/features/auth", () => ({ getSessionState: vi.fn() }));
 vi.mock("@/features/authors", () => ({ getOwnPublicAuthor: vi.fn() }));
 
 const HTTP_OK = 200;
@@ -63,6 +65,7 @@ function expectNothingSecretLogged(): void {
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(getSessionState).mockResolvedValue({ state: "signed-in", userId: AUTHOR_ID, aal: "aal1", amr: [] });
   vi.mocked(getOwnPublicAuthor).mockResolvedValue({ ok: true, status: "public", authorId: AUTHOR_ID });
 });
 
@@ -164,5 +167,39 @@ describe("getOwnCollectionTitle", () => {
 
     answer(queryError(HTTP_UNAVAILABLE));
     await expect(getOwnCollectionTitle(COLLECTION_ID)).resolves.toEqual({ ok: false, reason: "unavailable" });
+  });
+
+  // implements FR-2 of pre-deploy-bug-fixes
+  it("reads and logs nothing for a signed-out request", async () => {
+    answer({ data: { id: COLLECTION_ID, title: TITLE, description: null }, error: null, status: HTTP_OK });
+    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-out" });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(getOwnCollectionTitle(COLLECTION_ID)).resolves.toEqual({ ok: false, reason: "unavailable" });
+    expect(getOwnPublicAuthor).not.toHaveBeenCalled();
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  // implements FR-1 of pre-deploy-bug-fixes
+  it("reads no profile until the session check settles", async () => {
+    answer({ data: { id: COLLECTION_ID, title: TITLE, description: null }, error: null, status: HTTP_OK });
+    const session = Promise.withResolvers<Awaited<ReturnType<typeof getSessionState>>>();
+    vi.mocked(getSessionState).mockReturnValue(session.promise);
+
+    const title = getOwnCollectionTitle(COLLECTION_ID);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(getOwnPublicAuthor).not.toHaveBeenCalled();
+
+    session.resolve({ state: "signed-in", userId: AUTHOR_ID, aal: "aal1", amr: [] });
+    await expect(title).resolves.toEqual({ ok: true, title: TITLE });
+  });
+
+  // implements FR-1 of pre-deploy-bug-fixes
+  it("reads the title when the session check is undecided", async () => {
+    answer({ data: { id: COLLECTION_ID, title: TITLE, description: null }, error: null, status: HTTP_OK });
+    vi.mocked(getSessionState).mockResolvedValue({ state: "unknown" });
+
+    await expect(getOwnCollectionTitle(COLLECTION_ID)).resolves.toEqual({ ok: true, title: TITLE });
   });
 });

@@ -110,6 +110,13 @@ describe("shared sizes are defined once", () => {
   });
 });
 
+// implements FR-3 of pre-deploy-bug-fixes
+describe("long words", () => {
+  it("wraps them by a rule every element inherits from body", () => {
+    expect(css).toMatch(/^body\s*{[^}]*\boverflow-wrap:\s*anywhere;/m);
+  });
+});
+
 // implements FR-8 and NFR-4 of ui-polish-and-theme-switcher
 describe("theme override", () => {
   it.each(["light", "dark"] as const)("data-theme=%s narrows the colour scheme to that theme", (theme) => {

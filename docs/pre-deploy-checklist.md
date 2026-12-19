@@ -47,7 +47,9 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
       `20261212180000_poem_illustration_size.sql` is applied by the push in section 3.
 - [x] `guest-only-auth-pages` (PRs #384, #385), `upgrade-cli-majors` (Supabase CLI 3, every hosted command names
       `--remote=<ref>`; PR #395) and `add-web-analytics` (PR #400, 2026-12-18) are in `main`. None adds a migration.
-- [ ] The dev server's warning about a missing React `key` on the home page is fixed, or judged harmless.
+- [x] The dev server's warning about a missing React `key` on the home page is fixed, or judged harmless.
+      Judged harmless on 2026-12-18: it appears only in development and comes from an element passed as a prop
+      through the `"use cache"` `HomeSections`, which is the documented interleaving pattern.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):

@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { getSessionState } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
 import { getAuthorPoem, type Poem } from "@/features/poems";
 
 import { getOwnPoem, getOwnPoemTitle } from "../../dal/own-poem";
 
+vi.mock("@/features/auth", () => ({ getSessionState: vi.fn() }));
 vi.mock("@/features/authors", () => ({ getOwnPublicAuthor: vi.fn() }));
 vi.mock("@/features/poems", () => ({ getAuthorPoem: vi.fn() }));
 
@@ -43,6 +45,7 @@ const POEM: Poem = {
 describe("getOwnPoem and getOwnPoemTitle", () => {
   beforeEach(() => {
     for (const store of memoStores) store.clear();
+    vi.mocked(getSessionState).mockReset().mockResolvedValue({ state: "signed-in", userId: AUTHOR_ID, aal: "aal1", amr: [] });
     vi.mocked(getOwnPublicAuthor).mockReset().mockResolvedValue({ ok: true, status: "public", authorId: AUTHOR_ID });
     vi.mocked(getAuthorPoem).mockReset().mockResolvedValue({ ok: true, poem: POEM });
   });
@@ -101,5 +104,36 @@ describe("getOwnPoem and getOwnPoemTitle", () => {
     expect(title).toEqual({ ok: true, title: POEM.title });
     expect(getOwnPublicAuthor).toHaveBeenCalledOnce();
     expect(getAuthorPoem).toHaveBeenCalledOnce();
+  });
+
+  // implements FR-2 of pre-deploy-bug-fixes
+  it("reads and logs nothing for a signed-out request", async () => {
+    vi.mocked(getSessionState).mockResolvedValue({ state: "signed-out" });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(getOwnPoemTitle(POEM_ID)).resolves.toEqual({ ok: false, reason: "unavailable" });
+    expect(getOwnPublicAuthor).not.toHaveBeenCalled();
+    expect(getAuthorPoem).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  // implements FR-1 of pre-deploy-bug-fixes
+  it("reads no profile until the session check settles", async () => {
+    const session = Promise.withResolvers<Awaited<ReturnType<typeof getSessionState>>>();
+    vi.mocked(getSessionState).mockReturnValue(session.promise);
+
+    const title = getOwnPoemTitle(POEM_ID);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(getOwnPublicAuthor).not.toHaveBeenCalled();
+
+    session.resolve({ state: "signed-in", userId: AUTHOR_ID, aal: "aal1", amr: [] });
+    await expect(title).resolves.toEqual({ ok: true, title: POEM.title });
+  });
+
+  // implements FR-1 of pre-deploy-bug-fixes
+  it("reads the title when the session check is undecided", async () => {
+    vi.mocked(getSessionState).mockResolvedValue({ state: "unknown" });
+
+    await expect(getOwnPoemTitle(POEM_ID)).resolves.toEqual({ ok: true, title: POEM.title });
   });
 });
