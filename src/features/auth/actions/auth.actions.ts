@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { RESET_PASSWORD_PATH } from "@/shared/config/account-paths";
+import { isEmailDeliveryEnabled } from "@/shared/lib/email";
 import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { logSecurityEvent } from "@/shared/lib/security-log";
 import { getSiteUrl } from "@/shared/lib/seo";
@@ -108,6 +109,8 @@ async function createClientOrFailure(): Promise<
 export const signInAction = authActionClient
   .inputSchema(signInSchema)
   .action(async ({ parsedInput }): Promise<SignInResult> => {
+    if (!isEmailDeliveryEnabled()) return failed("unavailable");
+
     const client = await createClientOrFailure();
     if ("failure" in client) return failed(client.failure);
 
@@ -129,6 +132,8 @@ export const signInAction = authActionClient
 export const signUpAction = authActionClient
   .inputSchema(signUpSchema)
   .action(async ({ parsedInput }): Promise<SignUpResult> => {
+    if (!isEmailDeliveryEnabled()) return failed("unavailable");
+
     const client = await createClientOrFailure();
     if ("failure" in client) return failed(client.failure);
 
@@ -175,6 +180,8 @@ const RECOVERY_SENT: RecoveryRequestResult = { status: "sent" };
 export const requestRecoveryAction = authActionClient
   .inputSchema(recoveryRequestSchema)
   .action(async ({ parsedInput }): Promise<RecoveryRequestResult> => {
+    if (!isEmailDeliveryEnabled()) return { status: "failed", failure: "unavailable" };
+
     const client = await createClientOrFailure();
     // The only failure `createClientOrFailure` returns is a missing config.
     if ("failure" in client) return { status: "failed", failure: "unavailable" };
@@ -229,6 +236,8 @@ const RESET_SIGN_OUT_FAILED_TARGET = `${RESET_PASSWORD_PATH}?${RESET_STATUS_PARA
 export const updatePasswordAction = authActionClient
   .inputSchema(newPasswordSchema)
   .action(async ({ parsedInput }): Promise<UpdatePasswordResult> => {
+    if (!isEmailDeliveryEnabled()) return updatePasswordFailed("unavailable");
+
     // Before the allowance: a session that may not change the password spends none of it.
     const recovery = await checkRecoverySession();
     if (recovery === "not-recovery") {

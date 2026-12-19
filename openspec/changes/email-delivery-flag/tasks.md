@@ -2,17 +2,17 @@
 
 ## 1. Flag and server refusal <!-- judgement-heavy -->
 
-- [ ] 1.1 Owner adds `EMAIL_DELIVERY_ENABLED=true` to `.env.local` and the bare name to `.env.example` (agents are
+- [x] 1.1 Owner adds `EMAIL_DELIVERY_ENABLED=true` to `.env.local` and the bare name to `.env.example` (agents are
   denied both files). FR-1, FR-7; verify the owner confirms.
-- [ ] 1.2 Add the flag reader in `src/shared/lib/email/`, set the flag on in `vitest.config.mts` and
+- [x] 1.2 Add the flag reader in `src/shared/lib/email/`, set the flag on in `vitest.config.mts` and
   `playwright.config.ts`. FR-1, FR-7, NFR-1; verify its tests for unset, `true` and other values, and the existing
   suite, pass.
-- [ ] 1.3 Refuse first in each of the four action bodies, after schema validation. FR-4; verify tests show `unavailable` and no Supabase
+- [x] 1.3 Refuse first in each of the four action bodies, after schema validation. FR-4; verify tests show `unavailable` and no Supabase
   client, recovery check or allowance call.
-- [ ] 1.4 Refuse in `confirmSignUp` and `confirmRecovery`. FR-6; verify tests show the failed outcome without
+- [x] 1.4 Refuse in `confirmSignUp` and `confirmRecovery`. FR-6; verify tests show the failed outcome without
   `verifyOtp`.
 
-- [ ] 1.5 Refuse in the warning action and skip the standard notice. FR-9, FR-10; verify tests show no send, no
+- [x] 1.5 Refuse in the warning action and skip the standard notice. FR-9, FR-10; verify tests show no send, no
   mark and no log row when off.
 
 ## 2. Screens (waits for the approved Claude Design link) <!-- judgement-heavy -->

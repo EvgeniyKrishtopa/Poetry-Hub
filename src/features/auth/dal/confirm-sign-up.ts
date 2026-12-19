@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isEmailDeliveryEnabled } from "@/shared/lib/email";
 import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
@@ -15,6 +16,8 @@ import { confirmParamsSchema } from "../model/confirm-params.schema";
  * `"use server"` export would be a publicly callable endpoint.
  */
 export async function confirmSignUp(tokenHash: string | null, type: string | null): Promise<ConfirmOutcome> {
+  if (!isEmailDeliveryEnabled()) return "failed";
+
   const params = confirmParamsSchema.safeParse({ token_hash: tokenHash, type });
   if (!params.success) return "failed";
 

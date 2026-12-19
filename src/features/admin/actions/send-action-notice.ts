@@ -1,6 +1,6 @@
 import "server-only";
 
-import { sendEmail, type EmailSendResult } from "@/shared/lib/email";
+import { isEmailDeliveryEnabled, sendEmail, type EmailSendResult } from "@/shared/lib/email";
 import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { logNotice } from "../dal/violation-rpc";
@@ -71,11 +71,13 @@ async function deliver(input: SendActionNoticeInput): Promise<ActionNoticeResult
 
 /**
  * Sends the standard email after a block, ban or admin delete, and records what happened. Never decisive for the
- * action: it always answers `sent` or `failed` with a cause, never throws, and never undoes the action. Steps: one
- * send with one retry on a transient failure under the same key, then `admin_log_notice` best-effort (design D5,
- * FR-9, FR-14).
+ * action: it answers `skipped`, `sent` or `failed` with a cause, never throws, and never undoes the action. With email
+ * delivery off it is `skipped`: nothing is sent or recorded. Otherwise: one send with one retry on a transient failure
+ * under the same key, then `admin_log_notice` best-effort.
  */
 export async function sendActionNotice(input: SendActionNoticeInput): Promise<ActionNoticeResult> {
+  if (!isEmailDeliveryEnabled()) return { outcome: "skipped" };
+
   // `sendEmail` and `logNotice` return failures as values, so neither should throw. The action has already
   // committed, though, so a throw anywhere here still must not reach the admin as a failed action (FR-14).
   let result: ActionNoticeResult;

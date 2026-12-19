@@ -9,7 +9,11 @@ import { logNotice } from "../../dal/violation-rpc";
 import type { SendActionNoticeInput } from "../../model/violation.types";
 import { POEM_TITLE, TARGET_EMAIL, TARGET_USER_ID } from "../support/rpc-mock";
 
-vi.mock("@/shared/lib/email", () => ({ sendEmail: vi.fn() }));
+// Only the send is replaced: the delivery flag is read from the environment.
+vi.mock("@/shared/lib/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/email")>()),
+  sendEmail: vi.fn(),
+}));
 vi.mock("../../dal/violation-rpc", () => ({ logNotice: vi.fn() }));
 // The real reporter, watched: its line still reaches `console.error`.
 vi.mock("@/shared/lib/error-reporting", async (importOriginal) => {
@@ -205,4 +209,25 @@ describe("sendActionNotice", () => {
 
     expect(logNotice).toHaveBeenCalledExactlyOnceWith(TARGET_USER_ID, kind, "sent");
   });
+});
+
+describe("sendActionNotice with email delivery off", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+  });
+
+  // implements FR-10, FR-7 of email-delivery-flag
+  it.each(["block", "ban", "delete-poem", "delete-collection"] as const)(
+    "skips a %s notice: nothing is sent or recorded",
+    async (kind) => {
+      vi.stubEnv("EMAIL_DELIVERY_ENABLED", "false");
+
+      const result = await sendActionNotice({ ...INPUT, kind });
+
+      expect(result).toEqual({ outcome: "skipped" });
+      expect(sendEmail).not.toHaveBeenCalled();
+      expect(logNotice).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isEmailDeliveryEnabled } from "@/shared/lib/email";
 import { reportServerFailure } from "@/shared/lib/error-reporting";
 import { SupabaseConfigError } from "@/shared/lib/supabase";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
@@ -14,6 +15,8 @@ import { recoveryParamsSchema } from "../model/confirm-params.schema";
  * callable endpoint (password-recovery design D1).
  */
 export async function confirmRecovery(tokenHash: string | null, type: string | null): Promise<ConfirmOutcome> {
+  if (!isEmailDeliveryEnabled()) return "failed";
+
   const params = recoveryParamsSchema.safeParse({ token_hash: tokenHash, type });
   if (!params.success) return "failed";
 

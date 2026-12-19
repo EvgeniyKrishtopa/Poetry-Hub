@@ -93,3 +93,19 @@ describe("confirmRecovery", () => {
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(TOKEN_HASH);
   });
 });
+
+describe("confirmRecovery with email delivery off", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+  });
+
+  // implements FR-6, FR-7 of email-delivery-flag
+  it("returns failed for a well-formed link without creating a client or verifying the token", async () => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", "false");
+
+    await expect(confirmRecovery(TOKEN_HASH, "recovery")).resolves.toBe("failed");
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+});
