@@ -48,8 +48,10 @@
 
 ## 5. Integration checks <!-- judgement-heavy -->
 
-- [ ] 5.1 With `EMAIL_DELIVERY_ENABLED=false` set on both commands (it overrides `.env.local`), `npm run build`,
+- [x] 5.1 With `EMAIL_DELIVERY_ENABLED=false` set on both commands (it overrides `.env.local`), `npm run build`,
   `npm run start` and check `/login`, `/signup`, `/reset-password` and `/auth/confirm`
   on the production server. The violations page is covered by the 2.4 tests only. FR-2, FR-3, FR-5, FR-6, NFR-1; verify pages match the specs, `/login` and `/signup` keep their rendering
   mode, and record the mode of `/reset-password`.
-- [ ] 5.2 With the flag on, replay the recorded browser scenarios. FR-7; verify they pass.
+  Result: route modes are identical to `main`; `/reset-password` is Partial Prerender and answers 307 to `/login`.
+- [x] 5.2 With the flag on, replay the recorded browser scenarios. FR-7; verify they pass.
+  Result: 88 of 88 passed.
