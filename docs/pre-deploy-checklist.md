@@ -185,8 +185,8 @@ In this order:
 - [ ] **[hardening]** Sign in with Google, return after more than an hour, and you are still signed in
       (`docs/deferred.md`, `pre-deploy-security-hardening` 4.5).
 - [ ] `/login` and `/signup` offer Google only, with no email or password field; sign up and sign in with Google.
-- [ ] Direct calls to Supabase Auth for password sign-up, password sign-in and recovery are each refused
-      (`docs/environment.md`, Launch without email). **An accepted call stops the launch.** This proves the captcha;
+- [ ] Direct calls to Supabase Auth for password sign-up, password sign-in and recovery are each refused with
+      the expected error code (`docs/environment.md`, Launch without email). **An accepted call stops the launch.** This proves the captcha;
       only `npm run check:hosted` proves the Email provider is off.
 - [ ] One contact form message arrives in Telegram.
 - [ ] Upload one author photo and one poem illustration; both show.

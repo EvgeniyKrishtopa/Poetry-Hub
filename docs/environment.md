@@ -125,7 +125,9 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
           -d '{"email":"launch-probe@example.com"}'
         ```
 
-        Each call must be refused with an error status. **An accepted call (a `2xx` answer) stops the launch**: delete
+        Each call must be refused, and the body must say why: `captcha_failed` (or `email_provider_disabled`). Any
+        other error (a mistyped key or address, a rate limit) proves nothing: fix it and run the call again. **An
+        accepted call (a `2xx` answer) stops the launch**: delete
         any account it created and fix the hosted settings first. A refusal here proves the captcha only, which answers
         before the provider is looked at; only `npm run check:hosted` proves that the Email provider is off.
 - **Blocked account, on the live site** (`admin-moderation`): after the deploy, with a throwaway Google account that
@@ -148,6 +150,15 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         '<test address>';`, the hash stays), then sign up with Google with the same address. In the developer tools'
         Network panel the `/auth/callback` request carries `signup not allowed`, not `user_banned`. A sign-up that
         succeeds means the hook is not registered.
+- **A reader asks to delete the account** (no self-service; the privacy policy points to the contact form). By hand,
+  after checking that the request comes from the account's owner:
+  1. If the account has an author profile: delete each poem and collection from its public page as the admin, which
+     also refreshes the public pages.
+  2. In Supabase → Storage, delete the folder named after the author id (the id in `/authors/<id>`) in
+     `author-photos` and in `poem-illustrations`. Supabase refuses to delete a user who still owns stored files.
+  3. Authentication → Users → delete the user. The profile, poems and collections left go with it.
+  4. What stays: the moderation log, the messages sent through the contact form, and for a banned address its hash.
+     Check that `/authors/<id>` shows the not-found screen; a cached page may take a few minutes.
 - **Poems migration** (`add-poem-creation`): `npx supabase db push --remote=<ref>` applies `20261028160000_poems.sql`
   (the `poems` table, `create_my_poem` / `can_create_poem`, the rewritten `author_profiles` public
   policy, the `poem-illustrations` bucket policies). Ship it before the app: without it every poem read
