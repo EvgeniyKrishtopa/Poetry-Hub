@@ -97,10 +97,14 @@ const respondRemove = (result: RemoveCaseActionResult): RemoveResponse => ({ dat
 const BLOCKED: ModerationActionResult = { ok: true, status: "blocked", notice: { outcome: "sent" } };
 const BANNED: ModerationActionResult = { ok: true, status: "banned", notice: { outcome: "sent" } };
 
-function renderRow(overrides: Partial<ViolationCase> = {}) {
+function renderRow(overrides: Partial<ViolationCase> = {}, isEmailDeliveryEnabled = true) {
   return render(
     <ul>
-      <ViolationCaseRow violationCase={{ ...CASE, ...overrides }} renderedAt={RENDERED_AT} />
+      <ViolationCaseRow
+        violationCase={{ ...CASE, ...overrides }}
+        renderedAt={RENDERED_AT}
+        isEmailDeliveryEnabled={isEmailDeliveryEnabled}
+      />
     </ul>,
   );
 }
@@ -614,5 +618,57 @@ describe("ViolationCaseRow", () => {
       // An unsettled async transition would keep every later test's transitions pending.
       await act(async () => settleCall(respondModeration(BLOCKED)));
     });
+  });
+});
+
+describe("ViolationCaseRow with email delivery off", () => {
+  // implements FR-9 of email-delivery-flag
+  it("offers every action but the warning on an unwarned harmful-content case", () => {
+    renderRow({}, false);
+
+    expect(queryButton(CASE_ACTION_LABELS.warn)).not.toBeInTheDocument();
+    for (const name of [
+      CASE_ACTION_LABELS.switchGround,
+      CASE_ACTION_LABELS.block,
+      CASE_ACTION_LABELS.ban,
+      CASE_ACTION_LABELS.remove,
+    ]) {
+      expect(button(name)).toBeEnabled();
+    }
+  });
+
+  // implements FR-11 of email-delivery-flag
+  it("blocks an unwarned case on one click, with no confirmation", async () => {
+    vi.mocked(blockUserAction).mockResolvedValue(respondModeration(BLOCKED));
+    renderRow({}, false);
+
+    expect(button(CASE_ACTION_LABELS.block)).not.toHaveAttribute("aria-haspopup");
+    await userEvent.click(button(CASE_ACTION_LABELS.block));
+
+    await waitFor(() => expect(blockUserAction).toHaveBeenCalledOnce());
+    expect(screen.queryByText(EARLY_BLOCK_COPY.title)).not.toBeInTheDocument();
+  });
+
+  // implements FR-11 of email-delivery-flag
+  it("asks to confirm a ban with no early-block line", async () => {
+    renderRow({}, false);
+
+    await userEvent.click(button(CASE_ACTION_LABELS.ban));
+
+    const dialog = dialogWithTitle(BAN_DIALOG_COPY.title);
+    expect(within(dialog).queryByText(EARLY_BLOCK_COPY.notWarned)).not.toBeInTheDocument();
+  });
+
+  // implements FR-11 of email-delivery-flag: a warning sent before the switch still counts
+  it("still asks before blocking a case warned 2 hours ago", async () => {
+    renderRow({ warnedAt: WARNED_2H_AGO }, false);
+
+    await userEvent.click(button(CASE_ACTION_LABELS.block));
+
+    const dialog = dialogWithTitle(EARLY_BLOCK_COPY.title);
+    expect(
+      within(dialog).getByText(EARLY_BLOCK_COPY.deadlineOpen("19 ноября 2026 г., 08:00 UTC")),
+    ).toBeInTheDocument();
+    expect(blockUserAction).not.toHaveBeenCalled();
   });
 });

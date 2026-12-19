@@ -13,7 +13,7 @@ vi.mock("@/features/auth", () => ({
     received.errors.push(error);
     return <section>password form</section>;
   },
-  SignUpForm: () => <section>password form</section>,
+  SignUpPanel: () => <section>password form</section>,
   GoogleSignInPanel: ({ from, error }: { from: string; error: Promise<unknown> }) => {
     received.errors.push(error);
     return <section>google panel {from}</section>;

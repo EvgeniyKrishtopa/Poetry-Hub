@@ -95,6 +95,21 @@ describe("ViolationReviewPageContent", () => {
     expect(screen.queryByText(VIOLATIONS_PAGE_COPY.capReached)).not.toBeInTheDocument();
   });
 
+  // implements FR-9 of email-delivery-flag
+  it.each([
+    ["true", true],
+    ["false", false],
+  ])("tells each row whether email delivery is on, with the flag %s", async (flag, expected) => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", flag);
+    asAdmin();
+    vi.mocked(listViolationCases).mockResolvedValue({ ok: true, cases: [violationCase(1)], capReached: false });
+
+    render(await ViolationReviewPageContent());
+
+    expect(rowProps).toHaveBeenCalledWith(expect.objectContaining({ isEmailDeliveryEnabled: expected }));
+    vi.unstubAllEnvs();
+  });
+
   // implements FR-5 of admin-violations-feedback
   it("gives each row the instant it was rendered, so the rows derive their status from the server's clock", async () => {
     asAdmin();

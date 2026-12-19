@@ -139,4 +139,15 @@ describe("ResetPasswordPage", () => {
     expect(children.type).toBe(ResetPasswordContent);
     expect(children.props.status).toBe(status);
   });
+
+  // implements FR-5 of email-delivery-flag
+  it.each([undefined, "updated"])("leads to plain /login with status %j when email delivery is off", (value) => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", "false");
+    redirectThrows();
+
+    expect(() => ResetPasswordPage({ status: Promise.resolve(value) })).toThrow(REDIRECT_SENTINEL);
+    expect(redirect).toHaveBeenCalledWith("/login");
+    expect(checkRecoverySession).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
 });

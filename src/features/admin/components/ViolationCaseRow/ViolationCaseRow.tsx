@@ -25,13 +25,17 @@ import type { ViolationCaseRowProps } from "./ViolationCaseRow.types";
 import { useCaseRow } from "./use-case-row";
 
 /** One open case: address, pills, deadline, the prompting content, and the actions its status allows (FR-5, FR-7). */
-export function ViolationCaseRow({ violationCase, renderedAt }: ViolationCaseRowProps) {
+export function ViolationCaseRow({ violationCase, renderedAt, isEmailDeliveryEnabled }: ViolationCaseRowProps) {
   const { id, email, authorName, authorProfileId, ground, content, createdAt, warnedAt } = violationCase;
   const status = deriveCaseStatus(warnedAt, new Date(renderedAt));
-  const earlyNote = earlyBlockNoteOf(ground, status, warnedAt);
+  // The warning is a letter, so it exists only for its ground and only while letters can be sent.
+  const hasWarningStep = isEmailDeliveryEnabled && ground === VIOLATION_GROUND.harmfulContent;
+  const note = earlyBlockNoteOf(ground, status, warnedAt);
+  // A missing warning is not worth asking about when none can be sent; an open deadline still is.
+  const earlyNote = !isEmailDeliveryEnabled && note?.kind === "not-warned" ? null : note;
   const row = useCaseRow(violationCase, earlyNote);
-  // One warning per case, and only for the ground that has a warning step (FR-6).
-  const canWarn = ground === VIOLATION_GROUND.harmfulContent && status === CASE_STATUS.waiting;
+  // One warning per case (FR-6).
+  const canWarn = hasWarningStep && status === CASE_STATUS.waiting;
   const buttonsDisabled = row.isPending || !row.isOnline;
   const contentHref =
     content !== null && authorProfileId !== null ? violationContentHref(authorProfileId, content.kind, content.id) : null;
@@ -92,7 +96,7 @@ export function ViolationCaseRow({ violationCase, renderedAt }: ViolationCaseRow
       )}
       {row.notice !== null && <Alert tone={row.notice.tone}>{row.notice.text}</Alert>}
       {row.ownFailure !== null && <Alert tone="danger">{MODERATION_FAILURE_MESSAGES[row.ownFailure]}</Alert>}
-      {ground === VIOLATION_GROUND.harmfulContent && (
+      {hasWarningStep && (
         <WarnDialog
           dialogRef={row.dialogRefs.warn}
           caseId={id}

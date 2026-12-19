@@ -85,7 +85,7 @@ describe("GoogleSignInPanel", () => {
     const { fallback, children } = suspenseOf(boundary);
 
     expect(children.type).toBe(GoogleSignInButtonWithError);
-    expect(children.props).toEqual({ from: "sign-up", error });
+    expect(children.props).toEqual({ from: "sign-up", error, isPrimary: false });
 
     render(fallback);
     expect(screen.getByRole("button", { name: GOOGLE_BUTTON_LABEL["sign-up"] })).toBeEnabled();

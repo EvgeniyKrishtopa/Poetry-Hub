@@ -20,11 +20,11 @@ const GOOGLE_MARK_SRC = "/google-g.svg";
 const GOOGLE_MARK_SIZE_PX = 18;
 
 /**
- * The Google widget under the password form: one alert slot, the connection notice and the button,
+ * The Google widget, under the password form or alone when email delivery is off: one alert slot, the connection notice and the button,
  * disabled offline, on a slow connection and while pending (google-sign-in design D6, D7).
  */
 // implements NFR-4 of add-supabase-auth: token utilities only, no color literals
-export function GoogleSignInButton({ from, initialError }: GoogleSignInButtonProps) {
+export function GoogleSignInButton({ from, initialError, isPrimary = false }: GoogleSignInButtonProps) {
   const [state, formAction, pending] = useActionState(() => submitGoogleSignIn(from), INITIAL_STATE);
   const { status, isOnline } = useConnection();
 
@@ -34,7 +34,14 @@ export function GoogleSignInButton({ from, initialError }: GoogleSignInButtonPro
     <form action={formAction} className="flex w-full flex-col gap-4">
       {alert && <Alert tone="danger">{alert}</Alert>}
       <ConnectionNotice status={status} messages={GOOGLE_CONNECTION_MESSAGES} />
-      <Button type="submit" variant="outline" className="self-center" disabled={pending || !isOnline} aria-busy={pending}>
+      <Button
+        type="submit"
+        variant={isPrimary ? "primary" : "outline"}
+        // Important: `Button`'s own `width: fit-content` otherwise wins over the utility.
+        className={isPrimary ? "w-full!" : "self-center"}
+        disabled={pending || !isOnline}
+        aria-busy={pending}
+      >
         {/* Decorative: the label already names Google. A local SVG needs no optimisation. */}
         <Image src={GOOGLE_MARK_SRC} alt="" width={GOOGLE_MARK_SIZE_PX} height={GOOGLE_MARK_SIZE_PX} unoptimized />
         {GOOGLE_BUTTON_LABEL[from]}
