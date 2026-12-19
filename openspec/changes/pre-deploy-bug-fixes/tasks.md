@@ -14,17 +14,17 @@
 
 ## 2. Long words and the checklist <!-- judgement-heavy -->
 
-- [ ] 2.1 Add the inherited wrap rule to `body` in `globals.css` with a test that reads it (FR-3). Verify: the
+- [x] 2.1 Add the inherited wrap rule to `body` in `globals.css` with a test that reads it (FR-3). Verify: the
       test passes.
-- [ ] 2.2 Remove `break-words` from the name in `NameFieldEditor` so it inherits the rule, with a test (FR-3).
+- [x] 2.2 Remove `break-words` from the name in `NameFieldEditor` so it inherits the rule, with a test (FR-3).
       Verify: the test passes.
-- [ ] 2.3 Add the inherited wrap rule to the base rules in `docs/design-system.md` (FR-3). Verify: the row exists.
-- [ ] 2.4 In a browser at 320 and 390 px, with an 80-letter poem title and collection title, 60-letter name
+- [x] 2.3 Add the inherited wrap rule to the base rules in `docs/design-system.md` (FR-3). Verify: the row exists.
+- [x] 2.4 In a browser at 320 and 390 px, with an 80-letter poem title and collection title, 60-letter name
       parts, and a long unbroken word in a poem's text, a collection's description and the author's «about» text, open the home, authors, author, poem, collection, account (the author profile included), every page under `/account/poems`, and the admin pages; no sideways
       scroll, no ordinary word broken, button labels on one line (FR-3). Also
       open the dialogs and notices that quote a title or a name, with the same data. Before opening
       home, feature the long-titled poem and the long-named author through the admin pages, so the cards show them. At 320 px open `/login`, `/signup`, `/reset-password`, `/about` and `/privacy` too. At 896 px open the home,
       poem and collection pages. Fix every broken ordinary word as design.md Risks says and name the changed files
       in `page-check.md`. Verify: a table in `page-check.md`.
-- [ ] 2.5 Tick the React `key` item in `docs/pre-deploy-checklist.md` as judged harmless, with the reason
+- [x] 2.5 Tick the React `key` item in `docs/pre-deploy-checklist.md` as judged harmless, with the reason
       (NFR-1). Verify: the item reads ticked with the reason.
