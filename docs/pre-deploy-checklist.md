@@ -6,7 +6,9 @@ disagree, `docs/environment.md` wins: fix this file.
 
 Written 2026-11-28, updated 2026-11-30 (error tracker, group 7), 2026-12-04 (owner decisions; the security
 change is merged; the cookie section of the privacy policy) and 2026-12-15 (review against the project: the
-Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration). Items
+Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration) and
+2026-12-18 (web analytics in `main`; the owner's checks by hand that were kept only in the progress notes) and
+2026-12-19 (the launch has Google sign-in only and no email, ADR 0036). Items
 marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since 2026-12-02; their
 details are in `docs/environment.md`.
 
@@ -43,6 +45,9 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [x] **[hardening]** Merge the change into `main` (PR #314).
 - [x] `web-vitals-and-search-visibility` is in `main` (PR #380, 2026-12-15). Its migration
       `20261212180000_poem_illustration_size.sql` is applied by the push in section 3.
+- [x] `guest-only-auth-pages` (PRs #384, #385), `upgrade-cli-majors` (Supabase CLI 3, every hosted command names
+      `--remote=<ref>`; PR #395) and `add-web-analytics` (PR #400, 2026-12-18) are in `main`. None adds a migration.
+- [ ] The dev server's warning about a missing React `key` on the home page is fixed, or judged harmless.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
@@ -50,6 +55,8 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 - [ ] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
       themes (`docs/deferred.md`, `vintage-design-upgrade` 6.1).
 - [ ] The captcha and the theme button on a real phone (`ui-polish-and-theme-switcher`).
+- [ ] The phone menu on a real iPhone (`responsive-header-and-layout-polish`).
+- [ ] The hover states and the pen cursor (`url(/cursor-pen.svg)`) on a production build (`vintage-design-upgrade`).
 - [ ] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
       it loads (`web-vitals-and-search-visibility`; the local storage had no landscape file).
 
@@ -68,8 +75,8 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 - [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
       `https://<project-ref>.supabase.co/auth/v1/callback`.
 - [ ] A Telegram bot and the chat id for the contact form.
-- [ ] A Resend account with a **verified sender domain** and an API key (sending access).
-- [ ] An SMTP sender for Supabase Auth's letters (the built-in one allows only a few per hour).
+- No domain, SMTP sender or Resend account: the launch sends no email (`docs/environment.md`, Email delivery). The
+  built-in Supabase sender would reach only the organisation's members, at most 2 letters an hour.
 - [ ] **[hardening]** A Cloudflare Turnstile widget for the site's host.
 - [x] **[hardening]** A Sentry project with the Next.js platform (created 2026-11-30).
 - [x] **[hardening]** In that project's settings, Security & Privacy: "Prevent Storing of IP Addresses" on. The
@@ -83,13 +90,10 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
       `call_to_action_signup`.
 - [ ] Published `greeting` entries (`key`, `title`, `message`) with the keys `about_page` and
       `privacy_policy`. Without them `/about` and `/privacy` show the error screen.
-- [ ] The About page's text: add the wording from `docs/about-rules-proposal.md`.
-- [ ] The privacy policy's text (the `privacy_policy` entry): cover the use of an account's address for moderation
-      email. **[hardening]** Also name Sentry (receives error reports) and Cloudflare Turnstile (the bot check on
-      the sign-in, sign-up, recovery and contact forms), and say that data is processed abroad.
-- [ ] **[web-analytics]** The cookie section of the privacy policy (the `privacy_policy` entry): only necessary
-      cookies are set (sign-in, protection of the forms), there is no cookie panel, and visits are counted by Vercel
-      Web Analytics without cookies.
+- [ ] The About page's rules: paste them from [`docs/launch-texts.md`](launch-texts.md).
+- [ ] The privacy policy (the `privacy_policy` entry): paste it from [`docs/launch-texts.md`](launch-texts.md). It
+      names Sentry, Cloudflare Turnstile and Vercel Web Analytics, says that only necessary cookies are set and that
+      data is processed abroad, and promises no letters.
 
 ## 3. Database
 
@@ -107,16 +111,11 @@ Push every migration **before** the app ships. On an empty project one command a
 - [ ] URL Configuration: Site URL is the production address.
 - [ ] Redirect URLs, exact, no `**` and no `localhost`: only `<site>/auth/callback?from=sign-in` and
       `<site>/auth/callback?from=sign-up`. The hosted config check fails on any extra entry.
-- [ ] Email template "Confirm sign up": link `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
-- [ ] Email template "Reset password": subject and body of `supabase/templates/recovery.html`, once the wording
-      is confirmed.
-- [ ] Providers → Email: "Confirm email" on; email OTP expiry 3600 s.
-- [ ] Providers → Google: enabled, with the client id and secret.
-- [ ] SMTP Settings: the custom sender. Rate Limits: raise the email limit.
-- [ ] The pause between letters to one address (`max_frequency`, 60 s by default) is what you want.
+- [ ] Providers → Google: enabled, with the client id and secret. "Allow new users to sign up" on.
 - [ ] Hooks → Before User Created: Postgres function `public.reject_banned_signup`.
-- [ ] **[hardening]** Password: minimum length 12; lowercase, uppercase, digits and symbols; "Secure password
-      change" on; "Require current password" on if offered.
+- [ ] **[hardening]** Providers → Email, password settings: minimum length 12; lowercase, uppercase, digits and
+      symbols; "Secure password change" on; "Require current password" on if offered. The hosted check compares them.
+- [ ] Providers → Email: then turn the provider **off**. No letter template and no SMTP sender.
 - [ ] **[hardening]** Multi-Factor: app authenticator (TOTP) enabled.
 - [ ] **[hardening]** Attack Protection: captcha on, provider Turnstile, the secret key. Turn it on together
       with the deploy of the app that sends tokens.
@@ -136,7 +135,8 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 | `CONTENTFUL_ENVIRONMENT` | build and runtime | optional, defaults to `master` |
 | `CONTENTFUL_REVALIDATE_SECRET` | runtime | `openssl rand -hex 32` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | runtime | |
-| `RESEND_API_KEY`, `EMAIL_FROM` | runtime | |
+| `EMAIL_DELIVERY_ENABLED` | build and runtime | **leave unset**: the launch sends no email |
+| `RESEND_API_KEY`, `EMAIL_FROM` | runtime | not for the launch |
 | `SITE_URL` | build and runtime | only if the address differs from Vercel's production URL |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | build and runtime | **[hardening]** |
 | `TURNSTILE_SECRET_KEY` | runtime | **[hardening]** |
@@ -159,7 +159,7 @@ In this order:
 1. [ ] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
 2. [ ] Contentful → Settings → Webhooks: `POST https://<site>/api/revalidate`, header
        `x-contentful-webhook-secret`, triggers Entry and Asset → Publish and Unpublish.
-3. [ ] Sign up with the owner's account and confirm the email.
+3. [ ] Sign up on `/signup` with the owner's Google account.
 4. [ ] Make it the admin in the SQL editor, and check that one row was inserted:
        `insert into public.admins (user_id) select id from auth.users where email = '<owner email>';`
 5. [ ] **[hardening]** At once, open `/admin/verify` and enrol the authenticator app. Until then anyone with the
@@ -167,8 +167,8 @@ In this order:
 6. [ ] **[hardening]** Vercel Firewall, per IP, counting Server Action POSTs only: 10 per minute on `/login`
        and `/signup`, 60 per minute on all paths. Both rules need the Pro plan; on Hobby, only the one the owner
        chose.
-7. [ ] **[hardening]** Check that the captcha works, and only then raise Supabase's Rate Limits, per 5 minutes:
-       sign-ups and sign-ins 300, token verifications 300, token refreshes 1800.
+7. [ ] **[hardening]** Check that the captcha works (the contact form), and only then raise Supabase's Rate Limits,
+       per 5 minutes: token refreshes 1800.
 8. [ ] On `/admin/home`, choose the poems and authors for the home page.
 9. [ ] **[hardening]** Run the hosted configuration check script (group 11) and fix every mismatch.
 
@@ -184,13 +184,15 @@ In this order:
       secret (`docs/deferred.md`, `add-contentful-home-greeting` 9.5).
 - [ ] **[hardening]** Sign in with Google, return after more than an hour, and you are still signed in
       (`docs/deferred.md`, `pre-deploy-security-hardening` 4.5).
-- [ ] Sign up, sign in, sign in with Google, and one full password recovery.
+- [ ] `/login` and `/signup` offer Google only, with no email or password field; sign up and sign in with Google.
+- [ ] Direct calls to Supabase Auth for password sign-up, password sign-in and recovery are each refused with
+      the expected error code (`docs/environment.md`, Launch without email). **An accepted call stops the launch.** This proves the captcha;
+      only `npm run check:hosted` proves the Email provider is off.
 - [ ] One contact form message arrives in Telegram.
 - [ ] Upload one author photo and one poem illustration; both show.
 - [ ] Create, edit and delete a poem.
-- [ ] One warning and one block notice to an address you control (`docs/deferred.md`,
-      `admin-violations-feedback` 6.4).
-- [ ] A blocked account: the in-app run and the direct call (`docs/environment.md`, Password recovery, step 4).
+- [ ] A blocked and a banned throwaway account, all steps of `docs/environment.md`, Blocked account, on the live
+      site: the refused Google sign-in, the direct call with a token from before the block, and the ban hook.
 - [ ] The hosted half of the admin check (`docs/deferred.md`, `admin-moderation` 2.8).
 - [ ] `/` signed out in both themes at 360, 768 and 1280 px: the hero text reads over the photo.
 - [ ] `/robots.txt`, `/sitemap.xml` and one poem page's `<head>` use the production address, not `localhost`.
@@ -201,7 +203,7 @@ In this order:
       query string; the error message arrives with such values masked. No alert rules are set up, so look there
       yourself. Rollback: remove
       `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
-- [ ] **[hardening]** The hosting logs show a security line after a wrong password:
+- [ ] **[hardening]** The hosting logs show a security line after the blocked account's sign-in above:
       `{"kind":"security","event":"sign-in-failed","source":"auth"}`.
 
 ## Owner decisions still open
@@ -209,7 +211,8 @@ In this order:
 The code carries an assumed answer for each; confirm or change it. Where the named change's `proposal.md` has an
 "Open Questions" entry, it holds the full text (archived changes are in `openspec/changes/archive/`).
 
-- [ ] The Russian wording of the recovery letter and of the recovery notices (`password-recovery`).
+- The wording of the letters (recovery, "Confirm sign up", the admin's warning and action emails) is not needed for
+  the launch; decide it when email delivery is turned on.
 - [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
       `home-contentful-content`).
 - [x] The production address (`seo-metadata`): Vercel's `*.vercel.app` one, so `SITE_URL` is not set (owner,
@@ -219,12 +222,8 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
       hosted configuration check. The address check in section 7 still applies.
 - [ ] The Vercel plan: Pro, for both Firewall rate rules of section 6, or Hobby, which allows one rate-limiting rule
       per project, and then which rule to keep.
-- [ ] The "Confirm sign up" letter: unlike the recovery letter, the repository has no template for it, so the
-      hosted project sends Supabase's default English text unless its subject and body are written in the dashboard
-      (section 4 sets only its link).
-- [ ] The admin's texts and **the emails users receive** (`admin-moderation`, `admin-violations-feedback`), in
-      `src/features/admin/model/`: `email-copy.constants.ts` (draft wording), `warning-copy.ts`,
-      `action-notice-copy.ts` and `admin-messages.ts`.
+- [ ] The admin's texts (`admin-moderation`, `admin-violations-feedback`), in `src/features/admin/model/`:
+      `admin-messages.ts`.
 - [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
       2026-11-30; no lawyer consulted). Extended on 2026-12-04 to the assistant reading production error events
       ([ADR 0032](decisions/0032-assistant-connected-services-are-read-only.md)).

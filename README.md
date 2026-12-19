@@ -8,22 +8,22 @@ A Russian-language site where readers become authors, publish poems, group them 
 by anyone. The full catalogue of built behaviour and its rules is in
 [`docs/business-features.md`](docs/business-features.md). In short:
 
-- **Accounts** — email and password sign-up with email confirmation, Google sign-in (Supabase OAuth), password recovery by email link, sign-out, and a reader account page. Credentials go through Server Actions built with `next-safe-action` and validated with Zod. See [ADR 0003](docs/decisions/0003-supabase-auth-and-content-split.md) and [ADR 0004](docs/decisions/0004-server-side-header-session.md).
+- **Accounts** — Google sign-in (Supabase OAuth), sign-out and a reader account page; email and password sign-up with email confirmation and password recovery by email link are behind `EMAIL_DELIVERY_ENABLED`, off in production ([ADR 0036](docs/decisions/0036-the-site-launches-without-email.md)). Credentials go through Server Actions built with `next-safe-action` and validated with Zod. See [ADR 0003](docs/decisions/0003-supabase-auth-and-content-split.md) and [ADR 0004](docs/decisions/0004-server-side-header-session.md).
 - **Author profiles** — a profile (first name, last name, about in Markdown, photo) is public once both names are set. Public directory at `/authors` and a page per author.
 - **Poems** — authors create, edit and delete poems with a genre (from Contentful), Markdown text and an optional illustration, with per-user write limits enforced in Postgres. The poem page names its author under the title, and the illustration's stored size holds its place before it loads.
 - **Collections** — authors group their own poems into collections; a collection is public once its author is public and it holds a poem. A poem belongs to at most one collection.
 - **Drag-and-drop ordering** — authors reorder poems and collections and move poems between collections and the free poems, with keyboard and touch support; public pages show the author's order.
 - **Home page** — hero, featured poems and authors (chosen by the admin), about, latest publications and a closing invitation. Texts come from Contentful with static fallbacks; each section fails independently.
-- **Admin and moderation** — `/admin` (admins only): user list, block, ban, revoke sessions, delete any poem or collection, a violation review list with a 24-hour warning period, an audit log, and home page curation at `/admin/home`. Moderation emails go through Resend.
+- **Admin and moderation** — `/admin` (admins only): user list, block, ban, revoke sessions, delete any poem or collection, a violation review list with a 24-hour warning period, an audit log, and home page curation at `/admin/home`. Moderation emails go through Resend; with email delivery off there is no warning step and no letter.
 - **Contact form** — a dialog opened from the footer, delivered to a Telegram chat, with a honeypot field.
 - **Editorial pages** — `/about` and `/privacy` from Contentful; `POST /api/revalidate` is the Contentful publish webhook that expires cached content immediately (shared secret, fails closed when unset).
 - **Navigation** — header (a menu button on narrow screens), breadcrumbs on every page but home, footer, and branded not-found, error and loading screens.
 - **Themes** — light and dark. The site follows the device setting until the reader presses the header's theme button; the choice is kept in the browser and applied before the first paint ([ADR 0034](docs/decisions/0034-theme-is-an-attribute-set-before-paint.md)).
 - **Analytics** — page views of guests and signed-in readers, counted by Vercel Web Analytics without cookies, with no query or fragment in the address; the signed-in admin is not counted. Only necessary cookies are set, so there is no consent panel ([ADR 0035](docs/decisions/0035-page-views-are-counted-without-cookies-or-consent.md)).
 - **SEO** — per-page titles, descriptions, canonical URLs, Open Graph and Twitter cards, JSON-LD structured data (site, author, poem, collection and breadcrumb trail), `robots.txt` and `sitemap.xml` (poem entries carry their last change date). Signed-in and auth pages are `noindex`.
-- **Security** — `src/proxy.ts` refreshes the Supabase session and redirects guests away from account routes, then adds a baseline Content-Security-Policy, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`. Session cookies are HttpOnly. Cloudflare Turnstile guards sign-in, sign-up, the recovery request and the contact form. Passwords need 12 characters with mixed kinds, and a password changes only from a recovery link. The admin tools need a TOTP second factor. Uploaded images are re-encoded and capped per author. Row-level security on every table; admin power lives in guarded SQL functions, and the app never uses a service-role key.
+- **Security** — `src/proxy.ts` refreshes the Supabase session, redirects guests away from account routes and signed-in readers away from `/login` and `/signup`, then adds a baseline Content-Security-Policy, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and a restrictive `Permissions-Policy`. Session cookies are HttpOnly. Cloudflare Turnstile guards sign-in, sign-up, the recovery request and the contact form. Passwords need 12 characters with mixed kinds, and a password changes only from a recovery link. The admin tools need a TOTP second factor. Uploaded images are re-encoded and capped per author. Row-level security on every table; admin power lives in guarded SQL functions, and the app never uses a service-role key.
 - **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of cookies, headers and query strings, with personal data masked in the error message ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)). Unexpected failures the server answers itself, such as a database or content outage, are sent too ([ADR 0030](docs/decisions/0030-handled-server-and-browser-failures-reach-the-error-tracker.md)).
-- **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request.
+- **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request. A link prefetches one shared shell per route (partial prefetching), not every target page.
 
 Not yet built: a deployed production environment (the order of work is in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md)) and `/admin` numbered pagination.
 
@@ -60,7 +60,8 @@ npm run dev                  # http://localhost:3000
 | `NEXT_PUBLIC_SUPABASE_URL` | for auth and author photos | Project URL, exactly `https://<project-ref>.supabase.co` (plain `http://` only for `localhost`/`127.0.0.1`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | for auth | The `sb_publishable_…` key. Never a secret or service-role key |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | for the contact form | Bot and chat that receive contact messages |
-| `RESEND_API_KEY`, `EMAIL_FROM` | for moderation emails | Resend key and sender address |
+| `EMAIL_DELIVERY_ENABLED` | no | Exactly `true` turns on password sign-in and all email; unset in production, set it locally to use the seeded accounts |
+| `RESEND_API_KEY`, `EMAIL_FROM` | for moderation emails, with email delivery on | Resend key and sender address |
 | `SITE_URL` | no | Public address for canonical URLs and the sitemap; defaults to Vercel's production URL |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | for sign-in, sign-up, recovery and contact | Turnstile widget site key |
 | `TURNSTILE_SECRET_KEY` | for the contact form | Turnstile secret key, server-only |
@@ -93,6 +94,7 @@ npm run test:coverage  # single run with coverage (80% statements/lines/function
 npm run knip           # unused files, exports, dependencies
 npm run deps:audit     # npm audit, fails on high/critical advisories not in scripts/audit-allowlist.json
 npm run deps:outdated  # fails on any available upgrade (held majors in .ncurc.cjs)
+npm run check:hosted   # compares the hosted Supabase project with the expected setup, by hand before a deploy
 npx playwright test    # replay recorded browser scenarios in tests/web-qa-scenarios
 ```
 
@@ -124,7 +126,7 @@ src/
     site-header/  breadcrumbs/  site-footer/  seo/   navigation and crawler discovery
     theme/  analytics/                               colour theme, page-view counter
   shared/             feature-agnostic code; never imports from features/ or app/
-  proxy.ts            session refresh, account-route redirect, security headers
+  proxy.ts            session refresh, account-route and guest-only-page redirects, security headers
 supabase/             migrations, seed.sql, pgTAP tests, email templates
 openspec/             capability specs (specs/) and changes (changes/)
 tests/web-qa-scenarios/   recorded Playwright scenarios

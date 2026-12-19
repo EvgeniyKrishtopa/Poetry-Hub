@@ -29,12 +29,13 @@ Closes A02-4 and confirms the pre-deploy protections work on the hosted stack. S
       domain (`curl -I https://<production domain>`). If it is missing, add it to `SECURITY_HEADERS` in
       `src/proxy.ts`.
 - [ ] The CSP header is present, the `sb-*` cookies are HttpOnly and Secure, and there is no `X-Powered-By`.
-- [ ] Password sign-in, Google sign-in and password recovery work; the captcha shows on the sign-in, sign-up,
-      recovery and contact forms.
+- [ ] Google sign-in works, `/login` and `/signup` offer nothing else, and the captcha shows on the contact form.
+      With email delivery on, also check password sign-in, recovery and the captcha on their forms.
 - [ ] The Vercel Firewall rule fires on a burst of POST requests from one IP.
 - [ ] The admin has enrolled TOTP, and `/admin` is closed without the code. Signed out, `/admin` answers 200, not
       307: the redirect to `/login` is streamed inside the page (seen on a local production build, accepted).
-- [ ] Signing up with a banned test address answers 403 `signup not allowed`, so the `reject_banned_signup` hook
+- [ ] Signing up with Google as a banned test address whose account was deleted is refused with `signup not allowed`
+      (`docs/environment.md`, Blocked account, on the live site), so the `reject_banned_signup` hook
       is registered. This is the hosted half of `admin-moderation` 2.8 in `docs/deferred.md`.
 - [ ] A test error from the server and one from the browser reach Sentry, with no cookie or email address in
       the event.
@@ -128,7 +129,8 @@ effort, OpenSpec change without UI.
 
 Closes A07-5, if the check in group 1 of `pre-deploy-security-hardening` confirms it: Supabase Auth checks a ban
 before the password, and the form says the account is blocked for any password, so anyone can learn that an
-address is registered and blocked. Small effort.
+address is registered and blocked. Small effort. It concerns the password form only, so it matters once email
+delivery is turned on (ADR 0036); until then there is no such form and no letter about a block.
 
 - Owner's decision: show a blocked account the generic wrong-credentials message, or keep the current one. A
   blocked author already learns about the block from the admin's email, so the generic message does not leave
