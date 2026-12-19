@@ -24,8 +24,8 @@ interface TrailReads {
 /**
  * The reads a match needs: the author name on the author page, and on a poem or public collection page the
  * poem or collection too, in parallel; the owner's poem or collection title on the owner's pages. Every read
- * is memoized per request, so the page shares them (FR-12, design D10). The title reads never redirect: the
- * proxy already turned away a signed-out request.
+ * is memoized per request, so the page shares them (FR-12, design D10). The title reads never redirect. The
+ * trail can still render for a signed-out request (on sign-out), so they check the session and read nothing then.
  */
 async function readForMatch(match: RouteMatch): Promise<TrailReads> {
   switch (match.kind) {

@@ -23,6 +23,7 @@ vi.mock("@/features/authors", async (importOriginal) => ({
 vi.mock("@/features/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/auth")>()),
   requireSession: vi.fn(),
+  getSessionState: vi.fn(async () => ({ state: "signed-in", userId: "reader", aal: "aal1", amr: [] })),
 }));
 
 vi.mock("@/features/poems", async (importOriginal) => ({

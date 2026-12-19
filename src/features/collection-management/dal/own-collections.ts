@@ -3,7 +3,9 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 
+import { getSessionState } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
+import { SESSION_STATE } from "@/shared/config/constants";
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
 import { isCollectionId } from "../model/collection-form.schema";
@@ -70,8 +72,15 @@ export const getOwnCollection = cache(async (collectionId: string): Promise<OwnC
   return readOwnCollection(own.authorId, collectionId);
 });
 
-/** The trail's title item, derived from `getOwnCollection` (design D11). */
+/**
+ * The trail's title item, derived from `getOwnCollection` (design D11). The trail renders without the page's
+ * `requireSession()`, so the session check comes first here: it awaits `connection()`, and a signed-out
+ * request reads nothing.
+ */
 export async function getOwnCollectionTitle(collectionId: string): Promise<OwnCollectionTitleResult> {
+  const session = await getSessionState();
+  if (session.state === SESSION_STATE.signedOut) return UNAVAILABLE;
+
   const result = await getOwnCollection(collectionId);
   return result.ok ? { ok: true, title: result.collection.title } : result;
 }
