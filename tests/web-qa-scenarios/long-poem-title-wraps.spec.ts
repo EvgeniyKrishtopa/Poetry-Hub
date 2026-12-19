@@ -19,6 +19,24 @@ function sidewaysScroll(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
+async function deleteOpenPoem(page: Page): Promise<void> {
+  await page.getByRole("main").getByRole("button", { name: "Удалить произведение" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Удалить", exact: true }).click();
+  await expect(page).toHaveURL(/\/account\/poems$/);
+}
+
+/** The poem a run has created and not yet deleted. */
+let leftoverPoemPath: string | null = null;
+
+// A failed run must not leave a poem under author1: another scenario expects that author to have none.
+test.afterEach(async ({ page }) => {
+  if (leftoverPoemPath === null) return;
+  await page.goto(leftoverPoemPath);
+  await waitForHydration(page);
+  await deleteOpenPoem(page);
+  leftoverPoemPath = null;
+});
+
 // Each run creates the poem it deletes. Every create counts toward author1's 100-per-30-days limit (ADR 0010);
 // `npx supabase db reset` starts the count over.
 // implements FR-3 of pre-deploy-bug-fixes: only a real layout shows that a long word wraps.
@@ -36,6 +54,7 @@ test("a title of one long word does not scroll the owner's pages sideways on a p
   await main.getByLabel("Выберите жанр").selectOption(NO_GENRE_LABEL);
   await main.getByRole("button", { name: "Добавить произведение" }).click();
   await expect(page).toHaveURL(/\/account\/poems\/[0-9a-f-]{36}$/);
+  leftoverPoemPath = new URL(page.url()).pathname;
   await expect(main.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect.poll(() => sidewaysScroll(page)).toBe(0);
 
@@ -48,7 +67,9 @@ test("a title of one long word does not scroll the owner's pages sideways on a p
   await main.getByRole("button", { name: "Удалить произведение" }).click();
   const dialog = page.getByRole("dialog", { name: "Удалить произведение?" });
   await expect(dialog).toBeVisible();
-  await expect.poll(() => sidewaysScroll(page)).toBe(0);
+  // A modal dialog scrolls inside itself and never widens the page, so it is measured on its own.
+  await expect.poll(() => dialog.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
   await dialog.getByRole("button", { name: "Удалить", exact: true }).click();
   await expect(page).toHaveURL(/\/account\/poems$/);
+  leftoverPoemPath = null;
 });
