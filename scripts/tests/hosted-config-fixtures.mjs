@@ -13,6 +13,9 @@ export const CORRECT_CONFIG = {
   password_required_characters:
     "abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789:!@#$%^&*()_+-=[]{};'\\\\:\"|<>?,./`~",
   security_update_password_require_reauthentication: true,
+  external_email_enabled: false,
+  external_google_enabled: true,
+  disable_signup: false,
   site_url: SITE_ORIGIN,
   uri_allow_list: `${SITE_ORIGIN}/auth/callback?from=sign-in,${SITE_ORIGIN}/auth/callback?from=sign-up`,
 };
