@@ -28,7 +28,7 @@
 
 ## 3. Hosted check <!-- judgement-heavy -->
 
-- [ ] 3.1 Expect the Email provider off, Google on and sign-ups allowed in `scripts/hosted-config/compare.mjs`,
+- [x] 3.1 Expect the Email provider off, Google on and sign-ups allowed in `scripts/hosted-config/compare.mjs`,
   after confirming the field names in the Management API reference. FR-8; verify `scripts/tests` cover each
   mismatch and a missing field.
 
