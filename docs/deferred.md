@@ -378,6 +378,8 @@ Archived at `openspec/changes/archive/2026-12-16-author-not-found-404/`.
 
 ## email-delivery-flag
 
+Archived at `openspec/changes/archive/2026-12-19-email-delivery-flag/`.
+
 ### email-delivery-flag · 4.4 — direct calls to Supabase Auth not made
 
 - **State:** skipped
