@@ -6,7 +6,8 @@ disagree, `docs/environment.md` wins: fix this file.
 
 Written 2026-11-28, updated 2026-11-30 (error tracker, group 7), 2026-12-04 (owner decisions; the security
 change is merged; the cookie section of the privacy policy) and 2026-12-15 (review against the project: the
-Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration). Items
+Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration) and
+2026-12-18 (web analytics in `main`; the owner's checks by hand that were kept only in the progress notes). Items
 marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since 2026-12-02; their
 details are in `docs/environment.md`.
 
@@ -43,6 +44,9 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [x] **[hardening]** Merge the change into `main` (PR #314).
 - [x] `web-vitals-and-search-visibility` is in `main` (PR #380, 2026-12-15). Its migration
       `20261212180000_poem_illustration_size.sql` is applied by the push in section 3.
+- [x] `guest-only-auth-pages` (PRs #384, #385), `upgrade-cli-majors` (Supabase CLI 3, every hosted command names
+      `--remote=<ref>`; PR #395) and `add-web-analytics` (PR #400, 2026-12-18) are in `main`. None adds a migration.
+- [ ] The dev server's warning about a missing React `key` on the home page is fixed, or judged harmless.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
@@ -50,6 +54,8 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 - [ ] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
       themes (`docs/deferred.md`, `vintage-design-upgrade` 6.1).
 - [ ] The captcha and the theme button on a real phone (`ui-polish-and-theme-switcher`).
+- [ ] The phone menu on a real iPhone (`responsive-header-and-layout-polish`).
+- [ ] The hover states and the pen cursor (`url(/cursor-pen.svg)`) on a production build (`vintage-design-upgrade`).
 - [ ] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
       it loads (`web-vitals-and-search-visibility`; the local storage had no landscape file).
 

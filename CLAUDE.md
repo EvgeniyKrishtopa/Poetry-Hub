@@ -67,6 +67,7 @@ Not auto-loaded — open the file before doing the matching kind of work.
 | `docs/testing.md` | writing or moving tests, coverage questions |
 | `docs/environment.md` | adding or reading an environment variable |
 | `docs/deferred.md` | finishing a task group, proposing a new change, preparing a deploy |
+| `docs/pre-deploy-checklist.md` | preparing or doing the first deploy: the order of work before, during and after it |
 | `docs/security-post-deploy.md` | preparing a deploy, or changing Sentry, CSP, cookie or captcha settings |
 | `docs/assistant-reports.md` | reading a SonarQube, Sentry or Core Web Vitals report through MCP, or changing `.mcp.json` or its permission rules |
 
@@ -97,8 +98,7 @@ Not auto-loaded — open the file before doing the matching kind of work.
   for anything beyond that digest (the Done list, clock-in/out history). Not
   `@`-imported — the hook already surfaces it, so importing it too would
   load the same content twice.
-- docs/decisions/ — one ADR-format file per architectural decision that
-  outlives a single change; see `docs/decisions/NNNN-*.md` if the
-  directory exists yet. Not auto-loaded — read the relevant file when a
-  past decision might be in play.
-- docs/deferred.md — spec points a group left blocked/skipped/obsolete; absent until the first one.
+- docs/decisions/ — one ADR-format file (`NNNN-*.md`) per architectural decision
+  that outlives a single change. Not auto-loaded — read the relevant file
+  when a past decision might be in play.
+- docs/deferred.md — spec points a group left blocked/skipped/obsolete.
