@@ -37,8 +37,7 @@ export function GoogleSignInButton({ from, initialError, isPrimary = false }: Go
       <Button
         type="submit"
         variant={isPrimary ? "primary" : "outline"}
-        // Important: `Button`'s own `width: fit-content` otherwise wins over the utility.
-        className={isPrimary ? "w-full!" : "self-center"}
+        className="self-center"
         disabled={pending || !isOnline}
         aria-busy={pending}
       >

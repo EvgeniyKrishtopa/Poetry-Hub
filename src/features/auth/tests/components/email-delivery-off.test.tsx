@@ -74,13 +74,13 @@ describe("sign-in and sign-up panels with email delivery off", () => {
   });
 
   // implements FR-2, FR-3 of email-delivery-flag: no separator, hint or link; the button is the primary way in
-  it.each(FLOWS)("leaves only the full-width primary Google button on the %s page", (from) => {
+  it.each(FLOWS)("leaves only the centred primary Google button on the %s page", (from) => {
     const { fallback } = googleBoundary(from, undefined);
 
     const { container } = render(fallback);
 
     expectOnlyGoogleButton(from);
-    expect(screen.getByRole("button")).toHaveClass("primary", "w-full!");
+    expect(screen.getByRole("button")).toHaveClass("primary", "self-center");
     expect(container.textContent).toBe(GOOGLE_BUTTON_LABEL[from]);
   });
 
@@ -93,6 +93,6 @@ describe("sign-in and sign-up panels with email delivery off", () => {
     render(resolved);
 
     expect(screen.getByRole("alert")).toHaveTextContent(GOOGLE_CANCELLED_MESSAGE);
-    expect(screen.getByRole("button", { name: GOOGLE_BUTTON_LABEL["sign-in"] })).toHaveClass("primary", "w-full!");
+    expect(screen.getByRole("button", { name: GOOGLE_BUTTON_LABEL["sign-in"] })).toHaveClass("primary", "self-center");
   });
 });

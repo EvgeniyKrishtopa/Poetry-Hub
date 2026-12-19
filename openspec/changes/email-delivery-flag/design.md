@@ -32,8 +32,10 @@ for build and runtime; a change needs a redeploy.
 notice when off; a new `SignUpPanel` does the same job for `/signup` (renders `SignUpForm` or nothing);
 `GoogleSignInPanel` drops the separator and the hint (ADR 0021 point 3 applies only while a password path exists).
 The links between the two pages go with the forms. Route files stay composition only.
-One exception to untouched client components: per the mockups, `GoogleSignInButton` is `primary` and full width
-when off (a prop from `GoogleSignInPanel`); when on it stays `outline` and centred.
+One exception to untouched client components: per the mockups, `GoogleSignInButton` is `primary`
+when off (a prop from `GoogleSignInPanel`) and `outline` when on; it is as wide as its content and centred in both.
+When off, `/login` and `/signup` also centre the heading and the notices (owner, 2026-12-19, replacing the
+mockups' full-width button).
 
 **D4. Refusals reuse the existing failure values.** Each action checks first and returns its `unavailable` failure.
 The two confirmation reads return their failed outcome, so `/auth/confirm` needs no change. No security log line:
