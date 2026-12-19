@@ -10,7 +10,11 @@ import { checkSession } from "../../actions/session-check";
 import { markWarned, startWarning } from "../../dal/violation-rpc";
 
 vi.mock("@/shared/lib/error-reporting", () => ({ reportServerFailure: vi.fn(), reportServerError: vi.fn() }));
-vi.mock("@/shared/lib/email", () => ({ sendEmail: vi.fn() }));
+// Only the send is replaced: the delivery flag is read from the environment.
+vi.mock("@/shared/lib/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/email")>()),
+  sendEmail: vi.fn(),
+}));
 vi.mock("../../actions/session-check", () => ({ checkSession: vi.fn() }));
 vi.mock("../../dal/violation-rpc", () => ({ startWarning: vi.fn(), markWarned: vi.fn(), logNotice: vi.fn() }));
 

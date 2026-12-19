@@ -4,7 +4,11 @@ import "server-only";
 export const EMAIL_ENV = {
   apiKey: "RESEND_API_KEY",
   from: "EMAIL_FROM",
+  deliveryEnabled: "EMAIL_DELIVERY_ENABLED",
 } as const;
+
+/** The only value of the delivery flag that switches email on. */
+export const EMAIL_DELIVERY_ON_VALUE = "true";
 
 export const EMAIL_API_URL = "https://api.resend.com/emails";
 

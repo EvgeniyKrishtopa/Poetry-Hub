@@ -10,7 +10,11 @@ import { WARNING_MESSAGE_MAX_LENGTH } from "../../model/violation.constants";
 import { ADMIN_USER_ID, CASE_ID, TARGET_EMAIL, TARGET_USER_ID } from "../support/rpc-mock";
 
 vi.mock("@/features/auth", () => ({ getSessionState: vi.fn() }));
-vi.mock("@/shared/lib/email", () => ({ sendEmail: vi.fn() }));
+// Only the send is replaced: the delivery flag is read from the environment.
+vi.mock("@/shared/lib/email", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib/email")>()),
+  sendEmail: vi.fn(),
+}));
 vi.mock("../../dal/violation-rpc", () => ({ startWarning: vi.fn(), markWarned: vi.fn() }));
 
 const MESSAGE = "Пожалуйста, уберите последнее стихотворение. Секретная фраза админа.";
@@ -275,5 +279,23 @@ describe("sendWarningAction", () => {
     expect(result.serverError).toBeTruthy();
     expect(console.error).toHaveBeenCalledExactlyOnceWith("[admin] action failed: RangeError");
     expectNothingSensitiveLogged();
+  });
+});
+
+describe("sendWarningAction with email delivery off", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+  });
+
+  // implements FR-9, FR-7 of email-delivery-flag
+  it("answers the missing-config failure without reading the case, sending or marking", async () => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", "false");
+
+    const result = await sendWarningAction(INPUT);
+
+    expect(result.data).toEqual({ ok: false, reason: "email-failed", cause: "config", outcomeUnknown: false });
+    expect(startWarning).not.toHaveBeenCalled();
+    expectNoEmailAndNoMark();
   });
 });

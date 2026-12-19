@@ -1,6 +1,6 @@
 "use server";
 
-import { sendEmail } from "@/shared/lib/email";
+import { isEmailDeliveryEnabled, sendEmail } from "@/shared/lib/email";
 import { reportServerFailure } from "@/shared/lib/error-reporting";
 
 import { markWarned, startWarning } from "../dal/violation-rpc";
@@ -28,6 +28,9 @@ function warningLine(caseId: string, what: string): string {
 
 /** The steps of design D4, in order; each failure stops the rest. */
 async function sendWarning({ caseId, message }: SendWarningInput): Promise<SendWarningActionResult> {
+  // With delivery off no warning exists: refuse before the session, the case and the address are read.
+  if (!isEmailDeliveryEnabled()) return { ok: false, reason: "email-failed", cause: "config", outcomeUnknown: false };
+
   // 1. The message is already validated by the schema: an empty or over-long one never gets here (FR-6).
 
   // 2. Session, read again: an ended one and one that can't be checked are told apart.
