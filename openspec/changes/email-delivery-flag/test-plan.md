@@ -25,6 +25,7 @@ One row per scenario of the spec deltas.
 | FR-8 | Hosted comparison: each of the three fields missing is a mismatch | unit |
 | FR-9 | Case row, flag off, unwarned harmful-content case: no warning button, other actions present | unit |
 | FR-9 | Warning action, flag off: missing-config failure, no send, no mark | unit |
+| FR-9 | Ground choice, flag off and on: the warning sentence is absent or present, from both openings | unit |
 | FR-10 | Block and ban, flag off: notice `skipped`, no send, no log row, success line without email text | unit |
 | FR-10 | Delete poem, flag off: no send, no failed-notice stored | unit |
 | FR-10 | Delete collection, flag off: no send, no failed-notice stored | unit |

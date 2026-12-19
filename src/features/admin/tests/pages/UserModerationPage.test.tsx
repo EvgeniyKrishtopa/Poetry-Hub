@@ -27,15 +27,22 @@ vi.mock("../../components/AdminUserList/AdminUserList", () => ({
     return <p>rows</p>;
   },
 }));
+const dndAreaFlag = vi.hoisted(() => vi.fn());
 vi.mock("../../components/ViolationDndArea/ViolationDndArea", () => ({
-  ViolationDndArea: ({ children }: { children: ReactNode }) => <section aria-label="area">{children}</section>,
+  ViolationDndArea: ({ children, isEmailDeliveryEnabled }: { children: ReactNode; isEmailDeliveryEnabled: boolean }) => {
+    dndAreaFlag(isEmailDeliveryEnabled);
+    return <section aria-label="area">{children}</section>;
+  },
 }));
 vi.mock("@/shared/ui", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/ui")>()),
   SessionUnavailableAlert: () => <p>unavailable</p>,
 }));
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const SIGNED_IN = {
   state: "signed-in",
@@ -72,6 +79,20 @@ describe("UserModerationPageContent", () => {
     expect(screen.getByRole("heading", { name: ADMIN_LIST_COPY.title })).toBeInTheDocument();
     expect(within(screen.getByRole("region", { name: "area" })).getByText("rows")).toBeInTheDocument();
     expect(userList).toHaveBeenCalledWith({ query: {} });
+  });
+
+  // implements FR-9 of email-delivery-flag
+  it.each([
+    ["true", true],
+    ["false", false],
+  ])("tells the review-list area whether email delivery is on, with the flag %s", async (flag, expected) => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", flag);
+    vi.mocked(requireSession).mockResolvedValue(SIGNED_IN);
+    vi.mocked(checkIsAdmin).mockResolvedValue({ ok: true, isAdmin: true });
+
+    render(await UserModerationPageContent({ query: QUERY }));
+
+    expect(dndAreaFlag).toHaveBeenCalledWith(expected);
   });
 
   // implements FR-3 of admin-violations-feedback

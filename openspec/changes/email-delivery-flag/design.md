@@ -13,7 +13,7 @@ notice result already has a `skipped` outcome that adds nothing to the admin's s
 ## Goals / Non-Goals
 
 **Goals:** one switch, fail-closed; refusal in two layers (the app and the hosted project); no new types or
-dependencies; on the client, only one new prop.
+dependencies; on the client, only boolean props.
 
 **Non-Goals:** a general feature-flag system, switching without a redeploy, changing Google sign-in.
 
@@ -50,7 +50,8 @@ and `disable_signup`; confirm the three field names in the Management API refere
 
 **D7. Admin side.** The violations page passes the flag to the case rows as a prop: no warning button and no
 not-warned note. `sendWarning` returns the existing `config` failure first. `sendActionNotice` returns `skipped`
-first, so nothing is sent or logged. No migration.
+first, so nothing is sent or logged. The ground choice drops its warning sentence: `UserModerationPageContent` and
+`AddToViolationsControlContent` pass the flag down to `GroundChoiceDialog`. No migration.
 
 **D8. Tests run with the flag on** through `test.env` in `vitest.config.mts` and `webServer.env` in
 `playwright.config.ts`; off-state tests stub it per test. The local stack's `supabase/config.toml` is unchanged. An ADR records the launch with no email.

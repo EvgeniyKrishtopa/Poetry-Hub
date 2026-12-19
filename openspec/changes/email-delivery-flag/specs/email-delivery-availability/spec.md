@@ -141,7 +141,8 @@ from the pre-deploy checklist.
 
 ### Requirement: No warning when off (FR-9)
 When off, a violation case SHALL offer no «send warning» action, and the warning action SHALL answer the existing
-missing-config failure without sending a letter or marking the case.
+missing-config failure without sending a letter or marking the case. The ground choice SHALL NOT describe a warning
+step.
 
 #### Scenario: Open harmful-content case
 - **GIVEN** email delivery is off and an open `harmful-content` case with no warning
@@ -152,6 +153,11 @@ missing-config failure without sending a letter or marking the case.
 - **GIVEN** email delivery is off
 - **WHEN** the warning action is called for that case
 - **THEN** it answers the missing-config failure, no letter is sent and the case stays `waiting`
+
+#### Scenario: Ground choice
+- **GIVEN** email delivery is off
+- **WHEN** the admin opens the ground choice, on `/admin` or on an author, poem or collection page
+- **THEN** «Вредный текст» keeps its description without «Сначала предупреждение, затем сутки на реакцию.»
 
 ### Requirement: No standard email when off (FR-10)
 When off, a block, ban or admin delete SHALL attempt no letter, record no notice outcome, and tell the admin

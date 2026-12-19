@@ -17,7 +17,8 @@ import type { AddToViolationsButtonProps } from "./AddToViolationsButton.types";
  * The button, its ground dialog and its result line, shared by the three public pages (FR-2). The result shows above
  * the button once the dialog is closed; while it is open a failure shows inside it, as on `/admin`.
  */
-export function AddToViolationsButton({ authorProfileId, authorName, content }: AddToViolationsButtonProps) {
+export function AddToViolationsButton(props: AddToViolationsButtonProps) {
+  const { authorProfileId, authorName, content, isEmailDeliveryEnabled } = props;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { isPending, result, add, clearResult, connectionStatus } = useAddViolationCase();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -57,6 +58,7 @@ export function AddToViolationsButton({ authorProfileId, authorName, content }: 
         content={content ?? null}
         onConfirm={handleConfirm}
         onClose={handleDialogClose}
+        isEmailDeliveryEnabled={isEmailDeliveryEnabled}
       />
     </div>
   );
