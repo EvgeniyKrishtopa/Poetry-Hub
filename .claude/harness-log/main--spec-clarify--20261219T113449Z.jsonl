@@ -1,0 +1,7 @@
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"direct-call check had no pass/fail outcome","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"violations page unreachable on a flag-off server","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"refusal order against input validation","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"feature docs: remove or mark email sign-up","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"form of privacy and About wording","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"reset-password redirect address","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-19T11:34:49Z","kind":"finding","change":"email-delivery-flag","gate":"spec-clarify","finding":"header sign-in link on signup","outcome":"fixed","ruleNumber":""}

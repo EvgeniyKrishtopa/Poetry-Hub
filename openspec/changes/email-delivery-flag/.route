@@ -1,0 +1,2 @@
+full
+# more than one module: yes (features/auth, scripts/hosted-config, docs); data schema: no; contract: yes (auth Server Action results, hosted check expectations)
