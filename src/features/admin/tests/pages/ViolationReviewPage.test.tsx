@@ -38,7 +38,10 @@ vi.mock("@/shared/ui", async (importOriginal) => ({
   SessionUnavailableAlert: () => <p>unavailable</p>,
 }));
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const SIGNED_IN = { state: "signed-in", userId: "8f14e45f-ceea-4e67-a1b2-3c4d5e6f7a8b", aal: "aal2", amr: [] } as const;
 const PASSWORD_ONLY = { ...SIGNED_IN, aal: "aal1" } as const;
@@ -107,7 +110,6 @@ describe("ViolationReviewPageContent", () => {
     render(await ViolationReviewPageContent());
 
     expect(rowProps).toHaveBeenCalledWith(expect.objectContaining({ isEmailDeliveryEnabled: expected }));
-    vi.unstubAllEnvs();
   });
 
   // implements FR-5 of admin-violations-feedback

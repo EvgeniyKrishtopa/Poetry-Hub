@@ -645,7 +645,7 @@ describe("ViolationCaseRow with email delivery off", () => {
     expect(button(CASE_ACTION_LABELS.block)).not.toHaveAttribute("aria-haspopup");
     await userEvent.click(button(CASE_ACTION_LABELS.block));
 
-    await waitFor(() => expect(blockUserAction).toHaveBeenCalledOnce());
+    await waitFor(() => expect(blockUserAction).toHaveBeenCalledExactlyOnceWith({ userId: CASE.userId }));
     expect(screen.queryByText(EARLY_BLOCK_COPY.title)).not.toBeInTheDocument();
   });
 

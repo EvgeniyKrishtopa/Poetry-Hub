@@ -43,6 +43,7 @@ async function renderContent(status?: string | string[]): Promise<void> {
 
 afterEach(() => {
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("ResetPasswordContent", () => {
@@ -148,6 +149,5 @@ describe("ResetPasswordPage", () => {
     expect(() => ResetPasswordPage({ status: Promise.resolve(value) })).toThrow(REDIRECT_SENTINEL);
     expect(redirect).toHaveBeenCalledWith("/login");
     expect(checkRecoverySession).not.toHaveBeenCalled();
-    vi.unstubAllEnvs();
   });
 });

@@ -88,7 +88,10 @@ describe("GoogleSignInPanel", () => {
     expect(children.props).toEqual({ from: "sign-up", error, isPrimary: false });
 
     render(fallback);
-    expect(screen.getByRole("button", { name: GOOGLE_BUTTON_LABEL["sign-up"] })).toBeEnabled();
+    const button = screen.getByRole("button", { name: GOOGLE_BUTTON_LABEL["sign-up"] });
+    expect(button).toBeEnabled();
+    // implements FR-7 of email-delivery-flag: under a password form it stays the secondary button
+    expect(button).toHaveClass("outline", "self-center");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
