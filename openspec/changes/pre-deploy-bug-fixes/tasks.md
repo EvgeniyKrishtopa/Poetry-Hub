@@ -2,12 +2,12 @@
 
 ## 1. Owner's breadcrumb titles <!-- judgement-heavy -->
 
-- [ ] 1.1 `getOwnPoemTitle` waits for `getSessionState()` and reads nothing when signed out; tests cover signed
+- [x] 1.1 `getOwnPoemTitle` waits for `getSessionState()` and reads nothing when signed out; tests cover signed
       out, signed in, unknown and the order of calls (FR-1, FR-2). Verify: `own-poem.test.ts` passes.
-- [ ] 1.2 The same for `getOwnCollectionTitle` (FR-1, FR-2). Verify: `own-collections.test.ts` passes.
-- [ ] 1.3 Rewrite the `readForMatch` comment in `BreadcrumbsLoader.tsx`: a signed-out render does reach the trail
+- [x] 1.2 The same for `getOwnCollectionTitle` (FR-1, FR-2). Verify: `own-collections.test.ts` passes.
+- [x] 1.3 Rewrite the `readForMatch` comment in `BreadcrumbsLoader.tsx`: a signed-out render does reach the trail
       (sign-out), and the title reads check the session (FR-2). Verify: the comment matches the code.
-- [ ] 1.4 On a production build with local Supabase, open every owner page with an id, then sign out from one;
+- [x] 1.4 On a production build with local Supabase, open every owner page with an id, then sign out from one;
       the server log has no prerender error, no failed profile read and no `42501` (FR-1, FR-2). Verify: record
       the pages opened and the log result in the change's `page-check.md`.
       A clean server log is the proof that nothing reaches the error tracker; Sentry stays off.
