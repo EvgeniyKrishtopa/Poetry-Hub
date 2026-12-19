@@ -34,17 +34,17 @@
 
 ## 4. Documents <!-- judgement-heavy -->
 
-- [ ] 4.1 Update `docs/environment.md`, `docs/pre-deploy-checklist.md`, `docs/deploy-checklist-review.md`,
+- [x] 4.1 Update `docs/environment.md`, `docs/pre-deploy-checklist.md`, `docs/deploy-checklist-review.md`,
   `docs/business-features.md`, `docs/architecture.md`, `docs/security-post-deploy.md` and `README.md`; keep email
   features in feature descriptions, marked off in production; mark `docs/deferred.md` admin-violations-feedback 6.4
   as not a launch item. Add the direct-call checklist step (each call refused; `check:hosted` proves the
   provider). NFR-2; verify a search for SMTP, recovery and "Confirm sign up" finds no launch requirement and the
   direct-call step is present.
-- [ ] 4.2 Write paste-ready Russian privacy policy and About rules text in `docs/launch-texts.md` (English around
+- [x] 4.2 Write paste-ready Russian privacy policy and About rules text in `docs/launch-texts.md` (English around
   it) and link it from the checklist. NFR-2; verify the link and that the text promises no letters.
-- [ ] 4.3 Write the ADR for a launch with no email. NFR-2; verify it names the flag and the hosted setting.
-- [ ] 4.4 Record the deploy-time checks of NFR-2 (direct calls, owner follows the checklist) in `docs/deferred.md`.
-  NFR-2; verify both entries exist.
+- [x] 4.3 Write the ADR for a launch with no email. NFR-2; verify it names the flag and the hosted setting.
+- [x] 4.4 Record the deploy-time checks of NFR-2 (direct calls, owner follows the checklist) in `docs/deferred.md`.
+  NFR-2; verify both entries exist. <!-- deferred: docs/deferred.md -->
 
 ## 5. Integration checks <!-- judgement-heavy -->
 

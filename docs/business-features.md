@@ -19,19 +19,23 @@ about page, privacy policy, genre list) live in Contentful; everything users cre
 | Role | How you become one | Can do |
 | --- | --- | --- |
 | Visitor (guest) | nothing | read the home page, authors, poems, collections, about and privacy pages; send a contact message; sign up or sign in |
-| Reader | sign up (email + password, or Google) | everything a visitor can, plus own account page and author profile |
+| Reader | sign up (Google; email + password only where email delivery is on) | everything a visitor can, plus own account page and author profile |
 | Author | a reader whose profile is **public**: first and last name both filled | create, edit, delete, group and order own poems and collections |
 | Admin | the owner inserts their user id into `public.admins` by SQL; the app has no way to grant or revoke it | moderate accounts and content, curate the home page, see `/admin` |
 | Restricted account | an admin blocks or bans it | cannot sign in or write anything (see section 9) |
 
 ## 3. Accounts and sign-in
 
-Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`, `bot-protection`, `session-hardening`.
+Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`, `bot-protection`, `session-hardening`, `email-delivery-availability`.
 
-- **Sign-up with email and password** (`/signup`): the password has at least 12 characters with a lowercase and
+- **Email delivery flag**: everything that needs a letter works only where the site can send email. **It is off in
+  production** (no own domain, ADR 0036): `/login` and `/signup` offer Google only, there is no password recovery,
+  `/reset-password` redirects to `/login` and an email confirmation link opens no session. It is on for local
+  development and the tests. The items below marked *(email on)* are the behaviour with it on.
+- **Sign-up with email and password** *(email on)* (`/signup`): the password has at least 12 characters with a lowercase and
   an uppercase Latin letter, a digit and a symbol. The form is replaced by a "check your email" message; the account is usable after the reader follows the confirmation link
   (`GET /auth/confirm`).
-- **Sign-in** (`/login`): wrong credentials show one error, and a recovery offer. A session that expired during
+- **Sign-in** (`/login`) *(email on for the form)*: wrong credentials show one error, and a recovery offer. A session that expired during
   a write sends the reader to `/login` with a one-time "session expired" notice.
 - **Guest-only pages**: `/login` and `/signup` are for guests. A reader whose session check confirms they are signed
   in and who opens either one (a bookmark, Back, an old tab) is redirected to `/` before the page renders, whatever
@@ -40,14 +44,14 @@ Specs: `auth`, `google-sign-in`, `password-recovery`, `reader-account`, `bot-pro
 - **Google sign-in**: a button on both forms, through Supabase OAuth (`GET /auth/callback`). A visitor who
   cancels returns to the page they started on with a notice. Starting from `/signup` with an address that
   already has an account signs them in and says so once. Redirect targets are fixed, never read from a request.
-- **Password recovery**: after a wrong-credentials sign-in the form offers to email a recovery link. The answer is
+- **Password recovery** *(email on)*: after a wrong-credentials sign-in the form offers to email a recovery link. The answer is
   identical whether or not the address has an account (no account enumeration). The link opens `/reset-password`
   with a session that may set a password for 15 minutes; a new password is validated, limited to 5 attempts per minute per account, and on success all
   the account's sessions on every device end and the reader is sent to sign in again. Invalid, expired or reused
   links go back to `/login` with a notice.
 - **Captcha**: sign-in, sign-up and the recovery request each need a Cloudflare Turnstile check, verified by
   Supabase Auth; a token is used once. Without JavaScript, or when the check cannot load, the form says it needs
-  the check and cannot be sent. Google sign-in needs none.
+  the check and cannot be sent. Google sign-in needs none, so with email delivery off no sign-in step has a captcha.
 - **Session cookies** cannot be read by page scripts (HttpOnly).
 - **Sign-out** from the header. While an edit form holds unsaved changes, sign-out asks first.
 - **Account page** (`/account`): shows the author section (create or edit the author profile, link to the public
@@ -155,7 +159,12 @@ Specs: `home-sections`, `home-banner`, `home-curation`, `home-greeting`, `about-
 
 ## 9. Moderation
 
-Specs: `admin-moderation`, `violation-review`, `moderation-notifications`, `admin-second-factor`.
+Specs: `admin-moderation`, `violation-review`, `moderation-notifications`, `admin-second-factor`,
+`email-delivery-availability`.
+
+With email delivery off, as in production, the admin has no warning action, no standard letter is sent or recorded,
+the ground choice describes no warning step, and blocking an unwarned case asks for no confirmation. A case warned
+before the switch keeps its deadline.
 
 All admin power lives in guarded SQL functions that check `is_admin()` first and are closed to the web; the app
 uses only the publishable key, never a service-role key.
@@ -183,10 +192,10 @@ uses only the publishable key, never a service-role key.
   or collection. One open case per user. Status is derived, never stored: waiting, warned (warning under 24 hours
   old), deadline passed. The admin can switch the ground, remove the case, send a warning, block or ban. Blocking
   or banning closes the case. Blocking a harmful-content case before its deadline asks for confirmation.
-- **Warning email**: written by the admin (at most 2000 characters), sent through Resend under an idempotency key
+- **Warning email** *(email on)*: written by the admin (at most 2000 characters), sent through Resend under an idempotency key
   so a retry never sends twice or restarts the deadline; the case becomes warned only after the service accepts it.
   The text is not stored.
-- **Standard emails** go automatically after a block, ban, or admin deletion, stating the action and the reason.
+- **Standard emails** *(email on)* go automatically after a block, ban, or admin deletion, stating the action and the reason.
   A failed email never undoes the action; it is retried once, recorded as failed, and the admin is told.
 
 ## 10. Home page curation

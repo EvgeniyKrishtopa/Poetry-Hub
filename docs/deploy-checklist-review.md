@@ -8,6 +8,9 @@ the rest of `docs/` against the project (branch `chore/docs-review-against-proje
 decisions are recorded under "Owner decisions still open" in `docs/pre-deploy-checklist.md`. This file stays as the
 record of the review; the line numbers below refer to the version before the edits.
 
+**Since 2026-12-19** the launch has Google sign-in only and no email (ADR 0036): what this review says about SMTP,
+the letters and the "Confirm sign up" decision applies only when email delivery is turned on.
+
 The reviewed version is the one on branch `chore/deploy-checklist-illustration-size` (PR #379, commit `42b9761c`);
 the line numbers below refer to it. Each item was checked against the 19 migrations in `supabase/migrations/`,
 `supabase/config.toml`, the hosted config check (`scripts/hosted-config/`), the code in `src/`, `docs/deferred.md`,

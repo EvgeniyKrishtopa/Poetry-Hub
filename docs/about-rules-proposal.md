@@ -4,6 +4,9 @@ Deliverable of `admin-violations-feedback` (FR-13, task 6.2). The app never edit
 the wording below into the About page by hand. Compared on 2026-11-18 against the live `/about` text read from
 the dev server.
 
+**Not for the launch.** The first deploy sends no email (ADR 0036): paste the text of `docs/launch-texts.md`
+instead. The wording below is for the day email delivery is turned on.
+
 ## What the live About page says
 
 The page is a welcome text: what the platform is, who it is for, and where it is going. It says **nothing** about
