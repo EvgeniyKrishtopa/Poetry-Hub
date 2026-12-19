@@ -81,7 +81,7 @@ const respond = (result: AddCaseActionResult): Response => ({ data: result }) as
 
 function renderArea() {
   return render(
-    <ViolationDndArea>
+    <ViolationDndArea isEmailDeliveryEnabled>
       <ul>
         <AdminUserRow user={USER} />
       </ul>

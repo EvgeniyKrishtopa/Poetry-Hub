@@ -819,3 +819,45 @@ describe("auth actions", () => {
     });
   });
 });
+
+describe("auth actions with email delivery off", () => {
+  beforeEach(() => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", "false");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+  });
+
+  const UNAVAILABLE = { status: "failed", failure: "unavailable" };
+
+  // implements FR-4, FR-7 of email-delivery-flag
+  it.each([
+    ["sign-in", () => signInAction(CREDENTIALS)],
+    ["sign-up", () => signUpAction(CREDENTIALS)],
+    ["recovery request", () => requestRecoveryAction(RECOVERY_INPUT)],
+    ["new password", () => updatePasswordAction({ password: PASSWORD })],
+  ])("answers unavailable to a %s call and reaches no Supabase client, session or allowance", async (_name, call) => {
+    const result = await call();
+
+    expect(result.data).toEqual(UNAVAILABLE);
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(checkRecoverySession).not.toHaveBeenCalled();
+    expect(consumePasswordResetAllowance).not.toHaveBeenCalled();
+  });
+
+  // implements FR-4 of email-delivery-flag
+  it.each([
+    ["sign-in", () => signInAction({ ...CREDENTIALS, email: "not-an-email" })],
+    ["sign-up", () => signUpAction({ ...CREDENTIALS, email: "not-an-email" })],
+    ["recovery request", () => requestRecoveryAction({ ...RECOVERY_INPUT, email: "not-an-email" })],
+    ["new password", () => updatePasswordAction({ password: "" })],
+  ])("still answers validation errors to an invalid %s call", async (_name, call) => {
+    const result = await call();
+
+    expect(result.validationErrors).toBeDefined();
+    expect(result.data).toBeUndefined();
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+  });
+});

@@ -51,6 +51,8 @@ export default defineConfig({
     // The Turnstile test keys let the forms pass their check whatever `.env.local` holds.
     // All of it applies only when Playwright starts the server: an already-running dev server keeps its own environment.
     env: {
+      // Scenarios sign in with the seeded password accounts, which exist only with email delivery on.
+      EMAIL_DELIVERY_ENABLED: "true",
       RESEND_API_KEY: "",
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: TURNSTILE_TEST_SITE_KEY,
       TURNSTILE_SECRET_KEY: TURNSTILE_TEST_SECRET_KEY,

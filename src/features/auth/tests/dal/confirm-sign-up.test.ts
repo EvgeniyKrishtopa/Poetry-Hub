@@ -74,3 +74,19 @@ describe("confirmSignUp", () => {
     expect(console.error).toHaveBeenCalledWith("[auth] email confirmation failed: string");
   });
 });
+
+describe("confirmSignUp with email delivery off", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+  });
+
+  // implements FR-6, FR-7 of email-delivery-flag
+  it("returns failed for a well-formed link without creating a client or verifying the token", async () => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", "false");
+
+    await expect(confirmSignUp(TOKEN_HASH, "email")).resolves.toBe("failed");
+    expect(createSupabaseServerClient).not.toHaveBeenCalled();
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+});

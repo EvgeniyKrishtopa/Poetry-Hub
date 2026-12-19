@@ -1,5 +1,6 @@
 import { getSessionState } from "@/features/auth";
 import { SESSION_STATE } from "@/shared/config/constants";
+import { isEmailDeliveryEnabled } from "@/shared/lib/email";
 
 import { checkMayModerateAuthor } from "../../dal/admin-check";
 import { AddToViolationsButton } from "../AddToViolationsButton/AddToViolationsButton";
@@ -18,5 +19,13 @@ export async function AddToViolationsControlContent({ authorId, authorName, cont
   const check = await checkMayModerateAuthor(authorId);
   if (!check.ok || !check.mayModerate) return null;
 
-  return <AddToViolationsButton authorProfileId={authorId} authorName={authorName} content={content} />;
+  const canSendEmail = isEmailDeliveryEnabled();
+  return (
+    <AddToViolationsButton
+      authorProfileId={authorId}
+      authorName={authorName}
+      content={content}
+      isEmailDeliveryEnabled={canSendEmail}
+    />
+  );
 }

@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { requireSession } from "@/features/auth";
 import { ADMIN_VERIFY_PATH } from "@/shared/config/account-paths";
+import { isEmailDeliveryEnabled } from "@/shared/lib/email";
 import { Alert, SessionUnavailableAlert } from "@/shared/ui";
 
 import { readAdminAccess } from "../../dal/admin-access";
@@ -25,6 +26,7 @@ export async function ViolationReviewPageContent() {
   const result = await listViolationCases();
   // After the reads above: a clock read before request data is not allowed under Cache Components.
   const renderedAt = new Date().toISOString();
+  const canSendEmail = isEmailDeliveryEnabled();
 
   return (
     <>
@@ -36,7 +38,12 @@ export async function ViolationReviewPageContent() {
           <ViolationsConnectionNotice />
           <ul className="flex flex-col self-stretch border-b border-border">
             {result.cases.map((violationCase) => (
-              <ViolationCaseRow key={violationCase.id} violationCase={violationCase} renderedAt={renderedAt} />
+              <ViolationCaseRow
+                key={violationCase.id}
+                violationCase={violationCase}
+                renderedAt={renderedAt}
+                isEmailDeliveryEnabled={canSendEmail}
+              />
             ))}
           </ul>
           {result.capReached && <p className="text-muted">{VIOLATIONS_PAGE_COPY.capReached}</p>}

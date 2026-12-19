@@ -177,14 +177,16 @@ export const CONTENT_GONE_MESSAGES = {
 export const GROUND_COPY = {
   [VIOLATION_GROUND.harmfulContent]: {
     label: "Вредный текст",
-    description:
-      "Призывы к насилию и жестокости, унижение человека, оправдание принуждения. Сначала предупреждение, затем сутки на реакцию.",
+    description: "Призывы к насилию и жестокости, унижение человека, оправдание принуждения.",
   },
   [VIOLATION_GROUND.maliciousActivity]: {
     label: "Злонамеренные действия",
     description: "Попытки XSS, DoS и другие действия, компрометирующие сайт. Без предупреждения.",
   },
 } as const satisfies Record<ViolationGround, { readonly label: string; readonly description: string }>;
+
+/** Added to a ground's description on the choice card only while its warning can be sent. */
+export const WARNING_STEP_DESCRIPTION = "Сначала предупреждение, затем сутки на реакцию.";
 
 /** The ground choice dialog (artboard 48); the description names the user, a note names the prompting content. */
 export const GROUND_CHOICE_COPY = {

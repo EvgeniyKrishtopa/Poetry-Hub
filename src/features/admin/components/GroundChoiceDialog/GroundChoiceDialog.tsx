@@ -5,8 +5,9 @@ import { useId, useState } from "react";
 import { CONNECTION_STATUS } from "@/shared/lib/network/network.constants";
 import { Alert, Button, ConnectionNotice, Dialog } from "@/shared/ui";
 
-import { GROUND_CHOICE_COPY, GROUND_COPY } from "../../model/admin-messages";
+import { GROUND_CHOICE_COPY, GROUND_COPY, WARNING_STEP_DESCRIPTION } from "../../model/admin-messages";
 import { caseFailureMessage } from "../../model/case-notices";
+import { hasWarningStep } from "../../model/early-block-note";
 import { VIOLATION_GROUND } from "../../model/violation.constants";
 import type { ViolationGround } from "../../model/violation.types";
 
@@ -27,6 +28,7 @@ export function GroundChoiceDialog({
   content,
   onConfirm,
   onClose,
+  isEmailDeliveryEnabled,
 }: GroundChoiceDialogProps) {
   const groupName = useId();
   const [ground, setGround] = useState<ViolationGround>(VIOLATION_GROUND.harmfulContent);
@@ -66,6 +68,9 @@ export function GroundChoiceDialog({
         {GROUNDS.map((option) => {
           const titleId = `${groupName}-${option}-title`;
           const descriptionId = `${groupName}-${option}-description`;
+          const { description } = GROUND_COPY[option];
+          const hasStep = hasWarningStep(option, isEmailDeliveryEnabled);
+          const fullDescription = hasStep ? `${description} ${WARNING_STEP_DESCRIPTION}` : description;
           return (
             <label key={option} className={CARD_CLASS}>
               <input
@@ -82,7 +87,7 @@ export function GroundChoiceDialog({
                 {GROUND_COPY[option].label}
               </span>
               <span id={descriptionId} className="text-sm text-muted">
-                {GROUND_COPY[option].description}
+                {fullDescription}
               </span>
             </label>
           );

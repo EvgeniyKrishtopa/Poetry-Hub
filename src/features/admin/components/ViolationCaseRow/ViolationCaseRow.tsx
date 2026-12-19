@@ -12,9 +12,9 @@ import {
   VIOLATIONS_PAGE_COPY,
 } from "../../model/admin-messages";
 import { deriveCaseDeadline, deriveCaseStatus } from "../../model/case-status";
-import { earlyBlockNoteOf, earlyBlockNoteText } from "../../model/early-block-note";
+import { earlyBlockNoteOf, earlyBlockNoteText, hasWarningStep } from "../../model/early-block-note";
 import { formatAdminDate, formatAdminDateTime } from "../../model/format-admin-date";
-import { CASE_STATUS, VIOLATION_GROUND } from "../../model/violation.constants";
+import { CASE_STATUS } from "../../model/violation.constants";
 import { violationContentHref } from "../../model/violation-content-href";
 import { BanUserDialog } from "../BanUserDialog/BanUserDialog";
 import { EarlyBlockDialog } from "../EarlyBlockDialog/EarlyBlockDialog";
@@ -25,13 +25,14 @@ import type { ViolationCaseRowProps } from "./ViolationCaseRow.types";
 import { useCaseRow } from "./use-case-row";
 
 /** One open case: address, pills, deadline, the prompting content, and the actions its status allows (FR-5, FR-7). */
-export function ViolationCaseRow({ violationCase, renderedAt }: ViolationCaseRowProps) {
+export function ViolationCaseRow({ violationCase, renderedAt, isEmailDeliveryEnabled }: ViolationCaseRowProps) {
   const { id, email, authorName, authorProfileId, ground, content, createdAt, warnedAt } = violationCase;
   const status = deriveCaseStatus(warnedAt, new Date(renderedAt));
-  const earlyNote = earlyBlockNoteOf(ground, status, warnedAt);
+  const offersWarning = hasWarningStep(ground, isEmailDeliveryEnabled);
+  const earlyNote = earlyBlockNoteOf(ground, status, warnedAt, isEmailDeliveryEnabled);
   const row = useCaseRow(violationCase, earlyNote);
-  // One warning per case, and only for the ground that has a warning step (FR-6).
-  const canWarn = ground === VIOLATION_GROUND.harmfulContent && status === CASE_STATUS.waiting;
+  // One warning per case (FR-6).
+  const canWarn = offersWarning && status === CASE_STATUS.waiting;
   const buttonsDisabled = row.isPending || !row.isOnline;
   const contentHref =
     content !== null && authorProfileId !== null ? violationContentHref(authorProfileId, content.kind, content.id) : null;
@@ -92,7 +93,7 @@ export function ViolationCaseRow({ violationCase, renderedAt }: ViolationCaseRow
       )}
       {row.notice !== null && <Alert tone={row.notice.tone}>{row.notice.text}</Alert>}
       {row.ownFailure !== null && <Alert tone="danger">{MODERATION_FAILURE_MESSAGES[row.ownFailure]}</Alert>}
-      {ground === VIOLATION_GROUND.harmfulContent && (
+      {offersWarning && (
         <WarnDialog
           dialogRef={row.dialogRefs.warn}
           caseId={id}

@@ -15,4 +15,6 @@ export interface GroundChoiceDialogProps {
   readonly content: ViolationContent | null;
   readonly onConfirm: (ground: ViolationGround) => void;
   readonly onClose: () => void;
+  /** Read on the server. Off means no warning can be sent, so no ground describes one. */
+  readonly isEmailDeliveryEnabled: boolean;
 }

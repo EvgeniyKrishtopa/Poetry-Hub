@@ -65,6 +65,10 @@ export function compareAuthConfig(config, siteOrigin) {
     ["password_min_length", MIN_PASSWORD_LENGTH],
     ["password_required_characters", PASSWORD_CHARACTER_SETS],
     ["security_update_password_require_reauthentication", true],
+    // A launch with Google sign-in only. `disable_signup` closes sign-up for Google too, so it stays off.
+    ["external_email_enabled", false],
+    ["external_google_enabled", true],
+    ["disable_signup", false],
   ];
   const mismatches = expectedValues.filter(([field, expected]) => config?.[field] !== expected);
   const problems = mismatches.map(([field, expected]) => `${field}: expected ${expected}`);

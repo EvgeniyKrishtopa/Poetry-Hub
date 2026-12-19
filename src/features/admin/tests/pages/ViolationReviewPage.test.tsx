@@ -38,7 +38,10 @@ vi.mock("@/shared/ui", async (importOriginal) => ({
   SessionUnavailableAlert: () => <p>unavailable</p>,
 }));
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const SIGNED_IN = { state: "signed-in", userId: "8f14e45f-ceea-4e67-a1b2-3c4d5e6f7a8b", aal: "aal2", amr: [] } as const;
 const PASSWORD_ONLY = { ...SIGNED_IN, aal: "aal1" } as const;
@@ -93,6 +96,20 @@ describe("ViolationReviewPageContent", () => {
     ]);
     expect(screen.getByText("connection notice")).toBeInTheDocument();
     expect(screen.queryByText(VIOLATIONS_PAGE_COPY.capReached)).not.toBeInTheDocument();
+  });
+
+  // implements FR-9 of email-delivery-flag
+  it.each([
+    ["true", true],
+    ["false", false],
+  ])("tells each row whether email delivery is on, with the flag %s", async (flag, expected) => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", flag);
+    asAdmin();
+    vi.mocked(listViolationCases).mockResolvedValue({ ok: true, cases: [violationCase(1)], capReached: false });
+
+    render(await ViolationReviewPageContent());
+
+    expect(rowProps).toHaveBeenCalledWith(expect.objectContaining({ isEmailDeliveryEnabled: expected }));
   });
 
   // implements FR-5 of admin-violations-feedback

@@ -20,12 +20,18 @@ Read before adding, renaming, or reading an environment variable.
   - Local stack: `npx supabase start` (needs Docker; reads `supabase/config.toml`; the CLI is a pinned devDependency). `npx supabase status` prints the local API URL and publishable key to copy into `.env.local`; never commit them.
   - Schema changes are versioned migrations in `supabase/migrations/` (`<UTC timestamp>_<name>.sql`; each documents its down migration in a header comment). Locally, `npx supabase db reset` re-creates the database and applies them all; storage buckets are also declared in `supabase/config.toml` for the local stack. At deploy, `npx supabase db push --remote=<ref>` applies new migrations to the remote project, before the app that needs them ships. Name the project in every hosted command (`<ref>` is the project ref you linked): since Supabase CLI 3 a `db push` or `migration list` without `--remote` acts on the local stack and leaves the hosted database unchanged.
   - `supabase/seed.sql` is local test data: six sign-in accounts sharing a placeholder password written in the repo. `npx supabase db reset` loads it locally. Never pass `--include-seed` to a hosted `db push` (`--remote` in any form, bare or with a value, or the older `--linked` or a hosted `--db-url`), never run `supabase bootstrap` against a hosted project, and before turning on Supabase Branching add a `[remotes.<branch>.db.seed] enabled = false` override: each of these loads the seed into a hosted database. Never run `supabase db reset` with `--remote` (bare or `--remote=<ref>`) or the older `--linked`, or with `--db-url` pointing at a hosted database: it wipes that database before seeding it, so the seed's guard against real accounts finds none and passes.
+- Email delivery (`email-delivery-flag`; [ADR 0036](decisions/0036-the-site-launches-without-email.md)): `EMAIL_DELIVERY_ENABLED`, server-only, never prefixed with `NEXT_PUBLIC_`. **On only when the value is exactly `true`**; unset, empty or anything else is off. **Production leaves it unset**: the launch has no own domain, so no letter can reach readers (without custom SMTP, hosted Supabase Auth sends letters only to the members of the Supabase organisation, at most 2 an hour, and custom SMTP needs a verified domain).
+  - Off: `/login` and `/signup` offer Google only, the four password actions and the `/auth/confirm` link refuse without calling Supabase, `/reset-password` redirects to `/login`, the admin gets no warning action and no moderation letter is attempted. Block, ban and delete still work.
+  - On: password sign-in, its letters and the moderation letters work. Local development needs it on (`EMAIL_DELIVERY_ENABLED=true` in `.env.local`) to sign in with the seeded accounts; the tests set it themselves (`vitest.config.mts`, `playwright.config.ts`).
+  - `/login` and `/signup` read it **at build time** and the rest at request time: set it for both, and redeploy after a change.
+  - The hosted project must match: Email provider **off**, Google provider on, new users allowed to sign up. `npm run check:hosted` expects exactly that. The provider switch stops direct password sign-up and sign-in calls to Supabase Auth, which the app's flag cannot.
+  - Turning email on later, in this order: (1) get a domain; (2) set a custom SMTP sender in Supabase and raise its email rate limit; (3) paste both letter templates (the Supabase dashboard setup and Password recovery below); (4) verify the domain in Resend and set `RESEND_API_KEY` and `EMAIL_FROM`; (5) turn the Email provider on, with "Confirm email" on; (6) change the expected `external_email_enabled` in `scripts/hosted-config/compare.mjs`; (7) set `EMAIL_DELIVERY_ENABLED=true` and redeploy; (8) update the privacy policy and the About rules, which say that no letter is sent (`docs/launch-texts.md`).
 - Supabase dashboard setup (manual; see the Migration Plan in `openspec/changes/add-supabase-auth/design.md`, or its archived copy):
   1. Authentication → URL Configuration: on the hosted project, the Site URL is the deployed address, and Redirect URLs hold exactly the two Google sign-in addresses (the Google sign-in section below), never `localhost`: `npm run check:hosted` fails on any extra entry. `http://localhost:3000` belongs to the local stack only (`site_url` and `additional_redirect_urls` in `supabase/config.toml`).
-  2. Authentication → Emails → "Confirm sign up": the link `href` becomes `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
-  3. Authentication → Providers → Email: "Confirm email" on; minimum password length 12 and required characters "lowercase, uppercase letters, digits and symbols" (ADR 0028).
-  4. Authentication → Rate Limits: raise "sign-ups and sign-ins" above the default 30 per 5 minutes, and only after the captcha works (the Bot protection item of the Deploy checklist has the values). Every sign-in and sign-up runs in a Server Action, so they all reach Supabase from the server's IP and share one per-IP budget; forwarding each reader's IP would need a secret key, which this project does not use.
-- Bot protection (`pre-deploy-security-hardening`; ADR 0024): Cloudflare Turnstile on sign-in, sign-up, the recovery request and the contact form. **All of these need JavaScript**, and they stay disabled when Cloudflare's script cannot load.
+  2. Authentication → Providers → Email: minimum password length 12 and required characters "lowercase, uppercase letters, digits and symbols" (ADR 0028), then the provider **off**. The hosted check still compares the password settings, so that turning email on later does not open a weak policy. Leave Authentication → "Allow new users to sign up" on: off, it stops Google sign-up too.
+  3. Authentication → Rate Limits: "token refreshes" is the one limit a Google-only launch uses (the Bot protection item of the Deploy checklist has the value). Every code exchange and session refresh reaches Supabase from the server's IP and shares one per-IP budget; forwarding each reader's IP would need a secret key, which this project does not use.
+  - Only with email delivery on: Authentication → Emails → "Confirm sign up", the link `href` becomes `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`; "Confirm email" on; "sign-ups and sign-ins" raised above the default 30 per 5 minutes, only after the captcha works, since every password sign-in and sign-up runs in a Server Action.
+- Bot protection (`pre-deploy-security-hardening`; ADR 0024): Cloudflare Turnstile on sign-in, sign-up, the recovery request and the contact form. **All of these need JavaScript**, and they stay disabled when Cloudflare's script cannot load. With email delivery off the three auth forms are not rendered, so readers meet the captcha only on the contact form; the hosted captcha stays on, as the second barrier for direct calls to Supabase Auth.
   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the widget's public site key, read in the browser as a literal `process.env.NEXT_PUBLIC_…` access, so Next inlines it **at build time**: set it in the hosting platform's build environment. Unset → every guarded form shows «Для отправки формы нужна проверка…» and cannot be sent.
   - `TURNSTILE_SECRET_KEY`: server-only, never prefixed with `NEXT_PUBLIC_`. Only `src/shared/lib/turnstile/` reads it, for the contact form. Unset or malformed → every contact submit shows the failure alert and the server logs `[contact] captcha not checked` with reason `config` (never the value).
   - The auth forms' tokens are verified by Supabase Auth, which holds its own copy of the secret (dashboard; `[auth.captcha]` in `supabase/config.toml` for the local stack).
@@ -37,8 +43,8 @@ Read before adding, renaming, or reading an environment variable.
   - Do not run Sentry's setup wizard (`@sentry/wizard`, `sentry init`): it adds its own config files with performance tracing on and no scrubbing.
 - Security log: refusals are one JSON line each, `{"kind":"security","event":…,"source":…}`, written with `console.warn`. Events: `sign-in-failed`, `captcha-refused`, `rate-limited`, `admin-refused`, `password-change-refused`. Read them in the hosting platform's logs; there are no alert rules. No variable.
 - Admin second factor (`pre-deploy-security-hardening`; ADR 0025): the admin tools need a TOTP code from an authenticator app after sign-in. The admin enrols and enters codes on `/admin/verify`; regular users are offered nothing. No new variable.
-  - Lost device, in the dashboard's SQL editor: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<admin email>');` (check that it deleted one row), then end every session of the account, since one already open on the lost device may keep its `aal2`: `delete from auth.sessions where user_id = (select id from auth.users where email = '<admin email>');`. Sign in and enrol again at once. If someone else may know the password, change it first (the recovery path below).
-  - Password recovery for an enrolled admin does not work: Supabase refuses a password change at `aal1` when a factor is verified. Delete the factor and the sessions as above, recover the password, sign in with the new one and enrol again at once.
+  - Lost device, in the dashboard's SQL editor: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = '<admin email>');` (check that it deleted one row), then end every session of the account, since one already open on the lost device may keep its `aal2`: `delete from auth.sessions where user_id = (select id from auth.users where email = '<admin email>');`. Sign in and enrol again at once. If someone else may know the password, change it first (the recovery path below); with email delivery off the admin signs in with Google, so secure the Google account instead.
+  - With email delivery on, password recovery for an enrolled admin does not work: Supabase refuses a password change at `aal1` when a factor is verified. Delete the factor and the sessions as above, recover the password, sign in with the new one and enrol again at once.
   - Local stack: `[auth.mfa.totp]` is on in `supabase/config.toml` (restart the stack after changing it), and the seed gives the seeded admin a verified factor with the secret `JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP`, public and local only. To check enrolment by hand, delete that user's row in `auth.mfa_factors`; `npx supabase db reset` brings it back.
 - Google sign-in (`google-sign-in`; ADR 0019): Supabase Auth's Google provider, configured outside the app. The app reads no new variable: it starts the flow with `signInWithOAuth` (`redirectTo` = `getSiteUrl()` + `/auth/callback?from=sign-in|sign-up`, `GOOGLE_CALLBACK_PATH` and `GOOGLE_FLOW_PARAM` in the auth feature) and finishes it at the route `/auth/callback`.
   - Google Cloud (owner, manual): APIs & Services → OAuth consent screen with the site's name, then Credentials → Create credentials → OAuth client ID, type "Web application". Its **Authorized redirect URI** is the Supabase project's own callback, `https://<project-ref>.supabase.co/auth/v1/callback`, not the site's `/auth/callback`: Google returns to Supabase, and Supabase returns to the site. For the local stack add `http://127.0.0.1:54321/auth/v1/callback` to the same client or a second one.
@@ -46,11 +52,11 @@ Read before adding, renaming, or reading an environment variable.
   - A `redirectTo` that matches no Redirect URL is **not an error**: Supabase silently sends the visitor to the Site URL root with `?code=`, so they land on `/` signed out with no notice. If a Google sign-in ends that way, check the Redirect URLs pattern first.
   - Rate limit: the code exchange at `/auth/callback` calls `/auth/v1/token` (PKCE grant) from the app server. It counts against Authentication → Rate Limits → "token refreshes" (`token_refresh` in `supabase/config.toml`), the same per-IP budget as password sign-ins and session refreshes, all from the server's one IP (ADR 0003). Starting the flow counts against nothing in the app's budget: the browser goes to `/auth/v1/authorize` itself.
   - Local stack: `[auth.external.google]` in `supabase/config.toml` reads `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` through `env(...)`. They belong to the Supabase CLI's environment (`supabase/.env`, git-ignored, or the shell that runs `npx supabase start`), never to the app's `.env*` files, and never in the repository. `supabase/.env.example` lists their names without values: copy it to `supabase/.env` and fill them in. Restart the stack (`npx supabase stop && npx supabase start`) after changing them.
-- Password recovery (`password-recovery`; ADR 0021, ADR 0022): Supabase Auth sends the letter, the app reads no new variable. The app asks for it with `resetPasswordForEmail` (`requestRecoveryAction`), opens its link at `/auth/confirm?type=recovery` (`confirmRecovery`), and sets the password on `/reset-password` (`updatePasswordAction`).
+- Password recovery (`password-recovery`; ADR 0021, ADR 0022), **only with email delivery on** (off in production): Supabase Auth sends the letter, the app reads no new variable. The app asks for it with `resetPasswordForEmail` (`requestRecoveryAction`), opens its link at `/auth/confirm?type=recovery` (`confirmRecovery`), and sets the password on `/reset-password` (`updatePasswordAction`).
   - Letter template: the local stack reads `[auth.email.template.recovery]` in `supabase/config.toml` (subject and `content_path = "./supabase/templates/recovery.html"`). The hosted project does not: paste the same subject and body into Authentication → Emails → "Reset password". The link must be exactly `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`: the app's own route, the token hash and no address. The Russian wording is a placeholder until the owner confirms it.
   - Link lifetime: `otp_expiry = 3600` (1 hour) in `[auth.email]`. The letter and the app's «sent» notice say «1 час», so change all three together, and set the same value on the hosted project (Authentication → Providers → Email, or the Auth settings that hold the email OTP expiry).
   - Pause between letters: `max_frequency` in `[auth.email]` is `1s` locally (so a manual run is not slowed) and `60s` by default on the hosted project. A second request for the same address inside that pause is refused with `over_email_send_rate_limit`; the app answers it as «sent» on purpose (design D3), so a reader sees no difference between a known and an unknown address. The refusal is logged by name only (`[auth] recovery letter refused: email send limit`).
-  - Letter cap and sender: the hosted project's built-in sender is limited to a few letters per hour and is meant for testing. Before launch set a custom SMTP sender (Authentication → Emails → SMTP Settings) and raise the email rate limit (Authentication → Rate Limits), or recovery letters stop arriving once the hour's cap is hit while the app still says «sent». The `[auth.email.smtp]` block in `supabase/config.toml` is commented out and stays local-only.
+  - Letter cap and sender: the hosted project's built-in sender reaches only the members of the Supabase organisation, at most 2 letters an hour, and is meant for testing. Before turning email on, set a custom SMTP sender (Authentication → Emails → SMTP Settings) and raise the email rate limit (Authentication → Rate Limits), or recovery letters stop arriving once the hour's cap is hit while the app still says «sent». The `[auth.email.smtp]` block in `supabase/config.toml` is commented out and stays local-only.
   - New-password limit: `consume_write_allowance('password_reset')`, 5 attempts per minute per account (`20261125150000_password_reset_limit.sql`, ADR 0007). It bounds the app's own path only.
   - A blocked or banned account: the letter is still sent, and its link opens no session (`verifyOtp` answers `user_banned`). Every other way in is closed too; the hosted checks are step 4 of the Deploy checklist item below.
 - Telegram (the contact form's delivery): `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Server-only: never prefix them with `NEXT_PUBLIC_`. Only `src/shared/lib/telegram/` reads them (every module there starts with `import "server-only"`), and no log line, error, or action result holds either value or the request URL, which carries the token.
@@ -59,7 +65,7 @@ Read before adding, renaming, or reading an environment variable.
   - Validated lazily on each send: the token must be `<digits>:<letters, digits, _ or ->` and the chat id an integer. Unset or malformed → the app still builds and runs, but every contact form submit shows the failure alert, and the server logs `[contact] send failed` with reason `config` (never the value).
   - Deploy step: the contact form has no app-level rate limit (ADR 0007 point 5). It has a captcha (Bot protection above) and needs the per-IP rate rules of the Deploy checklist's Bot protection item.
   - Rotation: in @BotFather, `/revoke` the bot's token to get a new one (the old one stops working at once), then update `TELEGRAM_BOT_TOKEN` in `.env.local` and on the hosting platform.
-- Resend (the admin's warning and action emails): `RESEND_API_KEY` and `EMAIL_FROM`. Server-only: never prefix them with `NEXT_PUBLIC_`. Only `src/shared/lib/email/` reads them (every module there starts with `import "server-only"`), and no log line, error, or result holds the key, a recipient address, or a message body. The key is a server secret for one outside service, not a database key: the "only the publishable key" rule for Supabase above still holds.
+- Resend (the admin's warning and action emails), **only with email delivery on** (not needed for the launch): `RESEND_API_KEY` and `EMAIL_FROM`. Server-only: never prefix them with `NEXT_PUBLIC_`. Only `src/shared/lib/email/` reads them (every module there starts with `import "server-only"`), and no log line, error, or result holds the key, a recipient address, or a message body. The key is a server secret for one outside service, not a database key: the "only the publishable key" rule for Supabase above still holds.
   - API key: in the Resend dashboard, API Keys → Create API Key with the "Sending access" permission, and copy the `re_…` value (shown once).
   - Sender: `EMAIL_FROM` is `name@your-domain.tld` or `Display Name <name@your-domain.tld>`, on a domain verified in Resend (Domains → Add Domain, then add the DNS records it lists and wait for "Verified"). Without a verified domain Resend refuses every send.
   - Validated lazily on each send: the key must start with `re_` and hold no whitespace, and the sender must be an address, with or without a display name. Unset or malformed → the app still builds and runs, but every email shows as not sent to the admin, and the server logs reason `config` naming the variable, never its value.
@@ -70,7 +76,7 @@ Read before adding, renaming, or reading an environment variable.
   - An unset or empty value is skipped without a message. A value that is not an absolute `http(s)` URL is skipped too and logged once per server process as `[seo] SITE_URL is not an absolute http(s) URL, using the next fallback`, naming the variable, never its value. It never fails a build or a request.
   - Set it only when the final address differs from Vercel's production URL (for example a custom domain): until then the Vercel fallback already gives the right address. Set it in the Vercel Production environment for both the build and the runtime: `robots.txt` and the fixed pages' `metadata` are built at build time, the rest at request time. Preview deployments inherit the production address for canonical links, which is acceptable because Vercel marks previews `noindex` itself.
 - Hosted config check (`pre-deploy-security-hardening`): `npm run check:hosted` compares the hosted Supabase project with the expected setup and exits non-zero naming each mismatch. Run it by hand, never in CI.
-  - It checks: the applied migrations equal to `supabase/migrations/` (nothing missing or extra); the Before User Created hook `reject_banned_signup`; the Site URL and exactly the two Redirect URLs of the Google sign-in; captcha on with Turnstile; TOTP enrolment and verification; the password length, character sets and "secure password change"; no `example.test` account.
+  - It checks: the applied migrations equal to `supabase/migrations/` (nothing missing or extra); the Before User Created hook `reject_banned_signup`; the Site URL and exactly the two Redirect URLs of the Google sign-in; captcha on with Turnstile; TOTP enrolment and verification; the password length, character sets and "secure password change"; the Email provider off, the Google provider on and sign-ups allowed; no `example.test` account.
   - Link the CLI first: `npx supabase link --project-ref <ref>`. It refuses to run when the linked project (`SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`) differs from `SUPABASE_PROJECT_REF`. It then starts the CLI with `--remote=<ref>` and that ref set in its environment, so neither a missing target (CLI 3 would read the local stack) nor an env file in the repository can point the migration list elsewhere.
   - Set in your shell only, never in a `.env*` file or the hosting platform: `SUPABASE_ACCESS_TOKEN` (a personal access token from the dashboard's Account → Access Tokens; delete it after the run), `SUPABASE_PROJECT_REF`, `EXPECTED_SITE_URL` (the site's `https://` address). The CLI may also ask for the database password: set `SUPABASE_DB_PASSWORD` the same way.
   - It prints field names and expected values, never a value it read (the auth config holds secrets). Anything it cannot read fails the run. When the migration list fails, run `npx supabase migration list --remote=<ref>` yourself to see why.
@@ -100,6 +106,59 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
 - **Node.js version** (Vercel): Settings → Build and Deployment → Node.js Version 24.x, the version of `.nvmrc`
   and CI. A new Vercel project builds on its own default (Node 26 as of 2026-12-15), and `package.json` has no
   `engines` field to override it.
+- **Launch without email** (`email-delivery-flag`; ADR 0036):
+  - [ ] Leave `EMAIL_DELIVERY_ENABLED`, `RESEND_API_KEY` and `EMAIL_FROM` unset on the hosting platform. No domain,
+        SMTP sender or letter template is needed.
+  - [ ] In Supabase, Authentication → Providers: Email off, Google on; "Allow new users to sign up" on.
+  - [ ] After the deploy, open `/login` and `/signup`: Google only, no email or password field.
+  - [ ] After the deploy, call Supabase Auth directly, without a captcha token. Use an address that is not yours and
+        not on `example.test`:
+
+        ```sh
+        read -r SUPABASE_URL          # the project's https://<ref>.supabase.co
+        read -r PUBLISHABLE_KEY       # sb_publishable_…
+        curl -i "$SUPABASE_URL/auth/v1/signup" -H "apikey: $PUBLISHABLE_KEY" -H "Content-Type: application/json" \
+          -d '{"email":"launch-probe@example.com","password":"Launch-probe-2026!"}'
+        curl -i "$SUPABASE_URL/auth/v1/token?grant_type=password" -H "apikey: $PUBLISHABLE_KEY" \
+          -H "Content-Type: application/json" -d '{"email":"launch-probe@example.com","password":"Launch-probe-2026!"}'
+        curl -i "$SUPABASE_URL/auth/v1/recover" -H "apikey: $PUBLISHABLE_KEY" -H "Content-Type: application/json" \
+          -d '{"email":"launch-probe@example.com"}'
+        ```
+
+        Each call must be refused, and the body must say why: `captcha_failed` (or `email_provider_disabled`). Any
+        other error (a mistyped key or address, a rate limit) proves nothing: fix it and run the call again. **An
+        accepted call (a `2xx` answer) stops the launch**: delete
+        any account it created and fix the hosted settings first. A refusal here proves the captcha only, which answers
+        before the provider is looked at; only `npm run check:hosted` proves that the Email provider is off.
+- **Blocked account, on the live site** (`admin-moderation`): after the deploy, with a throwaway Google account that
+  has uploaded nothing.
+  - [ ] Sign up with it, then copy the value of its `sb-<ref>-auth-token` cookie from the browser's developer tools
+        (if it is split into `.0`, `.1`, …, join the parts in order). Block the account on `/admin`.
+  - [ ] Signing in with Google again shows «Вход с этим адресом невозможен.».
+  - [ ] A direct call with the token from before the block answers `403 user_banned`:
+
+        ```sh
+        read -r COOKIE                # the copied cookie value, starting with base64-
+        TOKEN=$(node -e 'console.log(JSON.parse(Buffer.from(process.argv[1].slice(7), "base64url")).access_token)' "$COOKIE")
+        curl -i -X PUT "$SUPABASE_URL/auth/v1/user" -H "apikey: $PUBLISHABLE_KEY" -H "Authorization: Bearer $TOKEN" \
+          -H "Content-Type: application/json" -d '{"data":{}}'
+        ```
+
+        Note the project's JWT signing mode (Project Settings → JWT Keys): it decides which save-time check catches a
+        held session.
+  - [ ] The ban list and its hook: ban the account, delete its row (`delete from auth.users where email =
+        '<test address>';`, the hash stays), then sign up with Google with the same address. In the developer tools'
+        Network panel the `/auth/callback` request carries `signup not allowed`, not `user_banned`. A sign-up that
+        succeeds means the hook is not registered.
+- **A reader asks to delete the account** (no self-service; the privacy policy points to the contact form). By hand,
+  after checking that the request comes from the account's owner:
+  1. If the account has an author profile: delete each poem and collection from its public page as the admin, which
+     also refreshes the public pages.
+  2. In Supabase → Storage, delete the folder named after the author id (the id in `/authors/<id>`) in
+     `author-photos` and in `poem-illustrations`. Supabase refuses to delete a user who still owns stored files.
+  3. Authentication → Users → delete the user. The profile, poems and collections left go with it.
+  4. What stays: the moderation log, the messages sent through the contact form, and for a banned address its hash.
+     Check that `/authors/<id>` shows the not-found screen; a cached page may take a few minutes.
 - **Poems migration** (`add-poem-creation`): `npx supabase db push --remote=<ref>` applies `20261028160000_poems.sql`
   (the `poems` table, `create_my_poem` / `can_create_poem`, the rewritten `author_profiles` public
   policy, the `poem-illustrations` bucket policies). Ship it before the app: without it every poem read
@@ -162,7 +221,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      Check that the statement inserted one row. Then open `/admin` signed in as the owner.
   4. Run the hosted half of the Auth check (`docs/deferred.md`, `admin-moderation` 2.8): the `postgres` role can
      update `auth.users` and delete `auth.sessions`, and the hook's rejection reaches the app as status 403 with
-     the message `signup not allowed`.
+     the message `signup not allowed`. With the Email provider off, try the hook as the Blocked account item below
+     says.
 - **Admin list migration** (`admin-moderation`, revision 2026-11-17; design D15): `npx supabase db push --remote=<ref>` applies
   `20261117150000_admin_list_hides_admins.sql` (`admin_list_users` leaves out admins and drops its `is_admin`
   column). On a project that has none of the admin migrations yet, push it with the other two, before the app. On a
@@ -176,13 +236,13 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      working against it, but the new app's review list and notices call functions that do not exist without it.
      Apply it after the admin moderation migrations. Rollback: revert the app first, then the down migration in
      the file's header (every open case is lost).
-  2. Set `RESEND_API_KEY` and `EMAIL_FROM` on the hosting platform (the Resend section above) and finish the
-     sender-domain verification in Resend first: until the domain shows "Verified" every send fails, the
-     warning stays `waiting` and a block, ban or delete shows the "email not sent" notice.
-  3. Send one warning and one block notice to an address you control and check the text and the reason
-     (`docs/deferred.md`, `admin-violations-feedback` 6.4, if it is still open).
-  4. Owner's own work, outside the code: paste the wording from `docs/about-rules-proposal.md` into the About
-     page in Contentful, and review the privacy policy for the new email use of an account's address.
+  2. Owner's own work, outside the code: paste the About rules and the privacy policy from
+     `docs/launch-texts.md` into Contentful.
+  3. Only when email delivery is turned on, not for the launch: set `RESEND_API_KEY` and `EMAIL_FROM` (the Resend
+     section above) after the sender-domain verification (until the domain shows "Verified" every send fails, the
+     warning stays `waiting` and a block, ban or delete shows the "email not sent" notice), send one warning and one
+     block notice to an address you control (`docs/deferred.md`, `admin-violations-feedback` 6.4), and replace the
+     launch texts with ones that name the letters (`docs/about-rules-proposal.md`).
 - **Home featured migration** (`home-page-sections`): `npx supabase db push --remote=<ref>` applies
   `20261121140000_home_featured.sql` (the `home_featured_poems` and `home_featured_authors` tables with no client
   grant, the guarded `admin_add_home_poem` / `admin_add_home_author` / `admin_move_home_entry` /
@@ -204,8 +264,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   genre. Without it the add form shows the genres-unavailable alert and poem pages show no genre line.
 - **About and privacy pages in Contentful** (`content-page`): in each Contentful environment, published `greeting`
   entries (`key`, `title`, `message`) with the keys `about_page` and `privacy_policy`. Without them `/about` and
-  `/privacy` show the error screen. Their texts are the owner's: the About page's rules (the Violation review
-  migration and Resend item, step 4) and the privacy policy (the Error tracker and Web Analytics items).
+  `/privacy` show the error screen. Ready Russian text for the About page's rules and the privacy policy is in
+  `docs/launch-texts.md`.
 - **Home page content from Contentful** (`home-contentful-content`): no migration.
   1. Set `CONTENTFUL_SPACE_ID` in the hosting platform's build environment as well as at runtime, with the same value.
   2. In each Contentful environment, publish one Home banner entry and the Greeting entries `about_project_home` and
@@ -242,8 +302,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   3. In Supabase, Authentication → URL Configuration: the Site URL equals the site's address (`getSiteUrl()`), and
      Redirect URLs contain exactly `<site>/auth/callback?from=sign-in` and `<site>/auth/callback?from=sign-up`, not a
      `**` pattern. Without them the sign-in silently lands on `/` signed out.
-  4. In Supabase, Authentication → Rate Limits: "token refreshes" now also counts every Google code exchange, on top
-     of password sign-ins and session refreshes from the server's IP; raise it with the sign-up and sign-in limit.
+  4. In Supabase, Authentication → Rate Limits: "token refreshes" counts every Google code exchange and session
+     refresh from the server's IP; the Bot protection item has its value.
   5. After the deploy, sign in with Google from `/login` and sign up from `/signup` with a real account, and check
      that both land on `/` signed in.
 - **Password recovery** (`password-recovery`; ADR 0021, ADR 0022): one migration and dashboard settings, no app variable.
@@ -251,13 +311,16 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      minute, in `write_rate_limits` and `consume_write_allowance`). Push it **before the app**: without it
      the new-password save fails closed with the generic failure notice. Rollback: revert the app first, then the
      down migration in the file's header.
+  - **Steps 2 to 5 only when email delivery is turned on**, not for the launch. The migration of step 1 is applied
+    either way, since the hosted check compares the migration lists.
   2. In Supabase, Authentication → Emails → "Reset password": the subject and body of
      `supabase/templates/recovery.html`, with the link `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery`
      (the Password recovery section above). The owner confirms the Russian wording first.
   3. Check the hosted `otp_expiry` is 3600 s, the pause between letters (`max_frequency`, 60 s by default) is
      what you want, and that a custom SMTP sender is set and the email rate limit raised (Authentication →
      Rate Limits): the app answers «sent» even when the hour's cap refuses the letter.
-  4. A blocked account gets nothing out of its letter (design D8). Run both checks on the hosted project:
+  4. A blocked account gets nothing out of its letter (design D8). Run both checks on the hosted project (the
+     launch has its own check of a blocked account, the Blocked account item above):
      - The in-app run, task 6.4 of `password-recovery`: ask for a letter for a throwaway address, block that
        account on `/admin`, and follow the link in a private window (a browser still signed in is sent on to `/`): it lands on `/login?error=recovery-failed` with no form and no
        blocked wording; with a session opened before the block, `/reset-password` redirects to the same page, or ends on `/` while that session still reads as signed in;
@@ -269,7 +332,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   5. After the deploy, run one real recovery on the production address: a wrong password, the offer, the letter,
      the link, a new password, then sign in with it.
 - **Password policy** (`pre-deploy-security-hardening`; ADR 0028): hosted settings only, no migration. In
-  Supabase, Authentication → Providers → Email (the local stack's values are in `supabase/config.toml`):
+  Supabase, Authentication → Providers → Email (the local stack's values are in `supabase/config.toml`; set them,
+  then leave the provider off for the launch):
   - [ ] Minimum password length 12.
   - [ ] Required characters: lowercase and uppercase letters, digits and symbols. The app checks the same sets.
   - [ ] "Secure password change" on (`secure_password_change`): a session older than 24 hours must
@@ -283,15 +347,14 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   - [ ] In Supabase, Authentication → Attack Protection: captcha protection on, provider Turnstile, the same secret
         key. Turn it on together with the app that sends tokens: the earlier app sends none and every sign-in would
         fail.
-  - [ ] After the deploy, check one sign-in, one sign-up, one recovery request, one contact message and one Google
-        sign-in.
+  - [ ] After the deploy, check one contact message, one Google sign-up and one Google sign-in (with email delivery
+        on, also one password sign-in, one sign-up and one recovery request).
   - [ ] Vercel Firewall rate rules, per IP, counting **Server Action POSTs only** (page requests are not counted):
         10 per minute on `/login` and `/signup`; 60 per minute on all paths. The Hobby plan allows one rate-limiting
         rule per project (Pro: 40), so both rules need Pro; on Hobby the owner picks the one rule to keep
         (`docs/pre-deploy-checklist.md`, Owner decisions).
-  - [ ] Only after the captcha works, raise Supabase's Authentication → Rate Limits, per 5 minutes: sign-ups and
-        sign-ins 300, token verifications 300, token refreshes 1800. The email limit is not part of this step: it is
-        raised once, with the custom SMTP sender (Password recovery, step 3).
+  - [ ] Only after the captcha works, raise Supabase's Authentication → Rate Limits, per 5 minutes: token refreshes 1800. When email delivery is turned on, also sign-ups and sign-ins 300 and token verifications 300; the email
+        limit is raised once, with the custom SMTP sender (Password recovery, step 3).
   - Rollback: turning Supabase's captcha protection off. The forms still send a token and still need the widget.
 - **Admin second factor** (`pre-deploy-security-hardening`; ADR 0025), in this order:
   - [ ] `npx supabase db push --remote=<ref>` applies `20261128120000_admin_second_factor.sql` (`assert_admin()`,

@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import LoginPage from "../(public)/login/page";
 import SignUpPage from "../(public)/signup/page";
@@ -13,7 +13,7 @@ vi.mock("@/features/auth", () => ({
     received.errors.push(error);
     return <section>password form</section>;
   },
-  SignUpForm: () => <section>password form</section>,
+  SignUpPanel: () => <section>password form</section>,
   GoogleSignInPanel: ({ from, error }: { from: string; error: Promise<unknown> }) => {
     received.errors.push(error);
     return <section>google panel {from}</section>;
@@ -30,6 +30,8 @@ function sectionTexts(): (string | null)[] {
 }
 
 describe("auth route pages", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   // implements FR-6 of responsive-header-and-layout-polish
   it.each([
     ["/login", LoginPage],
@@ -40,6 +42,21 @@ describe("auth route pages", () => {
     const form = screen.getByRole("heading", { level: 1 }).parentElement;
     expect(form).toHaveClass("mx-auto", "max-w-sm");
     expect(form?.parentElement).toHaveClass("max-w-measure-text");
+  });
+
+  // implements FR-2, FR-3 of email-delivery-flag
+  it.each([
+    ["/login", LoginPage, "false", true],
+    ["/login", LoginPage, "true", false],
+    ["/signup", SignUpPage, "false", true],
+    ["/signup", SignUpPage, "true", false],
+  ])("centres the text of %s only with Google alone (case %#)", (_path, Page, flag, isCentred) => {
+    vi.stubEnv("EMAIL_DELIVERY_ENABLED", flag);
+
+    render(<Page params={NO_PARAMS} searchParams={NO_PARAMS} />);
+
+    const column = screen.getByRole("heading", { level: 1 }).parentElement;
+    expect(column?.classList.contains("text-center")).toBe(isCentred);
   });
 
   // implements FR-1 of add-supabase-auth, design D6 of google-sign-in: the Google widget sits under the password form

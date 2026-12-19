@@ -212,7 +212,7 @@ Archived at `openspec/changes/archive/2026-11-20-admin-violations-feedback/`.
 - **Why:** the owner chose to do it during the final testing of group 6, with the real `RESEND_API_KEY` and `EMAIL_FROM` from `.env.local`. Without a verified sender domain Resend sends only from `onboarding@resend.dev` to the account owner's own address.
 - **Verified instead:** unit tests of the email module and the copy constants, and the Playwright replay with an empty key, where every send fails as `config` and no scenario mails a seed address.
 - **Decision:** user, 2026-11-20: defer to the final testing of this group.
-- **Status:** open. To close it: start the dev server normally, add an author whose address the owner reads, send one warning and then block them, have the owner report both emails, then set this entry to `resolved` and tick 6.4 in `tasks.md`.
+- **Status:** open. **Not a launch item** (ADR 0036: the first deploy sends no email). To close it once email delivery is turned on: start the dev server normally, add an author whose address the owner reads, send one warning and then block them, have the owner report both emails, then set this entry to `resolved` and tick 6.4 in `tasks.md`.
 
 ## seo-metadata
 
@@ -375,3 +375,27 @@ Archived at `openspec/changes/archive/2026-12-16-author-not-found-404/`.
 - **Verified instead:** the HTTP statuses in design D1's table and the answer during a Supabase outage.
 - **Decision:** owner, 2026-12-16.
 - **Status:** open. Check these if the 404 is reopened.
+
+## email-delivery-flag
+
+Archived at `openspec/changes/archive/2026-12-19-email-delivery-flag/`.
+
+### email-delivery-flag · 4.4 — direct calls to Supabase Auth not made
+
+- **State:** skipped
+- **Requirement:** NFR-2
+- **What is missing:** password sign-up, password sign-in and recovery called directly against the deployed hosted project, without a captcha token; each must be refused.
+- **Why:** nothing is deployed yet.
+- **Verified instead:** the step is written in the Deploy checklist of `docs/environment.md` (Launch without email) and in section 7 of `docs/pre-deploy-checklist.md`; the calls were not run.
+- **Decision:** opsx-propose-review, 2026-12-19: a deploy-time check by the owner.
+- **Status:** open. To close it: run the three calls right after the first deploy and record the answers here. An accepted call stops the launch.
+
+### email-delivery-flag · 4.4 — owner has not followed the checklist on an empty project
+
+- **State:** skipped
+- **Requirement:** NFR-2
+- **What is missing:** the owner following `docs/pre-deploy-checklist.md` on an empty hosted project: sign up with Google, set no SMTP or letter template, and `npm run check:hosted` passes.
+- **Why:** it is the first deploy itself.
+- **Verified instead:** the documents were searched for SMTP, recovery and "Confirm sign up": each mention is marked as needed only with email delivery on.
+- **Decision:** opsx-propose-review, 2026-12-19: a deploy-time check by the owner.
+- **Status:** open. To close it: after the first deploy, record the outcome here. The `check:hosted` half is also 11.3 of `pre-deploy-security-hardening`.

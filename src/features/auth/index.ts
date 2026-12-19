@@ -6,7 +6,7 @@ export { SignedOutOnly } from "./components/SignedOutOnly/SignedOutOnly";
 export { AuthNotice } from "./components/AuthNotice/AuthNotice";
 export { GoogleSignInPanel } from "./components/GoogleSignInPanel/GoogleSignInPanel";
 export { SignInPanel } from "./components/SignInPanel/SignInPanel";
-export { SignUpForm } from "./components/SignUpForm/SignUpForm";
+export { SignUpPanel } from "./components/SignUpPanel/SignUpPanel";
 export { ResetPasswordPage } from "./components/ResetPasswordPage/ResetPasswordPage";
 export { confirmRecovery } from "./dal/confirm-recovery";
 export { confirmSignUp } from "./dal/confirm-sign-up";

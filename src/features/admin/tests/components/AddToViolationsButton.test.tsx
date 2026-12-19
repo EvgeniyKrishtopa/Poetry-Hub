@@ -38,7 +38,14 @@ type Response = Awaited<ReturnType<typeof addViolationCaseForAuthorAction>>;
 const respond = (result: AddCaseActionResult): Response => ({ data: result }) as Response;
 
 function renderButton(content?: typeof POEM | typeof COLLECTION) {
-  return render(<AddToViolationsButton authorProfileId={AUTHOR_ID} authorName={AUTHOR_NAME} content={content} />);
+  return render(
+    <AddToViolationsButton
+      authorProfileId={AUTHOR_ID}
+      authorName={AUTHOR_NAME}
+      content={content}
+      isEmailDeliveryEnabled
+    />,
+  );
 }
 
 async function openDialog() {

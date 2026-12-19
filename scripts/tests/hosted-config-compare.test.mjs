@@ -1,5 +1,6 @@
 // @vitest-environment node
 // implements FR-14 of pre-deploy-security-hardening
+// implements FR-8 of email-delivery-flag
 import { describe, expect, it } from "vitest";
 
 import {
@@ -70,6 +71,9 @@ describe("compareAuthConfig", () => {
     ["password_required_characters", ""],
     ["security_update_password_require_reauthentication", false],
     ["site_url", "http://localhost:3000"],
+    ["external_email_enabled", true],
+    ["external_google_enabled", false],
+    ["disable_signup", true],
   ])("names %s when it differs", (field, value) => {
     const config = { ...CORRECT_CONFIG, [field]: value };
     const problems = compareAuthConfig(config, SITE_ORIGIN);

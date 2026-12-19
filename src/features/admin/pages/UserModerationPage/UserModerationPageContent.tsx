@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { requireSession } from "@/features/auth";
 import { ADMIN_VERIFY_PATH } from "@/shared/config/account-paths";
+import { isEmailDeliveryEnabled } from "@/shared/lib/email";
 import { SessionUnavailableAlert } from "@/shared/ui";
 
 import { readAdminAccess } from "../../dal/admin-access";
@@ -28,10 +29,11 @@ export async function UserModerationPageContent({ query }: UserModerationPageCon
 
   const rawQuery = await query;
   const listQuery = readListQuery(rawQuery);
+  const canSendEmail = isEmailDeliveryEnabled();
   return (
     <>
       <h1 className="text-page-title font-bold tracking-tight">{ADMIN_LIST_COPY.title}</h1>
-      <ViolationDndArea>
+      <ViolationDndArea isEmailDeliveryEnabled={canSendEmail}>
         <Suspense fallback={<AdminListSkeleton />}>
           <AdminUserList query={listQuery} />
         </Suspense>
