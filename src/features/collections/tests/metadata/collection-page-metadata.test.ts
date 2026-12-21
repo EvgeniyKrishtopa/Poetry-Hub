@@ -116,7 +116,7 @@ describe("getPublicCollectionPageMetadata", () => {
     expect(metadata.description).toContain(AUTHOR_NAME);
   });
 
-  // implements FR-2 of seo-metadata: the sentence names a title of up to 80 characters and a long name, so it is bounded
+  // implements FR-2 of seo-metadata: the sentence names a title of up to 60 characters and a long name, so it is bounded
   it("keeps the fixed sentence within the description limit for a long title", async () => {
     mockOkReads({ ...AUTUMN, title: "я".repeat(DESCRIPTION_MAX_LENGTH), description: null });
 

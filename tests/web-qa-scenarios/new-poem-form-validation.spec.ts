@@ -6,7 +6,7 @@ import { signIn } from "./support/sign-in";
 
 /** `author2@example.test` in `supabase/seed.sql`: a public profile; nothing is created here. */
 const EMAIL = "author2@example.test";
-const TITLE_MAX_LENGTH = 80;
+const TITLE_MAX_LENGTH = 60;
 const TOO_LONG_TITLE = "а".repeat(TITLE_MAX_LENGTH + 1);
 /** How long one submit may take to show the errors before it is retried on a not-yet-hydrated form. */
 const SUBMIT_ATTEMPT_TIMEOUT_MS = 1_000;
@@ -40,7 +40,7 @@ test("the add form shows tied field errors and moves focus to the first invalid 
 
   await title.fill(TOO_LONG_TITLE);
   await submit.click();
-  await expect(title).toHaveAccessibleDescription(/Не более 80 символов\./);
+  await expect(title).toHaveAccessibleDescription(/Не более 60 символов\./);
   await expect(title).toHaveValue(TOO_LONG_TITLE);
   await expect(title).toBeFocused();
 

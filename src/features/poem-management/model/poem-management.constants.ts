@@ -3,7 +3,7 @@ import type { MarkdownFormat } from "@/shared/lib/markdown/markdown.types";
 import type { PoemFormField } from "./poem-management.types";
 
 /** Title limit in code points after trimming (FR-4). */
-export const TITLE_MAX_LENGTH = 80;
+export const TITLE_MAX_LENGTH = 60;
 
 /** Text limit in code points after trimming (FR-4). */
 export const TEXT_MAX_LENGTH = 10000;

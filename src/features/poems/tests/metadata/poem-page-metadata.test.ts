@@ -105,7 +105,7 @@ describe("getPoemPageMetadata", () => {
     expect(metadata.description).toBe(getPoemFallbackDescription(separatorOnly.title, AUTHOR_NAME));
   });
 
-  // implements FR-2 of seo-metadata: the sentence names a title of up to 80 characters, so it is bounded too
+  // implements FR-2 of seo-metadata: the sentence names a title of up to 60 characters, so it is bounded too
   it("keeps the fixed sentence within the description limit for a long title", async () => {
     const longTitle = "я".repeat(DESCRIPTION_MAX_LENGTH);
     const separatorOnly: Poem = { ...NIGHT_STATION, title: longTitle, text: "* * *" };

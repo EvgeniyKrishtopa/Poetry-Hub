@@ -48,9 +48,10 @@ describe("poemFormSchema", () => {
     });
   });
 
-  it("allows an 80-character title and rejects 81", () => {
-    expect(poemFormSchema.safeParse({ ...VALID, title: "а".repeat(TITLE_MAX_LENGTH) }).success).toBe(true);
-    expect(fieldErrors({ ...VALID, title: "а".repeat(TITLE_MAX_LENGTH + 1) })).toEqual({
+  // implements FR-1 of long-title-overflow
+  it("allows a 60-character title and rejects 61", () => {
+    expect(poemFormSchema.safeParse({ ...VALID, title: "а".repeat(60) }).success).toBe(true);
+    expect(fieldErrors({ ...VALID, title: "а".repeat(61) })).toEqual({
       title: POEM_FIELD_ERRORS.titleTooLong,
     });
   });

@@ -2,10 +2,10 @@
 
 ## 1. Limit of 60 and the migration <!-- judgement-heavy -->
 
-- [ ] 1.1 Set both title limits to 60 and update the unit tests that assert 80 and 81, including the collection edit path (FR-1); update the 80 limits in `docs/business-features.md` and in the two metadata test comments; verify `npm run test:coverage` passes and no title limit of 80 is left
-- [ ] 1.2 Add the migration of design D4 and update the SQL tests: 60 stored, 61 refused, an old 75-character title cut (FR-2); verify first with `npx supabase migration up` (no reset) that local long titles are cut, then that `supabase test db` passes for poems and collections after `supabase db reset`
-- [ ] 1.3 Update the two browser scenarios that use 80 (`long-poem-title-wraps`, `new-poem-form-validation`) (FR-1); verify they pass against the dev server
-- [ ] 1.4 Add to the deploy checklist in `docs/environment.md`: for a hosted database that already holds poems, dump, push with `--remote=<ref>` and deploy the app together (FR-2); verify the item is there
+- [x] 1.1 Set both title limits to 60 and update the unit tests that assert 80 and 81, including the collection edit path (FR-1); update the 80 limits in `docs/business-features.md` and in the two metadata test comments; verify `npm run test:coverage` passes and no title limit of 80 is left
+- [x] 1.2 Add the migration of design D4 and update the SQL tests: 60 stored, 61 refused, an old 75-character title cut (FR-2); verify first with `npx supabase migration up` (no reset) that local long titles are cut, then that `supabase test db` passes for poems and collections after `supabase db reset`
+- [x] 1.3 Update the two browser scenarios that use 80 (`long-poem-title-wraps`, `new-poem-form-validation`) (FR-1); verify they pass against the dev server
+- [x] 1.4 Add to the deploy checklist in `docs/environment.md`: for a hosted database that already holds poems, dump, push with `--remote=<ref>` and deploy the app together (FR-2); verify the item is there
 
 ## 2. Title counter <!-- judgement-heavy -->
 

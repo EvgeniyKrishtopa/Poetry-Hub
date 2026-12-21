@@ -48,7 +48,7 @@ describe("collection-management messages", () => {
   // implements NFR-7 of add-poem-collections
   it("match the field error and shared failure rows", () => {
     expect(COLLECTION_FIELD_ERRORS.required).toBe("Обязательное поле.");
-    expect(COLLECTION_FIELD_ERRORS.titleTooLong).toBe("Не более 80 символов.");
+    expect(COLLECTION_FIELD_ERRORS.titleTooLong).toBe("Не более 60 символов.");
     expect(COLLECTION_FIELD_ERRORS.descriptionTooLong).toBe("Не более 1000 символов.");
     for (const messages of [CREATE_COLLECTION_FAILURE_MESSAGES, UPDATE_COLLECTION_FAILURE_MESSAGES]) {
       expect(messages.unavailable).toBe("Сохранение сейчас недоступно. Попробуйте позже.");
