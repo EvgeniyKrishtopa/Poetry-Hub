@@ -44,6 +44,12 @@ function codePointLength(value: string): number {
   return [...value].length;
 }
 
+/** The title's length as the field rules measure it: what the title field's counter shows. */
+export function poemTitleLength(value: string): number {
+  const title = normalizeTitle(value);
+  return codePointLength(title);
+}
+
 /** The text's length as the field rules measure it: what the editor's counter shows (FR-4). */
 export function poemTextLength(value: string): number {
   return codePointLength(normalizeText(value));
@@ -58,7 +64,7 @@ export const poemFormSchema = z.object({
       z
         .string()
         .min(1, POEM_FIELD_ERRORS.required)
-        .refine((title) => codePointLength(title) <= TITLE_MAX_LENGTH, POEM_FIELD_ERRORS.titleTooLong),
+        .refine((title) => poemTitleLength(title) <= TITLE_MAX_LENGTH, POEM_FIELD_ERRORS.titleTooLong),
     ),
   text: z
     .string({ error: POEM_FIELD_ERRORS.required })

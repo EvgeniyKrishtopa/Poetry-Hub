@@ -9,9 +9,10 @@
 
 ## 2. Title counter <!-- judgement-heavy -->
 
-- [ ] 2.1 Add the optional counter to `TextField`, linked by `aria-describedby`, with tests for text, error colour and description (FR-3); verify the tests pass
-- [ ] 2.2 Show the counter in the poem and collection forms, measured as each schema measures, with tests for add, edit and create (FR-3); verify the tests pass
-- [ ] 2.3 Check in a browser at 320 and 896 px that the counter and a field error share one row, error left and counter right, in both forms (FR-3); verify the scenario of the counter requirements and record the result
+- [x] 2.1 Add the optional counter to `TextField`, linked by `aria-describedby`, with tests for text, error colour and description (FR-3); verify the tests pass
+- [x] 2.2 Show the counter in the poem and collection forms, measured as each schema measures, with tests for add, edit and create (FR-3); verify the tests pass
+- [x] 2.3 Check in a browser at 320 and 896 px that the counter and a field error share one row, error left and counter right, in both forms (FR-3); verify the scenario of the counter requirements and record the result
+  - Result (2026-12-21, production build): add and edit, poem and collection forms, 320 and 896 px, 70 characters: error and «70 / 60» in one row, error at the field's left edge, counter at its right edge, both in the error colour, no sideways scroll
 
 ## 3. Line caps <!-- judgement-heavy -->
 

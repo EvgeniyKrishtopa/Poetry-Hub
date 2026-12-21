@@ -223,6 +223,22 @@ describe("NewPoemForm", () => {
     expect(createPoemAction).not.toHaveBeenCalled();
   });
 
+  // implements FR-3 of long-title-overflow
+  it("counts the title trimmed, keeps a longer paste whole, and counts it in the error colour", async () => {
+    const user = renderForm();
+    await user.click(titleInput());
+    await user.paste(` ${"а".repeat(45)} `);
+
+    expect(screen.getByText("45 / 60")).toHaveClass("text-muted");
+
+    const longTitle = "а".repeat(70);
+    await user.clear(titleInput());
+    await user.paste(longTitle);
+
+    expect(titleInput()).toHaveValue(longTitle);
+    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
+  });
+
   // implements FR-4 of add-poem-creation
   it("counts the text the way the server does and flags it over 10000 in the danger colour", async () => {
     const user = renderForm();
