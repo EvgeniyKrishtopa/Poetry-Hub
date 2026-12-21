@@ -100,9 +100,11 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   when a later deploy ships onto a project that already runs an earlier app.
 - **Title limit of 60** (`long-title-overflow`; `20261221120000_title_limit_60.sql`): the migration cuts every stored
   poem and collection title longer than 60 characters, and the cut tail is lost. For a hosted database that already
-  holds poems: first `npx supabase db dump --remote=<ref> --data-only -f <file outside the repo>`, then
-  `npx supabase db push --remote=<ref>` and deploy the app together (the earlier app still accepts 80, which the
-  database then refuses). An empty project needs nothing extra.
+  holds poems: first `npx supabase db dump --remote=<ref> --data-only --schema public -f <file outside the repo>`,
+  then `npx supabase db push --remote=<ref>` and deploy the app together (the earlier app still accepts 80, which the
+  database then refuses). Once the titles are checked, delete the file. Keep `--schema public`: without it the dump
+  also holds every user's sign-in records, refresh tokens and the admin's second-factor secret. An empty project
+  needs nothing extra.
 - **Variables on the hosting platform**: every app variable this file describes (never the Hosted config check's
   shell-only ones), in Vercel's Production environment, before the build. The `NEXT_PUBLIC_…` ones, `SITE_URL`
   and the Contentful space id, token and environment are read during the build, and a variable change takes
