@@ -57,9 +57,9 @@ describe("TextField", () => {
   });
 
   it("shows the counter over the limit in the error colour", () => {
-    render(<TextField label="Название" counter={{ length: 70, maxLength: 60 }} />);
+    render(<TextField label="Название" counter={{ length: 61, maxLength: 60 }} />);
 
-    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
+    expect(screen.getByText("61 / 60")).toHaveClass("text-danger");
   });
 
   it("puts the error and the counter in one row, error first, and describes the input with both", () => {
