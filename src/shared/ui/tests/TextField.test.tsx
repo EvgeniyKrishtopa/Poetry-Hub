@@ -46,6 +46,39 @@ describe("TextField", () => {
     expect(screen.getByText("Enter a valid email.")).toBeInTheDocument();
   });
 
+  // implements FR-3 of long-title-overflow
+  it("shows the counter and describes the input with it", () => {
+    render(<TextField label="Название" counter={{ length: 60, maxLength: 60 }} />);
+    const input = screen.getByLabelText("Название");
+
+    expect(input).toHaveAccessibleDescription("60 / 60");
+    expect(screen.getByText("60 / 60")).toHaveClass("text-muted");
+    expect(input).not.toHaveAttribute("maxlength");
+  });
+
+  it("shows the counter over the limit in the error colour", () => {
+    render(<TextField label="Название" counter={{ length: 61, maxLength: 60 }} />);
+
+    expect(screen.getByText("61 / 60")).toHaveClass("text-danger");
+  });
+
+  it("puts the error and the counter in one row, error first, and describes the input with both", () => {
+    render(<TextField label="Название" error="Обязательное поле." counter={{ length: 0, maxLength: 60 }} />);
+    const error = screen.getByText("Обязательное поле.");
+    const counter = screen.getByText("0 / 60");
+
+    expect(error.nextElementSibling).toBe(counter);
+    expect(error.parentElement).toHaveClass("flex");
+    expect(counter).toHaveClass("ml-auto");
+    expect(screen.getByLabelText("Название")).toHaveAccessibleDescription("Обязательное поле. 0 / 60");
+  });
+
+  it("places the counter's row in the second grid column with the columns layout", () => {
+    render(<TextField label="Имя" layout="columns" counter={{ length: 4, maxLength: 60 }} />);
+
+    expect(screen.getByText("4 / 60").parentElement).toHaveClass("min-[600px]:col-start-2");
+  });
+
   it("places the label and input in the caller's grid columns with the columns layout", () => {
     const { container } = render(<TextField label="Имя" layout="columns" error="Обязательное поле." />);
 

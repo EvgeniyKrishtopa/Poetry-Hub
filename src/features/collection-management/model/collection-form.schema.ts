@@ -23,6 +23,12 @@ export function normalizeCollectionTitle(title: string): string {
   return normalizeLineBreaks(title).trim();
 }
 
+/** The title's length as the field rules measure it: what the title field's counter shows. */
+export function collectionTitleLength(value: string): number {
+  const title = normalizeCollectionTitle(value);
+  return trimmedLength(title);
+}
+
 /** The description as stored: line breaks normalized, trimmed, blank → `null` (design D2, D5). */
 export function normalizeCollectionDescription(description: string): string | null {
   const normalized = normalizeLineBreaks(description).trim();
@@ -38,7 +44,7 @@ export const collectionFormSchema = z.object({
       z
         .string()
         .min(1, COLLECTION_FIELD_ERRORS.required)
-        .refine((title) => trimmedLength(title) <= COLLECTION_TITLE_MAX_LENGTH, COLLECTION_FIELD_ERRORS.titleTooLong),
+        .refine((title) => collectionTitleLength(title) <= COLLECTION_TITLE_MAX_LENGTH, COLLECTION_FIELD_ERRORS.titleTooLong),
     ),
   description: z
     .string()

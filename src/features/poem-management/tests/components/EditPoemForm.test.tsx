@@ -320,6 +320,18 @@ describe("EditPoemForm: saving", () => {
     expect(updatePoemAction).not.toHaveBeenCalled();
   });
 
+  // implements FR-3 of long-title-overflow
+  it("counts the title trimmed, and in the error colour over the limit", async () => {
+    const { user } = renderForm({ ...STORED, title: ` ${"а".repeat(45)} ` });
+
+    expect(screen.getByText("45 / 60")).toHaveClass("text-muted");
+
+    await user.clear(titleInput());
+    await user.paste("а".repeat(70));
+
+    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
+  });
+
   // implements FR-5 of edit-poem
   it("shows «Обязательное поле.» under a cleared title, focuses it, and sends nothing", async () => {
     const { user } = renderForm();
