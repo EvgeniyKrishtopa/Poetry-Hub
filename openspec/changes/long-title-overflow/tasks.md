@@ -1,0 +1,23 @@
+# Tasks
+
+## 1. Limit of 60 and the migration <!-- judgement-heavy -->
+
+- [ ] 1.1 Set both title limits to 60 and update the unit tests that assert 80 and 81, including the collection edit path (FR-1); update the 80 limits in `docs/business-features.md` and in the two metadata test comments; verify `npm run test:coverage` passes and no title limit of 80 is left
+- [ ] 1.2 Add the migration of design D4 and update the SQL tests: 60 stored, 61 refused, an old 75-character title cut (FR-2); verify first with `npx supabase migration up` (no reset) that local long titles are cut, then that `supabase test db` passes for poems and collections after `supabase db reset`
+- [ ] 1.3 Update the two browser scenarios that use 80 (`long-poem-title-wraps`, `new-poem-form-validation`) (FR-1); verify they pass against the dev server
+- [ ] 1.4 Add to the deploy checklist in `docs/environment.md`: for a hosted database that already holds poems, dump, push with `--remote=<ref>` and deploy the app together (FR-2); verify the item is there
+
+## 2. Title counter <!-- judgement-heavy -->
+
+- [ ] 2.1 Add the optional counter to `TextField`, linked by `aria-describedby`, with tests for text, error colour and description (FR-3); verify the tests pass
+- [ ] 2.2 Show the counter in the poem and collection forms, measured as each schema measures, with tests for add, edit and create (FR-3); verify the tests pass
+- [ ] 2.3 Check in a browser at 320 and 896 px that the counter and a field error share one row, error left and counter right, in both forms (FR-3); verify the scenario of the counter requirements and record the result
+
+## 3. Line caps <!-- judgement-heavy -->
+
+- [ ] 3.1 Home: cap poem titles and author names at 2 lines in the featured cards, author cards and latest list, using an inner element per design D2, with tests (FR-4, NFR-1); verify the tests pass
+- [ ] 3.2 Cap titles at 2 lines in the author page lists, the lists of both collection pages (public and owner's), the board rows and the collection poems selection, with tests (FR-5, NFR-1); verify the tests pass
+- [ ] 3.3 Cap each breadcrumb label at 1 line, and give each its whole text as `title`, with tests for a link and the current item (FR-6, NFR-1); verify the tests pass
+- [ ] 3.4 Balance the headings of the poem view, both collection pages and the author page, with tests (FR-7); verify the test passes
+- [ ] 3.5 Add a «line caps» row next to «long words» in `docs/design-system.md` (FR-4, FR-5, FR-6); verify the row matches the code
+- [ ] 3.6 Check in a browser at 320, 390 and 896 px with 60-character titles and 60-letter names: line counts, «…», focus rings, latest-list hover, no sideways scroll (FR-4, FR-5, FR-6, FR-7); verify each scenario of the layout delta, both collection pages included, and record the result
