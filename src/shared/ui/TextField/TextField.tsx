@@ -14,7 +14,7 @@ function joinDescriptionIds(ids: readonly (string | false)[]): string | undefine
   return shown.length > 0 ? shown.join(" ") : undefined;
 }
 
-type MotionProps =Pick<TextFieldProps, "type" | "readOnly" | "moves">;
+type MotionProps = Pick<TextFieldProps, "type" | "readOnly" | "moves">;
 
 /** A read-only field is not editable and stays still. */
 function movesOnSprings({ type, readOnly, moves }: MotionProps): boolean {
