@@ -726,7 +726,8 @@ alter table public.poems drop constraint poems_title_check;
 
 insert into public.poems (id, author_id, title, text) values
   ('e0000000-0000-4000-8000-000000000001', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', repeat('я', 59) || ' ' || repeat('ю', 15), 'X'),
-  ('e0000000-0000-4000-8000-000000000002', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', repeat('я', 60), 'X');
+  ('e0000000-0000-4000-8000-000000000002', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', repeat('я', 60), 'X'),
+  ('e0000000-0000-4000-8000-000000000003', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', '  ' || repeat('я', 75), 'X');
 
 update public.poems
 set title = regexp_replace(
@@ -738,8 +739,8 @@ where char_length(title) > 60;
 
 select results_eq(
   $$select title from public.poems where id::text like 'e0000000-%' order by id$$,
-  $$values (repeat('я', 59)), (repeat('я', 60))$$,
-  'a 75-character title is cut to 60 without a trailing blank, and a 60-character one is unchanged'
+  $$values (repeat('я', 59)), (repeat('я', 60)), (repeat('я', 60))$$,
+  'long titles are cut to 60 without leading or trailing blanks, and a 60-character one is unchanged'
 );
 
 select * from finish();
