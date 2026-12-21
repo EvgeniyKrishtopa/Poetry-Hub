@@ -321,14 +321,14 @@ describe("EditPoemForm: saving", () => {
   // implements FR-5 of edit-poem
   it("shows the server's field errors and focuses the first invalid field", async () => {
     vi.mocked(updatePoemAction).mockResolvedValue(
-      respond({ status: "invalid", fieldErrors: { title: "Не более 80 символов." } }),
+      respond({ status: "invalid", fieldErrors: { title: "Не более 60 символов." } }),
     );
     const { user } = renderForm();
     await changeTitle(user);
 
     await user.click(saveButton());
 
-    expect(await screen.findByText("Не более 80 символов.")).toBeInTheDocument();
+    expect(await screen.findByText("Не более 60 символов.")).toBeInTheDocument();
     await waitFor(() => expect(titleInput()).toHaveFocus());
     expect(push).not.toHaveBeenCalled();
   });

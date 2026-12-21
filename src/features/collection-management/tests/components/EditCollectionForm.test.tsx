@@ -182,6 +182,20 @@ describe("EditCollectionForm: discard", () => {
 });
 
 describe("EditCollectionForm: saving", () => {
+  // implements FR-1 of long-title-overflow
+  it("sends nothing for a 61-character title and shows «Не более 60 символов.» under it", async () => {
+    const { user } = renderForm();
+    const longTitle = "а".repeat(61);
+    await user.clear(titleInput());
+    await user.paste(longTitle);
+
+    await user.click(saveButton());
+
+    expect(titleInput()).toHaveValue(longTitle);
+    expect(titleInput()).toHaveAccessibleDescription("Не более 60 символов.");
+    expect(updateCollectionAction).not.toHaveBeenCalled();
+  });
+
   // implements FR-9 of add-poem-collections
   it("sends the collection's id and both fields, then stores the saved notice and opens the collection page", async () => {
     vi.mocked(updateCollectionAction).mockResolvedValue(respond({ status: "saved" }));

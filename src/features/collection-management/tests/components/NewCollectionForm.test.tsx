@@ -106,18 +106,18 @@ describe("NewCollectionForm", () => {
     expect(titleInput()).toHaveFocus();
   });
 
-  // implements FR-3, NFR-4 of add-poem-collections
-  it("sends nothing for an 81-character title and a 1001-character description, shows both errors, and focuses the title", async () => {
+  // implements FR-3, NFR-4 of add-poem-collections, FR-1 of long-title-overflow
+  it("sends nothing for a 61-character title and a 1001-character description, shows both errors, and focuses the title", async () => {
     const user = renderForm();
     await user.click(titleInput());
-    await user.paste("а".repeat(81));
+    await user.paste("а".repeat(61));
     await user.click(descriptionArea());
     await user.paste("б".repeat(1001));
 
     await user.click(submitButton());
 
     expect(createCollectionAction).not.toHaveBeenCalled();
-    expect(titleInput()).toHaveAccessibleDescription("Не более 80 символов.");
+    expect(titleInput()).toHaveAccessibleDescription("Не более 60 символов.");
     expect(descriptionArea()).toHaveAccessibleDescription("Не более 1000 символов.");
     expect(titleInput()).toHaveFocus();
   });

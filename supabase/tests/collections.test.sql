@@ -8,7 +8,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(79);
+select plan(80);
 
 -- Fixtures, written as the superuser (bypasses RLS). A owns a non-public profile, B and D public ones, C has
 -- no profile. A and B each have one collection two days old, each holding one poem; B has a second, empty
@@ -163,7 +163,7 @@ select throws_ok(
   'a title of a space, a tab, a no-break space, and an ideographic space is rejected as blank'
 );
 
-select throws_ok($$select public.create_my_collection(repeat('я', 81), null)$$, '23514', null, 'an 81-character title is rejected');
+select throws_ok($$select public.create_my_collection(repeat('я', 61), null)$$, '23514', null, 'a 61-character title is rejected');
 
 select throws_ok($$select public.create_my_collection('T', repeat('я', 1001))$$, '23514', null, 'a 1001-character description is rejected');
 
@@ -177,11 +177,11 @@ select is(
   'create_my_collection() stores a collection without a description'
 );
 
--- The upper bounds: an 80-character title and a 1000-character description.
+-- The upper bounds: a 60-character title and a 1000-character description.
 select is(
-  public.create_my_collection(repeat('я', 80), repeat('я', 1000))->>'status',
+  public.create_my_collection(repeat('я', 60), repeat('я', 1000))->>'status',
   'created',
-  'create_my_collection() stores an 80-character title and a 1000-character description'
+  'create_my_collection() stores a 60-character title and a 1000-character description'
 );
 
 select results_eq(
@@ -189,7 +189,7 @@ select results_eq(
     from public.collections where created_at = now() order by char_length(title)$$,
   $$values
     ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Зима', null::text),
-    ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', repeat('я', 80), repeat('я', 1000))$$,
+    ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', repeat('я', 60), repeat('я', 1000))$$,
   'both created collections belong to the caller''s own profile, with what was passed'
 );
 
@@ -242,9 +242,9 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.update_my_collection('b0000000-0000-4000-8000-000000000001', repeat('я', 81), null)$$,
+  $$select public.update_my_collection('b0000000-0000-4000-8000-000000000001', repeat('я', 61), null)$$,
   '23514', null,
-  'an update to an 81-character title is rejected'
+  'an update to a 61-character title is rejected'
 );
 
 select throws_ok(
@@ -279,13 +279,13 @@ select is(
 );
 
 select is(
-  public.delete_my_collection((select id from public.collections where title = repeat('я', 80))),
-  jsonb_build_object('status', 'deleted', 'title', repeat('я', 80), 'author_id', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
+  public.delete_my_collection((select id from public.collections where title = repeat('я', 60))),
+  jsonb_build_object('status', 'deleted', 'title', repeat('я', 60), 'author_id', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
   'the owner deletes their collection and gets its stored title and author id'
 );
 
 select is_empty(
-  $$select id from public.collections where title = repeat('я', 80)$$,
+  $$select id from public.collections where title = repeat('я', 60)$$,
   'the deleted collection is gone'
 );
 
@@ -568,6 +568,28 @@ select is_empty(
 select is_empty(
   $$select 1 from public.collection_creations where author_id = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'$$,
   'deleting a profile deletes its creation log'
+);
+
+-- ---------- the cut of titles stored under the old limit ----------
+-- implements FR-2 of long-title-overflow: the statement of 20261221120000_title_limit_60.sql (keep the two
+-- in step), run on rows as they were before it. The check is dropped only inside this rolled-back transaction.
+alter table public.collections drop constraint collections_title_check;
+
+insert into public.collections (id, author_id, title) values
+  ('e0000000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', repeat('я', 59) || ' ' || repeat('ю', 15)),
+  ('e0000000-0000-4000-8000-000000000002', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', repeat('я', 60));
+
+update public.collections
+set title = regexp_replace(
+      left(regexp_replace(title, E'^[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+', ''), 60),
+      E'[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+$', ''
+    )
+where char_length(title) > 60;
+
+select results_eq(
+  $$select title from public.collections where id::text like 'e0000000-%' order by id$$,
+  $$values (repeat('я', 59)), (repeat('я', 60))$$,
+  'a 75-character title is cut to 60 without a trailing blank, and a 60-character one is unchanged'
 );
 
 select * from finish();

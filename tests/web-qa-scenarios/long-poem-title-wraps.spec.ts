@@ -10,7 +10,7 @@ const POEM_TEXT = "Строка для проверки переноса.";
 const NO_GENRE_LABEL = "Без жанра";
 const PHONE_VIEWPORT = { width: 320, height: 800 };
 /** The longest title the database accepts. */
-const TITLE_LENGTH = 80;
+const TITLE_LENGTH = 60;
 const LONG_WORD = "Переосвидетельствование";
 
 test.use({ viewport: PHONE_VIEWPORT });

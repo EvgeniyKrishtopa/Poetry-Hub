@@ -1,5 +1,5 @@
 /** The title's limit after trimming, in code points: the table's `char_length` check (design D2, D5). */
-export const COLLECTION_TITLE_MAX_LENGTH = 80;
+export const COLLECTION_TITLE_MAX_LENGTH = 60;
 
 /** The description's limit after trimming, in code points (design D2, D5). */
 export const COLLECTION_DESCRIPTION_MAX_LENGTH = 1000;

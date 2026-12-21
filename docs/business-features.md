@@ -85,7 +85,7 @@ Specs: `author-profiles`, `author-poems` (author page part), `safe-image-uploads
 
 Specs: `poem-management`, `author-poems`.
 
-- **Create** (`/account/poems/new`): title (at most 80 characters), text (at most 10000, Markdown with a poem
+- **Create** (`/account/poems/new`): title (at most 60 characters), text (at most 10000, Markdown with a poem
   toolbar: bold, italic, epigraph, part divider, indent), genre (required; one of the Contentful genre tags, or
   "no genre"), and an optional illustration (same rules as the profile photo). Only authors with a public profile
   can write.
@@ -108,7 +108,7 @@ Specs: `poem-management`, `author-poems`.
 
 Specs: `collection-management`, `public-collections`.
 
-- A **collection** is an author's named group of poems: title (required, at most 80 characters) and an optional
+- A **collection** is an author's named group of poems: title (required, at most 60 characters) and an optional
   description (at most 1000). A poem belongs to at most one collection, of its own author; a poem in none is
   **free**. New poems start free.
 - **Create** (at most 50 per author in any rolling 30 days; deleted ones still count), **edit** (10 saves per
@@ -297,10 +297,10 @@ Specs: `page-metadata`, `crawler-discovery`, `structured-data`, `page-speed`.
 | Photo / illustration | PNG or JPEG, up to 5 MB, by content; at most 50 million pixels |
 | Stored files per author | photos 3; illustrations the poem count plus 2 |
 | Profile writes / photo uploads | 10 per minute / 5 per hour per user |
-| Poem title / text | at most 80 / 10000 |
+| Poem title / text | at most 60 / 10000 |
 | Poem creation | 100 per rolling 30 days per author |
 | Poem edit saves | 10 per minute per user |
-| Collection title / description | at most 80 / 1000 |
+| Collection title / description | at most 60 / 1000 |
 | Collection creation | 50 per rolling 30 days per author |
 | Collection edit saves, collection poems saves | 10 per minute each |
 | Drag-and-drop moves | 30 per minute |

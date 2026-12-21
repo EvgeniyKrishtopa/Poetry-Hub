@@ -9,7 +9,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(101);
+select plan(102);
 
 -- Storage names the operation of each request; only a plain upload may add to the image buckets.
 select set_config('storage.operation', 'storage.object.upload', true);
@@ -176,9 +176,9 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.create_my_poem(repeat('я', 81), 'X', null, null)$$,
+  $$select public.create_my_poem(repeat('я', 61), 'X', null, null)$$,
   '23514', null,
-  'an 81-character title is rejected'
+  'a 61-character title is rejected'
 );
 
 select throws_ok(
@@ -219,14 +219,14 @@ select is(
   'create_my_poem() stores a poem without a genre or illustration'
 );
 
--- The upper bounds: an 80-character title and a 10000-character text, with a genre and an own illustration.
+-- The upper bounds: a 60-character title and a 10000-character text, with a genre and an own illustration.
 select is(
   public.create_my_poem(
-    repeat('я', 80), repeat('я', 10000), '5KsDBWseXY6QegucYAoacS',
+    repeat('я', 60), repeat('я', 10000), '5KsDBWseXY6QegucYAoacS',
     'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.jpg'
   )->>'status',
   'created',
-  'create_my_poem() stores an 80-character title, a 10000-character text, a genre, and an own illustration'
+  'create_my_poem() stores a 60-character title, a 10000-character text, a genre, and an own illustration'
 );
 
 select results_eq(
@@ -234,7 +234,7 @@ select results_eq(
     from public.poems where created_at = now() order by char_length(title)$$,
   $$values
     ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'Первый снег', null::text, null::text),
-    ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', repeat('я', 80), '5KsDBWseXY6QegucYAoacS',
+    ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', repeat('я', 60), '5KsDBWseXY6QegucYAoacS',
      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.jpg')$$,
   'both created poems belong to the caller''s own profile, with what was passed'
 );
@@ -281,13 +281,13 @@ select is(
 -- The answer also carries the poem's `title` (the admin delete's notice needs it, via delete_poem_of); the owner's
 -- app ignores it, so this check is about the keys the owner uses.
 select is(
-  public.delete_my_poem((select id from public.poems where title = repeat('я', 80))) - 'title',
+  public.delete_my_poem((select id from public.poems where title = repeat('я', 60))) - 'title',
   '{"status": "deleted", "author_id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "illustration_path": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.jpg"}'::jsonb,
   'the owner deletes their poem and gets its author id and illustration path'
 );
 
 select is_empty(
-  $$select id from public.poems where title = repeat('я', 80)$$,
+  $$select id from public.poems where title = repeat('я', 60)$$,
   'the deleted poem is gone'
 );
 
@@ -616,9 +616,9 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$select public.create_my_poem(repeat('я', 81), 'X', null, null)$$,
+  $$select public.create_my_poem(repeat('я', 61), 'X', null, null)$$,
   '23514', null,
-  'an 81-character title is rejected at 99 poems'
+  'a 61-character title is rejected at 99 poems'
 );
 
 select throws_ok(
@@ -718,6 +718,29 @@ select is(
 );
 
 reset role;
+
+-- ---------- the cut of titles stored under the old limit ----------
+-- implements FR-2 of long-title-overflow: the statement of 20261221120000_title_limit_60.sql (keep the two
+-- in step), run on rows as they were before it. The check is dropped only inside this rolled-back transaction.
+alter table public.poems drop constraint poems_title_check;
+
+insert into public.poems (id, author_id, title, text) values
+  ('e0000000-0000-4000-8000-000000000001', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', repeat('я', 59) || ' ' || repeat('ю', 15), 'X'),
+  ('e0000000-0000-4000-8000-000000000002', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', repeat('я', 60), 'X');
+
+update public.poems
+set title = regexp_replace(
+      left(regexp_replace(title, E'^[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+', ''), 60),
+      E'[\t\n\u000B\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\uFEFF]+$', ''
+    ),
+    updated_at = now()
+where char_length(title) > 60;
+
+select results_eq(
+  $$select title from public.poems where id::text like 'e0000000-%' order by id$$,
+  $$values (repeat('я', 59)), (repeat('я', 60))$$,
+  'a 75-character title is cut to 60 without a trailing blank, and a 60-character one is unchanged'
+);
 
 select * from finish();
 rollback;
