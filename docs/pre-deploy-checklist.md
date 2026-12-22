@@ -75,6 +75,23 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
       and minor upgrades `npm run deps:outdated` lists (12 on 2026-12-22, `next` 16.5.3 among them) as a chore run
       first.
 
+### Defects from the regression run of 2026-12-22
+
+A full run on `main` (`f0fa6a6e`; typecheck, lint, unit tests, knip, audit, build, pgTAP, the recorded browser
+scenarios, a scripted pass over the production build) failed nothing. It found eight defects; each has a decision
+below. The deploy waits on 1 to 4 only.
+
+| # | Defect | Severity | Decision |
+| --- | --- | --- | --- |
+| 1 | A photo or illustration between 4.5 and 5 MB passes the app's check and is refused by Vercel (4.5 MB body limit) | High | Before the deploy: the 4 MB item of deploy-preparation above |
+| 2 | Supabase Free pauses the project after a quiet week, and nothing keeps it awake | High | Before the deploy: the keep-alive item of deploy-preparation above |
+| 3 | No `vercel.json`: functions run in `iad1` (Washington), far from the Frankfurt database, and every branch builds a preview | Medium | Before the deploy: the `vercel.json` item of deploy-preparation above |
+| 4 | No `engines.node`: Vercel builds on its default Node 26, not 24 | Medium | Before the deploy: the `engines.node` item of deploy-preparation above; until it lands, the Node.js 24.x setting in section 1 covers it |
+| 5 | `/admin/verify` once logged `AuthSessionMissingError` as `unknown`, which the error tracker receives: a false event (seen once in 89 parallel scenarios, not reproduced) | Low | After the deploy, a chore run with a test: treat it as "not signed in", which is not reported. Not blocking: the page shows the session notice and touches no data |
+| 6 | `supabase/config.toml` uses keys Supabase CLI 3 marks as deprecated (`auth.email.enable_signup`, `auth.sms.enable_signup`) or unknown (`experimental.pgdelta.enable_confirmations`) | Low | After the deploy, a chore run, before moving to CLI 4. The hosted project never reads this file |
+| 7 | 12 package upgrades available (7 patch, 5 minor), `next` 16.5.3 among them; no advisory | Low | Optional before the deploy, as a chore run (the owner runs the install); otherwise after it |
+| 8 | The deploy docs lagged behind the decisions of 2026-12-18 | Low | Fixed by `chore/deploy-guide-refresh` (this file, `docs/environment.md`, `README.md`) |
+
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
 
 - [ ] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
@@ -304,6 +321,10 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 
 ## Recommended, not blocking
 
+- [ ] Defect 5 of the regression run (section 0): `AuthSessionMissingError` on `/admin/verify` counts as "not
+      signed in", with a test, so the error tracker gets no false event.
+- [ ] Defect 6 of the regression run (section 0): replace the deprecated and unknown keys in
+      `supabase/config.toml` before moving to Supabase CLI 4.
 - [ ] GitHub → Settings → Security: turn on Dependabot alerts. The audit in CI runs only when code is pushed.
 - [ ] The assistant's SonarQube connection: check that its read-only header is honoured (`docs/environment.md`,
       Deploy checklist, Assistant connection; `docs/deferred.md`, `assistant-mcp-reports` 4.2). It concerns the
