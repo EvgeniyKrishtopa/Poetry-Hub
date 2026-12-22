@@ -12,6 +12,9 @@ const KEY = "sb_publishable_test-key-value";
 const READ_URL = `${ADDRESS}/rest/v1/poems?select=id&limit=1`;
 const ENV = { SUPABASE_URL: ADDRESS, SUPABASE_PUBLISHABLE_KEY: KEY };
 const ANSWER_BODY = `{"message":"Invalid API key ${KEY}","hint":"body-marker"}`;
+const NOT_PUBLISHABLE_LINE =
+  "keep-alive: SUPABASE_PUBLISHABLE_KEY is not a publishable key (it starts with sb_publishable_); " +
+  "if it holds a secret key, rotate that key";
 const NOT_CONFIGURED_LINE =
   "::notice::keep-alive: not configured, nothing was read " +
   "(set the repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY)";
@@ -128,6 +131,31 @@ describe("pingDatabase: the variables", () => {
     expect(result.lines).toEqual([`keep-alive: ${missing} is not set (set both variables or neither)`]);
     expect(fetchApi).not.toHaveBeenCalled();
     expectNothingPrinted(result, KEY, ADDRESS);
+  });
+});
+
+describe("pingDatabase: the key", () => {
+  it.each([
+    ["a secret key", "sb_secret_abcdefghijklmnop"],
+    ["a legacy key, which is a JWT", "eyJhbGciOiJIUzI1NiJ9.e30.signature-value"],
+    ["a personal access token", "sbp_abcdefghijklmnop"],
+    ["the placeholder of the docs, with its ellipsis", "sb_publishable_…"],
+    ["a key with a space inside", "sb_publishable_abc def"],
+  ])("fails before any request on %s, printing no part of the value", async (_case, value) => {
+    const fetchApi = answering(new Response("[]"));
+    const result = await pingDatabase({ env: { ...ENV, SUPABASE_PUBLISHABLE_KEY: value }, fetchApi });
+
+    expect(result).toEqual({ ok: false, lines: [NOT_PUBLISHABLE_LINE] });
+    expect(fetchApi).not.toHaveBeenCalled();
+    expectNothingPrinted(result, value);
+  });
+
+  it("accepts the shortest publishable key, one character after the prefix", async () => {
+    const fetchApi = answering(new Response("[]"));
+    const result = await pingDatabase({ env: { ...ENV, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_a" }, fetchApi });
+
+    expect(result.ok).toBe(true);
+    expect(fetchApi).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -134,8 +134,10 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   - Reading the log: `status 200` (any 2xx) is a pass. A `::notice::` line saying it is not configured means neither
     variable is set: the run is green but read nothing, so it is not a pass once the project exists. A red run names its
     cause: `status <n>` (a redirect is not followed), `no answer within 30 s`, `network error (<type>)`, `<NAME> is
-    not set` (only one variable is set), or `SUPABASE_URL is not a valid address` (it needs `https://`). The script
-    never prints the answer's body or the key.
+    not set` (only one variable is set), `SUPABASE_URL is not a valid address` (it needs `https://`), or
+    `SUPABASE_PUBLISHABLE_KEY is not a publishable key` (it must start with `sb_publishable_`; if a secret key was put
+    there, GitHub has already shown it in that run's public log, so rotate it in Supabase). The script never prints
+    the answer's body or the key.
   - GitHub turns off a scheduled workflow in a public repository after 60 days without repository activity: open
     Actions → Keep-alive and choose Enable workflow. It may also delay or drop a scheduled run at busy times (hence
     minute 17), so a day may bring three reads, not four. Supabase publishes no threshold: if it emails a pause

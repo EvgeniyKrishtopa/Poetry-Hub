@@ -8,6 +8,10 @@ const KEY_VARIABLE = "SUPABASE_PUBLISHABLE_KEY";
 // The anonymous role may read the id column of `poems` under RLS, and an empty table still runs a database query.
 const READ_PATH = "/rest/v1/poems?select=id&limit=1";
 const ALLOWED_PROTOCOLS = ["http:", "https:"];
+// GitHub shows the key variable in a public log, so only a publishable key may sit there: a secret key put there by
+// mistake would be published and the run would still go green. Printable ASCII only, so a character a header cannot
+// hold is caught here instead of reading as a network error.
+const PUBLISHABLE_KEY_PATTERN = /^sb_publishable_[\x21-\x7E]+$/;
 const REQUEST_TIMEOUT_MS = 30_000;
 const MS_PER_SECOND = 1000;
 
@@ -53,6 +57,13 @@ export async function pingDatabase({ env, fetchApi }) {
   if (address === "" && key === "") return ok(NOT_CONFIGURED_NOTICE);
   if (address === "") return fail(`keep-alive: ${URL_VARIABLE} is not set (set both variables or neither)`);
   if (key === "") return fail(`keep-alive: ${KEY_VARIABLE} is not set (set both variables or neither)`);
+  if (!PUBLISHABLE_KEY_PATTERN.test(key)) {
+    // The value is never printed. The hint is for a secret key that was set by mistake: it has been shown in a log.
+    return fail(
+      `keep-alive: ${KEY_VARIABLE} is not a publishable key (it starts with sb_publishable_); ` +
+        `if it holds a secret key, rotate that key`,
+    );
+  }
 
   const readUrl = buildReadUrl(address);
   if (readUrl === undefined) return fail(`keep-alive: ${URL_VARIABLE} is not a valid address`);
