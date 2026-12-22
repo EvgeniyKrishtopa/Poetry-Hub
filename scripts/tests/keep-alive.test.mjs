@@ -23,6 +23,11 @@ function answering(response) {
   return vi.fn(async () => response);
 }
 
+// What PostgREST sends for the read: the JSON content type is what tells it from a site that answers 200 to any path.
+function jsonAnswer(status = 200) {
+  return new Response("[]", { status, headers: { "content-type": "application/json; charset=utf-8" } });
+}
+
 function failingWith(error) {
   return vi.fn(async () => {
     throw error;
@@ -50,7 +55,7 @@ function expectNothingPrinted(result, ...secrets) {
 
 describe("pingDatabase: an answer", () => {
   it("succeeds on 200 with an empty list, reading once and never the body", async () => {
-    const response = new Response("[]", { status: 200 });
+    const response = jsonAnswer();
     const fetchApi = answering(response);
     const result = await pingDatabase({ env: ENV, fetchApi });
 
@@ -60,10 +65,33 @@ describe("pingDatabase: an answer", () => {
   });
 
   it("succeeds on a 2xx answer that is not 200", async () => {
-    const fetchApi = answering(new Response("[]", { status: 206 }));
+    const fetchApi = answering(jsonAnswer(206));
     const result = await pingDatabase({ env: ENV, fetchApi });
 
     expect(result).toEqual({ ok: true, lines: ["keep-alive: status 206"] });
+  });
+
+  it("accepts the JSON content type in any letter case", async () => {
+    const response = new Response("[]", { headers: { "content-type": "Application/JSON" } });
+    const fetchApi = answering(response);
+    const result = await pingDatabase({ env: ENV, fetchApi });
+
+    expect(result).toEqual({ ok: true, lines: ["keep-alive: status 200"] });
+  });
+
+  it.each([
+    ["a page of HTML", { "content-type": "text/html; charset=utf-8" }],
+    ["plain text", { "content-type": "text/plain" }],
+    ["no content type at all", {}],
+  ])("fails on a 200 that is %s, naming the status and printing no part of the answer", async (_case, headers) => {
+    const response = new Response(ANSWER_BODY, { status: 200, headers });
+    const fetchApi = answering(response);
+    const result = await pingDatabase({ env: ENV, fetchApi });
+
+    expect(result).toEqual({ ok: false, lines: ["keep-alive: status 200 but the answer is not JSON"] });
+    expectOneRead(fetchApi);
+    expect(response.bodyUsed).toBe(false);
+    expectNothingPrinted(result, KEY, "body-marker");
   });
 
   it.each([
@@ -173,7 +201,7 @@ describe("pingDatabase: the key", () => {
   });
 
   it("accepts the shortest publishable key, one character after the prefix", async () => {
-    const fetchApi = answering(new Response("[]"));
+    const fetchApi = answering(jsonAnswer());
     const result = await pingDatabase({ env: { ...ENV, SUPABASE_PUBLISHABLE_KEY: "sb_publishable_a" }, fetchApi });
 
     expect(result.ok).toBe(true);
@@ -186,7 +214,7 @@ describe("pingDatabase: the address", () => {
     ["a trailing slash", `${ADDRESS}/`],
     ["spaces and a newline around it", `  ${ADDRESS}\n`],
   ])("reads the same address with %s, without a doubled slash", async (_case, address) => {
-    const fetchApi = answering(new Response("[]"));
+    const fetchApi = answering(jsonAnswer());
     const result = await pingDatabase({ env: { ...ENV, SUPABASE_URL: address }, fetchApi });
 
     expect(result.ok).toBe(true);
@@ -194,7 +222,7 @@ describe("pingDatabase: the address", () => {
   });
 
   it("sends the key without the spaces or newline a pasted value carries", async () => {
-    const fetchApi = answering(new Response("[]"));
+    const fetchApi = answering(jsonAnswer());
     const result = await pingDatabase({ env: { ...ENV, SUPABASE_PUBLISHABLE_KEY: `${KEY}\n` }, fetchApi });
 
     expect(result.ok).toBe(true);
@@ -202,7 +230,7 @@ describe("pingDatabase: the address", () => {
   });
 
   it("reads a local stack over http", async () => {
-    const fetchApi = answering(new Response("[]"));
+    const fetchApi = answering(jsonAnswer());
     const env = { ...ENV, SUPABASE_URL: "http://127.0.0.1:54321" };
     const result = await pingDatabase({ env, fetchApi });
 
@@ -305,6 +333,16 @@ describe("scripts/keep-alive.mjs, run as a child process", () => {
 
     expect(result).toEqual({ status: 0, stdout: "keep-alive: status 200\n", stderr: "" });
     expect(requests).toEqual([{ url: "/rest/v1/poems?select=id&limit=1", apikey: KEY, authorization: undefined }]);
+  });
+
+  it("exits 1 on a 200 that is a web page, not the database's JSON", async () => {
+    const address = await startServer((request, response) => {
+      response.writeHead(200, { "content-type": "text/html" });
+      response.end("<html>welcome</html>");
+    });
+    const result = await runEntry(entryEnvFor(address));
+
+    expect(result).toEqual({ status: 1, stdout: "", stderr: "keep-alive: status 200 but the answer is not JSON\n" });
   });
 
   it("exits 1 on a 302 and never reaches the address it points to", async () => {

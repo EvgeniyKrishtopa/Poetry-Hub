@@ -131,10 +131,12 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   - Variables, not secrets: the publishable key is public by design, and the workflow references no secret and runs
     with a read-only token. GitHub shows a step's variables in its public log, which exposes nothing the live site
     does not already send to every browser.
-  - Reading the log: `status 200` (any 2xx) is a pass. A `::notice::` line saying it is not configured means neither
-    variable is set: the run is green but read nothing, so it is not a pass once the project exists. A red run names its
-    cause: `status <n>` (a redirect is not followed), `no answer within 30 s`, `network error (<type>[, <code>])` (`ENOTFOUND` means the address does not exist), `<NAME> is
-    not set` (only one variable is set), `SUPABASE_URL is not a valid address` (it needs `https://`), or
+  - Reading the log: `status 200` (any 2xx whose content type is JSON) is a pass. A `::notice::` line saying it is
+    not configured means neither variable is set: the run is green but read nothing, so it is not a pass once the
+    project exists. A red run names its cause: `status <n>` (a redirect is not followed), `status <n> but the answer
+    is not JSON` (the address answers, but it is not a Supabase project), `no answer within 30 s`,
+    `network error (<type>[, <code>])` (`ENOTFOUND` means the address does not exist), `<NAME> is not set` (only one
+    variable is set), `SUPABASE_URL is not a valid address` (it needs `https://`), or
     `SUPABASE_PUBLISHABLE_KEY is not a publishable key` (it must start with `sb_publishable_`; if a secret key was put
     there, GitHub has already shown it in that run's public log, so rotate it in Supabase). The script never prints
     the answer's body or the key.

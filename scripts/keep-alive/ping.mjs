@@ -12,6 +12,7 @@ const ALLOWED_PROTOCOLS = ["http:", "https:"];
 // mistake would be published and the run would still go green. Printable ASCII only, so a character a header cannot
 // hold is caught here instead of reading as a network error.
 const PUBLISHABLE_KEY_PATTERN = /^sb_publishable_[\x21-\x7E]+$/;
+const JSON_CONTENT_TYPE = "application/json";
 const CAUSE_CODE_PATTERN = /^[A-Z][A-Z0-9_]*$/;
 const REQUEST_TIMEOUT_MS = 30_000;
 const MS_PER_SECOND = 1000;
@@ -93,6 +94,12 @@ export async function pingDatabase({ env, fetchApi }) {
 
   // The answer's body is never read or printed: an error body can quote the request.
   const line = `keep-alive: status ${response.status}`;
-  if (response.ok) return ok(line);
-  return fail(line);
+  if (!response.ok) return fail(line);
+
+  // A mistyped address can land on a site that answers 200 to any path with no database read behind it. PostgREST
+  // answers the read with JSON, so a 2xx of another content type does not count. Only the header is looked at.
+  const contentType = response.headers.get("content-type") ?? "";
+  const isJson = contentType.toLowerCase().startsWith(JSON_CONTENT_TYPE);
+  if (!isJson) return fail(`${line} but the answer is not JSON`);
+  return ok(line);
 }
