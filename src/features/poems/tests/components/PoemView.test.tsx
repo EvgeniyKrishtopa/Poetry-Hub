@@ -21,6 +21,16 @@ function renderText(text: string) {
 }
 
 describe("PoemView", () => {
+  // implements FR-7 of long-title-overflow
+  it("balances the lines of the heading and keeps the whole title", () => {
+    const longTitle = "Очень длинное название стихотворения ".repeat(3).trim();
+    render(<PoemView poem={{ ...AUTUMN_GARDEN, title: longTitle }} genre={LYRIC} />);
+
+    const heading = screen.getByRole("heading", { level: 1, name: longTitle });
+    expect(heading).toHaveClass("text-balance");
+    expect(heading).not.toHaveClass("line-clamp-2");
+  });
+
   // implements FR-4, NFR-6 of add-author-poems
   it("shows the illustration first, then the h1, the stanzas, and the footer, on a lang=ru root", () => {
     const { container } = render(<PoemView poem={AUTUMN_GARDEN} genre={LYRIC} />);

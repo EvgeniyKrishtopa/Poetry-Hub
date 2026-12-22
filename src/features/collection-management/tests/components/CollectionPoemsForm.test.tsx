@@ -117,6 +117,15 @@ describe("CollectionPoemsForm: the list", () => {
     expect(queryBackLink()).toBeNull();
   });
 
+  // implements FR-5, NFR-1 of long-title-overflow
+  it("caps a title at two lines, keeps the checkbox size and the whole title as its name", () => {
+    const longTitle = "Очень длинное название стихотворения ".repeat(3).trim();
+    renderForm([{ ...IN_COLLECTION, title: longTitle }]);
+
+    expect(box(longTitle)).toHaveClass("shrink-0");
+    expect(screen.getByText(longTitle)).toHaveClass("line-clamp-2");
+  });
+
   // implements FR-4 of add-poems-to-collections
   it("shows the nothing-to-manage text and the back link to the collection when there are no choices", () => {
     renderForm([]);

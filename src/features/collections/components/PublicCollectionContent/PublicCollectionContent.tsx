@@ -45,7 +45,7 @@ export async function PublicCollectionContent({ authorId, collectionId, renderMo
     <>
       <JsonLd data={jsonLd} />
       <article lang={CONTENT_LANG} className="flex flex-col gap-block">
-        <h1 className="text-page-title font-bold tracking-tight">{title}</h1>
+        <h1 className="text-page-title font-bold tracking-tight text-balance">{title}</h1>
         {description !== null && (
           <div className="flex flex-col gap-3">
             {splitParagraphs(description).map((paragraph, index) => (

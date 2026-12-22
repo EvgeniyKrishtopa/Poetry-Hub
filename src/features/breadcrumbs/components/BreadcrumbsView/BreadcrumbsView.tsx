@@ -11,7 +11,7 @@ export function BreadcrumbsView({ items }: BreadcrumbsViewProps) {
       <ol className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         {items.map((item, index) => (
           // A trail never repeats a label, so the label is a stable key.
-          <li key={item.label} className="inline-flex min-w-0 items-baseline gap-2">
+          <li key={item.label} className="inline-flex max-w-full min-w-0 items-baseline gap-2">
             {/* The separator sits inside the item it precedes, so the list holds one item per label. */}
             {index > 0 && (
               <span aria-hidden="true" className="text-muted">
@@ -19,11 +19,16 @@ export function BreadcrumbsView({ items }: BreadcrumbsViewProps) {
               </span>
             )}
             {item.kind === "link" ? (
-              <Link href={item.href} className="text-foreground transition-colors hover:text-accent">
+              // The native `title` shows the whole label where the one-line cap cuts it (FR-6).
+              <Link
+                href={item.href}
+                title={item.label}
+                className="line-clamp-1 min-w-0 text-foreground transition-colors hover:text-accent"
+              >
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="min-w-0 font-medium text-accent wrap-anywhere">
+              <span aria-current="page" title={item.label} className="line-clamp-1 min-w-0 font-medium text-accent wrap-anywhere">
                 {item.label}
               </span>
             )}

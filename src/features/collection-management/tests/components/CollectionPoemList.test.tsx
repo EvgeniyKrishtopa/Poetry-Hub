@@ -22,6 +22,14 @@ describe("CollectionPoemList", () => {
     ]);
   });
 
+  // implements FR-5, NFR-1 of long-title-overflow
+  it("caps each title link at two lines while its name holds the whole title", () => {
+    const longTitle = "Очень длинное название стихотворения ".repeat(3).trim();
+    render(<CollectionPoemList poems={[{ ...NEWER, title: longTitle }]} />);
+
+    expect(screen.getByRole("link", { name: longTitle })).toHaveClass("line-clamp-2");
+  });
+
   // implements FR-2 of add-poems-to-collections
   it("renders nothing for a collection with no poems", () => {
     const { container } = render(<CollectionPoemList poems={[]} />);

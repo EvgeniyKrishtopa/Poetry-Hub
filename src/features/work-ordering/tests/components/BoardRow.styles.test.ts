@@ -13,6 +13,17 @@ function ruleBody(selector: string): string {
   return match[1];
 }
 
+describe("BoardRow handle", () => {
+  // implements FR-5 of long-title-overflow: a two-line title never squeezes the drag handle
+  it("keeps its 2rem square and does not shrink in the flex row", () => {
+    const body = ruleBody(".handle");
+
+    expect(body).toMatch(/flex:\s*none/);
+    expect(body).toMatch(/width:\s*2rem/);
+    expect(body).toMatch(/height:\s*2rem/);
+  });
+});
+
 describe("BoardRow title", () => {
   // implements FR-5 of vintage-design-upgrade (interaction-styling): the module's own unlayered rule beats any utility
   it.each([".title:hover", ".title:focus-visible"])("turns red on %s with the title-hover token", (selector) => {

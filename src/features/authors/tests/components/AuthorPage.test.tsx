@@ -47,6 +47,16 @@ afterEach(() => {
 });
 
 describe("AuthorProfileView", () => {
+  // implements FR-7 of long-title-overflow
+  it("balances the lines of the name heading and keeps the whole name", () => {
+    const longName = "Очень длинное имя автора ".repeat(3).trim();
+    render(<AuthorProfileView author={{ ...ANNA, firstName: longName, lastName: "" }} ownerLink={null} poems={null} />);
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading).toHaveClass("text-balance");
+    expect(heading).toHaveTextContent(longName);
+  });
+
   // implements FR-14, NFR-8 of add-author-profiles; FR-3 of refine-author-page-and-contact
   it("renders the full-name h1, the photo with its alt, and the left-aligned about on a lang=ru root", () => {
     const { container } = render(<AuthorProfileView author={ANNA} ownerLink={null} poems={null} />);
