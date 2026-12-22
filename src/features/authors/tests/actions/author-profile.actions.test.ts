@@ -225,8 +225,8 @@ describe("author profile actions", () => {
       expect(replacePhoto).not.toHaveBeenCalled();
     });
 
-    // implements FR-1 of deploy-preparation
-    it("stores a PNG of exactly the limit whose copy fits", async () => {
+    // implements FR-1 of deploy-preparation (the copy's own cap is tested in shared/lib/image-file)
+    it("stores a PNG of exactly the limit", async () => {
       const result = await savePhotoAction({ photo: pngOfSize(IMAGE_MAX_BYTES) });
 
       expect(result.validationErrors).toBeUndefined();
