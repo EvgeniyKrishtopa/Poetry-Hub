@@ -1,6 +1,8 @@
 // @vitest-environment node
 // implements FR-4 and NFR-2 of deploy-preparation
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const WORKFLOW_PATH = ".github/workflows/keep-alive.yml";
@@ -9,11 +11,12 @@ const PACKAGE_PATH = "package.json";
 const PINNED_ACTION_PATTERN = /uses:\s*([^@\s]+)@([0-9a-f]{40})\b/g;
 
 // The workflow as text, comments and blank lines dropped, so a comment that names `secrets` or `run:` counts for
-// nothing. No YAML parser is installed, and one extra dependency is not worth a one-file check.
+// nothing. No YAML parser is installed, and one extra dependency is not worth a one-file check. A comment starts at a
+// `#` that opens the line or follows a space, as in YAML: a `#` inside a value (`x#${{ secrets.TOKEN }}`) is kept.
 function readWorkflowLines(path) {
   const text = readFileSync(path, "utf8");
   const lines = text.split("\n");
-  const withoutComments = lines.map((line) => line.replace(/#.*$/, "").trimEnd());
+  const withoutComments = lines.map((line) => line.replace(/(^|\s)#.*$/, "").trimEnd());
   return withoutComments.filter((line) => line !== "");
 }
 
@@ -39,6 +42,32 @@ const RUN_STEP_LINE = "      - run: npm run keep-alive";
 
 const workflowLines = readWorkflowLines(WORKFLOW_PATH);
 const workflowText = workflowLines.join("\n");
+
+describe("readWorkflowLines, the helper of the checks below", () => {
+  it("drops a YAML comment, whole-line or trailing, and keeps a `#` that is part of a value", () => {
+    const sampleLines = [
+      "# a whole-line comment naming secrets",
+      "name: Keep-alive # a trailing comment",
+      "",
+      "  EXTRA: x#${{ secrets.TOKEN }}",
+    ];
+    const sampleText = sampleLines.join("\n");
+    const tempRoot = tmpdir();
+    const tempPrefix = join(tempRoot, "keep-alive-workflow-");
+    const directory = mkdtempSync(tempPrefix);
+    const samplePath = join(directory, "sample.yml");
+    writeFileSync(samplePath, sampleText);
+
+    let lines;
+    try {
+      lines = readWorkflowLines(samplePath);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+
+    expect(lines).toEqual(["name: Keep-alive", "  EXTRA: x#${{ secrets.TOKEN }}"]);
+  });
+});
 
 describe("the keep-alive workflow", () => {
   it("runs on manual dispatch and on the schedule of four runs a day at 17 minutes past the hour", () => {

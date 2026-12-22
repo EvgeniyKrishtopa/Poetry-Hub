@@ -10,6 +10,7 @@ import { pingDatabase } from "../keep-alive/ping.mjs";
 const ADDRESS = "https://abcdefghijklmnopqrst.supabase.co";
 const KEY = "sb_publishable_test-key-value";
 const READ_URL = `${ADDRESS}/rest/v1/poems?select=id&limit=1`;
+const REQUEST_TIMEOUT_MS = 30_000;
 const ENV = { SUPABASE_URL: ADDRESS, SUPABASE_PUBLISHABLE_KEY: KEY };
 const ANSWER_BODY = `{"message":"Invalid API key ${KEY}","hint":"body-marker"}`;
 const NOT_PUBLISHABLE_LINE =
@@ -111,6 +112,22 @@ describe("pingDatabase: an answer", () => {
 });
 
 describe("pingDatabase: no answer", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("bounds the request with AbortSignal.timeout of 30 s and hands that very signal to fetch", async () => {
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    const fetchApi = answering(jsonAnswer());
+    await pingDatabase({ env: ENV, fetchApi });
+
+    expect(timeoutSpy).toHaveBeenCalledTimes(1);
+    expect(timeoutSpy).toHaveBeenCalledWith(REQUEST_TIMEOUT_MS);
+    const [timeoutCall] = timeoutSpy.mock.results;
+    const [[, request]] = fetchApi.mock.calls;
+    expect(request.signal).toBe(timeoutCall.value);
+  });
+
   it("fails on a timeout, naming the limit", async () => {
     const timeout = new DOMException("The operation was aborted due to timeout", "TimeoutError");
     const fetchApi = failingWith(timeout);
