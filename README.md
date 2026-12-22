@@ -25,7 +25,7 @@ by anyone. The full catalogue of built behaviour and its rules is in
 - **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of cookies, headers and query strings, with personal data masked in the error message ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)). Unexpected failures the server answers itself, such as a database or content outage, are sent too ([ADR 0030](docs/decisions/0030-handled-server-and-browser-failures-reach-the-error-tracker.md)).
 - **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request. A link prefetches one shared shell per route (partial prefetching), not every target page.
 
-Not yet built: a deployed production environment (the order of work is in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md)) and `/admin` numbered pagination.
+Not yet built: a deployed production environment and `/admin` numbered pagination. The first deploy goes to Vercel Hobby (region `fra1`) and Supabase Free (`eu-central-1`); its order of work, the code still to land before it and the backup procedure are in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md).
 
 ## Stack
 
@@ -161,11 +161,13 @@ Changes are spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 | [`docs/design-system.md`](docs/design-system.md) | design tokens, primitives and states |
 | [`docs/testing.md`](docs/testing.md) | test layout and coverage |
 | [`docs/environment.md`](docs/environment.md) | environment variables, the Contentful webhook, the Supabase dashboard setup and the Deploy checklist |
-| [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md) | the order of work before, during and after the first deploy |
+| [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md) | the order of work before, during and after the first deploy, and the backups |
+| [`docs/deploy-checklist-review.md`](docs/deploy-checklist-review.md) | the record of the 2026-12-15 review of the Deploy checklist |
+| [`docs/launch-texts.md`](docs/launch-texts.md) | the About rules and the privacy policy pasted into Contentful for the launch |
 | [`docs/security-post-deploy.md`](docs/security-post-deploy.md) | security checks and follow-ups after the deploy |
 | [`docs/assistant-reports.md`](docs/assistant-reports.md) | SonarQube, Sentry and Core Web Vitals reports read by the assistant |
 | [`docs/claude-design.md`](docs/claude-design.md) | mockups from Claude Design for changes with user-facing screens |
-| [`docs/about-rules-proposal.md`](docs/about-rules-proposal.md) | the rules wording the owner pastes into the About page in Contentful |
+| [`docs/about-rules-proposal.md`](docs/about-rules-proposal.md) | the About rules wording for the day email delivery is turned on (not for the launch) |
 | [`docs/deferred.md`](docs/deferred.md) | work left blocked, skipped or obsolete by a change |
 | [`docs/decisions/`](docs/decisions) | architecture decision records |
 | [`.claude/docs/`](.claude/docs) | git conventions and review gates for the AI-assisted workflow |

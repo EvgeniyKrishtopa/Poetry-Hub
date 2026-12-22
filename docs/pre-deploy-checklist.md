@@ -8,15 +8,21 @@ Written 2026-11-28, updated 2026-11-30 (error tracker, group 7), 2026-12-04 (own
 change is merged; the cookie section of the privacy policy) and 2026-12-15 (review against the project: the
 Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration) and
 2026-12-18 (web analytics in `main`; the owner's checks by hand that were kept only in the progress notes) and
-2026-12-19 (the launch has Google sign-in only and no email, ADR 0036). Items
-marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since 2026-12-02; their
-details are in `docs/environment.md`.
+2026-12-19 (the launch has Google sign-in only and no email, ADR 0036) and 2026-12-22 (the owner's platform
+decisions of 2026-12-18, the deploy-preparation code still to land, the backup in section 8, a regression run of
+`main`). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since
+2026-12-02; their details are in `docs/environment.md`.
+
+The first deploy runs on **Vercel Hobby** and **Supabase Free** (owner, 2026-12-18), both in Frankfurt: Vercel's
+Function Region `fra1` and the Supabase region `eu-central-1`. The free plans set limits the steps below account
+for: Vercel Functions take request bodies up to 4.5 MB and allow one Firewall rate-limiting rule per project;
+Supabase Free pauses a project after a week of low activity and keeps no backups.
 
 | When | Sections |
 | --- | --- |
 | Before the production build | 0 to 5 (captcha protection in 4 is switched on with the deploy itself), and "Owner decisions still open" |
 | Deploy and the first hour, in order | 6 |
-| After the deploy | 7, then "Recommended, not blocking" |
+| After the deploy | 7, then the first backup (8), then "Recommended, not blocking" |
 
 `NEXT_PUBLIC_…` variables, `SITE_URL` and the Contentful space id, token and environment are read **during the
 build**: set them before it. Any variable change on Vercel takes effect only after a redeploy.
@@ -50,7 +56,41 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
 - [x] The dev server's warning about a missing React `key` on the home page is fixed, or judged harmless.
       Judged harmless on 2026-12-18: it appears only in development and comes from an element passed as a prop
       through the `"use cache"` `HomeSections`, which is the documented interleaving pattern.
-- [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy.
+- [x] `pre-deploy-bug-fixes` (PR #412: the owner's trail reads no title before the session check, long words wrap)
+      and `long-title-overflow` (PR #417: titles at most 60 characters, long titles and names capped in lists) are
+      in `main`. The migration `20261221120000_title_limit_60.sql` is applied by the push in section 3; on an empty
+      project it cuts nothing.
+- [ ] The **deploy-preparation** change is in `main` (not proposed yet; the owner's decisions of 2026-12-18):
+  - [ ] `vercel.json`: only `main` builds (no preview deployments), and `regions: ["fra1"]`. Vercel's default
+        Function Region is `iad1` (Washington), an ocean away from the Frankfurt database.
+  - [ ] `engines.node` 24 in `package.json`, so Vercel cannot build on its own default (Node 26 as of 2026-12-15).
+  - [ ] Uploads lowered to **4 MB**: `IMAGE_MAX_BYTES`, the two «не больше 5 МБ» messages and
+        `serverActions.bodySizeLimit` in `next.config.ts`. Until then a photo or illustration between 4.5 and 5 MB
+        passes the app's check and is refused by Vercel before the app sees it. The buckets' 5 MiB limit stays.
+  - [ ] A daily keep-alive workflow in GitHub Actions that reads one row through the public Supabase API with the
+        publishable key only, so the Free project is not paused. GitHub turns off a schedule in a repository with no
+        commit for 60 days.
+  - [ ] ADR 0017 amended: no preview deployments, so no preview addresses in Supabase's Redirect URLs.
+- [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy. Optional: take the patch
+      and minor upgrades `npm run deps:outdated` lists (12 on 2026-12-22, `next` 16.5.3 among them) as a chore run
+      first.
+
+### Defects from the regression run of 2026-12-22
+
+A full run on `main` (`f0fa6a6e`; typecheck, lint, unit tests, knip, audit, build, pgTAP, the recorded browser
+scenarios, a scripted pass over the production build) failed nothing. It found eight defects; each has a decision
+below. The deploy waits on 1 to 4 only.
+
+| # | Defect | Severity | Decision |
+| --- | --- | --- | --- |
+| 1 | A photo or illustration between 4.5 and 5 MB passes the app's check and is refused by Vercel (4.5 MB body limit) | High | Before the deploy: the 4 MB item of deploy-preparation above |
+| 2 | Supabase Free pauses the project after a quiet week, and nothing keeps it awake | High | Before the deploy: the keep-alive item of deploy-preparation above |
+| 3 | No `vercel.json`: functions run in `iad1` (Washington), far from the Frankfurt database, and every branch builds a preview | Medium | Before the deploy: the `vercel.json` item of deploy-preparation above |
+| 4 | No `engines.node`: Vercel builds on its default Node 26, not 24 | Medium | Before the deploy: the `engines.node` item of deploy-preparation above; until it lands, the Node.js 24.x setting in section 1 covers it |
+| 5 | `/admin/verify` once logged `[admin] read second factor failed: AuthSessionMissingError (unknown)` (the read in `src/features/admin/dal/totp.ts`); the error tracker receives an `unknown` failure, so this is a false event (seen once in 89 parallel scenarios on the dev server, not reproduced) | Low | After the deploy, a chore run with a test: treat it as "not signed in", which is not reported. Not blocking: the page shows the session notice and touches no data |
+| 6 | `supabase/config.toml` uses keys Supabase CLI 3 marks as deprecated (`auth.email.enable_signup`, `auth.sms.enable_signup`) or unknown (`experimental.pgdelta.enable_confirmations`) | Low | After the deploy, a chore run, before moving to CLI 4. The hosted project never reads this file |
+| 7 | 12 package upgrades available (7 patch, 5 minor), `next` 16.5.3 among them; no advisory | Low | Optional before the deploy, as a chore run (the owner runs the install); otherwise after it |
+| 8 | The deploy docs lagged behind the decisions of 2026-12-18 | Low | Fixed by `chore/deploy-guide-refresh` (this file, `docs/environment.md`, `README.md`) |
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
 
@@ -64,18 +104,22 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 
 ## 1. Accounts and services to create
 
-- [ ] A hosted Supabase project.
-- [ ] A Vercel project for this repository. Note its production address. A connected repository deploys `main`
-      to production by itself, so a build can go out before steps 2 to 5 are done: connect it late, or keep the
-      address private until step 6 and redeploy then. Check the Deployments tab right after the import.
+- [ ] A hosted Supabase project on the Free plan, region `eu-central-1` (Frankfurt): the region cannot be changed
+      later. Keep the database password in a password manager; the hosted check and the backups ask for it.
+- [ ] A Vercel project for this repository, on the Hobby plan. Note its production address. A connected repository
+      deploys `main` to production by itself, so a build can go out before steps 2 to 5 are done: connect it late,
+      or keep the address private until step 6 and redeploy then. Check the Deployments tab right after the import.
 - [ ] In that Vercel project, Settings → Build and Deployment → Node.js Version: 24.x, the version of `.nvmrc` and
-      CI. A new project otherwise builds on Vercel's default (Node 26 as of 2026-12-15).
-- [ ] The Vercel plan: Hobby allows one Firewall rate-limiting rule per project, and section 6 asks for two (see
-      "Owner decisions still open").
+      CI. A new project otherwise builds on Vercel's default (Node 26 as of 2026-12-15). `engines.node` makes this
+      automatic once the deploy-preparation change is in `main`.
+- [ ] The Function Region is `fra1`: `vercel.json` sets it once the deploy-preparation change is in `main`;
+      check it under Settings → Functions after the first build.
 - [ ] **[web-analytics]** In that project, Analytics → Enable, before the deploy of step 6.
 - [ ] A Contentful space and a Content Delivery API token.
 - [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
       `https://<project-ref>.supabase.co/auth/v1/callback`.
+- [ ] Publish that consent screen: Google Auth Platform → Audience → Publish app, from "Testing" to "In production".
+      In "Testing" only the listed test users can sign in.
 - [ ] A Telegram bot and the chat id for the contact form.
 - No domain, SMTP sender or Resend account: the launch sends no email (`docs/environment.md`, Email delivery). The
   built-in Supabase sender would reach only the organisation's members, at most 2 letters an hour.
@@ -101,7 +145,10 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 
 Push every migration **before** the app ships. On an empty project one command applies them all in order.
 
-- [ ] Link the CLI to the hosted project, then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3).
+- [ ] Link the CLI to the hosted project (`npx supabase login`, then `npx supabase link --project-ref <ref>`),
+      then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3). Never add
+      `--include-seed`. An empty project needs no backup before this first push; every later push onto a project
+      with readers' data needs one first (section 8).
 - [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
 - [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
   - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
@@ -166,9 +213,10 @@ In this order:
        `insert into public.admins (user_id) select id from auth.users where email = '<owner email>';`
 5. [ ] **[hardening]** At once, open `/admin/verify` and enrol the authenticator app. Until then anyone with the
        owner's password could enrol theirs.
-6. [ ] **[hardening]** Vercel Firewall, per IP, counting Server Action POSTs only: 10 per minute on `/login`
-       and `/signup`, 60 per minute on all paths. Both rules need the Pro plan; on Hobby, only the one the owner
-       chose.
+6. [ ] **[hardening]** Vercel Firewall, one rate-limiting rule (the Hobby plan allows one): per IP, counting
+       Server Action POSTs only, 60 per minute on all paths. The owner chose it on 2026-12-18 because it also covers
+       the contact form, which has no other per-IP limit besides the captcha; the 10-per-minute rule on `/login` and
+       `/signup` is left out (the captcha and Supabase's own limits cover them).
 7. [ ] **[hardening]** Check that the captcha works (the contact form), and only then raise Supabase's Rate Limits,
        per 5 minutes: token refreshes 1800.
 8. [ ] On `/admin/home`, choose the poems and authors for the home page.
@@ -207,6 +255,44 @@ In this order:
       `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
 - [ ] **[hardening]** The hosting logs show a security line after the blocked account's sign-in above:
       `{"kind":"security","event":"sign-in-failed","source":"auth"}`.
+- [ ] The first run of the keep-alive workflow (GitHub → Actions) is green.
+
+## 8. Backup
+
+Supabase Free keeps no backups, so the owner makes them by hand (owner, 2026-12-18): **right after the first
+deploy, once a week, and before every `db push` onto a project that holds readers' data**. They stay on the
+owner's machine, in an encrypted folder (on macOS, an encrypted disk image), never in the repository, in GitHub or
+in an unencrypted cloud folder: the data dump holds readers' emails, sign-in records, refresh tokens and the
+admin's second-factor secret. A scheduled dump in CI was rejected for the same reason (the database password
+would live in CI secrets, the dumps in GitHub storage).
+
+- [ ] Open the encrypted folder and make a new dated one inside it, `<dated folder>` below.
+- [ ] The database, in three files (the CLI asks for the database password, or reads `SUPABASE_DB_PASSWORD` from
+      the shell):
+
+      ```sh
+      npx supabase db dump --remote=<ref> --role-only -f <dated folder>/roles.sql
+      npx supabase db dump --remote=<ref> -f <dated folder>/schema.sql
+      npx supabase db dump --remote=<ref> --data-only --use-copy -f <dated folder>/data.sql
+      ```
+
+- [ ] The uploaded pictures, which a database dump does not hold (Supabase CLI storage commands are
+      experimental; if one fails, download the two buckets from the Storage page of the dashboard instead):
+
+      ```sh
+      npx supabase storage cp -r ss:///author-photos <dated folder>/author-photos --remote=<ref> --experimental
+      npx supabase storage cp -r ss:///poem-illustrations <dated folder>/poem-illustrations --remote=<ref> --experimental
+      ```
+
+- [ ] Check that none of the files is empty, and that `data.sql` names the `public.poems` table.
+- [ ] Close the encrypted folder. Keep the last four weekly backups and the one before each migration.
+- A restore into a new project (Supabase's backup and restore guide), with `<connection string>` from the new
+  project's Connect panel: `psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file
+  schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "<connection string>"`,
+  then the pictures back into their buckets under the same paths. A recursive `storage cp` into a bucket that
+  exists nests the local folder's name, so compare the paths with `npx supabase storage ls` before and after. A
+  rollback of the app alone needs no backup: Vercel → Deployments → the previous production
+  deployment → Instant Rollback.
 
 ## Owner decisions still open
 
@@ -222,8 +308,11 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
       not show the new address, and update the settings tied to the host: Supabase's Site URL and Redirect URLs,
       the Turnstile widget, the Contentful webhook, Sentry's "Allowed Domains" and `EXPECTED_SITE_URL` of the
       hosted configuration check. The address check in section 7 still applies.
-- [ ] The Vercel plan: Pro, for both Firewall rate rules of section 6, or Hobby, which allows one rate-limiting rule
-      per project, and then which rule to keep.
+- [x] The plans and regions (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase Free in
+      `eu-central-1`; one Firewall rule, 60 Server Action POSTs per minute per IP on all paths (section 6).
+- [x] The free-plan limits (owner, 2026-12-18): uploads lowered to 4 MB, a daily keep-alive ping against pausing,
+      backups by hand (section 8), only `main` builds on Vercel, Node 24 through `engines`. The code half is the
+      deploy-preparation change of section 0.
 - [ ] The admin's texts (`admin-moderation`, `admin-violations-feedback`), in `src/features/admin/model/`:
       `admin-messages.ts`.
 - [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
@@ -232,6 +321,10 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 
 ## Recommended, not blocking
 
+- [ ] Defect 5 of the regression run (section 0): `AuthSessionMissingError` on `/admin/verify` counts as "not
+      signed in", with a test, so the error tracker gets no false event.
+- [ ] Defect 6 of the regression run (section 0): replace the deprecated and unknown keys in
+      `supabase/config.toml` before moving to Supabase CLI 4.
 - [ ] GitHub → Settings → Security: turn on Dependabot alerts. The audit in CI runs only when code is pushed.
 - [ ] The assistant's SonarQube connection: check that its read-only header is honoured (`docs/environment.md`,
       Deploy checklist, Assistant connection; `docs/deferred.md`, `assistant-mcp-reports` 4.2). It concerns the
