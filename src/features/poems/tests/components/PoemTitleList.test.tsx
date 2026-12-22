@@ -24,6 +24,14 @@ describe("PoemTitleList", () => {
     ]);
   });
 
+  // implements FR-5, NFR-1 of long-title-overflow
+  it("caps each title link at two lines while its name holds the whole title", () => {
+    const longTitle = "Очень длинное название стихотворения ".repeat(3).trim();
+    render(<PoemTitleList poems={[{ ...NIGHT_STATION, title: longTitle }]} poemHref={ownPoemHref} />);
+
+    expect(screen.getByRole("link", { name: longTitle })).toHaveClass("line-clamp-2");
+  });
+
   // implements FR-5 of refine-author-page-and-contact
   it("shows only the titles: no heading, text, date, genre, or illustration", () => {
     const { container } = render(<PoemTitleList poems={TWO_POEMS} poemHref={ownPoemHref} />);

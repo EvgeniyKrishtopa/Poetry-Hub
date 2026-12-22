@@ -51,6 +51,17 @@ afterEach(() => {
 });
 
 describe("PublicCollectionContent", () => {
+  // implements FR-7 of long-title-overflow
+  it("balances the lines of the title heading and keeps the whole title", async () => {
+    const longTitle = "Очень длинное название сборника ".repeat(3).trim();
+    mockFoundAuthor();
+    vi.mocked(getPublicCollection).mockResolvedValue({ ok: true, collection: { ...AUTUMN, title: longTitle } });
+
+    await renderContent();
+
+    expect(screen.getByRole("heading", { level: 1, name: longTitle })).toHaveClass("text-balance");
+  });
+
   // implements FR-5, NFR-6 of public-collections
   it("renders the title as h1, the description paragraphs, the h2 «Произведения», and the poem links in order", async () => {
     mockFoundAuthor();

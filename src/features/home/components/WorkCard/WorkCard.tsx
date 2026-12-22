@@ -49,8 +49,8 @@ export function WorkCard({ work }: WorkCardProps) {
           />
         )}
         <div className="flex flex-col gap-1 p-4">
-          <span className={`font-display text-lg/7 ${CARD_TITLE_HOVER_CLASSES}`}>{work.title}</span>
-          <span className="text-sm/5 text-muted">{work.authorName}</span>
+          <span className={`line-clamp-2 font-display text-lg/7 ${CARD_TITLE_HOVER_CLASSES}`}>{work.title}</span>
+          <span className="line-clamp-2 text-sm/5 text-muted">{work.authorName}</span>
         </div>
       </div>
     </Link>

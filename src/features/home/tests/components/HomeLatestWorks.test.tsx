@@ -30,6 +30,19 @@ describe("HomeLatestWorks", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
+  // implements FR-4, NFR-1 of long-title-overflow
+  it("caps the title on an inner element, not on the shifting link, and the author's name at two lines", () => {
+    const longTitle = "Очень длинное название стихотворения ".repeat(2).trim();
+    const longAuthor = "Имя автора, которое тоже не помещается в строку ".repeat(2).trim();
+    render(<HomeLatestWorks result={{ ok: true, items: [{ ...work(1), title: longTitle, authorName: longAuthor }] }} />);
+
+    const link = screen.getByRole("link", { name: longTitle });
+    expect(link).not.toHaveClass("line-clamp-2");
+    expect(screen.getByText(longTitle)).toHaveClass("line-clamp-2");
+    expect(link).toContainElement(screen.getByText(longTitle));
+    expect(screen.getByText(longAuthor)).toHaveClass("line-clamp-2");
+  });
+
   // implements FR-5 of home-page-sections
   it("renders nothing, heading included, when there is no poem", () => {
     const { container } = render(<HomeLatestWorks result={{ ok: true, items: [] }} />);

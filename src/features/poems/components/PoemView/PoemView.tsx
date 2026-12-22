@@ -27,7 +27,7 @@ const SIZED_CLASS_NAME = "self-start h-auto max-w-full rounded-2xl object-contai
  */
 export function PoemView({ poem, genre, author }: PoemViewProps) {
   const { illustrationUrl, illustrationSize } = poem;
-  const heading = <h1 className="text-page-title font-bold tracking-tight">{poem.title}</h1>;
+  const heading = <h1 className="text-page-title font-bold tracking-tight text-balance">{poem.title}</h1>;
 
   return (
     <article lang={CONTENT_LANG} className="flex flex-col gap-block">

@@ -27,9 +27,10 @@ export function HomeLatestWorks({ result }: HomeLatestWorksProps) {
               href={work.href}
               className={`${styles.title} font-display text-lg/7 transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover`}
             >
-              {work.title}
+              {/* The cap sits on an inner element: it clips with overflow, which would cut the hover strip the link draws. */}
+              <span className="line-clamp-2">{work.title}</span>
             </Link>
-            <span className="text-sm/5 text-muted">{work.authorName}</span>
+            <span className="line-clamp-2 text-sm/5 text-muted">{work.authorName}</span>
           </li>
         ))}
       </ul>

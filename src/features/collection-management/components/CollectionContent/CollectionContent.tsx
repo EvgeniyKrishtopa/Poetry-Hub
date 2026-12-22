@@ -48,7 +48,7 @@ export async function CollectionContent({ collectionId }: CollectionContentProps
     <div className="flex flex-col gap-block">
       {/* Above the heading (artboard 32). */}
       <SavedCollectionNotice collectionId={id} />
-      <h1 className="text-page-title font-bold tracking-tight">{title}</h1>
+      <h1 className="text-page-title font-bold tracking-tight text-balance">{title}</h1>
       {description !== null && (
         <div className="flex flex-col gap-3">
           {splitParagraphs(description).map((paragraph, index) => (
