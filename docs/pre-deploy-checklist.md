@@ -196,6 +196,10 @@ No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in
 
 - [ ] Every required variable above, and each optional one you need, is set in Vercel's Production environment
       before the build, with no quotes around the value.
+- [ ] Each variable above is saved for Production only, with Preview and Development unticked, and in the project's
+      Settings → Security, Git Fork Protection stays on. `vercel.json` decides for this repository's own branches
+      only; Vercel holds a pull request from a fork until you authorize it, so a fork cannot build with these values
+      (ADR 0037).
 - [ ] `.env.example` names each variable the app reads, without values.
 
 ## 6. Deploy and the first hour

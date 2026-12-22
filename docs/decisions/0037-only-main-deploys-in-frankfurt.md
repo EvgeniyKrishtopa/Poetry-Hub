@@ -22,9 +22,10 @@ The first deploy runs on Vercel Hobby, which allows one function region (owner, 
 
 1. `vercel.json` sets `regions` to `["fra1"]`, the region of the Supabase project.
 2. `vercel.json` sets `git.deploymentEnabled` to `{ "main": true, "**": false }`. Vercel deploys a branch when at least
-   one rule that matches it is `true`, so `main` deploys and no other branch does, a pull request's branch included.
-   The catch-all is `**` and not `*`, because `*` stops at `/` and the branches here are named `feature/…` and
-   `chore/…`.
+   one rule that matches it is `true`, so `main` deploys and no other branch of this repository does, a pull
+   request's branch included. The catch-all is `**` and not `*`, because `*` stops at `/` and the branches here are
+   named `feature/…` and `chore/…`. A pull request from a fork is not decided by this file: Vercel's Git Fork
+   Protection holds it until the owner authorizes it, and the checklist keeps that setting on.
 3. `src/tests/hosting-config.test.ts` reads the file and fails on any other region or rule. What Vercel does with it is
    the owner's check, in `docs/pre-deploy-checklist.md`.
 
