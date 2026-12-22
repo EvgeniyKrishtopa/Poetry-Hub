@@ -16,7 +16,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.ts"],
     // Tests run with email delivery on, so password sign-in and letters are exercised; off-state tests stub it.
     env: { EMAIL_DELIVERY_ENABLED: "true" },
-    // `scripts/tests` holds the tests of the hosted config check and of the assistant's MCP config guard; each sets the node environment itself.
+    // `scripts/tests` holds the tests of the hosted config check, of the assistant's MCP config guard and of the keep-alive; each sets the node environment itself.
     include: ["src/**/*.test.{ts,tsx}", "scripts/tests/**/*.test.mjs"],
     css: { modules: { classNameStrategy: "non-scoped" } },
     coverage: {

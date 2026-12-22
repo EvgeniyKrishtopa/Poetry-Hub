@@ -118,8 +118,28 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
 - **Plans, regions and free-plan limits** (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase
   Free in `eu-central-1`. Vercel Functions take request bodies up to 4.5 MB, so the app accepts uploads up to 4 MB
   and its Server Action body limit is `4.5mb` (deploy-preparation). Supabase Free pauses a project after a week of
-  low activity (the deploy-preparation change adds a keep-alive workflow that reads it four times a day) and keeps
-  no backups (the Backups item below).
+  low activity (the Keep-alive item below reads it four times a day) and keeps no backups (the Backups item below).
+- **Keep-alive** (`deploy-preparation`; against Supabase Free pausing): `.github/workflows/keep-alive.yml` reads one
+  public poem id of the hosted project at 00:17, 06:17, 12:17 and 18:17 UTC and on manual dispatch: a request to the
+  database, which is what Supabase's guide says keeps a project from pausing. By hand:
+  `SUPABASE_URL=<address> SUPABASE_PUBLISHABLE_KEY=<key> npm run keep-alive`.
+  - [ ] Once the hosted project exists, add two repository variables (repository Settings → Secrets and variables →
+        Actions → Variables): `SUPABASE_URL`, the project's `https://<ref>.supabase.co`, and
+        `SUPABASE_PUBLISHABLE_KEY`, the `sb_publishable_…` key (the same two values as `NEXT_PUBLIC_SUPABASE_URL` and
+        `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Then run the workflow by hand (Actions → Keep-alive → Run workflow,
+        which works only once the file is on `main`): its log must show `keep-alive: status 200`.
+  - Variables, not secrets: the publishable key is public by design, and the workflow references no secret and runs
+    with a read-only token. GitHub shows a step's variables in its public log, which exposes nothing the live site
+    does not already send to every browser.
+  - Reading the log: `status 200` (any 2xx) is a pass. A `::notice::` line saying it is not configured means neither
+    variable is set: the run is green but read nothing, so it is not a pass once the project exists. A red run names its
+    cause: `status <n>` (a redirect is not followed), `no answer within 30 s`, `network error (<type>)`, `<NAME> is
+    not set` (only one variable is set), or `SUPABASE_URL is not a valid address` (it needs `https://`). The script
+    never prints the answer's body or the key.
+  - GitHub turns off a scheduled workflow in a public repository after 60 days without repository activity: open
+    Actions → Keep-alive and choose Enable workflow. It may also delay or drop a scheduled run at busy times (hence
+    minute 17), so a day may bring three reads, not four. Supabase publishes no threshold: if it emails a pause
+    warning anyway, raise the count (the `cron` line); a project that did pause is restored from its dashboard.
 - **Backups** (Supabase Free has none): `supabase db dump` of the roles, the schema and the data, plus a copy of
   both buckets, by hand on the owner's machine into an encrypted folder: right after the first deploy, weekly, and
   before every migration push onto a project with readers' data. Never in the repository or in GitHub. The

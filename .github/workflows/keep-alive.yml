@@ -1,0 +1,33 @@
+# implements FR-4, NFR-2 of deploy-preparation
+# Reads one public poem id of the hosted Supabase project four times a day, so the Free plan does not pause it for a
+# quiet week (design D5, D6). It needs two repository variables, SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY; with
+# neither set the run only prints a notice. docs/environment.md, "Keep-alive", says where to set them.
+# Keep the action SHAs in sync with ci.yml.
+name: Keep-alive
+
+on:
+  schedule:
+    # 00:17, 06:17, 12:17 and 18:17 UTC. Not on the hour: GitHub delays and may drop scheduled runs at the start of one.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+# Read-only token; no secrets are referenced anywhere in this workflow (NFR-2).
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    name: keep-alive
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+      # No `npm ci`: the script uses Node built-ins only. The publishable key is public by design, so both inputs are
+      # variables, not secrets (they show in this step's log).
+      - run: npm run keep-alive
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}

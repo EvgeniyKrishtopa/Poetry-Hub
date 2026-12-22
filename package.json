@@ -16,6 +16,7 @@
     "deps:audit": "node scripts/deps-audit.mjs",
     "deps:outdated": "ncu --errorLevel 2",
     "check:hosted": "node scripts/check-hosted-config.mjs",
+    "keep-alive": "node scripts/keep-alive.mjs",
     "prepare": "husky",
     "knip": "knip"
   },

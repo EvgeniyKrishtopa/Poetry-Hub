@@ -1,0 +1,81 @@
+// The keep-alive read: one request to the hosted project's REST API, so Supabase Free sees database activity and does
+// not pause the project after a quiet week. Everything that touches the outside world is passed in, so tests run it
+// without a network.
+
+const URL_VARIABLE = "SUPABASE_URL";
+const KEY_VARIABLE = "SUPABASE_PUBLISHABLE_KEY";
+
+// The anonymous role may read the id column of `poems` under RLS, and an empty table still runs a database query.
+const READ_PATH = "/rest/v1/poems?select=id&limit=1";
+const ALLOWED_PROTOCOLS = ["http:", "https:"];
+const REQUEST_TIMEOUT_MS = 30_000;
+const MS_PER_SECOND = 1000;
+
+const NOT_CONFIGURED_NOTICE =
+  `::notice::keep-alive: not configured, nothing was read ` +
+  `(set the repository variables ${URL_VARIABLE} and ${KEY_VARIABLE})`;
+
+function ok(...lines) {
+  return { ok: true, lines };
+}
+
+function fail(...lines) {
+  return { ok: false, lines };
+}
+
+// GitHub passes a variable that does not exist as an empty string, and a pasted value may carry spaces or a newline.
+function readVariable(env, name) {
+  const value = env[name] ?? "";
+  return value.trim();
+}
+
+// Built from the read path and the address together, so a trailing slash cannot double the slash before `/rest`.
+function buildReadUrl(address) {
+  if (!URL.canParse(READ_PATH, address)) return undefined;
+  const readUrl = new URL(READ_PATH, address);
+  if (!ALLOWED_PROTOCOLS.includes(readUrl.protocol)) return undefined;
+  return readUrl;
+}
+
+// Only the error's type is printed: its message may quote the address or the key.
+function describeRequestError(error) {
+  if (error.name === "TimeoutError") {
+    const seconds = REQUEST_TIMEOUT_MS / MS_PER_SECOND;
+    return `keep-alive: no answer within ${seconds} s`;
+  }
+  return `keep-alive: network error (${error.name})`;
+}
+
+export async function pingDatabase({ env, fetchApi }) {
+  const address = readVariable(env, URL_VARIABLE);
+  const key = readVariable(env, KEY_VARIABLE);
+
+  if (address === "" && key === "") return ok(NOT_CONFIGURED_NOTICE);
+  if (address === "") return fail(`keep-alive: ${URL_VARIABLE} is not set (set both variables or neither)`);
+  if (key === "") return fail(`keep-alive: ${KEY_VARIABLE} is not set (set both variables or neither)`);
+
+  const readUrl = buildReadUrl(address);
+  if (readUrl === undefined) return fail(`keep-alive: ${URL_VARIABLE} is not a valid address`);
+
+  // Node's fetch follows redirects by default, so a mistyped address that redirects to a page answering 200 would turn
+  // the run green with no database query. `manual` hands the 3xx back, and it fails like any other status.
+  const request = {
+    method: "GET",
+    // The publishable key goes in `apikey`, never as a bearer token: it is not a JWT.
+    headers: { apikey: key },
+    redirect: "manual",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  };
+
+  let response;
+  try {
+    response = await fetchApi(readUrl.href, request);
+  } catch (error) {
+    return fail(describeRequestError(error));
+  }
+
+  // The answer's body is never read or printed: an error body can quote the request.
+  const line = `keep-alive: status ${response.status}`;
+  if (response.ok) return ok(line);
+  return fail(line);
+}
