@@ -74,7 +74,7 @@ Read before adding, renaming, or reading an environment variable.
   - Value: an absolute `http(s)` URL, for example `https://poetry-hub.example`. Any path, trailing slash, query or hash is dropped, so only the origin is used.
   - Fallbacks, in order: `SITE_URL`; then `https://` plus `VERCEL_PROJECT_PRODUCTION_URL` (a system variable Vercel sets, the project's production host without a scheme); then `http://localhost:3000`. A build, a test or a local run with nothing set works on the last one.
   - An unset or empty value is skipped without a message. A value that is not an absolute `http(s)` URL is skipped too and logged once per server process as `[seo] SITE_URL is not an absolute http(s) URL, using the next fallback`, naming the variable, never its value. It never fails a build or a request.
-  - Set it only when the final address differs from Vercel's production URL (for example a custom domain): until then the Vercel fallback already gives the right address. Set it in the Vercel Production environment for both the build and the runtime: `robots.txt` and the fixed pages' `metadata` are built at build time, the rest at request time. Preview deployments inherit the production address for canonical links, which is acceptable because Vercel marks previews `noindex` itself.
+  - Set it only when the final address differs from Vercel's production URL (for example a custom domain): until then the Vercel fallback already gives the right address. Set it in the Vercel Production environment for both the build and the runtime: `robots.txt` and the fixed pages' `metadata` are built at build time, the rest at request time.
 - Hosted config check (`pre-deploy-security-hardening`): `npm run check:hosted` compares the hosted Supabase project with the expected setup and exits non-zero naming each mismatch. Run it by hand, never in CI.
   - It checks: the applied migrations equal to `supabase/migrations/` (nothing missing or extra); the Before User Created hook `reject_banned_signup`; the Site URL and exactly the two Redirect URLs of the Google sign-in; captcha on with Turnstile; TOTP enrolment and verification; the password length, character sets and "secure password change"; the Email provider off, the Google provider on and sign-ups allowed; no `example.test` account.
   - Link the CLI first: `npx supabase link --project-ref <ref>`. It refuses to run when the linked project (`SUPABASE_PROJECT_ID`, else `supabase/.temp/project-ref`) differs from `SUPABASE_PROJECT_REF`. It then starts the CLI with `--remote=<ref>` and that ref set in its environment, so neither a missing target (CLI 3 would read the local stack) nor an env file in the repository can point the migration list elsewhere.
@@ -110,9 +110,11 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   and the Contentful space id, token and environment are read during the build, and a variable change takes
   effect only after a redeploy. The full list, with build or runtime for each, is section 5 of
   `docs/pre-deploy-checklist.md`.
-- **Node.js version** (Vercel): Settings → Build and Deployment → Node.js Version 24.x, the version of `.nvmrc`
-  and CI. A new Vercel project builds on its own default (Node 26 as of 2026-12-15), and `package.json` has no
-  `engines` field to override it yet (the deploy-preparation change adds `engines.node`, owner, 2026-12-18).
+- **Node.js version** (Vercel): `package.json` sets `engines.node` to `24.x`, the major of `.nvmrc` and CI, and
+  Vercel builds with it instead of its own default (Node 26 as of 2026-12-15) or the project's Node.js Version setting
+  (Settings → Build and Deployment). A test (`src/tests/hosting-config.test.ts`) fails when the two drift apart, so
+  change `.nvmrc` and `engines.node` together. After the first build, look at that setting and at the Node version the
+  build ran on.
 - **Plans, regions and free-plan limits** (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase
   Free in `eu-central-1`. Vercel Functions take request bodies up to 4.5 MB, so the app accepts uploads up to 4 MB
   and its Server Action body limit is `4.5mb` (deploy-preparation). Supabase Free pauses a project after a week of
@@ -304,8 +306,6 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
      - if any of them shows `localhost`, `VERCEL_PROJECT_PRODUCTION_URL` was not available to the build: set
        `SITE_URL` to `https://<project>.vercel.app` in the Vercel Production environment (build and runtime) and
        redeploy.
-     A Preview deployment shows the production address in its canonical links; that is expected, Vercel marks
-     previews `noindex`.
   4. Submit `<address>/sitemap.xml` in Google Search Console and in Yandex Webmaster (owner, manual; each service
      asks to verify the site first).
   5. Run the preview check with a real poem link in Telegram, VK and WhatsApp (`docs/deferred.md`,
