@@ -1,0 +1,2 @@
+full
+# more than one module: yes (shared/lib/image-file, authors, poem-management, next.config, package.json, vercel.json, a new workflow, docs); data schema: no (the buckets' 5 MiB limit stays); shared contract: yes (IMAGE_MAX_BYTES value and the size message both features show)
