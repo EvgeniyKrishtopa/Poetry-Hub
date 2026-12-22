@@ -41,14 +41,15 @@ the app on the latest Node 24 whatever its own project setting says.
 ### Requirement: The free database is kept awake (deploy-preparation FR-4)
 A GitHub Actions workflow SHALL run four times a day and on manual dispatch and read at most one public poem id
 (`/rest/v1/poems`) of the hosted project, sending only the publishable key, in `apikey`. Address and key SHALL come
-from two repository variables; blank counts as not set. A run SHALL succeed only on a 2xx answer or with neither
-variable set. The script SHALL print the status or error kind, never the body or the key (GitHub's own listing of a
-step's variables is accepted, design D6).
+from two repository variables; blank counts as not set. A run SHALL succeed only on a 2xx answer whose content type
+is JSON, or with neither variable set. A key that is not a publishable key (`sb_publishable_` followed by printable
+ASCII) SHALL fail the run before any request. The script SHALL print the status or error kind, never the body or the
+key (GitHub's own listing of a step's variables is accepted, design D6).
 
 #### Scenario: Awake project
 - **GIVEN** both variables name a hosted project whose poems table is empty
 - **WHEN** the workflow runs
-- **THEN** it reads once, the answer is 200 with an empty list, and the run succeeds
+- **THEN** it reads once, the answer is 200 with an empty JSON list, and the run succeeds
 
 #### Scenario: Refused read
 - **GIVEN** both variables are set and the project answers 401, or any status from 300 up, a redirect included
@@ -59,12 +60,26 @@ step's variables is accepted, design D6).
 #### Scenario: No answer
 - **GIVEN** the project does not answer within 30 seconds, or the address cannot be reached
 - **WHEN** the workflow runs
-- **THEN** the run fails and its log names a timeout or a network error
+- **THEN** the run fails and its log names a timeout or a network error, with the cause's code (`ENOTFOUND`, say)
+  when Node gives one
 
 #### Scenario: Malformed address
 - **GIVEN** the address variable holds a value that is not an address, such as `xyz.supabase.co` with no scheme
 - **WHEN** the workflow runs
 - **THEN** no request is made, the run fails, and its log says the address variable is not a valid address
+
+#### Scenario: Key that is not a publishable key
+- **GIVEN** the key variable holds a value that does not start with `sb_publishable_` (a `sb_secret_…` key or a
+  legacy JWT, say), or holds a character that cannot be sent in a header
+- **WHEN** the workflow runs
+- **THEN** no request is made, the run fails, and its log says the key variable is not a publishable key and prints
+  no part of the value
+
+#### Scenario: An answer that is not JSON
+- **GIVEN** both variables are set and the address answers 200 with something that is not JSON (a site that is not a
+  Supabase project)
+- **WHEN** the workflow runs
+- **THEN** the run fails, and its log names the status and says the answer is not JSON, printing no part of it
 
 #### Scenario: Not configured yet
 - **GIVEN** neither repository variable exists, so GitHub passes both as empty strings, or both hold only spaces
@@ -114,4 +129,4 @@ in a repository variable, not a secret.
 - **GIVEN** the keep-alive workflow file
 - **WHEN** it is read
 - **THEN** it references no `secrets.` value, its permissions are `contents: read` only, and its two inputs come
-  from `vars.`
+  from `vars.`, set as environment variables of the step that runs `npm run keep-alive`

@@ -150,6 +150,12 @@ Push every migration **before** the app ships. On an empty project one command a
       then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3). Never add
       `--include-seed`. An empty project needs no backup before this first push; every later push onto a project
       with readers' data needs one first (section 8).
+- [ ] Start the keep-alive workflow (`keep-alive.yml`) right after the push: the free project's quiet week begins
+      when it is created, not when the site goes live. In the repository's Settings → Secrets and variables →
+      Actions → Variables, add the variables `SUPABASE_URL` (the project's `https://<ref>.supabase.co`) and
+      `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key; the run refuses any other key). Then run the workflow by
+      hand (Actions → Keep-alive → Run workflow): its log shows `keep-alive: status 200`, not the "not configured"
+      notice (`docs/environment.md`, Keep-alive).
 - [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
 - [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
   - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
@@ -264,7 +270,10 @@ In this order:
       example `chore/deploy-check`) and open a pull request from it; Vercel's Deployments tab shows no deployment for
       either. Delete the branch. The production deployment's functions run in `fra1` (its details page, or
       Settings → Functions).
-- [ ] The first run of the keep-alive workflow (GitHub → Actions) is green.
+- [ ] The keep-alive workflow (`keep-alive.yml`, set up in section 3 with `SUPABASE_URL` and
+      `SUPABASE_PUBLISHABLE_KEY`) ran on schedule on the first day (GitHub → Actions → Keep-alive; 00:17, 06:17, 12:17
+      and 18:17 UTC): every run is green and shows `status 200`. A day may bring three: GitHub can drop a run at a
+      busy time.
 
 ## 8. Backup
 

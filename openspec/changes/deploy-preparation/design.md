@@ -81,10 +81,16 @@ path) with the header `apikey: <publishable key>` only (Supabase: new keys go in
 token), `redirect: "manual"` and `AbortSignal.timeout(30 s)`. Node's `fetch` follows redirects by default, so a
 mistyped address that redirects to some page answering 200 would turn the run green with no database query;
 `manual` hands the 3xx itself back, and it fails like any other status. The body is never read or printed.
-Outcomes, as FR-4 lists them: 2xx → ok; another status, 3xx included → fail, "status <n>"; `TimeoutError` → fail,
-"no answer within 30 s"; any other error → fail, "network error (<error name>)"; neither variable → ok, one
+Outcomes, as FR-4 lists them: 2xx with a JSON content type → ok; a 2xx that is not JSON → fail, "status <n> but the
+answer is not JSON" (a mistyped address that lands on a site answering 200 to any path must not turn the run green);
+another status, 3xx included → fail, "status <n>"; `TimeoutError` → fail,
+"no answer within 30 s"; any other error → fail, "network error (<error name>[, <cause code>])", the cause's code
+only when it is a plain upper-case code such as `ENOTFOUND`, never its message; neither variable → ok, one
 `::notice::` line; one variable → fail, naming the other; an address `new URL` cannot parse (no scheme, say) →
-fail before any request, "SUPABASE_URL is not a valid address", so it is not reported as a network error. A variable
+fail before any request, "SUPABASE_URL is not a valid address", so it is not reported as a network error; a key that is not `sb_publishable_`
+followed by printable ASCII → fail before any request, "SUPABASE_PUBLISHABLE_KEY is not a publishable key": GitHub
+shows the variable in a public log, so a secret key put there by mistake must not go green and stay published, and a
+character a header cannot hold would otherwise read as a network error. A variable
 counts as set only when its trimmed value is not empty: `${{ vars.X }}` of a variable that does not exist is an empty string, so the workflow always passes both
 names. `poems` is read because the anonymous role may read its
 `id` column under RLS, and an empty table still runs a database query.
@@ -105,12 +111,14 @@ sequenceDiagram
         S-->>GH: ::notice:: not configured, exit 0
     else one variable set
         S-->>GH: names the missing one, exit 1
+    else the address is not valid, or the key is not a publishable key
+        S-->>GH: names the variable, no request, exit 1
     else both set
         S->>SB: GET /rest/v1/poems?select=id&limit=1, apikey header, redirects not followed, 30 s timeout
-        alt 2xx
+        alt 2xx with a JSON content type
             SB-->>S: [] or one id
             S-->>GH: status 200, exit 0
-        else 3xx, 4xx or 5xx, timeout or network error
+        else 3xx, 4xx or 5xx, a 2xx that is not JSON, timeout or network error
             SB-->>S: status, or nothing
             S-->>GH: status or error kind, no body, exit 1
         end
@@ -128,7 +136,7 @@ built-ins only, and `npm run` needs no installed packages. Four runs because Sup
 database each day" keep a project from pausing, and GitHub may delay or drop scheduled runs at busy times (the start
 of an hour, hence :17); a dropped run leaves three. The owner's pick of 2026-12-18 was "a daily ping"; on 2026-12-22
 the owner confirmed four runs a day, Supabase's wording, at no cost in a public repository. The two inputs are repository
-variables, not secrets: the key is the one every page already sends to browsers, and NFR-2 rules out secrets. GitHub
+variables, not secrets: the key is the one every page already sends to browsers, and NFR-2 rules out secrets (the script refuses any key that is not a publishable one, D5). GitHub
 shows a step's `vars.` values in its public log; that exposes nothing the live site does not.
 
 ### D7. Not configured is a notice, half configured is a failure

@@ -52,10 +52,50 @@
 
 ## 3. Keep-alive <!-- judgement-heavy -->
 
-- [ ] 3.1 Add `scripts/keep-alive/ping.mjs`, the entry `scripts/keep-alive.mjs` and the `package.json` script `keep-alive` (design D5), and `scripts/tests/keep-alive.test.mjs` with an injected fetch for each outcome: 200 with an empty list, 302, 401, 503, timeout, network error, neither variable (both missing, both empty strings as GitHub passes them, and both only spaces), only the address, only the key (the other blank), an address with a trailing slash, an address with no scheme; each asserts the exit result, that a request was or was not made with only the `apikey` header, `redirect: "manual"` and a timeout signal to `/rest/v1/poems?select=id&limit=1` (no doubled slash), and that no printed line holds the body or the key (FR-4, NFR-2); verify the tests pass
-- [ ] 3.2 Add `.github/workflows/keep-alive.yml` (design D6) and a test in `scripts/tests/keep-alive-workflow.test.mjs` that reads it as text: the cron `17 */6 * * *`, `workflow_dispatch`, `permissions:` exactly once and only `contents: read`, no `secrets.`, both inputs from `vars.`, the only `run:` step `npm run keep-alive`, `timeout-minutes: 10`, and the action SHAs equal to those in `ci.yml` (FR-4, NFR-2); verify the test and `npm run knip` pass
-- [ ] 3.3 Run `npm run keep-alive` by hand against the local stack: both variables set to the local address and publishable key, neither, only one, a wrong key, and a port nothing listens on (FR-4); verify each exit code and printed line matches its scenario, and record the result here
-- [ ] 3.4 Document the keep-alive: a "Keep-alive" item in `docs/environment.md` (the two repository variables and where to set them, why they are variables and not secrets, the schedule, GitHub's 60-day rule and how to turn the workflow back on); in `docs/pre-deploy-checklist.md` section 3, right after the migration push, set both variables and run the workflow by hand, its log showing status 200 and not the notice; in section 7, replace the first-run item with the first day's scheduled runs being green; add the keep-alive to `docs/testing.md`'s `scripts/tests` line and to the comment on the `scripts/tests` include in `vitest.config.mts` (FR-4); verify each item names the workflow and both variables
+- [x] 3.1 Add `scripts/keep-alive/ping.mjs`, the entry `scripts/keep-alive.mjs` and the `package.json` script `keep-alive` (design D5), and `scripts/tests/keep-alive.test.mjs` with an injected fetch for each outcome: 200 with an empty list, 302, 401, 503, timeout, network error, neither variable (both missing, both empty strings as GitHub passes them, and both only spaces), only the address, only the key (the other blank), an address with a trailing slash, an address with no scheme; each asserts the exit result, that a request was or was not made with only the `apikey` header, `redirect: "manual"` and a timeout signal to `/rest/v1/poems?select=id&limit=1` (no doubled slash), and that no printed line holds the body or the key (FR-4, NFR-2); verify the tests pass
+  - Result (2026-12-22): 23 cases pass. Beyond the list: a 2xx that is not 200 (206), a key with a newline sent
+    trimmed, a local `http://127.0.0.1:54321` address, and an address with no scheme (`xyz.supabase.co`,
+    `localhost:54321`) or with a scheme that is not http or https (`ftp://…`, which `new URL` parses, so the script
+    refuses it itself). With `redirect: "follow"` 10 cases failed; with `trim()` removed and success narrowed to
+    status 200, 5 failed; the file was restored from a scratchpad copy
+  - Review follow-up (2026-12-22): the review of this group added the entry script run as a child process against
+    local `node:http` servers (CR-07), the refusal of a key that is not a publishable key (DR-03), a 2xx counted only
+    with a JSON content type (CR-01), the cause's code in a network error line (CR-05) and a check that the signal is
+    the one `AbortSignal.timeout` made (CR-08). The file now holds 45 cases; each new refusal was checked by turning
+    its check off and watching its cases fail
+- [x] 3.2 Add `.github/workflows/keep-alive.yml` (design D6) and a test in `scripts/tests/keep-alive-workflow.test.mjs` that reads it as text: the cron `17 */6 * * *`, `workflow_dispatch`, `permissions:` exactly once and only `contents: read`, no `secrets.`, both inputs from `vars.`, the only `run:` step `npm run keep-alive`, `timeout-minutes: 10`, and the action SHAs equal to those in `ci.yml` (FR-4, NFR-2); verify the test and `npm run knip` pass
+  - Result (2026-12-22): 6 cases pass and `npm run knip` is clean. The test reads the file as text with comments
+    dropped (no YAML parser is installed). With the cron changed to `17 0 * * *`, a second permission added, the
+    checkout SHA zeroed and a `secrets.` reference put in, 4 cases failed, one per change; the file was restored from a
+    scratchpad copy
+  - Review follow-up (2026-12-22): the inputs are checked on the run step itself, not anywhere in the file (CR-08),
+    and a `#` inside a value no longer counts as the start of a comment, so a `secrets.` reference after one is seen.
+    The file now holds 8 cases
+- [x] 3.3 Run `npm run keep-alive` by hand against the local stack: both variables set to the local address and publishable key, neither, only one, a wrong key, and a port nothing listens on (FR-4); verify each exit code and printed line matches its scenario, and record the result here
+  - Result (2026-12-22, `npm run keep-alive` against the running local stack, its address and publishable key read
+    from `supabase status -o json` into the scratchpad): both set printed `keep-alive: status 200`, exit 0, in 105 ms;
+    neither printed the `::notice::` line, exit 0; only the address and only the key each printed the other
+    variable's name, exit 1; `http://127.0.0.1:1` (nothing listens) printed `network error (TypeError)`, exit 1; an
+    address with no scheme printed `SUPABASE_URL is not a valid address`, exit 1. A wrong key could not be tried on
+    the local stack: it answers 200 to any key and to none (curl, three calls), so there is no refusal to read. It was
+    replaced by a throwaway server in the scratchpad (ports 3191 to 3196, stopped by itself after 120 s) and the real
+    `fetch`: a 401 whose body quotes the key printed `status 401` with neither body nor key, exit 1; a 302 to a second
+    server that answers 200 printed `status 302`, exit 1, and the second server was never reached; a 503 printed
+    `status 503`; a server that never answers printed `no answer within 30 s`, exit 1, after 30 s; the server that
+    logged the request's headers saw `apikey` and no `authorization`, the rest were `fetch` defaults. Not measured: a
+    hosted project (none exists), the `::notice::` line's look on GitHub and the first dispatch, which can only run
+    from `main` (design, Risks)
+  - Review follow-up (2026-12-22, after the script changed): the same run against the local stack still printed
+    `keep-alive: status 200`, exit 0 (its PostgREST answers `application/json; charset=utf-8`); an unknown host
+    (`https://….invalid`) printed `network error (TypeError, ENOTFOUND)`, exit 1; a port nothing listens on printed
+    `network error (TypeError)` with no code, because Node gives none for a refused connection; the docs'
+    placeholder `sb_publishable_…` printed `is not a publishable key`, exit 1
+- [x] 3.4 Document the keep-alive: a "Keep-alive" item in `docs/environment.md` (the two repository variables and where to set them, why they are variables and not secrets, the schedule, GitHub's 60-day rule and how to turn the workflow back on); in `docs/pre-deploy-checklist.md` section 3, right after the migration push, set both variables and run the workflow by hand, its log showing status 200 and not the notice; in section 7, replace the first-run item with the first day's scheduled runs being green; add the keep-alive to `docs/testing.md`'s `scripts/tests` line and to the comment on the `scripts/tests` include in `vitest.config.mts` (FR-4); verify each item names the workflow and both variables
+  - Result (2026-12-22): the Keep-alive item of `docs/environment.md` (the "Plans, regions and free-plan limits" item
+    now points to it), the checklist's section 3 item and section 7 item, `docs/testing.md` and the `vitest.config.mts`
+    comment are written. `grep` shows `keep-alive.yml` or the workflow's name and both `SUPABASE_URL` and
+    `SUPABASE_PUBLISHABLE_KEY` in the environment.md and section 3 items; the section 7 item names `keep-alive.yml` and
+    both variables too. Section 0's items and defect table stay as written (the workflow follow-up below)
 
 ## Workflow follow-up
 
