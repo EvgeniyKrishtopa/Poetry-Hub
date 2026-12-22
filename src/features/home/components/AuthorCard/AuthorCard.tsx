@@ -44,7 +44,9 @@ export function AuthorCard({ author }: AuthorCardProps) {
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-1">
-          <span className={`font-display text-lg/7 [overflow-wrap:anywhere] ${CARD_TITLE_HOVER_CLASSES}`}>{author.name}</span>
+          <span className={`line-clamp-2 font-display text-lg/7 [overflow-wrap:anywhere] ${CARD_TITLE_HOVER_CLASSES}`}>
+            {author.name}
+          </span>
           {author.description !== null && <span className="text-sm/5 text-muted">{author.description}</span>}
         </div>
       </div>

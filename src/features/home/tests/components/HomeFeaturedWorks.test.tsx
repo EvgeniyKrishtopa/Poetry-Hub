@@ -42,6 +42,17 @@ describe("HomeFeaturedWorks", () => {
     expect(container.querySelectorAll("a svg")).toHaveLength(1);
   });
 
+  // implements FR-4, NFR-1 of long-title-overflow
+  it("caps the title and the author's name at two lines while the link name keeps them whole", () => {
+    const longTitle = "Очень длинное название стихотворения ".repeat(2).trim();
+    const longAuthor = "Имя автора, которое тоже не помещается в строку ".repeat(2).trim();
+    renderSection([{ ...work(1), title: longTitle, authorName: longAuthor }]);
+
+    expect(screen.getByText(longTitle)).toHaveClass("line-clamp-2");
+    expect(screen.getByText(longAuthor)).toHaveClass("line-clamp-2");
+    expect(screen.getByRole("link", { name: `${longTitle}, ${longAuthor}` })).toBeInTheDocument();
+  });
+
   // implements FR-2 of home-page-sections
   it("renders nothing, heading included, for an empty result", () => {
     const { container } = renderSection([]);

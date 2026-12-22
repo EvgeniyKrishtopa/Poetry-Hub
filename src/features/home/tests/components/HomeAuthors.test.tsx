@@ -42,6 +42,15 @@ describe("HomeAuthors", () => {
     expect(links[1].querySelector("svg")).not.toBeNull();
   });
 
+  // implements FR-4, NFR-1 of long-title-overflow
+  it("caps the name at two lines while the page still holds the whole name", () => {
+    const longName = "Очень длинное имя автора, которое не помещается ".repeat(2).trim();
+    renderSection([author(1, { name: longName })]);
+
+    expect(screen.getByText(longName)).toHaveClass("line-clamp-2");
+    expect(screen.getByRole("link", { name: new RegExp(longName) })).toBeInTheDocument();
+  });
+
   // implements FR-4 of home-page-sections
   it("renders nothing, heading included, when no author is chosen", () => {
     const { container } = renderSection([]);

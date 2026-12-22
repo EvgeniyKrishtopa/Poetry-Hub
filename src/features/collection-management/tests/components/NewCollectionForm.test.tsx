@@ -101,25 +101,41 @@ describe("NewCollectionForm", () => {
     await user.click(submitButton());
 
     expect(createCollectionAction).not.toHaveBeenCalled();
-    expect(titleInput()).toHaveAccessibleDescription("Обязательное поле.");
+    expect(titleInput()).toHaveAccessibleDescription("Обязательное поле. 0 / 60");
     expect(titleInput()).toHaveAttribute("aria-invalid", "true");
     expect(titleInput()).toHaveFocus();
   });
 
-  // implements FR-3, NFR-4 of add-poem-collections
-  it("sends nothing for an 81-character title and a 1001-character description, shows both errors, and focuses the title", async () => {
+  // implements FR-3, NFR-4 of add-poem-collections, FR-1 of long-title-overflow
+  it("sends nothing for a 61-character title and a 1001-character description, shows both errors, and focuses the title", async () => {
     const user = renderForm();
     await user.click(titleInput());
-    await user.paste("а".repeat(81));
+    await user.paste("а".repeat(61));
     await user.click(descriptionArea());
     await user.paste("б".repeat(1001));
 
     await user.click(submitButton());
 
     expect(createCollectionAction).not.toHaveBeenCalled();
-    expect(titleInput()).toHaveAccessibleDescription("Не более 80 символов.");
+    expect(titleInput()).toHaveAccessibleDescription("Не более 60 символов. 61 / 60");
     expect(descriptionArea()).toHaveAccessibleDescription("Не более 1000 символов.");
     expect(titleInput()).toHaveFocus();
+  });
+
+  // implements FR-3 of long-title-overflow
+  it("counts the title trimmed, keeps a longer paste whole, and counts it in the error colour", async () => {
+    const user = renderForm();
+    await user.click(titleInput());
+    await user.paste(` ${"а".repeat(45)} `);
+
+    expect(screen.getByText("45 / 60")).toHaveClass("text-muted");
+
+    const longTitle = "а".repeat(70);
+    await user.clear(titleInput());
+    await user.paste(longTitle);
+
+    expect(titleInput()).toHaveValue(longTitle);
+    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
   });
 
   // implements FR-4 of add-poem-collections

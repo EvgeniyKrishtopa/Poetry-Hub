@@ -68,6 +68,16 @@ afterEach(() => {
 });
 
 describe("CollectionContent", () => {
+  // implements FR-7 of long-title-overflow
+  it("balances the lines of the title heading and keeps the whole title", async () => {
+    const longTitle = "Очень длинное название сборника ".repeat(3).trim();
+    vi.mocked(getOwnCollection).mockResolvedValue({ ok: true, collection: { ...COLLECTION, title: longTitle } });
+
+    await renderContent();
+
+    expect(screen.getByRole("heading", { level: 1, name: longTitle })).toHaveClass("text-balance");
+  });
+
   // implements FR-6 of add-poem-collections
   it("shows the title as the page heading, the description, then the edit link before the delete button", async () => {
     await renderContent();

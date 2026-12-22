@@ -182,6 +182,32 @@ describe("EditCollectionForm: discard", () => {
 });
 
 describe("EditCollectionForm: saving", () => {
+  // implements FR-1 of long-title-overflow
+  it("sends nothing for a 61-character title and shows «Не более 60 символов.» under it", async () => {
+    const { user } = renderForm();
+    const longTitle = "а".repeat(61);
+    await user.clear(titleInput());
+    await user.paste(longTitle);
+
+    await user.click(saveButton());
+
+    expect(titleInput()).toHaveValue(longTitle);
+    expect(titleInput()).toHaveAccessibleDescription("Не более 60 символов. 61 / 60");
+    expect(updateCollectionAction).not.toHaveBeenCalled();
+  });
+
+  // implements FR-3 of long-title-overflow
+  it("counts the title trimmed, and in the error colour over the limit", async () => {
+    const { user } = renderForm({ ...STORED, title: ` ${"а".repeat(45)} ` });
+
+    expect(screen.getByText("45 / 60")).toHaveClass("text-muted");
+
+    await user.clear(titleInput());
+    await user.paste("а".repeat(70));
+
+    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
+  });
+
   // implements FR-9 of add-poem-collections
   it("sends the collection's id and both fields, then stores the saved notice and opens the collection page", async () => {
     vi.mocked(updateCollectionAction).mockResolvedValue(respond({ status: "saved" }));
@@ -244,7 +270,7 @@ describe("EditCollectionForm: saving", () => {
 
     await user.click(saveButton());
 
-    expect(titleInput()).toHaveAccessibleDescription("Обязательное поле.");
+    expect(titleInput()).toHaveAccessibleDescription("Обязательное поле. 0 / 60");
     expect(titleInput()).toHaveFocus();
     expect(updateCollectionAction).not.toHaveBeenCalled();
   });

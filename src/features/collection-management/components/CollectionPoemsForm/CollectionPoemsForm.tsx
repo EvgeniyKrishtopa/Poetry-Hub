@@ -72,7 +72,7 @@ export function CollectionPoemsForm({ collectionId, choices }: CollectionPoemsFo
                   onChange={() => toggle(choice.id)}
                   className={CHECKBOX_CLASS}
                 />
-                {choice.title}
+                <span className="line-clamp-2 min-w-0">{choice.title}</span>
               </label>
             ))}
           </fieldset>

@@ -208,19 +208,35 @@ describe("NewPoemForm", () => {
     expect(titleInput()).toHaveFocus();
   });
 
-  // implements FR-4 of add-poem-creation
-  it("keeps all 81 characters of a long title and shows «Не более 80 символов.» under it", async () => {
+  // implements FR-4 of add-poem-creation, FR-1 of long-title-overflow
+  it("keeps all 61 characters of a long title and shows «Не более 60 символов.» under it", async () => {
     const user = renderForm();
     await fillValid(user);
-    const longTitle = "а".repeat(81);
+    const longTitle = "а".repeat(61);
     await user.clear(titleInput());
     await user.paste(longTitle);
 
     await user.click(submitButton());
 
     expect(titleInput()).toHaveValue(longTitle);
-    expect(describedBy(titleInput())).toHaveTextContent("Не более 80 символов.");
+    expect(describedBy(titleInput())).toHaveTextContent("Не более 60 символов.");
     expect(createPoemAction).not.toHaveBeenCalled();
+  });
+
+  // implements FR-3 of long-title-overflow
+  it("counts the title trimmed, keeps a longer paste whole, and counts it in the error colour", async () => {
+    const user = renderForm();
+    await user.click(titleInput());
+    await user.paste(` ${"а".repeat(45)} `);
+
+    expect(screen.getByText("45 / 60")).toHaveClass("text-muted");
+
+    const longTitle = "а".repeat(70);
+    await user.clear(titleInput());
+    await user.paste(longTitle);
+
+    expect(titleInput()).toHaveValue(longTitle);
+    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
   });
 
   // implements FR-4 of add-poem-creation

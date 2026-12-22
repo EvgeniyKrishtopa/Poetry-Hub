@@ -74,7 +74,7 @@ describe("useCollectionForm", () => {
   // implements FR-3 of add-poem-collections
   it("shows both length errors and focuses the title, the first invalid field", () => {
     const { result, title } = renderForm();
-    act(() => result.current.setTitle("а".repeat(81)));
+    act(() => result.current.setTitle("а".repeat(61)));
     act(() => result.current.setDescription("б".repeat(1001)));
 
     act(() => {
@@ -82,7 +82,7 @@ describe("useCollectionForm", () => {
     });
 
     expect(result.current.fieldErrors).toEqual({
-      title: "Не более 80 символов.",
+      title: "Не более 60 символов.",
       description: "Не более 1000 символов.",
     });
     expect(document.activeElement).toBe(title);

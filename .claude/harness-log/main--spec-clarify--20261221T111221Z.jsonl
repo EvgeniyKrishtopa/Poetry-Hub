@@ -1,0 +1,2 @@
+{"ts":"2026-12-21T11:12:21Z","kind":"finding","change":"long-title-overflow","group":"full","gate":"spec-clarify","finding":"which collection page gets the 2-line title cap","outcome":"fixed","ruleNumber":""}
+{"ts":"2026-12-21T11:12:21Z","kind":"finding","change":"long-title-overflow","group":"full","gate":"spec-clarify","finding":"where the title counter stands relative to the field error","outcome":"fixed","ruleNumber":""}

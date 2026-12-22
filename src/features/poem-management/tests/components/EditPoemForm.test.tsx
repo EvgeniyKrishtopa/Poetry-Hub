@@ -304,6 +304,34 @@ describe("EditPoemForm: saving", () => {
     expect(saveButton()).toBeEnabled();
   });
 
+  // implements FR-1 of long-title-overflow
+  it("sends nothing for a 61-character title and shows «Не более 60 символов.» under it", async () => {
+    const { user } = renderForm();
+    const longTitle = "а".repeat(61);
+    await user.clear(titleInput());
+    await user.paste(longTitle);
+
+    await user.click(saveButton());
+
+    const error = await screen.findByText("Не более 60 символов.");
+    const [describedById] = (titleInput().getAttribute("aria-describedby") ?? "").split(" ");
+    expect(describedById).toBe(error.id);
+    expect(titleInput()).toHaveValue(longTitle);
+    expect(updatePoemAction).not.toHaveBeenCalled();
+  });
+
+  // implements FR-3 of long-title-overflow
+  it("counts the title trimmed, and in the error colour over the limit", async () => {
+    const { user } = renderForm({ ...STORED, title: ` ${"а".repeat(45)} ` });
+
+    expect(screen.getByText("45 / 60")).toHaveClass("text-muted");
+
+    await user.clear(titleInput());
+    await user.paste("а".repeat(70));
+
+    expect(screen.getByText("70 / 60")).toHaveClass("text-danger");
+  });
+
   // implements FR-5 of edit-poem
   it("shows «Обязательное поле.» under a cleared title, focuses it, and sends nothing", async () => {
     const { user } = renderForm();
@@ -321,14 +349,14 @@ describe("EditPoemForm: saving", () => {
   // implements FR-5 of edit-poem
   it("shows the server's field errors and focuses the first invalid field", async () => {
     vi.mocked(updatePoemAction).mockResolvedValue(
-      respond({ status: "invalid", fieldErrors: { title: "Не более 80 символов." } }),
+      respond({ status: "invalid", fieldErrors: { title: "Не более 60 символов." } }),
     );
     const { user } = renderForm();
     await changeTitle(user);
 
     await user.click(saveButton());
 
-    expect(await screen.findByText("Не более 80 символов.")).toBeInTheDocument();
+    expect(await screen.findByText("Не более 60 символов.")).toBeInTheDocument();
     await waitFor(() => expect(titleInput()).toHaveFocus());
     expect(push).not.toHaveBeenCalled();
   });

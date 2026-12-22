@@ -1,8 +1,13 @@
 import { MarkdownEditor, TextField } from "@/shared/ui";
 
-import { poemTextLength } from "../../model/poem-form.schema";
+import { poemTextLength, poemTitleLength } from "../../model/poem-form.schema";
 import { POEM_MANAGEMENT_COPY } from "../../model/poem-management-messages";
-import { POEM_MARKDOWN_FORMATS, TEXT_MAX_LENGTH, TITLE_FIELD_NAME } from "../../model/poem-management.constants";
+import {
+  POEM_MARKDOWN_FORMATS,
+  TEXT_MAX_LENGTH,
+  TITLE_FIELD_NAME,
+  TITLE_MAX_LENGTH,
+} from "../../model/poem-management.constants";
 
 import { GenreSelect } from "./GenreSelect";
 import { IllustrationField } from "./IllustrationField";
@@ -22,6 +27,7 @@ export function PoemFormFields({ fields, illustrationLabels, illustrationLayout 
     chooseIllustration,
     removeIllustration,
   } = fields;
+  const titleLength = poemTitleLength(values.title);
 
   return (
     <>
@@ -33,6 +39,7 @@ export function PoemFormFields({ fields, illustrationLabels, illustrationLayout 
         value={values.title}
         onChange={(event) => setTitle(event.target.value)}
         error={fieldErrors.title}
+        counter={{ length: titleLength, maxLength: TITLE_MAX_LENGTH }}
       />
       <div className="flex flex-col gap-1.5">
         <label htmlFor={fieldIds.text} className="text-sm font-medium">
