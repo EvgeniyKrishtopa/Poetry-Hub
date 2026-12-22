@@ -20,11 +20,13 @@ One row per acceptance criterion (the delta specs' scenarios). "Manual" rows are
 | FR-2 a push to another branch creates no deployment | owner, checklist section 7 (throwaway branch, Deployments tab) | end-to-end |
 | FR-3 `engines.node` is `24.x` while `.nvmrc` names 24 | `hosting-config.test.ts` | unit |
 | FR-3 `.nvmrc` changed and `engines.node` not: a test fails naming both | the same test, run once with `.nvmrc` set to 26 (task 2.2) | unit |
-| FR-4 awake project: one read, 200 with an empty list, success | `keep-alive.test.mjs` (fake 200 `[]`; one request, `apikey` only, `redirect: "manual"`, timeout signal, exact path) | unit |
+| FR-4 awake project: one read, 200 with an empty JSON list, success | `keep-alive.test.mjs` (fake 200 `[]` with a JSON content type; one request, `apikey` only, `redirect: "manual"`, the `AbortSignal.timeout` signal of 30 s, exact path); the entry as a child process against a local `node:http` server | unit |
 | FR-4 awake project against a real database | `npm run keep-alive` against the local stack, task 3.3; owner's hand run on the hosted project, checklist section 3 | end-to-end |
 | FR-4 refused read: 302, 401 or 503 fail, the status is printed, no body or key | `keep-alive.test.mjs` cases 302, 401, 503 (printed lines checked for body and key) | unit |
-| FR-4 refused read with a real wrong key | task 3.3 | end-to-end |
-| FR-4 no answer within 30 s, or an unreachable address: fail naming a timeout or a network error | `keep-alive.test.mjs` timeout and network error cases; task 3.3 with a port nothing listens on | unit, end-to-end |
+| FR-4 refused read, over the real `fetch`: a 401 whose body quotes the key, a 302 to a second address that is never reached | `keep-alive.test.mjs` entry cases, the script as a child process against local `node:http` servers (stdout, stderr and exit code checked); task 3.3 ran the same by hand with a throwaway server, because the local stack answers 200 to a wrong key. The hosted project's own refusal of a wrong key is not run: checklist section 3 shows only the right key's 200 | unit |
+| FR-4 a 200 that is not JSON (a site that is not a Supabase project): fail, status named, no body | `keep-alive.test.mjs` HTML, plain text and no-content-type cases; the entry case with a local server answering a web page | unit |
+| FR-4 a key that is not a publishable key (secret, legacy JWT, token, the docs' placeholder, a space inside): no request, fail, no part of the value printed | `keep-alive.test.mjs` key cases | unit |
+| FR-4 no answer within 30 s, or an unreachable address: fail naming a timeout or a network error, with the cause's code when it is a plain upper-case one | `keep-alive.test.mjs` timeout, network error and cause-code cases; task 3.3 with an unknown host (`ENOTFOUND`) and a port nothing listens on | unit, end-to-end |
 | FR-4 malformed address: no request, fail, the address variable named | `keep-alive.test.mjs` no-scheme case | unit |
 | FR-4 not configured (missing, empty strings, spaces only): no request, notice, success | `keep-alive.test.mjs` three cases; task 3.3 with neither set | unit, end-to-end |
 | FR-4 half configured: no request, fail naming the missing variable | `keep-alive.test.mjs` only-address and only-key cases; task 3.3 | unit, end-to-end |

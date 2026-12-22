@@ -151,10 +151,11 @@ Push every migration **before** the app ships. On an empty project one command a
       `--include-seed`. An empty project needs no backup before this first push; every later push onto a project
       with readers' data needs one first (section 8).
 - [ ] Start the keep-alive workflow (`keep-alive.yml`) right after the push: the free project's quiet week begins
-      when it is created, not when the site goes live. In the repository's Settings → Secrets and variables → Actions → Variables, add the
-      variables `SUPABASE_URL` (the project's `https://<ref>.supabase.co`) and `SUPABASE_PUBLISHABLE_KEY` (the
-      `sb_publishable_…` key). Then run the workflow by hand (Actions → Keep-alive → Run workflow): its log shows
-      `keep-alive: status 200`, not the "not configured" notice (`docs/environment.md`, Keep-alive).
+      when it is created, not when the site goes live. In the repository's Settings → Secrets and variables →
+      Actions → Variables, add the variables `SUPABASE_URL` (the project's `https://<ref>.supabase.co`) and
+      `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key; the run refuses any other key). Then run the workflow by
+      hand (Actions → Keep-alive → Run workflow): its log shows `keep-alive: status 200`, not the "not configured"
+      notice (`docs/environment.md`, Keep-alive).
 - [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
 - [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
   - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
