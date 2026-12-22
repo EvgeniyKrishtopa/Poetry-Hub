@@ -94,15 +94,17 @@ describe("saveAboutSchema", () => {
 
 describe("savePhotoSchema", () => {
   // implements FR-8, NFR-8 of add-author-profiles
-  it("accepts a file of exactly 5 MiB", () => {
+  // implements FR-1 of deploy-preparation
+  it("accepts a file of exactly the size limit", () => {
     expect(savePhotoSchema.safeParse({ photo: fileOfSize(IMAGE_MAX_BYTES) }).success).toBe(true);
   });
 
-  it("rejects a file of 5 MiB + 1 byte", () => {
+  // implements FR-1 of deploy-preparation
+  it("rejects a file one byte over the limit, naming 4 MB", () => {
     const result = savePhotoSchema.safeParse({ photo: fileOfSize(IMAGE_MAX_BYTES + 1) });
 
     expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("Файл должен быть не больше 5 МБ.");
+    expect(result.error?.issues[0]?.message).toBe("Файл должен быть не больше 4 МБ.");
   });
 
   it("rejects a value that is not a file", () => {

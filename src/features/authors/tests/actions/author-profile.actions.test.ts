@@ -14,6 +14,7 @@ import { clearProfileField, removePhoto, replacePhoto, writeOwnProfile } from ".
 import { consumeWriteAllowance } from "../../dal/write-allowance";
 import { getProfileFailureMessage, VALIDATION_MESSAGES } from "../../model/author-messages";
 import type { AuthorProfile } from "../../model/author.types";
+import { IMAGE_MAX_BYTES } from "@/shared/lib/image-file/image-file.constants";
 import { reencodeImage } from "@/shared/lib/image-file/reencode-image";
 import { validateImageFile } from "@/shared/lib/image-file/validate-image-file";
 
@@ -51,6 +52,13 @@ const CLEAN_BYTES = Buffer.from("re-encoded");
 
 function file(bytes: readonly number[], name: string, type: string): File {
   return new File([new Uint8Array(bytes)], name, { type });
+}
+
+/** A PNG of the given size: its signature, then zero bytes. */
+function pngOfSize(size: number): File {
+  const bytes = new Uint8Array(size);
+  bytes.set(PNG_BYTES);
+  return new File([bytes], "big.png", { type: "image/png" });
 }
 
 describe("author profile actions", () => {
@@ -182,6 +190,7 @@ describe("author profile actions", () => {
     });
 
     // implements FR-10 of pre-deploy-security-hardening
+    // implements FR-1 of deploy-preparation (a re-encoded copy over the limit gets the size message)
     it.each([
       ["undecodable", VALIDATION_MESSAGES.photoUnsupportedType],
       ["too-many-pixels", VALIDATION_MESSAGES.photoUnsupportedType],
@@ -208,13 +217,21 @@ describe("author profile actions", () => {
       expect(slice).not.toHaveBeenCalled();
     });
 
-    it("rejects a file over 5 MiB with a field error and no upload", async () => {
-      const tooLarge = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
-
-      const result = await savePhotoAction({ photo: tooLarge });
+    // implements FR-1 of deploy-preparation
+    it("rejects a file one byte over the limit with a field error and no upload", async () => {
+      const result = await savePhotoAction({ photo: pngOfSize(IMAGE_MAX_BYTES + 1) });
 
       expect(result.validationErrors?.fieldErrors.photo).toEqual([VALIDATION_MESSAGES.photoTooLarge]);
       expect(replacePhoto).not.toHaveBeenCalled();
+    });
+
+    // implements FR-1 of deploy-preparation
+    it("stores a PNG of exactly the limit whose copy fits", async () => {
+      const result = await savePhotoAction({ photo: pngOfSize(IMAGE_MAX_BYTES) });
+
+      expect(result.validationErrors).toBeUndefined();
+      expect(replacePhoto).toHaveBeenCalledExactlyOnceWith(CLEAN_BYTES, "png");
+      expect(result.data).toEqual({ status: "saved", profile: PROFILE });
     });
 
     it("returns unauthenticated without an upload when there is no session", async () => {
@@ -356,10 +373,8 @@ describe("author profile actions", () => {
 
     // implements FR-21 of add-author-profiles
     it("consumes no allowance for an input the schema rejects", async () => {
-      const tooLarge = new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" });
-
       await saveNameAction({ field: "first_name", value: "я".repeat(61) });
-      await savePhotoAction({ photo: tooLarge });
+      await savePhotoAction({ photo: pngOfSize(IMAGE_MAX_BYTES + 1) });
 
       expect(consumeWriteAllowance).not.toHaveBeenCalled();
     });

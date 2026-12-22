@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSessionState } from "@/features/auth";
 import { getOwnPublicAuthor } from "@/features/authors";
 import { listPoemGenres } from "@/features/poems";
+import { IMAGE_MAX_BYTES } from "@/shared/lib/image-file/image-file.constants";
 import { reencodeImage } from "@/shared/lib/image-file/reencode-image";
 
 import { createPoemAction } from "../../actions/create-poem.actions";
@@ -34,12 +35,18 @@ const TEXT = "строка один\nстрока два";
 
 const PNG_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_BYTES = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0, 0, 0, 0, 0, 0];
-const OVERSIZED_BYTES = 6 * 1024 * 1024;
 const CLEAN_BYTES = Buffer.from("re-encoded");
 const CLEAN_SIZE = { width: 800, height: 1200 };
 
 function file(bytes: readonly number[] | Uint8Array, name: string, type: string): File {
   return new File([new Uint8Array(bytes)], name, { type });
+}
+
+/** A PNG of the given size: its signature, then zero bytes. */
+function pngOfSize(size: number): File {
+  const bytes = new Uint8Array(size);
+  bytes.set(PNG_BYTES);
+  return file(bytes, "big.png", "image/png");
 }
 
 const VALID = { title: `  ${TITLE}  `, text: TEXT, genreId: GENRE_ID };
@@ -257,9 +264,10 @@ describe("createPoemAction", () => {
   });
 
   // implements FR-4 of add-poem-creation
+  // implements FR-1 of deploy-preparation
   it.each([
     ["a file of another type", file(GIF_BYTES, "renamed.png", "image/png"), POEM_FIELD_ERRORS.illustrationUnsupportedType],
-    ["a file over 5 MB", file(new Uint8Array(OVERSIZED_BYTES), "big.png", "image/png"), POEM_FIELD_ERRORS.illustrationTooLarge],
+    ["a file one byte over the limit", pngOfSize(IMAGE_MAX_BYTES + 1), POEM_FIELD_ERRORS.illustrationTooLarge],
   ])("returns the illustration field error for %s, with no upload", async (_case, illustration, message) => {
     const result = await createPoemAction({ ...VALID, illustration });
 

@@ -70,7 +70,7 @@ Specs: `author-profiles`, `author-poems` (author page part), `safe-image-uploads
   not public appears nowhere (not in the directory, not at its URL). The database enforces this, not only the app.
 - Name fields: 1 to 60 characters each. About: 1 to 1000 characters of Markdown, with a toolbar (bold, italic,
   heading, subheading, bulleted and numbered lists, quote) and an edit/preview toggle. Photo: PNG or JPEG, up to
-  5 MB, checked by content rather than by file name.
+  4 MB, checked by content rather than by file name.
 - **Stored images are re-encoded** on the server (photos here, illustrations in section 5): turned upright, with no
   EXIF or other metadata and nothing after the image. A file that cannot be decoded or is larger than 50 million
   pixels is refused. The database caps each author's folder: 3 files for the photo, and the poem count plus 2 for
@@ -294,7 +294,7 @@ Specs: `page-metadata`, `crawler-discovery`, `structured-data`, `page-speed`.
 | New password | at least 12; lowercase, uppercase, digit, symbol |
 | Profile name fields | 1 to 60 each |
 | About | 1 to 1000 |
-| Photo / illustration | PNG or JPEG, up to 5 MB, by content; at most 50 million pixels |
+| Photo / illustration | PNG or JPEG, up to 4 MB, by content; at most 50 million pixels |
 | Stored files per author | photos 3; illustrations the poem count plus 2 |
 | Profile writes / photo uploads | 10 per minute / 5 per hour per user |
 | Poem title / text | at most 60 / 10000 |

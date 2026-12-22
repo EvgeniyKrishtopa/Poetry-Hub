@@ -35,14 +35,16 @@ describe("validateImageFile", () => {
     });
   });
 
-  it("accepts a PNG of exactly 5 MiB", async () => {
+  // implements FR-1 of deploy-preparation
+  it("accepts a PNG of exactly the size limit", async () => {
     await expect(validateImageFile(fileWith(PNG_HEADER, "photo.png", IMAGE_MAX_BYTES))).resolves.toEqual({
       ok: true,
       type: "png",
     });
   });
 
-  it("rejects a 5 MiB + 1 file as too large without reading its bytes", async () => {
+  // implements FR-1 of deploy-preparation
+  it("rejects a file one byte over the limit as too large without reading its bytes", async () => {
     const file = fileWith(PNG_HEADER, "photo.png", IMAGE_MAX_BYTES + 1);
     const slice = vi.spyOn(file, "slice");
 
