@@ -59,7 +59,7 @@ describe("vercel.json", () => {
   });
 
   // implements FR-2 of deploy-preparation
-  it("deploys main and turns every other branch off", () => {
+  it("pins the deployment rules: main on, every other branch off", () => {
     const config = readVercelConfig();
 
     expect(config.git?.deploymentEnabled).toEqual(DEPLOYMENT_RULES);
