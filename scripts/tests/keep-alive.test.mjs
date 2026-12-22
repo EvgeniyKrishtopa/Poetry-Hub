@@ -1,6 +1,9 @@
 // @vitest-environment node
 // implements FR-4 and NFR-2 of deploy-preparation
-import { describe, expect, it, vi } from "vitest";
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { pingDatabase } from "../keep-alive/ping.mjs";
 
@@ -167,5 +170,117 @@ describe("pingDatabase: the address", () => {
 
     expect(result).toEqual({ ok: false, lines: ["keep-alive: SUPABASE_URL is not a valid address"] });
     expect(fetchApi).not.toHaveBeenCalled();
+  });
+});
+
+const ENTRY_PATH = fileURLToPath(new URL("../keep-alive.mjs", import.meta.url));
+const BARE_ENV = { PATH: process.env.PATH };
+const LOCAL_HOST = "127.0.0.1";
+// Port 0 asks the system for a free one, so parallel test files never collide on a port.
+const ANY_FREE_PORT = 0;
+
+// The entry runs as a child process, the way `npm run keep-alive` runs it. It is started asynchronously: a synchronous
+// spawn would block this process's event loop, and the local servers below answer on it.
+function runEntry(env) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [ENTRY_PATH], { env });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("error", reject);
+    child.on("close", (status) => resolve({ status, stdout, stderr }));
+  });
+}
+
+const startedServers = [];
+
+async function startServer(handler) {
+  const server = createServer(handler);
+  startedServers.push(server);
+  await new Promise((resolve) => server.listen(ANY_FREE_PORT, LOCAL_HOST, resolve));
+  const { port } = server.address();
+  return `http://${LOCAL_HOST}:${port}`;
+}
+
+async function stopStartedServers() {
+  const servers = startedServers.splice(0);
+  for (const server of servers) {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+function entryEnvFor(address) {
+  return { ...BARE_ENV, SUPABASE_URL: address, SUPABASE_PUBLISHABLE_KEY: KEY };
+}
+
+describe("scripts/keep-alive.mjs, run as a child process", () => {
+  afterEach(stopStartedServers);
+
+  it("exits 0 with the notice on stdout when neither variable is set", async () => {
+    const result = await runEntry(BARE_ENV);
+
+    expect(result).toEqual({ status: 0, stdout: `${NOT_CONFIGURED_LINE}\n`, stderr: "" });
+  });
+
+  it("exits 1 with the failure on stderr when only the key is set", async () => {
+    const result = await runEntry({ ...BARE_ENV, SUPABASE_PUBLISHABLE_KEY: KEY });
+
+    expect(result).toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "keep-alive: SUPABASE_URL is not set (set both variables or neither)\n",
+    });
+  });
+
+  it("exits 0 on a 200, having sent the key in `apikey` and no `Authorization`", async () => {
+    const requests = [];
+    const address = await startServer((request, response) => {
+      requests.push({
+        url: request.url,
+        apikey: request.headers.apikey,
+        authorization: request.headers.authorization,
+      });
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end("[]");
+    });
+    const result = await runEntry(entryEnvFor(address));
+
+    expect(result).toEqual({ status: 0, stdout: "keep-alive: status 200\n", stderr: "" });
+    expect(requests).toEqual([{ url: "/rest/v1/poems?select=id&limit=1", apikey: KEY, authorization: undefined }]);
+  });
+
+  it("exits 1 on a 302 and never reaches the address it points to", async () => {
+    let hitsOnTarget = 0;
+    const target = await startServer((request, response) => {
+      hitsOnTarget += 1;
+      response.writeHead(200);
+      response.end("[]");
+    });
+    const redirecting = await startServer((request, response) => {
+      response.writeHead(302, { location: target });
+      response.end("redirecting");
+    });
+    const result = await runEntry(entryEnvFor(redirecting));
+
+    expect(result).toEqual({ status: 1, stdout: "", stderr: "keep-alive: status 302\n" });
+    expect(hitsOnTarget).toBe(0);
+  });
+
+  it("exits 1 on a 401, printing neither the answer's body, which quotes the key, nor the key", async () => {
+    const address = await startServer((request, response) => {
+      response.writeHead(401, { "content-type": "application/json" });
+      response.end(ANSWER_BODY);
+    });
+    const result = await runEntry(entryEnvFor(address));
+
+    expect(result).toEqual({ status: 1, stdout: "", stderr: "keep-alive: status 401\n" });
   });
 });
