@@ -1,3 +1,4 @@
+import { IMAGE_MAX_MEGABYTES } from "@/shared/lib/image-file/image-file.constants";
 import type { ImageFileError } from "@/shared/lib/image-file/image-file.types";
 
 import type { ProfileField, WriteFailure } from "./author.types";
@@ -75,7 +76,7 @@ export const VALIDATION_MESSAGES = {
   required: "Обязательное поле.",
   nameTooLong: "Не более 60 символов.",
   aboutTooLong: "Не более 1000 символов.",
-  photoTooLarge: "Файл должен быть не больше 5 МБ.",
+  photoTooLarge: `Файл должен быть не больше ${IMAGE_MAX_MEGABYTES} МБ.`,
   photoUnsupportedType: "Допустимы только изображения PNG или JPEG.",
 } as const;
 

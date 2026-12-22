@@ -151,7 +151,7 @@ Six low-risk findings stay as they are: the fix costs more than the harm. Each h
 | Id | Risk | Why accepted | Reopen when |
 | --- | --- | --- | --- |
 | A01-2 | Login CSRF: a victim follows the attacker's own email link and ends up signed in to the attacker's account | Inherent to any sign-in by link; the Google flow is protected by PKCE | Accounts start holding private data a victim could type into someone else's account |
-| A02-5 | The 6 MB Server Action body limit applies to every action, anonymous ones included | Next sets one global limit and uploads go through Server Actions; the captcha and Firewall rule cut the load | Logs show large anonymous POSTs: move uploads to Storage signed upload URLs and drop the limit to 1 MB |
+| A02-5 | The 4.5 MB Server Action body limit applies to every action, anonymous ones included | Next sets one global limit and uploads go through Server Actions; the captcha and Firewall rule cut the load | Logs show large anonymous POSTs: move uploads to Storage signed upload URLs and drop the limit to 1 MB |
 | A04-1 | `banned_emails` stores an unsalted SHA-256 of the address | The table is closed to clients; the risk exists only if the database leaks | Backups start living outside Supabase: switch to an HMAC keyed by a secret in Supabase Vault |
 | A06-4 | Direct profile updates skip the `profile_write` limit | The limit's goal (no cache flush in a loop) still holds | Monitoring shows a spike of writes to `author_profiles`: drop the update grant and write through a definer function |
 | A06-5 | A ban is bypassed with another address or `name+1@` | A reliable ban needs identity verification, which the site does not have | Banned users come back through `+` tags: normalise the address before hashing |

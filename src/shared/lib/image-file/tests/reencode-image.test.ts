@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { IMAGE_MAX_BYTES } from "../image-file.constants";
 import { reencodeImage } from "../reencode-image";
 
 const WIDTH = 40;
@@ -15,6 +16,10 @@ const RED = "#ff0000";
 const BLUE = "#0000ff";
 const NOISE_SIDE = 1500;
 const CHANNELS = 3;
+// About 4.5 MiB of three-channel noise: over the upload limit, under the buckets' 5 MiB. The copy's cap is the upload
+// limit, not the bucket's, so every stored image is within the limit the reader is told (deploy-preparation D1).
+const BETWEEN_LIMITS_NOISE_SIDE = 1254;
+const BUCKET_MAX_BYTES = 5 * 1024 * 1024;
 const LIMIT_WIDTH = 10_000;
 const LIMIT_HEIGHT = 5000;
 const XMP = '<?xpacket begin=""?><x:xmpmeta xmlns:x="adobe:ns:meta/"></x:xmpmeta><?xpacket end="w"?>';
@@ -182,13 +187,16 @@ describe("reencodeImage", () => {
     expect(metadata.width).toBe(WIDTH);
   });
 
-  it("refuses a result above the bucket's size limit", async () => {
-    // Random pixels do not compress, so the PNG stays near its raw size, above 5 MiB.
-    const pixels = randomBytes(NOISE_SIDE * NOISE_SIDE * CHANNELS);
-    const raw = { width: NOISE_SIDE, height: NOISE_SIDE, channels: CHANNELS } as const;
+  // implements FR-1 of deploy-preparation
+  it("refuses a result above the upload limit, even one the bucket would take", async () => {
+    // Random pixels do not compress, so the PNG and its copy stay near their raw size.
+    const pixels = randomBytes(BETWEEN_LIMITS_NOISE_SIDE * BETWEEN_LIMITS_NOISE_SIDE * CHANNELS);
+    const raw = { width: BETWEEN_LIMITS_NOISE_SIDE, height: BETWEEN_LIMITS_NOISE_SIDE, channels: CHANNELS } as const;
     const original = await sharp(pixels, { raw }).png().toBuffer();
     const file = toFile(original);
 
+    expect(original.byteLength).toBeGreaterThan(IMAGE_MAX_BYTES);
+    expect(original.byteLength).toBeLessThan(BUCKET_MAX_BYTES);
     await expect(reencodeImage(file, "png")).resolves.toEqual({ ok: false, reason: "output-too-large" });
   });
 });

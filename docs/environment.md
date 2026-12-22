@@ -114,9 +114,10 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   and CI. A new Vercel project builds on its own default (Node 26 as of 2026-12-15), and `package.json` has no
   `engines` field to override it yet (the deploy-preparation change adds `engines.node`, owner, 2026-12-18).
 - **Plans, regions and free-plan limits** (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase
-  Free in `eu-central-1`. Vercel Functions take request bodies up to 4.5 MB, while the app accepts uploads up to
-  5 MiB until the deploy-preparation change lowers it to 4 MB. Supabase Free pauses a project after a week of low
-  activity (that change adds a daily keep-alive workflow) and keeps no backups (the Backups item below).
+  Free in `eu-central-1`. Vercel Functions take request bodies up to 4.5 MB, so the app accepts uploads up to 4 MB
+  and its Server Action body limit is `4.5mb` (deploy-preparation). Supabase Free pauses a project after a week of
+  low activity (the deploy-preparation change adds a keep-alive workflow that reads it four times a day) and keeps
+  no backups (the Backups item below).
 - **Backups** (Supabase Free has none): `supabase db dump` of the roles, the schema and the data, plus a copy of
   both buckets, by hand on the owner's machine into an encrypted folder: right after the first deploy, weekly, and
   before every migration push onto a project with readers' data. Never in the repository or in GitHub. The
