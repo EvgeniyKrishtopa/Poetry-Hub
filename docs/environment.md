@@ -63,7 +63,7 @@ Read before adding, renaming, or reading an environment variable.
   - Token: in Telegram, message [@BotFather](https://t.me/BotFather), send `/newbot`, and copy the token it returns (`<bot id>:<secret>`).
   - Chat id: send any message to the new bot (or add it to the group that should receive requests), then open `https://api.telegram.org/bot<token>/getUpdates` and copy `result[].message.chat.id`. A private chat has a positive id; a group or channel has a negative one.
   - Validated lazily on each send: the token must be `<digits>:<letters, digits, _ or ->` and the chat id an integer. Unset or malformed → the app still builds and runs, but every contact form submit shows the failure alert, and the server logs `[contact] send failed` with reason `config` (never the value).
-  - Deploy step: the contact form has no app-level rate limit (ADR 0007 point 5). It has a captcha (Bot protection above) and needs the per-IP rate rules of the Deploy checklist's Bot protection item.
+  - Deploy step: the contact form has no app-level rate limit (ADR 0007 point 5). It has a captcha (Bot protection above) and needs the per-IP rate rule of the Deploy checklist's Bot protection item.
   - Rotation: in @BotFather, `/revoke` the bot's token to get a new one (the old one stops working at once), then update `TELEGRAM_BOT_TOKEN` in `.env.local` and on the hosting platform.
 - Resend (the admin's warning and action emails), **only with email delivery on** (not needed for the launch): `RESEND_API_KEY` and `EMAIL_FROM`. Server-only: never prefix them with `NEXT_PUBLIC_`. Only `src/shared/lib/email/` reads them (every module there starts with `import "server-only"`), and no log line, error, or result holds the key, a recipient address, or a message body. The key is a server secret for one outside service, not a database key: the "only the publishable key" rule for Supabase above still holds.
   - API key: in the Resend dashboard, API Keys → Create API Key with the "Sending access" permission, and copy the `re_…` value (shown once).
@@ -112,7 +112,15 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   `docs/pre-deploy-checklist.md`.
 - **Node.js version** (Vercel): Settings → Build and Deployment → Node.js Version 24.x, the version of `.nvmrc`
   and CI. A new Vercel project builds on its own default (Node 26 as of 2026-12-15), and `package.json` has no
-  `engines` field to override it.
+  `engines` field to override it yet (the deploy-preparation change adds `engines.node`, owner, 2026-12-18).
+- **Plans, regions and free-plan limits** (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase
+  Free in `eu-central-1`. Vercel Functions take request bodies up to 4.5 MB, while the app accepts uploads up to
+  5 MiB until the deploy-preparation change lowers it to 4 MB. Supabase Free pauses a project after a week of low
+  activity (that change adds a daily keep-alive workflow) and keeps no backups (the Backups item below).
+- **Backups** (Supabase Free has none): `supabase db dump` of the roles, the schema and the data, plus a copy of
+  both buckets, by hand on the owner's machine into an encrypted folder: right after the first deploy, weekly, and
+  before every migration push onto a project with readers' data. Never in the repository or in GitHub. The
+  commands, the checks and the restore are section 8 of `docs/pre-deploy-checklist.md`.
 - **Launch without email** (`email-delivery-flag`; ADR 0036):
   - [ ] Leave `EMAIL_DELIVERY_ENABLED`, `RESEND_API_KEY` and `EMAIL_FROM` unset on the hosting platform. No domain,
         SMTP sender or letter template is needed.
@@ -356,10 +364,10 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         fail.
   - [ ] After the deploy, check one contact message, one Google sign-up and one Google sign-in (with email delivery
         on, also one password sign-in, one sign-up and one recovery request).
-  - [ ] Vercel Firewall rate rules, per IP, counting **Server Action POSTs only** (page requests are not counted):
-        10 per minute on `/login` and `/signup`; 60 per minute on all paths. The Hobby plan allows one rate-limiting
-        rule per project (Pro: 40), so both rules need Pro; on Hobby the owner picks the one rule to keep
-        (`docs/pre-deploy-checklist.md`, Owner decisions).
+  - [ ] Vercel Firewall rate rule, per IP, counting **Server Action POSTs only** (page requests are not counted):
+        60 per minute on all paths. The Hobby plan allows one rate-limiting rule per project (Pro: 40), and the
+        owner kept this one (2026-12-18): it also covers the contact form, which has no app-level limit. A second
+        rule of 10 per minute on `/login` and `/signup` waits for a move to Pro or for email delivery.
   - [ ] Only after the captcha works, raise Supabase's Authentication → Rate Limits, per 5 minutes: token refreshes 1800. When email delivery is turned on, also sign-ups and sign-ins 300 and token verifications 300; the email
         limit is raised once, with the custom SMTP sender (Password recovery, step 3).
   - Rollback: turning Supabase's captcha protection off. The forms still send a token and still need the widget.
@@ -428,7 +436,6 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         MIME types `image/png` and `image/jpeg` only. The migrations create both buckets with these settings, but
         never change a bucket that already exists.
   - [ ] Supabase → Project Settings → JWT Keys: the project signs with asymmetric keys.
-  - [ ] Vercel → Firewall: the rate rules of the Bot protection item exist and are enabled (both on Pro, the one
-        chosen on Hobby).
+  - [ ] Vercel → Firewall: the rate rule of the Bot protection item exists and is enabled.
 - Also before a first deploy: the Supabase dashboard setup above. Right after the first deploy, once the site's
   address answers: the Contentful webhook above (it posts to `https://<deployed-host>/api/revalidate`).
