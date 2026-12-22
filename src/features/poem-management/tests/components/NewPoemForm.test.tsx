@@ -39,9 +39,19 @@ const SLOW_TEXT = "Медленное подключение к интернет
 
 const PNG_HEADER = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_HEADER = [...new TextEncoder().encode("GIF89a"), 0, 0, 0, 0, 0, 0];
+// The spec's oversized illustration (deploy-preparation FR-1): half a megabyte over the 4 MB limit.
+const OVERSIZED_ILLUSTRATION_BYTES = 4.5 * 1024 * 1024;
+const TOO_LARGE_MESSAGE = "Файл должен быть не больше 4 МБ.";
 
 function pngFile(): File {
   return new File([new Uint8Array(PNG_HEADER)], "snow.png", { type: "image/png" });
+}
+
+/** A PNG over the size limit: its signature, then zero bytes. */
+function oversizedPngFile(): File {
+  const bytes = new Uint8Array(OVERSIZED_ILLUSTRATION_BYTES);
+  bytes.set(PNG_HEADER);
+  return new File([bytes], "big.png", { type: "image/png" });
 }
 
 function respond(result: CreatePoemResult): ActionResponse {
@@ -176,6 +186,25 @@ describe("NewPoemForm", () => {
     expect(screen.queryByText("Допустимы только изображения PNG или JPEG.")).toBeNull();
   });
 
+  // implements FR-1 of deploy-preparation
+  it("rejects a 4.5 MiB PNG on pick, sends nothing while its error shows, and clears the error on a valid pick", async () => {
+    const user = renderForm();
+    await fillValid(user);
+
+    await user.upload(illustrationInput(), oversizedPngFile());
+    const error = await screen.findByText(TOO_LARGE_MESSAGE);
+    expect(screen.queryByRole("presentation")).toBeNull();
+    expect(describedBy(illustrationInput())).toBe(error);
+    expect(screen.getByRole("button", { name: "Убрать иллюстрацию" })).toBeInTheDocument();
+
+    await user.click(submitButton());
+    expect(createPoemAction).not.toHaveBeenCalled();
+
+    await user.upload(illustrationInput(), pngFile());
+    await screen.findByRole("presentation");
+    expect(screen.queryByText(TOO_LARGE_MESSAGE)).toBeNull();
+  });
+
   // implements FR-4, NFR-7 of add-poem-creation
   it("checks the chosen file again before sending, and sends nothing when it no longer passes", async () => {
     const user = renderForm();
@@ -187,7 +216,7 @@ describe("NewPoemForm", () => {
 
     await user.click(submitButton());
 
-    const error = await screen.findByText("Файл должен быть не больше 5 МБ.");
+    const error = await screen.findByText(TOO_LARGE_MESSAGE);
     expect(describedBy(illustrationInput())).toBe(error);
     await waitFor(() => expect(illustrationInput()).toHaveFocus());
     expect(createPoemAction).not.toHaveBeenCalled();

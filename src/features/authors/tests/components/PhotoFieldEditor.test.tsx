@@ -30,7 +30,9 @@ type DeleteResponse = Awaited<ReturnType<typeof deleteProfileFieldAction>>;
 const SAVED_URL = "https://abc.supabase.co/storage/v1/object/public/author-photos/a/b.jpg";
 const PREVIEW_URL = "blob:http://localhost:3000/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d";
 const FULL_NAME = "Анна Ахматова";
-const SIX_MEGABYTES = 6 * 1024 * 1024;
+// The spec's oversized photo (deploy-preparation FR-1): half a megabyte over the 4 MB limit.
+const OVERSIZED_PHOTO_BYTES = 4.5 * 1024 * 1024;
+const TOO_LARGE_MESSAGE = "Файл должен быть не больше 4 МБ.";
 
 const PNG_HEADER = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
 const GIF_HEADER = [...new TextEncoder().encode("GIF89a"), 0, 0, 0, 0, 0, 0];
@@ -97,14 +99,15 @@ describe("PhotoFieldEditor", () => {
   });
 
   // implements FR-8, NFR-5 of add-author-profiles
-  it("rejects a 6 MB file in the browser, without calling the action", async () => {
-    const big = new File([new Uint8Array(SIX_MEGABYTES)], "big.jpg", { type: "image/jpeg" });
+  // implements FR-1 of deploy-preparation
+  it("rejects a 4.5 MiB file in the browser, without calling the action", async () => {
+    const big = new File([new Uint8Array(OVERSIZED_PHOTO_BYTES)], "big.jpg", { type: "image/jpeg" });
     await chooseFile(big);
 
     const input = screen.getByLabelText("Фото");
-    expect(await screen.findByText("Файл должен быть не больше 5 МБ.")).toBeInTheDocument();
+    expect(await screen.findByText(TOO_LARGE_MESSAGE)).toBeInTheDocument();
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("Файл должен быть не больше 5 МБ.");
+    expect(input).toHaveAccessibleDescription(TOO_LARGE_MESSAGE);
     expect(screen.getByRole("button", { name: "Сохранить" })).toBeDisabled();
     expect(savePhotoAction).not.toHaveBeenCalled();
   });
@@ -231,7 +234,7 @@ describe("PhotoFieldEditor", () => {
 
     await user.click(screen.getByRole("button", { name: "Сохранить" }));
 
-    expect(await screen.findByText("Файл должен быть не больше 5 МБ.")).toBeInTheDocument();
+    expect(await screen.findByText(TOO_LARGE_MESSAGE)).toBeInTheDocument();
     expect(savePhotoAction).not.toHaveBeenCalled();
   });
 

@@ -1,3 +1,4 @@
+import { IMAGE_MAX_MEGABYTES } from "@/shared/lib/image-file/image-file.constants";
 import type { ImageFileError } from "@/shared/lib/image-file/image-file.types";
 
 import { TEXT_MAX_LENGTH, TITLE_MAX_LENGTH } from "./poem-management.constants";
@@ -40,7 +41,7 @@ export const POEM_FIELD_ERRORS = {
   titleTooLong: `Не более ${TITLE_MAX_LENGTH} символов.`,
   textTooLong: `Не более ${TEXT_MAX_LENGTH} символов.`,
   genreUnavailable: "Этот жанр больше недоступен. Выберите другой.",
-  illustrationTooLarge: "Файл должен быть не больше 5 МБ.",
+  illustrationTooLarge: `Файл должен быть не больше ${IMAGE_MAX_MEGABYTES} МБ.`,
   illustrationUnsupportedType: "Допустимы только изображения PNG или JPEG.",
 } as const;
 

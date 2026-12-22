@@ -109,11 +109,12 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 - [ ] A Vercel project for this repository, on the Hobby plan. Note its production address. A connected repository
       deploys `main` to production by itself, so a build can go out before steps 2 to 5 are done: connect it late,
       or keep the address private until step 6 and redeploy then. Check the Deployments tab right after the import.
-- [ ] In that Vercel project, Settings → Build and Deployment → Node.js Version: 24.x, the version of `.nvmrc` and
-      CI. A new project otherwise builds on Vercel's default (Node 26 as of 2026-12-15). `engines.node` makes this
-      automatic once the deploy-preparation change is in `main`.
-- [ ] The Function Region is `fra1`: `vercel.json` sets it once the deploy-preparation change is in `main`;
-      check it under Settings → Functions after the first build.
+- [ ] Node 24: `package.json` sets `engines.node` to `24.x`, the major of `.nvmrc` and CI, and Vercel builds with it
+      whatever its own default (Node 26 as of 2026-12-15) or the project's Settings → Build and Deployment →
+      Node.js Version say. Nothing to set; after the first build, look at that setting and at the Node version the
+      build ran on.
+- [ ] The Function Region is `fra1`: `vercel.json` sets it, so nothing to set; look under Settings → Functions after
+      the first build.
 - [ ] **[web-analytics]** In that project, Analytics → Enable, before the deploy of step 6.
 - [ ] A Contentful space and a Content Delivery API token.
 - [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
@@ -149,6 +150,12 @@ Push every migration **before** the app ships. On an empty project one command a
       then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3). Never add
       `--include-seed`. An empty project needs no backup before this first push; every later push onto a project
       with readers' data needs one first (section 8).
+- [ ] Start the keep-alive workflow (`keep-alive.yml`) right after the push: the free project's quiet week begins
+      when it is created, not when the site goes live. In the repository's Settings → Secrets and variables →
+      Actions → Variables, add the variables `SUPABASE_URL` (the project's `https://<ref>.supabase.co`) and
+      `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key; the run refuses any other key). Then run the workflow by
+      hand (Actions → Keep-alive → Run workflow): its log shows `keep-alive: status 200`, not the "not configured"
+      notice (`docs/environment.md`, Keep-alive).
 - [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
 - [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
   - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
@@ -195,6 +202,10 @@ No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in
 
 - [ ] Every required variable above, and each optional one you need, is set in Vercel's Production environment
       before the build, with no quotes around the value.
+- [ ] Each variable above is saved for Production only, with Preview and Development unticked, and in the project's
+      Settings → Security, Git Fork Protection stays on. `vercel.json` decides for this repository's own branches
+      only; Vercel holds a pull request from a fork until you authorize it, so a fork cannot build with these values
+      (ADR 0037).
 - [ ] `.env.example` names each variable the app reads, without values.
 
 ## 6. Deploy and the first hour
@@ -255,7 +266,14 @@ In this order:
       `NEXT_PUBLIC_SENTRY_DSN` and redeploy.
 - [ ] **[hardening]** The hosting logs show a security line after the blocked account's sign-in above:
       `{"kind":"security","event":"sign-in-failed","source":"auth"}`.
-- [ ] The first run of the keep-alive workflow (GitHub → Actions) is green.
+- [ ] Only `main` deploys, in Frankfurt (`vercel.json`, ADR 0037): push a throwaway branch with one small commit (for
+      example `chore/deploy-check`) and open a pull request from it; Vercel's Deployments tab shows no deployment for
+      either. Delete the branch. The production deployment's functions run in `fra1` (its details page, or
+      Settings → Functions).
+- [ ] The keep-alive workflow (`keep-alive.yml`, set up in section 3 with `SUPABASE_URL` and
+      `SUPABASE_PUBLISHABLE_KEY`) ran on schedule on the first day (GitHub → Actions → Keep-alive; 00:17, 06:17, 12:17
+      and 18:17 UTC): every run is green and shows `status 200`. A day may bring three: GitHub can drop a run at a
+      busy time.
 
 ## 8. Backup
 

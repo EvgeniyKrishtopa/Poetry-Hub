@@ -21,9 +21,11 @@ const nextConfig: NextConfig = {
     // `deps:outdated` and `deps:audit` instead.
     agentUpgrade: false,
     serverActions: {
-      // An author photo (at most 5 MiB) travels inside a Server Action's body, plus multipart overhead.
-      // The default 1 MB would reject it before the action's own checks run.
-      bodySizeLimit: "6mb",
+      // A photo or an illustration (at most 4 MiB) travels inside a Server Action's body, with the form's other
+      // fields and the multipart framing; the default 1 MB would reject it before the action's own checks run.
+      // 4.5 MB is the host's own request limit, and the limit covers every action, anonymous ones too, so it is
+      // no higher (deploy-preparation design D2). src/tests/next-config.test.ts keeps the file limit within it.
+      bodySizeLimit: "4.5mb",
     },
   },
   images: {

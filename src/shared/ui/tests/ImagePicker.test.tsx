@@ -27,12 +27,12 @@ describe("ImagePicker", () => {
     render(
       <>
         <ImagePicker id="photo" buttonLabel="Выбрать фото" fileName={null} errorId="photo-error" onFileChange={vi.fn()} />
-        <p id="photo-error">Файл должен быть не больше 5 МБ.</p>
+        <p id="photo-error">Файл должен быть не больше 4 МБ.</p>
       </>,
     );
 
     const input = screen.getByLabelText("Выбрать фото");
     expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription("Файл должен быть не больше 5 МБ.");
+    expect(input).toHaveAccessibleDescription("Файл должен быть не больше 4 МБ.");
   });
 });
