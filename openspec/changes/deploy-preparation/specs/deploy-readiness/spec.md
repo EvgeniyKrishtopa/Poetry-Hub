@@ -114,4 +114,4 @@ in a repository variable, not a secret.
 - **GIVEN** the keep-alive workflow file
 - **WHEN** it is read
 - **THEN** it references no `secrets.` value, its permissions are `contents: read` only, and its two inputs come
-  from `vars.`
+  from `vars.`, set as environment variables of the step that runs `npm run keep-alive`
