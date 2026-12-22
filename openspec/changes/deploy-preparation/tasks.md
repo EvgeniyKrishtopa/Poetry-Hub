@@ -30,10 +30,25 @@
 
 ## 2. Vercel and Node configuration <!-- judgement-heavy -->
 
-- [ ] 2.1 Add `vercel.json` as design D3 shows, and a test in `src/tests/hosting-config.test.ts` that its regions are exactly `fra1` and its deployment rules are `main: true` and `**: false` (FR-2); verify the test passes
-- [ ] 2.2 Add `engines.node` `24.x` to `package.json`, and a test in the same file that it equals `<.nvmrc major>.x`, its failure message naming both values (FR-3); verify the test passes, and that it fails with both values named when `.nvmrc` is changed to 26 (then restore it from a copy in the scratchpad, not with `git checkout`); the owner runs `npm install --package-lock-only` so `package-lock.json`'s root entry carries the same `engines`, and `npm ci` then passes
-- [ ] 2.3 Write ADR 0037 "Only `main` deploys, in Frankfurt" (design D8) and add "Amended by 0037" to ADR 0017's status; ADR 0037 also notes that ADR 0019's remark on preview deployments no longer applies; drop the two preview deployment sentences from `docs/environment.md`: the last sentence of the `SITE_URL` item and the sentence on a Preview deployment's canonical links in the "Page metadata" checks; the messenger link-card check (step 5 there, `seo-metadata` 6.5) stays (FR-2); verify `grep -rn -i "preview" docs/environment.md` finds no sentence that treats preview deployments as in use, and `grep -rn -i "preview deployment" docs` lists only ADRs 0017, 0019 and 0037 and the checklist's deploy-preparation items
-- [ ] 2.4 Update `docs/pre-deploy-checklist.md` section 1 (the Node.js Version and Function Region items say `package.json` and `vercel.json` now set them, keeping the look under Settings after the first build), add to its section 7 a check that pushing a throwaway branch creates no deployment in Vercel's Deployments tab and that the production deployment's functions run in `fra1`, and update the Node.js item of `docs/environment.md` (FR-2, FR-3); verify the checklist names `engines.node` `24.x`, `fra1` and the branch check, and the environment.md Node.js item names `engines.node` `24.x`
+- [x] 2.1 Add `vercel.json` as design D3 shows, and a test in `src/tests/hosting-config.test.ts` that its regions are exactly `fra1` and its deployment rules are `main: true` and `**: false` (FR-2); verify the test passes
+  - Result (2026-12-22): both cases failed with ENOENT before the file existed and pass with it. context7 (Vercel
+    docs) confirms D3: `git.deploymentEnabled` keys are minimatch patterns, a branch matching several rules deploys
+    when at least one is `true`, and Hobby selects any single region
+- [x] 2.2 Add `engines.node` `24.x` to `package.json`, and a test in the same file that it equals `<.nvmrc major>.x`, its failure message naming both values (FR-3); verify the test passes, and that it fails with both values named when `.nvmrc` is changed to 26 (then restore it from a copy in the scratchpad, not with `git checkout`); the owner runs `npm install --package-lock-only` so `package-lock.json`'s root entry carries the same `engines`, and `npm ci` then passes
+  - Result (2026-12-22): the test failed with "engines.node is "missing" but .nvmrc names Node 24, so it must be
+    "24.x"" before the field existed, and passes with it. With `.nvmrc` at 26 it fails with "engines.node is "24.x" but
+    .nvmrc names Node 26, so it must be "26.x""; `.nvmrc` was restored from a scratchpad copy and `git status` shows
+    it unchanged. The owner ran `npm install --package-lock-only` (`git diff --numstat package-lock.json`: 3 added,
+    0 removed, the root entry's `engines`) and `npm ci` passed (696 packages added)
+- [x] 2.3 Write ADR 0037 "Only `main` deploys, in Frankfurt" (design D8) and add "Amended by 0037" to ADR 0017's status; ADR 0037 also notes that ADR 0019's remark on preview deployments no longer applies; drop the two preview deployment sentences from `docs/environment.md`: the last sentence of the `SITE_URL` item and the sentence on a Preview deployment's canonical links in the "Page metadata" checks; the messenger link-card check (step 5 there, `seo-metadata` 6.5) stays (FR-2); verify `grep -rn -i "preview" docs/environment.md` finds no sentence that treats preview deployments as in use, and `grep -rn -i "preview deployment" docs` lists only ADRs 0017, 0019 and 0037 and the checklist's deploy-preparation items
+  - Result (2026-12-22): `grep -n -i "preview" docs/environment.md` finds only «Run the preview check» (the messenger
+    link card, kept). `grep -rn -i "preview deployment" docs` lists ADRs 0017, 0019 and 0037 and checklist lines 64
+    and 73 (the deploy-preparation items)
+- [x] 2.4 Update `docs/pre-deploy-checklist.md` section 1 (the Node.js Version and Function Region items say `package.json` and `vercel.json` now set them, keeping the look under Settings after the first build), add to its section 7 a check that pushing a throwaway branch creates no deployment in Vercel's Deployments tab and that the production deployment's functions run in `fra1`, and update the Node.js item of `docs/environment.md` (FR-2, FR-3); verify the checklist names `engines.node` `24.x`, `fra1` and the branch check, and the environment.md Node.js item names `engines.node` `24.x`
+  - Result (2026-12-22): checklist section 1 (Node 24 and Function Region items) and section 7 (the throwaway branch
+    check, with `fra1`) name `engines.node` `24.x`, `fra1` and the branch check; the environment.md Node.js item names
+    `engines.node` `24.x`. The items do not say what the Vercel settings will show after the first build: they ask the
+    owner to look
 
 ## 3. Keep-alive <!-- judgement-heavy -->
 

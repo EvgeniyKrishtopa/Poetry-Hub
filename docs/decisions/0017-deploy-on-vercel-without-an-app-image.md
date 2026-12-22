@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-18)
+Accepted (2026-11-18). Amended by 0037 (only `main` deploys, in Frankfurt: no preview deployments)
 
 ## Context
 
