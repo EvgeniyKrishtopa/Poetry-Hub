@@ -17,12 +17,25 @@ function readWorkflowLines(path) {
   return withoutComments.filter((line) => line !== "");
 }
 
+// The lines that belong to one step: those after its first line that are indented deeper than the line's own dash.
+function readStepLines(lines, firstLine) {
+  const index = lines.indexOf(firstLine);
+  if (index === -1) return [];
+  const indent = firstLine.search(/\S/);
+  const following = lines.slice(index + 1);
+  const length = following.findIndex((line) => line.search(/\S/) <= indent);
+  if (length === -1) return following;
+  return following.slice(0, length);
+}
+
 function readActionReferences(path) {
   const text = readFileSync(path, "utf8");
   const matches = text.matchAll(PINNED_ACTION_PATTERN);
   const entries = Array.from(matches, (match) => [match[1], match[2]]);
   return new Map(entries);
 }
+
+const RUN_STEP_LINE = "      - run: npm run keep-alive";
 
 const workflowLines = readWorkflowLines(WORKFLOW_PATH);
 const workflowText = workflowLines.join("\n");
@@ -43,10 +56,18 @@ describe("the keep-alive workflow", () => {
     expect(workflowLines[blockStart + 2]).toMatch(/^\S/);
   });
 
-  it("references no secret, and takes both inputs from repository variables", () => {
+  it("references no secret", () => {
     expect(workflowText).not.toMatch(/\bsecrets\b/);
-    expect(workflowText).toContain("SUPABASE_URL: ${{ vars.SUPABASE_URL }}");
-    expect(workflowText).toContain("SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}");
+  });
+
+  it("hands both inputs, from repository variables, to the step that runs the script", () => {
+    const stepLines = readStepLines(workflowLines, RUN_STEP_LINE);
+
+    expect(stepLines).toEqual([
+      "        env:",
+      "          SUPABASE_URL: ${{ vars.SUPABASE_URL }}",
+      "          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}",
+    ]);
   });
 
   it("has one run step, `npm run keep-alive`, a script package.json defines", () => {
@@ -69,7 +90,8 @@ describe("the keep-alive workflow", () => {
     const references = readActionReferences(WORKFLOW_PATH);
     expect(references.size).toBe(usesLines.length);
     const actions = Array.from(references.keys());
-    expect(actions.sort()).toEqual(["actions/checkout", "actions/setup-node"]);
+    const sortedActions = actions.sort();
+    expect(sortedActions).toEqual(["actions/checkout", "actions/setup-node"]);
 
     const ciReferences = readActionReferences(CI_WORKFLOW_PATH);
     for (const [action, sha] of references) {
