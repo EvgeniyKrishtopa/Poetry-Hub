@@ -133,7 +133,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
     does not already send to every browser.
   - Reading the log: `status 200` (any 2xx) is a pass. A `::notice::` line saying it is not configured means neither
     variable is set: the run is green but read nothing, so it is not a pass once the project exists. A red run names its
-    cause: `status <n>` (a redirect is not followed), `no answer within 30 s`, `network error (<type>)`, `<NAME> is
+    cause: `status <n>` (a redirect is not followed), `no answer within 30 s`, `network error (<type>[, <code>])` (`ENOTFOUND` means the address does not exist), `<NAME> is
     not set` (only one variable is set), `SUPABASE_URL is not a valid address` (it needs `https://`), or
     `SUPABASE_PUBLISHABLE_KEY is not a publishable key` (it must start with `sb_publishable_`; if a secret key was put
     there, GitHub has already shown it in that run's public log, so rotate it in Supabase). The script never prints

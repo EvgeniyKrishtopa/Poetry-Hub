@@ -12,6 +12,7 @@ const ALLOWED_PROTOCOLS = ["http:", "https:"];
 // mistake would be published and the run would still go green. Printable ASCII only, so a character a header cannot
 // hold is caught here instead of reading as a network error.
 const PUBLISHABLE_KEY_PATTERN = /^sb_publishable_[\x21-\x7E]+$/;
+const CAUSE_CODE_PATTERN = /^[A-Z][A-Z0-9_]*$/;
 const REQUEST_TIMEOUT_MS = 30_000;
 const MS_PER_SECOND = 1000;
 
@@ -41,11 +42,16 @@ function buildReadUrl(address) {
   return readUrl;
 }
 
-// Only the error's type is printed: its message may quote the address or the key.
+// Only the error's type, and the cause's code when it is a plain upper-case constant of Node's such as ENOTFOUND, are
+// printed: the message may quote the address or the key, and a code of any other shape is not trusted into a log line.
 function describeRequestError(error) {
   if (error.name === "TimeoutError") {
     const seconds = REQUEST_TIMEOUT_MS / MS_PER_SECOND;
     return `keep-alive: no answer within ${seconds} s`;
+  }
+  const code = error.cause?.code;
+  if (typeof code === "string" && CAUSE_CODE_PATTERN.test(code)) {
+    return `keep-alive: network error (${error.name}, ${code})`;
   }
   return `keep-alive: network error (${error.name})`;
 }

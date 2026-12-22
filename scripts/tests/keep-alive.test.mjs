@@ -101,6 +101,28 @@ describe("pingDatabase: no answer", () => {
     expectOneRead(fetchApi);
     expectNothingPrinted(result, KEY, ADDRESS);
   });
+
+  it("adds the cause's code to a network error when it is a plain upper-case code", async () => {
+    const networkError = new TypeError(`fetch failed: ${KEY}`, { cause: { code: "ENOTFOUND" } });
+    const fetchApi = failingWith(networkError);
+    const result = await pingDatabase({ env: ENV, fetchApi });
+
+    expect(result).toEqual({ ok: false, lines: ["keep-alive: network error (TypeError, ENOTFOUND)"] });
+    expectNothingPrinted(result, KEY);
+  });
+
+  it.each([
+    ["a code that is not upper case", "enotfound"],
+    ["a code that carries a second line", "ENOTFOUND\n::error::injected"],
+    ["a code that is not a string", 5],
+    ["a code that is empty", ""],
+  ])("leaves out the cause's code when it is %s", async (_case, code) => {
+    const networkError = new TypeError("fetch failed", { cause: { code } });
+    const fetchApi = failingWith(networkError);
+    const result = await pingDatabase({ env: ENV, fetchApi });
+
+    expect(result).toEqual({ ok: false, lines: ["keep-alive: network error (TypeError)"] });
+  });
 });
 
 describe("pingDatabase: the variables", () => {
