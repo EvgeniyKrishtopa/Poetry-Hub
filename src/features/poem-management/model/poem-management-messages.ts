@@ -7,7 +7,7 @@ import type { DeleteAlertFailure, IllustrationLabels, SaveAlertFailure } from ".
 // Every string of the proposal's UI copy table this feature shows, verbatim and in Russian.
 
 export const POEM_MANAGEMENT_COPY = {
-  listHeading: "Ваши Произведения",
+  listHeading: "Ваши произведения",
   addLink: "Добавить новое произведение",
   notPublic: "Чтобы добавлять произведения, укажите имя и фамилию в профиле автора.",
   profileEditorLink: "Перейти к профилю автора",

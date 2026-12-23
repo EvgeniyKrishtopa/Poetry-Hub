@@ -145,13 +145,13 @@ interface SuspenseProps {
 describe("MyPoemsPage", () => {
   // An async Server Component can't render in jsdom, so this checks the tree the wrapper returns.
   // implements FR-2, FR-13, NFR-7 of add-poem-creation
-  it("puts the h1 «Ваши Произведения» in the shell on a lang=ru root, and streams the content behind its skeleton", () => {
+  it("puts the h1 «Ваши произведения» in the shell on a lang=ru root, and streams the content behind its skeleton", () => {
     const element = MyPoemsPage({}) as ReactElement<{ lang: string; children: ReactElement[] }>;
     expect(element.props.lang).toBe("ru");
 
     const [heading, , , boundary] = element.props.children;
     render(heading);
-    expect(screen.getByRole("heading", { level: 1, name: "Ваши Произведения" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Ваши произведения" })).toBeInTheDocument();
 
     expect(boundary.type).toBe(Suspense);
     const { fallback, children } = boundary.props as SuspenseProps;

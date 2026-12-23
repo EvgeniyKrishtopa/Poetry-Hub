@@ -23,7 +23,7 @@ test(
 
       await page.goto(path);
       await expect(page).toHaveURL(/\/login$/);
-      await expect(page.getByRole("main").getByRole("heading", { name: "Ваши Произведения" })).toHaveCount(0);
+      await expect(page.getByRole("main").getByRole("heading", { name: "Ваши произведения" })).toHaveCount(0);
       await expect(page.getByRole("main").getByRole("heading", { name: "Добавление нового произведения" })).toHaveCount(0);
     }
   },
