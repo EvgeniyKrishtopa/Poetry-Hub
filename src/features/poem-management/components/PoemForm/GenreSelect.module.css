@@ -1,0 +1,79 @@
+/*
+ * The genre list's own look. It stays a native select: where `base-select` is supported the browser lets the page style
+ * the open list, and everywhere else the system list is shown.
+ */
+@supports (appearance: base-select) {
+  .select,
+  .select::picker(select) {
+    appearance: base-select;
+  }
+
+  .select {
+    align-items: center;
+    min-height: 0;
+  }
+
+  /* The field draws its own chevron, the same one as without `base-select`. */
+  .select::picker-icon {
+    display: none;
+  }
+
+  .chevron {
+    transition: rotate 150ms ease;
+  }
+
+  .select:open ~ .chevron {
+    rotate: 180deg;
+  }
+
+  .select::picker(select) {
+    width: anchor-size(width);
+    max-height: min(20rem, 50dvh);
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    border: 1px solid var(--color-card-border);
+    border-radius: 0.75rem;
+    background: var(--color-card-bg);
+    color: var(--color-foreground);
+    box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--color-foreground) 12%, transparent);
+  }
+
+  .select option {
+    justify-content: space-between;
+    flex-shrink: 0;
+    min-height: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: transparent;
+  }
+
+  .select option:hover,
+  .select option:focus-visible {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+
+  /* The keyboard's row keeps the site's copper ring, drawn inside the row so the scrolling list does not clip it. */
+  .select option:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .select option:checked {
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  /* The mark of the chosen genre stands at the row's end, so every name starts on one edge. */
+  .select option::checkmark {
+    order: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
