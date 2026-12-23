@@ -5,6 +5,7 @@ import { FIELD_INPUT_CLASS } from "@/shared/ui";
 import { POEM_MANAGEMENT_COPY } from "../../model/poem-management-messages";
 import { GENRE_PLACEHOLDER, NO_GENRE } from "../../model/poem-management.constants";
 
+import styles from "./GenreSelect.module.css";
 import type { GenreSelectProps } from "./GenreSelect.types";
 
 /** The chevron's size in CSS pixels (the mockup's 16 px icon). */
@@ -26,7 +27,7 @@ export function GenreSelect({ id, value, genres, error, onChange }: GenreSelectP
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`${FIELD_INPUT_CLASS} w-full appearance-none pr-9`}
+          className={`${FIELD_INPUT_CLASS} ${styles.select} w-full appearance-none pr-9`}
         >
           <option value={GENRE_PLACEHOLDER}>{POEM_MANAGEMENT_COPY.genrePlaceholder}</option>
           {genres.map((genre) => (
@@ -39,7 +40,7 @@ export function GenreSelect({ id, value, genres, error, onChange }: GenreSelectP
         {/* The native arrow is hidden by `appearance-none`; this one is decorative. */}
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+          className={`${styles.chevron} pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted`}
           width={CHEVRON_SIZE}
           height={CHEVRON_SIZE}
           viewBox="0 0 24 24"
