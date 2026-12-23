@@ -25,7 +25,7 @@ by anyone. The full catalogue of built behaviour and its rules is in
 - **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of cookies, headers and query strings, with personal data masked in the error message ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)). Unexpected failures the server answers itself, such as a database or content outage, are sent too ([ADR 0030](docs/decisions/0030-handled-server-and-browser-failures-reach-the-error-tracker.md)).
 - **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request. A link prefetches one shared shell per route (partial prefetching), not every target page.
 
-Not yet built: a deployed production environment and `/admin` numbered pagination. The first deploy goes to Vercel Hobby (region `fra1`) and Supabase Free (`eu-central-1`); its order of work, the code still to land before it and the backup procedure are in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md).
+Not yet built: a deployed production environment and `/admin` numbered pagination. The first deploy goes to Vercel Hobby (region `fra1`) and Supabase Free (`eu-central-1`); its order of work and the backup procedure are in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md).
 
 ## Stack
 
