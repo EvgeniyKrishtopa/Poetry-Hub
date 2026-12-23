@@ -142,7 +142,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
     the answer's body or the key.
   - GitHub turns off a scheduled workflow in a public repository after 60 days without repository activity: open
     Actions → Keep-alive and choose Enable workflow. It may also delay or drop a scheduled run at busy times (hence
-    minute 17), so a day may bring three reads, not four. Supabase publishes no threshold: if it emails a pause
+    minute 17; the first two scheduled runs, on 2026-12-22 and 23, started about five hours late), so a day may bring
+    three reads, not four. Supabase publishes no threshold: if it emails a pause
     warning anyway, raise the count (the `cron` line); a project that did pause is restored from its dashboard.
 - **Backups** (Supabase Free has none): `supabase db dump` of the roles, the schema and the data, plus a copy of
   both buckets, by hand on the owner's machine into an encrypted folder: right after the first deploy, weekly, and

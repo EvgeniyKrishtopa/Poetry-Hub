@@ -9,8 +9,8 @@ change is merged; the cookie section of the privacy policy) and 2026-12-15 (revi
 Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration) and
 2026-12-18 (web analytics in `main`; the owner's checks by hand that were kept only in the progress notes) and
 2026-12-19 (the launch has Google sign-in only and no email, ADR 0036) and 2026-12-22 (the owner's platform
-decisions of 2026-12-18, the deploy-preparation code still to land, the backup in section 8, a regression run of
-`main`). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since
+decisions of 2026-12-18, the backup in section 8, a regression run of `main`) and 2026-12-23
+(`deploy-preparation` is in `main`; the regression defects checked again). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since
 2026-12-02; their details are in `docs/environment.md`.
 
 The first deploy runs on **Vercel Hobby** and **Supabase Free** (owner, 2026-12-18), both in Frankfurt: Vercel's
@@ -60,37 +60,39 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
       and `long-title-overflow` (PR #417: titles at most 60 characters, long titles and names capped in lists) are
       in `main`. The migration `20261221120000_title_limit_60.sql` is applied by the push in section 3; on an empty
       project it cuts nothing.
-- [ ] The **deploy-preparation** change is in `main` (not proposed yet; the owner's decisions of 2026-12-18):
-  - [ ] `vercel.json`: only `main` builds (no preview deployments), and `regions: ["fra1"]`. Vercel's default
-        Function Region is `iad1` (Washington), an ocean away from the Frankfurt database.
-  - [ ] `engines.node` 24 in `package.json`, so Vercel cannot build on its own default (Node 26 as of 2026-12-15).
-  - [ ] Uploads lowered to **4 MB**: `IMAGE_MAX_BYTES`, the two «не больше 5 МБ» messages and
-        `serverActions.bodySizeLimit` in `next.config.ts`. Until then a photo or illustration between 4.5 and 5 MB
-        passes the app's check and is refused by Vercel before the app sees it. The buckets' 5 MiB limit stays.
-  - [ ] A daily keep-alive workflow in GitHub Actions that reads one row through the public Supabase API with the
-        publishable key only, so the Free project is not paused. GitHub turns off a schedule in a repository with no
-        commit for 60 days.
-  - [ ] ADR 0017 amended: no preview deployments, so no preview addresses in Supabase's Redirect URLs.
+- [x] The **deploy-preparation** change (the owner's decisions of 2026-12-18) is in `main` (PR #423, 2026-12-22):
+  - [x] `vercel.json` (PR #420): only `main` builds (no preview deployments), and `regions: ["fra1"]`.
+  - [x] `engines.node` `24.x` in `package.json` (PR #420).
+  - [x] Uploads lowered to **4 MB** (PR #419): the browser refuses a larger file before it is sent, and the Server
+        Action body limit is `4.5mb`. The buckets' 5 MiB limit stays.
+  - [x] The keep-alive workflow (PR #421): four reads a day with the publishable key only. It runs on `main` already
+        and reads nothing until section 3 sets its two variables.
+  - [x] ADR 0017 amended, and ADR 0037: only `main` deploys, in Frankfurt.
 - [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy. Optional: take the patch
-      and minor upgrades `npm run deps:outdated` lists (12 on 2026-12-22, `next` 16.5.3 among them) as a chore run
-      first.
+      and minor upgrades `npm run deps:outdated` lists (on 2026-12-23: `lucide-react` 1.96.0 and `supabase` 3.8.0) as
+      a chore run first.
 
 ### Defects from the regression run of 2026-12-22
 
-A full run on `main` (`f0fa6a6e`; typecheck, lint, unit tests, knip, audit, build, pgTAP, the recorded browser
-scenarios, a scripted pass over the production build) failed nothing. It found eight defects; each has a decision
-below. The deploy waits on 1 to 4 only.
+A full run on `main` (`f0fa6a6e`) failed nothing and found eight defects. They were checked again on 2026-12-23
+on `main` `67f8b77f`: typecheck, lint, 6598 unit tests (2 skipped by design), build, knip, audit and 971 pgTAP tests
+pass, and all 89 recorded browser scenarios pass with one worker. No open defect blocks the deploy. What a fix does
+on Vercel or a hosted Supabase project is not checked yet: none exists; section 7 covers it.
 
-| # | Defect | Severity | Decision |
+| # | Defect | Severity | State on 2026-12-23 |
 | --- | --- | --- | --- |
-| 1 | A photo or illustration between 4.5 and 5 MB passes the app's check and is refused by Vercel (4.5 MB body limit) | High | Before the deploy: the 4 MB item of deploy-preparation above |
-| 2 | Supabase Free pauses the project after a quiet week, and nothing keeps it awake | High | Before the deploy: the keep-alive item of deploy-preparation above |
-| 3 | No `vercel.json`: functions run in `iad1` (Washington), far from the Frankfurt database, and every branch builds a preview | Medium | Before the deploy: the `vercel.json` item of deploy-preparation above |
-| 4 | No `engines.node`: Vercel builds on its default Node 26, not 24 | Medium | Before the deploy: the `engines.node` item of deploy-preparation above; until it lands, the Node.js 24.x setting in section 1 covers it |
-| 5 | `/admin/verify` once logged `[admin] read second factor failed: AuthSessionMissingError (unknown)` (the read in `src/features/admin/dal/totp.ts`); the error tracker receives an `unknown` failure, so this is a false event (seen once in 89 parallel scenarios on the dev server, not reproduced) | Low | After the deploy, a chore run with a test: treat it as "not signed in", which is not reported. Not blocking: the page shows the session notice and touches no data |
-| 6 | `supabase/config.toml` uses keys Supabase CLI 3 marks as deprecated (`auth.email.enable_signup`, `auth.sms.enable_signup`) or unknown (`experimental.pgdelta.enable_confirmations`) | Low | After the deploy, a chore run, before moving to CLI 4. The hosted project never reads this file |
-| 7 | 12 package upgrades available (7 patch, 5 minor), `next` 16.5.3 among them; no advisory | Low | Optional before the deploy, as a chore run (the owner runs the install); otherwise after it |
-| 8 | The deploy docs lagged behind the decisions of 2026-12-18 | Low | Fixed by `chore/deploy-guide-refresh` (this file, `docs/environment.md`, `README.md`) |
+| 1 | A photo or illustration between 4.5 and 5 MB passed the app's check and would be refused by Vercel (4.5 MB body limit) | High | Fixed (PR #419): 4 MB, checked in the browser before sending |
+| 2 | Supabase Free pauses the project after a quiet week, and nothing kept it awake | High | Fixed in code (PR #421); works once the two repository variables are set (section 3) |
+| 3 | No `vercel.json`: functions would run in `iad1` (Washington) and every branch would build a preview | Medium | Fixed (PR #420) |
+| 4 | No `engines.node`: Vercel would build on its default Node 26 | Medium | Fixed (PR #420) |
+| 5 | `/admin/verify` can log `[admin] read second factor failed: AuthSessionMissingError (unknown)` (the read in `src/features/admin/dal/totp.ts`), a false event for the error tracker | Low | Open. Seen again on 2026-12-23 in a parallel scenario run, not in the one-worker run. After the deploy, a chore run with a test: treat it as "not signed in", which is not reported. The page shows the session notice and touches no data |
+| 6 | `supabase/config.toml` uses keys Supabase CLI 3 marks as deprecated (`auth.email.enable_signup`, `auth.sms.enable_signup`) or unknown (`experimental.pgdelta.enable_confirmations`) | Low | Open. After the deploy, a chore run, before moving to CLI 4. The hosted project never reads this file |
+| 7 | 12 package upgrades available, `next` 16.5.3 among them | Low | Done (PR #424). Two newer minor releases on 2026-12-23, optional (above) |
+| 8 | The deploy docs lagged behind the decisions of 2026-12-18 | Low | Fixed (PR #418) |
+
+With the default parallel workers, 3 offline and form-validation scenarios failed once on 2026-12-23: their button
+waits for the captcha script longer than 5 seconds under load. All three pass one at a time. A test weakness, not a
+site defect.
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
 
@@ -272,8 +274,8 @@ In this order:
       Settings → Functions).
 - [ ] The keep-alive workflow (`keep-alive.yml`, set up in section 3 with `SUPABASE_URL` and
       `SUPABASE_PUBLISHABLE_KEY`) ran on schedule on the first day (GitHub → Actions → Keep-alive; 00:17, 06:17, 12:17
-      and 18:17 UTC): every run is green and shows `status 200`. A day may bring three: GitHub can drop a run at a
-      busy time.
+      and 18:17 UTC): every run is green and shows `status 200`. GitHub starts runs late (hours late on 2026-12-22 and
+      23) and can drop one at a busy time, so judge by the day's runs, not by the clock.
 
 ## 8. Backup
 
@@ -328,9 +330,9 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
       hosted configuration check. The address check in section 7 still applies.
 - [x] The plans and regions (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase Free in
       `eu-central-1`; one Firewall rule, 60 Server Action POSTs per minute per IP on all paths (section 6).
-- [x] The free-plan limits (owner, 2026-12-18): uploads lowered to 4 MB, a daily keep-alive ping against pausing,
-      backups by hand (section 8), only `main` builds on Vercel, Node 24 through `engines`. The code half is the
-      deploy-preparation change of section 0.
+- [x] The free-plan limits (owner, 2026-12-18): uploads lowered to 4 MB, a keep-alive read against pausing,
+      backups by hand (section 8), only `main` builds on Vercel, Node 24 through `engines`. The code half is in
+      `main` (section 0).
 - [ ] The admin's texts (`admin-moderation`, `admin-violations-feedback`), in `src/features/admin/model/`:
       `admin-messages.ts`.
 - [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
