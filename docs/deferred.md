@@ -265,7 +265,8 @@ Archived at `openspec/changes/archive/2026-11-24-home-contentful-content/`.
 - **Verified instead:** the contrast test proves white text over the 50% scrim and `#ececec` meets 4.5:1 body and 3:1 large text in both themes; the style tests prove the scrim value and the stacking order. The photo itself and the overlay are checked by hand.
 - **Decision:** owner, 2026-11-23.
 - **Status:** resolved (2026-12-23). The shipped photo was replaced, and the owner looked at it on `/` in place of
-  the banner and accepted it. Seen in a browser: light theme at 360 and 1200 px, dark theme at 360 and 768 px. A
+  the banner and accepted it. Seen in a browser: light and dark
+  themes at 360, 768 and 1280 px (light also at 1200 px). A
   one-off measurement of the new file gave a 99th-percentile gray of 232 in the central band (limit 236, `#ececec`),
   4.67:1 for white text under the scrim. No test measures the photo, so a later replacement needs the same check.
 

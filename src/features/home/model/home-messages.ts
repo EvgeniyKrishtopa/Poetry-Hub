@@ -1,5 +1,5 @@
-// The home page's own copy. The headings and the button labels are always shown; the about and join headings and texts
-// are the fallback for a Contentful greeting that does not load (design D7).
+// The home page's own copy. The section headings, the button labels and the about link are fixed copy; the about and join
+// headings and texts are the fallback for a Contentful greeting that does not load (design D7).
 
 export const HERO_COPY = {
   readWorks: "Читать произведения",
