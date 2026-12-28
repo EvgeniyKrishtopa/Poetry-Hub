@@ -1,0 +1,2 @@
+no
+# overridden by the owner, 2026-12-28 (first computed: yes, for the new folder scripts/database/): plain .mjs scripts are outside the type check, so stubs would check nothing, and design D1 already holds the reviewed file map; scripts/keep-alive/ had no scaffold either. New boundary crossing: no in the app
