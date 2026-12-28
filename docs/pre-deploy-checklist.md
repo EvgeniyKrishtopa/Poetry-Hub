@@ -109,7 +109,7 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 ## 1. Accounts and services to create
 
 - [x] A hosted Supabase project on the Free plan, region `eu-central-1` (Frankfurt): the region cannot be changed
-      later. Keep the database password in a password manager; the hosted check asks for it.
+      later. Keep the database password in a password manager: the hosted check may ask for it, and a restore needs it.
 - [x] A Vercel project for this repository, on the Hobby plan. Note its production address. A connected repository
       deploys `main` to production by itself, so a build can go out before steps 2 to 5 are done: connect it late,
       or keep the address private until step 6 and redeploy then. Check the Deployments tab right after the import.
@@ -235,25 +235,24 @@ In this order:
        `/signup` is left out (the captcha and Supabase's own limits cover them).
 7. [x] **[hardening]** Check that the captcha works (the contact form), and only then raise Supabase's Rate Limits,
        per 5 minutes: token refreshes 1800. The field is "Rate limit for sign-ins (PKCE flow, passwords, ID token) and
-       token refreshes"; its default is 150, shown as "1800 requests per hour".
+       token refreshes"; it held 150, which the page also shows as "1800 requests per hour".
 8. [x] On `/admin/home`, choose the poems and authors for the home page.
 9. [ ] **[hardening]** Run the hosted configuration check script (group 11) and fix every mismatch. Skipped on the
-       first deploy (owner, 2026-12-28): the run before step 1 was on 2026-12-26, and since then only the captcha and
-       the limit of step 7 were changed.
+       first deploy (owner, 2026-12-28). The only run was the one before step 1, on 2026-12-26, with the captcha still
+       off, so no run without a mismatch is recorded yet.
 
 ## 7. Checks on the live site
 
-Half checked on 2026-12-28, so still unticked below:
+Half checked on 2026-12-28, so still unticked below (section 1 of `docs/security-post-deploy.md` keeps its own notes):
 
 | Check | Done | Left |
 | --- | --- | --- |
-| Section 1 of `docs/security-post-deploy.md` | See the notes there | See the notes there |
 | Web analytics | A guest's report goes out without the query; no cookie or storage entry | The dashboard; no report from the admin |
 | Contentful publish | The webhook answers 200 in Contentful's Activity log | Watch the very next load of `/` show a new title |
 | Google only on `/login` and `/signup` | No password field, Google sign-up works | Sign out and sign in with Google on `/login` |
 | Poems | 12 created | Edit one, delete one |
 | Share cards | Telegram and WhatsApp show the title and the picture | VK |
-| Sentry | A browser error is accepted, the email masked, the query dropped | See it in the Issues list; an error from the server |
+| Sentry | A browser error reached the Issues list, the email masked, the query dropped | An error from the server |
 
 - [ ] **[hardening]** On the same day, run section 1 of `docs/security-post-deploy.md`: it confirms the
       protections on the hosted stack.
@@ -305,12 +304,13 @@ in an unencrypted cloud folder: the data dump holds readers' emails, sign-in rec
 admin's second-factor secret. A scheduled dump in CI was rejected for the same reason (the database password
 would live in CI secrets, the dumps in GitHub storage).
 
-First backup: 2026-12-28 (12 poems, 1 photo, 8 illustrations).
+First backup: 2026-12-28 (12 poems, 1 photo, 8 illustrations). The steps repeat every week, so they stay unticked.
 
-- [x] Open the encrypted folder and make a new dated one inside it, `<dated folder>` below.
-- [x] The database, in three files. Docker must run. After `npx supabase login` the CLI makes a temporary database
-      login by itself, so it needs no database password; run the three commands one after another, because two at once
-      replace each other's login and one fails with `password authentication failed`:
+- [ ] Open the encrypted folder and make a new dated one inside it, `<dated folder>` below.
+- [ ] The database, in three files. Docker must run. After `npx supabase login` the CLI makes a temporary database
+      login by itself, so no database password is needed; if that login fails, set `SUPABASE_DB_PASSWORD` in the shell.
+      Run the three commands one after another: of two started at once, one failed on 2026-12-28 with `password
+      authentication failed`.
 
       ```sh
       npx supabase db dump --remote=<ref> --role-only -f <dated folder>/roles.sql
@@ -318,7 +318,7 @@ First backup: 2026-12-28 (12 poems, 1 photo, 8 illustrations).
       npx supabase db dump --remote=<ref> --data-only --use-copy -f <dated folder>/data.sql
       ```
 
-- [x] The uploaded pictures, which a database dump does not hold (Supabase CLI storage commands are
+- [ ] The uploaded pictures, which a database dump does not hold (Supabase CLI storage commands are
       experimental; if one fails, download the two buckets from the Storage page of the dashboard instead):
 
       ```sh
@@ -326,9 +326,9 @@ First backup: 2026-12-28 (12 poems, 1 photo, 8 illustrations).
       npx supabase storage cp -r ss:///poem-illustrations <dated folder>/poem-illustrations --remote=<ref> --experimental
       ```
 
-- [x] Check that none of the files is empty, and that `data.sql` has rows under its `COPY "public"."poems"` line (the
+- [ ] Check that none of the files is empty, and that `data.sql` has rows under its `COPY "public"."poems"` line (the
       dump quotes the names, so a search for `public.poems` does not find it).
-- [x] Close the encrypted folder. Keep the last four weekly backups and the one before each migration.
+- [ ] Close the encrypted folder. Keep the last four weekly backups and the one before each migration.
 - A restore into a new project (Supabase's backup and restore guide), with `<connection string>` from the new
   project's Connect panel: `psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file
   schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "<connection string>"`,

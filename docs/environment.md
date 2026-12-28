@@ -172,7 +172,8 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
         other error (a mistyped key or address, a rate limit) proves nothing: fix it and run the call again. **An
         accepted call (a `2xx` answer) stops the launch**: delete
         any account it created and fix the hosted settings first. A refusal here proves the captcha only, which answers
-        before the provider is looked at; only `npm run check:hosted` proves that the Email provider is off.
+        before the provider is looked at. That the Email provider is off shows in `npm run check:hosted`, or in
+        `external.email: false` of the public `GET $SUPABASE_URL/auth/v1/settings` (with the same `apikey` header).
 - **Blocked account, on the live site** (`admin-moderation`): after the deploy, with a throwaway Google account that
   has uploaded nothing.
   - [ ] Sign up with it, then copy the value of its `sb-<ref>-auth-token` cookie from the browser's developer tools

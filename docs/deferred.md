@@ -226,7 +226,7 @@ Archived at `openspec/changes/archive/2026-11-20-seo-metadata/`.
 - **Why:** no public address exists yet: the app is not deployed, and a local production build cannot be reached by the messengers' servers. The production address is decided (owner, 2026-12-04): Vercel's `*.vercel.app` one.
 - **Verified instead:** the nine crawler user agents (Googlebot, YandexBot, bingbot, `TelegramBot (like TwitterBot)`, vkShare, WhatsApp, facebookexternalhit, Twitterbot, `Slackbot-LinkExpanding`) against the final production build: eight have `og:title`, `og:description`, `og:image` and the canonical link inside `<head>`, and Googlebot streams them after `</head>`, which it reads (task 5.5).
 - **Decision:** none yet; the task's own text says to record the step here as blocked when no public address is available.
-- **Status:** open, VK is left. Telegram and WhatsApp show the poem's title, its author and the illustration (the owner, first deploy, 2026-12-28; a 3.7 MB PNG). To close it: after the first deploy (or with a production build behind a tunnel), paste a poem link into Telegram, VK and WhatsApp, record what each shows, and add a bot that shows the generic card to `htmlLimitedBots` in `next.config.ts` (the full default pattern from task 1.4 plus the addition, with a comment). Then remove the `blocked` marker, tick 6.5 in `tasks.md` and set this entry to `resolved`.
+- **Status:** open, VK is left. Telegram and WhatsApp show the poem's title, its author and the illustration (the owner, first deploy, 2026-12-28; a 3.7 MB PNG). To close it: paste a poem link into VK, record what it shows, and add a bot that shows the generic card to `htmlLimitedBots` in `next.config.ts` (the full default pattern from task 1.4 plus the addition, with a comment). Then remove the `blocked` marker, tick 6.5 in `tasks.md` and set this entry to `resolved`.
 
 ## home-page-sections
 
@@ -292,7 +292,7 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 - **Why:** more changes will land before the deploy, so a run now would go stale.
 - **Verified instead:** unit tests of every comparison and guard; the script without variables exits 1 and prints variable names only; field names read from the Management API's OpenAPI schema; the account query run on the local stack as `supabase_read_only_user` (the role bypasses row security and counted the six seeded accounts).
 - **Decision:** owner, 2026-12-01.
-- **Status:** resolved (first deploy: the owner ran the check against the hosted project on 2026-12-26, before the captcha was turned on, and closed the step; its output was not recorded here). The second run, with the captcha on, was skipped by the owner on 2026-12-28. Seen instead from outside that day: Google is the only provider on, and calls without a captcha token answer `captcha_failed`.
+- **Status:** resolved (first deploy: the owner ran the check against the hosted project on 2026-12-26, before the captcha was turned on, and closed the step). Its output was not recorded, so the points listed under "What is missing" stay unconfirmed: watch for them in the next run. The second run, with the captcha on, was skipped by the owner on 2026-12-28. Seen instead from outside that day: Google is the only provider on, and calls without a captcha token answer `captcha_failed`.
 
 ### pre-deploy-security-hardening · 12.3 — SonarQube Cloud analysis not yet seen on a pull request
 
@@ -354,7 +354,7 @@ Archived at `openspec/changes/archive/2026-12-09-vintage-design-upgrade/`.
 - **Why:** the assistant's browser is Chromium only and cannot see a real tab strip.
 - **Verified instead:** in Chromium, the right logo file loads under each colour scheme and the alternative text is the link's name; the icon links and files are served and the files exist (brand-assets test); the rest of 6.1 is in `openspec/changes/archive/2026-12-09-vintage-design-upgrade/page-check.md`.
 - **Decision:** owner, 2026-12-09: looks at both by hand before the deploy; the group does not wait for it.
-- **Status:** open. To close it: open the site in Firefox with a dark system theme and check the logo is the dark file, then check the tab icon in a real tab (light and dark browser themes); write the outcome here.
+- **Status:** resolved (first deploy): the owner looked at both on a local production build on 2026-12-23 and ticked the step, with no remark.
 
 ## author-not-found-404
 
