@@ -1,5 +1,6 @@
 // What the entry scripts (scripts/db-*.mjs) share: the real outside world, the printing and the exit code.
 import { spawnSync } from "node:child_process";
+import { setTimeout as wait } from "node:timers/promises";
 
 import { describeError, fail } from "./result.mjs";
 
@@ -8,6 +9,7 @@ export async function runCommand(name, work) {
     spawn: spawnSync,
     env: process.env,
     now: () => new Date(),
+    wait,
     // A backup takes minutes, so each step is announced when it starts.
     report: (line) => console.log(`${name}: ${line}`),
   };

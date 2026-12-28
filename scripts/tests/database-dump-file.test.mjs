@@ -1,9 +1,9 @@
 // @vitest-environment node
-// implements FR-1, FR-2 of database-backup-commands
+// implements FR-1, FR-2, FR-4 of database-backup-commands
 import { describe, expect, it } from "vitest";
 
 import { countNumbers, countRows, listPictures, parseDump } from "../database/dump-file.mjs";
-import { FILES, ILLUSTRATION, LEFTOVER, PHOTO, dataDump } from "./database-fixtures.mjs";
+import { FILES, ILLUSTRATION, LEFTOVER, PHOTO, copyBlock, dataDump } from "./database-fixtures.mjs";
 
 function tablesOf(text) {
   const dump = parseDump(text);
@@ -46,6 +46,15 @@ describe("parseDump", () => {
     expect(parseDump(cut)).toEqual({ ok: false });
   });
 
+  it.each([
+    ["ends the table for psql only", "\\.\r"],
+    ["ends an ordinary row", "poem-9\ttext\t\\N\r"],
+  ])("refuses a file with a raw carriage return that %s", (_case, row) => {
+    const damaged = copyBlock("public.poems", ["id", "text", "illustration_path"], [[row]]);
+
+    expect(parseDump([dataDump(), damaged].join("\n"))).toEqual({ ok: false });
+  });
+
   it("reads names without quotes too", () => {
     const tables = tablesOf("COPY public.poems (id, text) FROM stdin;\n1\tone\n\\.\n");
 
@@ -77,8 +86,8 @@ describe("listPictures", () => {
       bucket: PHOTO.bucket,
       path: PHOTO.path,
       size: PHOTO.content.length,
-      type: "image/png",
-      cacheControl: "max-age=3600",
+      type: PHOTO.type,
+      cacheControl: PHOTO.cacheControl,
     });
   });
 

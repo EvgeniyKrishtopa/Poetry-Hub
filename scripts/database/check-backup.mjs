@@ -13,6 +13,11 @@ function fileSize(path) {
   return stats?.size;
 }
 
+/** One name for a picture across both buckets, as the manifest writes it. */
+export function pictureKey({ bucket, path }) {
+  return `${bucket}/${path}`;
+}
+
 /** Where a picture lies in the backup; undefined for a name that would lead out of the folder. */
 export function pictureFile(folder, picture) {
   const segments = picture.path.split("/");
@@ -47,7 +52,7 @@ export function readDumps(folder) {
   const dataPath = join(folder, DATA_FILE);
   const text = readFileSync(dataPath, "utf8");
   const dump = parseDump(text);
-  if (!dump.ok) return fail(`data: ${DATA_FILE} is cut short`);
+  if (!dump.ok) return fail(`data: ${DATA_FILE} is cut short or damaged`);
   const absent = REQUIRED_TABLES.filter((name) => !dump.tables.has(name));
   if (absent.length > 0) return fail(`data: ${DATA_FILE} has no ${absent.join(", ")}`);
   return dump;
@@ -69,7 +74,7 @@ export function checkChosenBackup(folder, manifest) {
   const pictures = listPictures(dump.tables);
   const missing = findMissingPictures(folder, pictures);
   const knownAsLost = new Set(manifest.lostPictures);
-  const unexpected = missing.filter((picture) => !knownAsLost.has(`${picture.bucket}/${picture.path}`));
+  const unexpected = missing.filter((picture) => !knownAsLost.has(pictureKey(picture)));
   const pictureLines = unexpected.map((picture) => `${picture.bucket}: ${picture.path} is missing or damaged`);
 
   const lines = [...rowLines, ...pictureLines];

@@ -40,10 +40,10 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-6 a listed picture whose file is lost | `pictures` removes the listing and uploads the backup's file | integration |
 | FR-6 a newer picture that could not be saved | `pictures` leaves it and returns a note | integration |
 | FR-6 deleted picture comes back | `pictures` uploads it with its path, type and cache time; the poem's page shows it, task 2.4 | integration, end-to-end |
-| FR-6 newer picture goes away | `pictures` removes a file older than the transaction that no row names, before the first upload | integration |
+| FR-6 newer picture goes away | `pictures` removes a file that no row names and the fresh backup holds, before the first upload | integration |
 | FR-6 a file nobody refers to | `pictures` does not upload it and succeeds | integration |
 | FR-6 an upload fails | `pictures` tries the other seven, names the failed one; the second run uploads one file | integration |
-| FR-6 a picture uploaded while the command works | `pictures` keeps a file newer than the transaction | integration |
+| FR-6 a picture uploaded while the command works | `pictures` keeps a file that the fresh backup does not list, and returns a note | integration |
 | FR-6 a row names a picture that the backup never had | `pictures` succeeds with a note | integration |
 | FR-7 pull | `db:pull` backs up, then restores that same backup; the local site by hand, task 6.2 (owner) | integration, end-to-end |
 | FR-7 any other answer | `db:pull` with "no", "YES " and an empty answer starts nothing | integration |
@@ -53,7 +53,7 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-8 a later migration fails on real data | local `restore` names the step and says the data is on the older structure | integration |
 | FR-8 local stack stopped | `db:restore --target local` stops before the disk | integration |
 | FR-8 backup from a newer repository | local `restore` names the migration, starts no reset | integration |
-| FR-8 test data back | `npx supabase db reset` after a restore, task 2.4 | end-to-end |
+| FR-8 test data back | `db:restore` ends with that command and the note on cached pages; the reset itself after a restore, task 2.4 | integration, end-to-end |
 | FR-9 three kinds of folders | `db:list` prints all three newest first with their state, closes the disk, exits 0; the real disk, task 6.1 (owner) | integration, end-to-end |
 | FR-9 no backup yet | `db:list` without a disk creates none; with an empty one says the same; both exit 0 | integration |
 | FR-9 wrong disk password | `db:list` exits 1 and does not say that there is no backup | integration |
@@ -63,8 +63,12 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | NFR-2 a disk without encryption | `backup-disk` refuses it, open before or not, and leaves it as it was | integration |
 | NFR-2 a picture name that leads out | `make-backup` starts no copy at all | integration |
 | NFR-2 the disk opens but its place is not found | `backup-disk` says it is open, when macOS fails to answer and when it does not list the image | integration |
-| NFR-2 the disk does not close | `backup-disk` fails with the closing hint, after a successful backup too | integration |
+| NFR-2 the disk does not close | `backup-disk` tries again when macOS holds the disk for a moment, then fails with the closing hint, after a successful backup too | integration |
 | NFR-4 local copy | `load-script` for local holds no second factor and no `banned_emails` block and replaces addresses; counted in the database, task 2.4 | unit, end-to-end |
+| NFR-4 the local database refuses an account | `load-script` for local: the text for psql holds no address, phone or profile data of the backup; the server's log read after a refused row, task 2.4 | unit, end-to-end |
+| NFR-4 Supabase adds a personal column | `load-script` for local leaves out a column it does not know | unit |
 | NFR-4 the author works on the local copy | `load-script` for local keeps the Google account id; sign-in by hand, task 6.2 (owner) | unit, end-to-end |
 | NFR-4 hosted copy | `load-script` for hosted keeps addresses and second factors; second factor counted, task 2.4 | unit, end-to-end |
+| NFR-3 an old CLI | `restore` refuses another major version before the disk is opened | integration |
+| FR-4 a changed data file | `parseDump` refuses a raw carriage return in a row | unit |
 | NFR-3 repository as committed | a test reads `package.json` and the workflow files; `supabase-cli` gives `db reset` and `migration up` no target | integration |

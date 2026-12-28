@@ -421,6 +421,23 @@ describe("the backup disk", () => {
     expect(result.lines[1]).toContain(`hdiutil detach "${mac.state.mountPoint}"`);
   });
 
+  it("is given a moment when macOS itself still holds it", async () => {
+    const mac = setUp({ closeFailures: 2 });
+    const result = await backUp(mac);
+
+    expect(result.ok).toBe(true);
+    expect(mac.state.isOpen).toBe(false);
+    expect(mac.io.wait.mock.calls).toEqual([[1000], [1000]]);
+  });
+
+  it("is not waited for after the last try", async () => {
+    const mac = setUp({ closes: false });
+    await backUp(mac);
+
+    expect(mac.started().filter((line) => line.startsWith("hdiutil detach"))).toHaveLength(3);
+    expect(mac.io.wait).toHaveBeenCalledTimes(2);
+  });
+
   it("is closed after an unexpected error, which is named by its code only", async () => {
     const mac = setUp();
     // The folder of this very second is already there, so it cannot be made.

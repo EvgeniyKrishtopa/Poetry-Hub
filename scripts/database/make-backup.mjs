@@ -8,7 +8,7 @@ import { findMissingPictures, hasContent, pictureFile, readDumps } from "./check
 import { BUCKETS, countNumbers, countRows, listPictures } from "./dump-file.mjs";
 import { checkDocker, findHostedTarget, readAppliedMigrations } from "./project.mjs";
 import { done, fail } from "./result.mjs";
-import { commandByHand, runSupabase } from "./supabase-cli.mjs";
+import { commandByHand, listByHand, runSupabase } from "./supabase-cli.mjs";
 
 const DUMP_TIMEOUT_MS = 600_000;
 // Where the owner's own run of a failed dump writes, so readers' data does not land on the screen or in a file.
@@ -69,11 +69,8 @@ function checkPictureNames(folder, pictures) {
 
 function describeMissingPictures(source, missing) {
   const lines = missing.map((picture) => `${picture.bucket}: ${picture.path} could not be copied`);
-  const buckets = new Set(missing.map((picture) => picture.bucket));
-  const hints = [...buckets].map((bucket) => {
-    const byHand = commandByHand(source, ["storage", "ls", "-r", `ss:///${bucket}`, "--experimental"]);
-    return `to see the files of ${bucket}, run: ${byHand}`;
-  });
+  const buckets = missing.map((picture) => picture.bucket);
+  const hints = listByHand(source, buckets);
   return [...lines, ...hints];
 }
 
