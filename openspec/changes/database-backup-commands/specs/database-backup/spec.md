@@ -42,9 +42,9 @@ the hosted project.
 - **THEN** it stops before opening the disk, exits non-zero and says to start Docker
 
 ### Requirement: An incomplete backup is never used (FR-2)
-A backup SHALL get its final folder name only after every dump succeeded, no dump is empty, the data holds a block for
-`public.poems`, and every picture the data lists is in the folder with its recorded size. Until then its name SHALL end in
-`.partial`. A restore SHALL accept only a folder without that ending and with a readable manifest, and SHALL repeat these
+A backup SHALL get its final folder name only after every dump succeeded with content, the data holds the accounts,
+profiles, poems and file list, and every picture on that list is in the folder with its recorded size. Until then its name
+SHALL end in `.partial`. A restore SHALL accept only a finished folder with a readable manifest, and SHALL repeat these
 checks, the row counts included, before it changes anything. The one exception is a lost picture of a damaged project (FR-5).
 
 #### Scenario: A dump fails
@@ -56,6 +56,11 @@ checks, the row counts included, before it changes anything. The one exception i
 - **GIVEN** the data lists eight illustrations and seven were copied, or one was copied with another size
 - **WHEN** the check runs
 - **THEN** the command exits non-zero naming the bucket and the path, and the folder stays `.partial`
+
+#### Scenario: The data has no list of files
+- **GIVEN** a data dump that succeeded but has no block for `storage.objects`
+- **WHEN** the check runs
+- **THEN** the command exits non-zero naming that table, and the folder stays `.partial`
 
 #### Scenario: Empty bucket
 - **GIVEN** a project with no author photo
@@ -325,13 +330,29 @@ database password SHALL reach its process through the environment only, never as
 
 ### Requirement: Hosted data is written to known places only (NFR-2)
 The commands SHALL write hosted data to the encrypted disk, the local stack and, by a hosted restore that the owner
-confirmed, the linked project, with no temporary file elsewhere. They SHALL write to the disk only at the place where
-macOS reports that very disk image open.
+confirmed, the linked project, and leave no copy elsewhere: Docker logs the output of the dump container and deletes that
+log with the container. They SHALL write to the disk only at the place where macOS reports that very disk image open, and
+only when it is encrypted.
 
 #### Scenario: A folder with the disk's name
 - **GIVEN** the disk image is closed and a plain folder `/Volumes/PoetryHubBackups` exists
 - **WHEN** a backup runs
 - **THEN** nothing is written into that folder
+
+#### Scenario: A disk without encryption
+- **GIVEN** the disk image was replaced by one that is not encrypted
+- **WHEN** a command opens it
+- **THEN** nothing is written to it, and the command exits non-zero saying why
+
+#### Scenario: A picture name that leads out of the backup
+- **GIVEN** the data lists a file whose name contains a `..` folder
+- **WHEN** a backup runs
+- **THEN** no picture is copied, and the command exits non-zero naming the file
+
+#### Scenario: The disk opens but its place is not found
+- **GIVEN** macOS opened the disk and does not report where
+- **WHEN** the command ends
+- **THEN** it exits non-zero saying that the disk is open and how to close it
 
 #### Scenario: The disk does not close
 - **GIVEN** another program holds a file of the disk open

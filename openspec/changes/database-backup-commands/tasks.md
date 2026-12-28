@@ -1,16 +1,22 @@
 # Tasks
 
-No unit test touches Docker, the disk, the network or a real project: `spawn`, files, clock and terminal are passed in.
+No automated test touches Docker, the encrypted disk, the network or a real project: `spawn`, clock and terminal are passed
+in, and files live in a temporary folder.
 Manual checks of groups 1 to 5 use the local stack and invented data. Group 6 is the owner's: 6.1 and 6.2 only read the live
 project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
 
 ## 1. Backup <!-- judgement-heavy -->
 
-- [ ] 1.1 `scripts/database/dump-file.mjs`: split a data dump into tables, count rows, list the pictures with path, size, type and cache time (design D3) (FR-1, FR-2); verify with tests on an invented dump: an empty table, a value with an escaped tab, a line holding only `\.`, a dump without `public.poems`
-- [ ] 1.2 `hosted-config/local-project.mjs` (moved readers), `supabase-cli.mjs` and `project.mjs` (design D1) (FR-1, NFR-1, NFR-3); verify with tests: `check:hosted` tests still pass, the CLI is always started with `--no`, a hosted call always names its target and a local call has none, its error text is dropped, not linked, Docker stopped, `package.json` keeps the CLI on major 3
-- [ ] 1.3 `backup-disk.mjs` and `check-backup.mjs`: open, create and close the disk, leave an open one open; the folder from `hdiutil info`; list the backups with their state; the manifest; the checks (design D2, D3) (FR-2, NFR-2); verify with tests: first run, disk already open, a plain folder with the disk's name, a disk that does not close, `.partial` and manifest-less folders not listed, a lost picture, a data file cut short, the disk closed after a failure
-- [ ] 1.4 `make-backup.mjs`, `db-backup.mjs` and the `db:backup` script (FR-1, FR-2, NFR-1, NFR-2, NFR-3); verify with tests: dumps strictly one after another, each failing step named with the folder left `.partial`, a missing picture tried once more, a wrong-sized one, an empty bucket, no CLI error text in the output, every written path inside the disk
-- [ ] 1.5 `db-list.mjs` and the `db:list` script (design D2) (FR-9, NFR-3); verify with tests: the three kinds of folders, newest first, no disk and an empty disk, a refused password, the disk closed afterwards, no Docker or CLI call
+- [x] 1.1 `scripts/database/dump-file.mjs`: split a data dump into tables, count rows, list the pictures with path, size, type and cache time (design D3) (FR-1, FR-2); verify with tests on an invented dump: an empty table, a value with an escaped tab, a line holding only `\.`, a dump without `public.poems`
+- [x] 1.2 `hosted-config/local-project.mjs` (moved readers), `supabase-cli.mjs` and `project.mjs` (design D1) (FR-1, NFR-1, NFR-3); verify with tests: `check:hosted` tests still pass, the CLI is always started with `--no`, a hosted call always names its target and a local call has none, its error text is dropped, not linked, Docker stopped, `package.json` keeps the CLI on major 3
+- [x] 1.3 `backup-disk.mjs`, `backup-folder.mjs` and `check-backup.mjs`: open, create and close the disk, leave an open one open; the folder from `hdiutil info`; list the backups with their state; the manifest; the checks (design D2, D3) (FR-2, NFR-2); verify with tests: first run, disk already open, a plain folder with the disk's name, a disk that does not close, `.partial` and manifest-less folders marked as not restorable, a lost picture, a data file cut short, the disk closed after a failure
+- [x] 1.4 `make-backup.mjs`, `db-backup.mjs` and the `db:backup` script (FR-1, FR-2, NFR-1, NFR-2, NFR-3); verify with tests: dumps strictly one after another, each failing step named with the folder left `.partial`, a missing picture tried once more, a wrong-sized one, an empty bucket, no CLI error text in the output, every written path inside the disk
+- [x] 1.5 `db-list.mjs` and the `db:list` script (design D2) (FR-9, NFR-3); verify with tests: the three kinds of folders, newest first, no disk and an empty disk, a refused password, the disk closed afterwards, no Docker or CLI call
+  - Result (2026-12-28), group 1: the tests above pass; 15 deliberate breakages of the code were each noticed by a test.
+    Beyond the tests, the real `hdiutil`, Docker and CLI copied the seeded local stack onto throwaway images in the
+    scratchpad: disk created, opened again, listed and closed each time; a wrong password and an unencrypted disk refused;
+    10 poems, 7 accounts and one uploaded picture accepted by `checkChosenBackup`. The password came from the script, not
+    the terminal. Not run: the two commands against the hosted project and the owner's disk (task 6.1)
 
 ## 2. Local restore <!-- judgement-heavy -->
 

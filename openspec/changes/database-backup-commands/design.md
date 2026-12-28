@@ -35,12 +35,17 @@ is a macOS feature); databases too large for memory (Supabase Free stops at 500 
 scripts/db-backup.mjs, db-restore.mjs, db-pull.mjs, db-list.mjs
                     entries: real spawn, files, terminal; print lines, set the exit code
 scripts/database/
-  supabase-cli.mjs  the one place that starts the CLI: `npx --no`, hosted target always named, error text dropped
+  result.mjs        the `{ ok, lines }` answer of every step
+  run-command.mjs   what the entries share: the real outside world, the printing, the exit code
+  supabase-cli.mjs  starts the CLI: `npx --no`, hosted target always named, error text dropped (the migration list alone
+                    goes through hosted-config/list-migrations.mjs)
   project.mjs       tools running, linked ref, repository and applied migrations
-  backup-disk.mjs   open, create, close the disk; list the backups with their state; read and write the manifest
+  backup-disk.mjs   open, create and close the disk
+  backup-folder.mjs what a backup folder holds: file names, the manifest, the list of backups with their state
   dump-file.mjs     pure: split a data dump into tables, count rows, list the pictures
   check-backup.mjs  the checks of FR-2, for a new backup and for a chosen one
-  make-backup.mjs   the steps of one backup inside an open disk
+  make-backup.mjs   the steps of one backup inside an open disk; db:backup
+  list-backups.mjs  db:list
   load-script.mjs   pure: build the psql input for a local or a hosted target
   run-psql.mjs      run psql in the container, report the failing table
   pictures.mjs      compare a bucket with the target's rows, remove and upload
@@ -68,7 +73,8 @@ The image is `~/Documents/PoetryHubBackups.sparsebundle` (AES-256, 2 GB at most,
 2026-12-28. The entries pass in that path and the hosted project as the source. `make-backup` takes both as parameters,
 so a check with test data copies the local stack into another image in the scratchpad, and a backup with seeded accounts
 never lies next to the real ones. The folder to write to is the one `hdiutil info` reports for that image, never a guess
-by the name in `/Volumes`. A command opens the disk once and closes it in a `finally`, unless it was open before; a disk
+by the name in `/Volumes`. The same answer says whether the image is encrypted; one that is not is closed again unused.
+A command opens the disk once and closes it in a `finally`, unless it was open before; a disk
 that does not close is an error, because it stays readable. `db:pull` and a hosted restore make their backup inside the
 same session, so the owner types the disk password once. `hdiutil` asks for it itself; the scripts never see it. After
 Ctrl+C the disk can stay open; the next run says so and how to close it.
@@ -157,9 +163,11 @@ does a poem, so the cap can never refuse one of them. A leftover file that no ro
 
 "Backups are made by hand on an encrypted disk, and local data never goes to the hosted project": records the missing
 push command, the data-only restore, the cleaned local copy, and accepted risk A04-1 of `docs/security-post-deploy.md`.
-That row says to reopen when backups live outside Supabase, which they now do. It stays accepted: the disk is encrypted,
-and the same file holds the readers' addresses themselves, so a keyed hash would hide little. Its new signal: a copy
-leaves that disk.
+It also records that a dump passes through Docker's log for a moment (Risks).
+
+The row of A04-1 says to reopen when backups live outside Supabase, which they now do. It stays accepted: the disk is
+encrypted, and the same file holds the readers' addresses themselves, so a keyed hash would hide little. Its new signal: a
+copy leaves that disk.
 
 ## Flows
 
@@ -177,12 +185,15 @@ sequenceDiagram
   alt no
     Cmd-->>Owner: what to run, exit 1
   end
+  Cmd->>CLI: migration list (before the disk: a missing login or network costs no password)
+  CLI->>Hosted: read
+  alt cannot be read
+    Cmd-->>Owner: the command to run by hand, exit 1
+  end
   Cmd->>Disk: open or create (hdiutil asks for the disk password)
   alt refused
     Cmd-->>Owner: disk not opened, exit 1
   end
-  Cmd->>CLI: migration list
-  CLI->>Hosted: read
   loop roles, structure, data, one after another
     Cmd->>CLI: db dump
     CLI->>Hosted: read
@@ -310,7 +321,11 @@ sequenceDiagram
 - [The local database holds data that is not public: moderation records, restrictions, draft profiles with no name] → on
   the owner's machine only, without addresses, sessions or second factors; `npx supabase db reset` removes it.
 - [Supabase changes its `auth` schema] → the restore fails as a whole, with the hint of D4; the rehearsal would show it.
-- [A CLI upgrade changes the dump's format] → a dump without a `public.poems` block fails the backup, loudly.
+- [A CLI upgrade changes the dump's format] → a dump without the accounts, profiles, poems or list of files fails the
+  backup, loudly.
+- [Docker logs what the dump container prints, so for a few seconds the data lies on the Mac outside the encrypted disk] →
+  accepted: checked on 2026-12-28 with CLI 3.7.0, the container and its log are deleted at once, the hand procedure did
+  the same, and FileVault encrypts that disk while the Mac is off. ADR 0038 records it.
 - [The disk password is lost] → every backup is lost; the docs tell the owner to keep it in the password manager.
 
 ## Migration Plan

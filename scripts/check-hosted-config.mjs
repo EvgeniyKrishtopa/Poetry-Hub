@@ -1,36 +1,13 @@
 // The deploy gate: compares the linked hosted Supabase project with the expected setup and exits non-zero naming each
 // mismatch. Run by hand right before a deploy, never in CI: docs/environment.md, "Hosted config check".
 import { spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 import { listMigrations } from "./hosted-config/list-migrations.mjs";
+import { REPOSITORY_ROOT, readLinkedRefFile, readRepoVersions } from "./hosted-config/local-project.mjs";
 import { runCheck } from "./hosted-config/run-check.mjs";
 
-const REPOSITORY_ROOT = new URL("../", import.meta.url);
-const MIGRATIONS_FOLDER = new URL("supabase/migrations/", REPOSITORY_ROOT);
-const LINKED_REF_FILE = new URL("supabase/.temp/project-ref", REPOSITORY_ROOT);
-const MIGRATION_FILE_PATTERN = /^(\d+)_.*\.sql$/;
-
-function readLinkedRefFile() {
-  try {
-    const content = readFileSync(LINKED_REF_FILE, "utf8");
-    return content.trim();
-  } catch {
-    return undefined;
-  }
-}
-
-function readRepoVersions() {
-  const fileNames = readdirSync(MIGRATIONS_FOLDER);
-  const matches = fileNames.map((fileName) => MIGRATION_FILE_PATTERN.exec(fileName));
-  const migrationMatches = matches.filter((match) => match !== null);
-  return migrationMatches.map((match) => match[1]);
-}
-
 function listLinkedMigrations(ref) {
-  const cwd = fileURLToPath(REPOSITORY_ROOT);
-  return listMigrations({ ref, cwd, env: process.env, spawn: spawnSync });
+  return listMigrations({ ref, cwd: REPOSITORY_ROOT, env: process.env, spawn: spawnSync });
 }
 
 const io = {
