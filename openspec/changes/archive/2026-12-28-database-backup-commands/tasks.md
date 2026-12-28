@@ -42,20 +42,30 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
 
 ## 3. Pull <!-- judgement-heavy -->
 
-- [ ] 3.1 `prompts.mjs`, `db-pull.mjs` and the `db:pull` script (FR-7, NFR-3); verify with tests: `yes` goes on, anything else, an empty answer and a run without a terminal change nothing, a stopped stack is reported before the question, a failed backup leaves the local data alone
+- [x] 3.1 `prompts.mjs`, `db-pull.mjs` and the `db:pull` script (FR-7, NFR-3); verify with tests: `yes` goes on, anything else, an empty answer and a run without a terminal change nothing, a stopped stack is reported before the question, a failed backup leaves the local data alone
+  - Result (2026-12-28), group 3: the tests above pass; of 20 deliberate breakages 19 were noticed by a test, the other is the
+    entry not handing on the reader of the link file, which stops the command before the question. In a real terminal, with
+    a throwaway encrypted image in the scratchpad and the local stack read as the source: `yes`, then the disk password typed
+    for `hdiutil`, for a new disk and for an existing one, and the disk closed afterwards; Ctrl+C, a wrong disk password and
+    an answer from a pipe each ended with exit code 1 and no step of the restore. The steps that change the local stack were
+    not run there but written down; the same code ran for real in task 2.4. Not run: the command against the hosted project
+    (task 6.2). The password prompt of `prompts.mjs` belongs to group 4, the only one that needs it.
+    After the review: an older checkout is refused before the backup, every early end says that the local data is unchanged,
+    and a failed reset names the restore to run. 10 more deliberate breakages were each noticed by a test. The terminal check
+    was not repeated after these fixes, which do not touch the question or the disk's password
 
 ## 4. Hosted restore <!-- judgement-heavy -->
 
-- [ ] 4.1 `restore.mjs` (hosted part) (design D6) (FR-5, NFR-1); verify with tests: the order of the steps, differing migrations, a stopped local stack, a failed dump, a lost picture named in the summary and in the manifest, such a backup accepted later, a backup of another project, a wrong ref, no terminal, a summary or a password more than 10 minutes after the fresh data dump began, a fresh dump without `public.poems`, a pooler address of another project or host, a lost connection, a refused password, the password absent from every argument and every printed line, the redeploy reminder
+- [ ] 4.1 `restore.mjs` (hosted part) (design D6) (FR-5, NFR-1); verify with tests: the order of the steps, differing migrations, a stopped local stack, a failed dump, a lost picture named in the summary and in the manifest, such a backup accepted later, a backup of another project, a wrong ref, no terminal, a summary or a password more than 10 minutes after the fresh data dump began, a fresh dump without `public.poems`, a pooler address of another project or host, a lost connection, a refused password, the password absent from every argument and every printed line, the redeploy reminder <!-- deferred: docs/deferred.md -->
 
 ## 5. Docs and verification <!-- isolated -->
 
-- [ ] 5.1 ADR 0038 (design D8); section 8 of `docs/pre-deploy-checklist.md`: the commands first, the hand procedure kept for the backup of 2026-12-28 and for a machine without the repository, what to repeat after a hosted restore, the new-project route, the hosted restore called unrehearsed until 6.3; `docs/environment.md`; the `scripts/tests` line of `docs/testing.md`; the local copy on a shared network (design, Risks); row A04-1 of `docs/security-post-deploy.md`; Commands in `CLAUDE.md`; the comment on the `scripts/tests` include in `vitest.config.mts` (FR-1, FR-3, FR-5, FR-7)
-- [ ] 5.2 Test that no workflow runs a `db:` script and that `package.json` has the four scripts and no `db:push` (NFR-3)
-- [ ] 5.3 Verification: `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` pass, `package.json` gained four scripts and no package, and each scenario of the spec is matched to a test, a manual result or a task of group 6 (FR-1 to FR-9, NFR-1 to NFR-4)
+- [x] 5.1 ADR 0038 (design D8); section 8 of `docs/pre-deploy-checklist.md`: the commands first, the hand procedure kept for the backup of 2026-12-28 and for a machine without the repository, what to repeat after a hosted restore, the new-project route, the hosted restore called unrehearsed until 6.3; `docs/environment.md`; the `scripts/tests` line of `docs/testing.md`; the local copy on a shared network (design, Risks); row A04-1 of `docs/security-post-deploy.md`; Commands in `CLAUDE.md`; the comment on the `scripts/tests` include in `vitest.config.mts` (FR-1, FR-3, FR-5, FR-7)
+- [x] 5.2 Test that no workflow runs a `db:` script and that `package.json` has the four scripts and no `db:push` (NFR-3)
+- [x] 5.3 Verification: `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` pass, `package.json` gained four scripts and no package, and each scenario of the spec is matched to a test, a manual result or a task of group 6 (FR-1 to FR-9, NFR-1 to NFR-4)
 
 ## 6. Owner's runs <!-- judgement-heavy -->
 
-- [ ] 6.1 Owner: run `npm run db:backup`; verify the printed numbers equal the site's poems, authors and pictures, and the disk is closed afterwards; then run `npm run db:list` and verify it shows this backup and the hand-made one of 2026-12-28 (FR-1, FR-9)
-- [ ] 6.2 Owner: run `npm run db:pull`; verify the local site shows the hosted poems and pictures, a count finds no address outside `example.test`, no session and no second factor locally, and Google sign-in opens the owner's own profile (FR-7, NFR-4)
-- [ ] 6.3 Owner, if the open question is answered yes: rehearse on a throwaway Supabase project with the test data and the separate image of 2.4: create it, link it, push the migrations, restore, compare the numbers and the pictures; then link the real project back and delete the throwaway one (FR-5, FR-6)
+- [ ] 6.1 Owner: run `npm run db:backup`; verify the printed numbers equal the site's poems, authors and pictures, and the disk is closed afterwards; then run `npm run db:list` and verify it shows this backup and the hand-made one of 2026-12-28 (FR-1, FR-9) <!-- deferred: docs/deferred.md -->
+- [ ] 6.2 Owner: run `npm run db:pull`; verify the local site shows the hosted poems and pictures, a count finds no address outside `example.test`, no session and no second factor locally, and Google sign-in opens the owner's own profile (FR-7, NFR-4) <!-- deferred: docs/deferred.md -->
+- [ ] 6.3 Owner, if the open question is answered yes: rehearse on a throwaway Supabase project with the test data and the separate image of 2.4: create it, link it, push the migrations, restore, compare the numbers and the pictures; then link the real project back and delete the throwaway one (FR-5, FR-6) <!-- deferred: docs/deferred.md -->

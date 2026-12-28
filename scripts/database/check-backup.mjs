@@ -13,7 +13,7 @@ function fileSize(path) {
   return stats?.size;
 }
 
-/** One name for a picture across both buckets, as the manifest writes it. */
+/** One name for a picture across both buckets. */
 export function pictureKey({ bucket, path }) {
   return `${bucket}/${path}`;
 }
@@ -73,9 +73,7 @@ export function checkChosenBackup(folder, manifest) {
 
   const pictures = listPictures(dump.tables);
   const missing = findMissingPictures(folder, pictures);
-  const knownAsLost = new Set(manifest.lostPictures);
-  const unexpected = missing.filter((picture) => !knownAsLost.has(pictureKey(picture)));
-  const pictureLines = unexpected.map((picture) => `${picture.bucket}: ${picture.path} is missing or damaged`);
+  const pictureLines = missing.map((picture) => `${picture.bucket}: ${picture.path} is missing or damaged`);
 
   const lines = [...rowLines, ...pictureLines];
   if (lines.length > 0) return fail(...lines);

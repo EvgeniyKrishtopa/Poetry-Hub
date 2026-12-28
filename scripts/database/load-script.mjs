@@ -1,18 +1,20 @@
-// Builds what psql reads to replace a target's rows with a backup's. Pure: parsed tables in, text out.
+// Builds what psql reads to replace the local rows with a backup's. Pure: parsed tables in, text out.
 //
 // Only rows are taken from the dump, each table behind a command written here: running the dump itself could leave
 // nothing out, and psql would execute whatever the file says.
 import { ACCOUNTS_TABLE, decodeField, encodeField } from "./dump-file.mjs";
 
 const IDENTITIES_TABLE = "auth.identities";
-const SECOND_FACTOR_TABLES = ["auth.mfa_factors", "auth.mfa_recovery_code_sets", "auth.mfa_recovery_codes"];
-const HOSTED_ACCOUNT_TABLES = [ACCOUNTS_TABLE, IDENTITIES_TABLE, ...SECOND_FACTOR_TABLES];
 /**
  * Every `auth` table that points at an account, also through another table. Emptied by name and without `cascade`, so a
  * table that Supabase adds later stops the restore instead of losing its rows unnoticed.
  */
 const EMPTIED_ACCOUNT_TABLES = [
-  ...HOSTED_ACCOUNT_TABLES,
+  ACCOUNTS_TABLE,
+  IDENTITIES_TABLE,
+  "auth.mfa_factors",
+  "auth.mfa_recovery_code_sets",
+  "auth.mfa_recovery_codes",
   "auth.mfa_amr_claims",
   "auth.mfa_challenges",
   "auth.oauth_authorizations",
@@ -112,7 +114,7 @@ function hideReaders({ columns, rows }, { kept, madeUp }) {
   return { columns: [...keptColumns, ...Object.keys(madeUp)], rows: newRows };
 }
 
-function chooseLocalTables(tables, publicNames) {
+function chooseTables(tables, publicNames) {
   const accountNames = Object.keys(LOCAL_ACCOUNT_TABLES).filter((name) => tables.has(name));
   const accounts = accountNames.map((name) => {
     const table = tables.get(name);
@@ -121,18 +123,6 @@ function chooseLocalTables(tables, publicNames) {
   });
   const harmless = publicNames.filter((name) => name !== BANNED_EMAILS_TABLE);
   return [...accounts, ...harmless.map((name) => [name, tables.get(name)])];
-}
-
-function chooseHostedTables(tables, publicNames) {
-  // A backup from before Supabase added recovery codes has no block for them.
-  const accountNames = HOSTED_ACCOUNT_TABLES.filter((name) => tables.has(name));
-  return [...accountNames, ...publicNames].map((name) => [name, tables.get(name)]);
-}
-
-function chooseTables(target, tables, publicNames) {
-  if (target.kind === "hosted") return chooseHostedTables(tables, publicNames);
-  if (target.kind === "local") return chooseLocalTables(tables, publicNames);
-  throw new TypeError("unknown target");
 }
 
 function quoteName(tableName) {
@@ -152,12 +142,12 @@ function copyTable([name, { columns, rows }]) {
 }
 
 /**
- * `{ target, text, steps }`: the text for psql, the only target it may be sent to, and the name of each numbered step it
- * announces. Numbers and not names, because psql runs a shell command it finds between backquotes in an announcement.
+ * `{ text, steps }`: the text for psql and the name of each numbered step it announces. Numbers and not names, because
+ * psql runs a shell command it finds between backquotes in an announcement.
  */
-export function buildLoadScript(target, tables) {
+export function buildLoadScript(tables) {
   const publicNames = [...tables.keys()].filter((name) => name.startsWith(PUBLIC_PREFIX));
-  const loaded = chooseTables(target, tables, publicNames);
+  const loaded = chooseTables(tables, publicNames);
   const steps = [
     { name: OPENING_STEP, sql: OPEN_TRANSACTION },
     emptyTables([...EMPTIED_ACCOUNT_TABLES, ...publicNames]),
@@ -166,7 +156,7 @@ export function buildLoadScript(target, tables) {
   ];
   const body = steps.map(({ sql }, index) => `\\echo ${MARKERS.step}${index}\n${sql}`);
   const text = [...body, CLOSING, ""].join("\n");
-  return { target, text, steps: steps.map((step) => step.name) };
+  return { text, steps: steps.map((step) => step.name) };
 }
 
 /** Whether a failed step works on tables that Supabase itself changes from time to time. */

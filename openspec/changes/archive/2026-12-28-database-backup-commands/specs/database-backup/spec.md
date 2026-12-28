@@ -45,7 +45,7 @@ the hosted project.
 A backup SHALL get its final folder name only after every dump succeeded with content, the data holds the accounts,
 profiles, poems and file list, and every picture on that list is in the folder with its recorded size. Until then its name
 SHALL end in `.partial`. A restore SHALL accept only a finished folder with a readable manifest, and SHALL repeat these
-checks, the row counts included, before it changes anything. The one exception is a lost picture of a damaged project (FR-5).
+checks, the row counts included, before it changes anything.
 
 #### Scenario: A dump fails
 - **GIVEN** the data dump fails halfway
@@ -77,27 +77,21 @@ checks, the row counts included, before it changes anything. The one exception i
 - **WHEN** a restore names it
 - **THEN** nothing is changed, and the command exits non-zero listing the backups it can use
 
-### Requirement: Target and backup are always named (FR-3)
-`npm run db:restore` SHALL need `--target` with exactly `local` or `hosted`, and `--backup` with the name of one backup.
-With either missing or unknown it SHALL change nothing, exit non-zero, and print the usage and the backups on the disk
-with their dates, source projects and numbers. There SHALL be no default target and no way to name both.
+### Requirement: The backup is always named (FR-3)
+`npm run db:restore <name>` SHALL restore the named backup into the local stack, and into nothing else. Without exactly one
+name it SHALL change nothing, exit non-zero, and print the usage and the backups on the disk with their dates, source
+projects and numbers.
 
-#### Scenario: No arguments
+#### Scenario: No name
 - **GIVEN** a disk with two complete backups
 - **WHEN** the owner runs `npm run db:restore`
 - **THEN** both are listed, no database is changed, and the exit code is non-zero
 
-#### Scenario: Unknown target
-- **GIVEN** a complete backup
-- **WHEN** the owner passes `--target production`
-- **THEN** nothing is changed and the message names the two allowed values
-
 ### Requirement: A restore is all or nothing (FR-4)
 A restore SHALL replace, inside one transaction with triggers off, the rows of every `public` table and of the `auth`
 tables that belong to an account; on any error no row of that transaction SHALL stay, and no later step SHALL run. It
-SHALL load accounts and their Google identities, for a hosted target also second factors, and no session, sign-in in
-progress or token. It SHALL leave the `storage` and `supabase_functions` schemas alone. A local target has the
-exceptions of NFR-4.
+SHALL load accounts and their Google identities as NFR-4 says, and no session, second factor, sign-in in progress or token.
+It SHALL leave the `storage` and `supabase_functions` schemas alone.
 
 #### Scenario: Restored rows
 - **GIVEN** a backup with 12 poems, and a target with 10 other poems
@@ -107,17 +101,11 @@ exceptions of NFR-4.
 #### Scenario: An error in the middle
 - **GIVEN** a backup whose data has a row the target refuses
 - **WHEN** the restore runs
-- **THEN** it exits non-zero naming the table; a hosted project holds every row and picture it held before; the local
-  database is empty, with a message on how to bring the test data back
-
-#### Scenario: A closed session stays closed
-- **GIVEN** a backup with a session that the admin or the reader ended later
-- **WHEN** that backup is restored to the hosted project
-- **THEN** the session does not work, and the reader can sign in with Google as before
+- **THEN** it exits non-zero naming the table; the local database is empty, with a message on how to bring the test data back
 
 #### Scenario: An unused link in an account row
 - **GIVEN** a backup in which an account row holds a recovery or confirmation token
-- **WHEN** it is restored to either target
+- **WHEN** it is restored
 - **THEN** that column is empty
 
 #### Scenario: A changed data file (added by defect fix)
@@ -125,100 +113,9 @@ exceptions of NFR-4.
 - **WHEN** a restore reads it
 - **THEN** it calls the file damaged and stops before anything is changed
 
-### Requirement: A hosted restore is guarded (FR-5)
-Before it changes a hosted project, `db:restore` SHALL, in this order: compare the backup's migrations with the
-project's; make a fresh backup of the project; print the ref, both dates and the numbers now and after; wait for the
-owner to type the ref; ask for the database password without showing it. A failed step (a picture that cannot be copied
-is only named), any other answer, or a password given more than 10 minutes after the fresh data dump began SHALL end the
-command with nothing changed.
-
-#### Scenario: Confirmed
-- **GIVEN** matching migrations and a complete backup
-- **WHEN** the owner types the ref and the password
-- **THEN** a fresh backup exists, the project holds the data of the chosen backup, and the command reminds the owner to
-  redeploy, because cached pages keep the old content
-
-#### Scenario: Wrong password
-- **GIVEN** the ref was typed correctly
-- **WHEN** the database refuses the password
-- **THEN** the command exits non-zero, says where to reset the password, and nothing in the project is changed
-
-#### Scenario: Wrong ref typed
-- **GIVEN** the summary is shown
-- **WHEN** the owner types anything but the exact ref
-- **THEN** nothing in the project is changed and the command exits non-zero
-
-#### Scenario: Not a terminal
-- **GIVEN** the input is a pipe or a file
-- **WHEN** the command reaches the question
-- **THEN** it exits non-zero with nothing changed
-
-#### Scenario: The fresh backup fails
-- **GIVEN** one of the three dumps of the fresh backup fails, is empty, or has no block for `public.poems`
-- **WHEN** the command sees it
-- **THEN** it stops before the question, with nothing changed
-
-#### Scenario: The damaged project has lost a picture
-- **GIVEN** the fresh backup has all three dumps, and a picture the project lists cannot be copied in its recorded size
-- **WHEN** the summary is printed
-- **THEN** it names the picture, the manifest of the fresh backup names it as lost, and the owner can go on by typing the ref
-
-#### Scenario: Going back after a restore of a damaged project
-- **GIVEN** a fresh backup whose manifest names a lost picture
-- **WHEN** a restore names that backup
-- **THEN** it is accepted, the list shows how many pictures it lacks, and any other missing picture still refuses it
-
-#### Scenario: The local stack or the address is wrong
-- **GIVEN** the local stack is stopped, or the saved database address belongs to another project or host
-- **WHEN** a hosted restore starts
-- **THEN** it stops before opening the disk and says what to run
-
-#### Scenario: Too late before the question
-- **GIVEN** copying the pictures took longer than the 10 minutes
-- **WHEN** the command reaches the summary
-- **THEN** it exits non-zero without asking for the ref, and says that nothing was changed and why
-
-#### Scenario: Backup of another project
-- **GIVEN** the chosen backup was made from a project other than the linked one
-- **WHEN** the summary is printed
-- **THEN** it says so and names both refs
-
-#### Scenario: The connection drops at the end
-- **GIVEN** the connection is lost before the database confirms the transaction
-- **WHEN** the command ends
-- **THEN** it exits non-zero, does not touch the pictures, and says that the result is unknown and that running the same
-  command again is right in both cases
-
-#### Scenario: Other migrations
-- **GIVEN** the project has a migration the backup does not have, or the other way round
-- **WHEN** the command compares them
-- **THEN** it stops before the fresh backup and names the differing migrations
-
 ### Requirement: Pictures match the restored rows (FR-6)
-After the rows, the command SHALL make the two buckets hold the pictures that the target's rows now name, with the same
-path, type and cache time: remove the files that no row names, then upload the missing ones. A hosted restore SHALL
-remove a file only when the fresh backup holds it. The command SHALL try every file, then exit non-zero naming each one
-that failed; running it again SHALL finish the work.
-
-#### Scenario: A listed picture whose file is lost
-- **GIVEN** the project lists an illustration whose file is gone, and the chosen backup has the file
-- **WHEN** the restore ends
-- **THEN** the illustration is uploaded again, though the project listed it all along
-
-#### Scenario: A newer picture that could not be saved
-- **GIVEN** a picture that no restored row names, and that the fresh backup could not copy
-- **WHEN** the restore ends
-- **THEN** the file is left in place, and the command names it in a note
-
-#### Scenario: Deleted picture comes back
-- **GIVEN** a backup with an illustration that was deleted from the project later
-- **WHEN** the restore ends
-- **THEN** the poem's page shows the illustration
-
-#### Scenario: Newer picture goes away
-- **GIVEN** a picture uploaded after the backup
-- **WHEN** the restore ends
-- **THEN** the bucket does not hold it, and for a hosted restore the fresh backup does
+After the rows, the command SHALL upload the pictures that the restored rows name into the two emptied buckets, with the same
+path, type and cache time. It SHALL try every file, then exit non-zero naming each one that failed.
 
 #### Scenario: A file nobody refers to
 - **GIVEN** a backup with an illustration left over from a deleted poem
@@ -228,12 +125,7 @@ that failed; running it again SHALL finish the work.
 #### Scenario: An upload fails
 - **GIVEN** one upload of eight is refused
 - **WHEN** the command ends
-- **THEN** the other seven are uploaded, it exits non-zero naming the bucket and the path, and a second run uploads the file
-
-#### Scenario: A picture uploaded while the command works
-- **GIVEN** a reader uploads a new photo after the fresh backup copied the pictures, before or after the rows are replaced
-- **WHEN** the command cleans the bucket
-- **THEN** the new photo stays, and the command names it in a note
+- **THEN** the other seven are uploaded, and it exits non-zero naming the bucket, the path and the command to run again
 
 #### Scenario: A row names a picture that the backup never had
 - **GIVEN** a profile whose photo path has no file and no listing in the backup
@@ -242,7 +134,8 @@ that failed; running it again SHALL finish the work.
 
 ### Requirement: The local database follows the hosted one (FR-7)
 `npm run db:pull` SHALL say that the local data will be erased and wait for `yes`, then make a complete backup of the
-hosted project and restore it into the local stack (FR-8).
+hosted project and restore it into the local stack (FR-8). When it ends before the local data is touched, it SHALL say that
+this data was not changed.
 
 #### Scenario: Pull
 - **GIVEN** a running local stack with the seeded data
@@ -255,9 +148,14 @@ hosted project and restore it into the local stack (FR-8).
 - **THEN** no backup is made and the local data is unchanged
 
 #### Scenario: The backup fails
-- **GIVEN** the owner answered `yes` and a dump fails
+- **GIVEN** the owner answered `yes`, and a dump fails or the backup disk is not opened
 - **WHEN** the command ends
-- **THEN** it exits non-zero and the local data is unchanged
+- **THEN** it exits non-zero, the local data is unchanged, and the command says so
+
+#### Scenario: The checkout is older than the hosted project (added by defect fix)
+- **GIVEN** the hosted project has a migration that this checkout does not have
+- **WHEN** the owner answers `yes`
+- **THEN** the command names the migration and exits non-zero before the disk is opened, with no backup made
 
 #### Scenario: The local stack is stopped
 - **GIVEN** the local stack is not running
@@ -267,7 +165,7 @@ hosted project and restore it into the local stack (FR-8).
 ### Requirement: A local restore starts from an empty database (FR-8)
 A local restore SHALL re-create the local database at the backup's last migration without the seed, load the data, and
 then apply the repository's later migrations. It SHALL refuse a backup with a migration the repository does not have. It
-SHALL ask nothing, because the target and the backup were typed, and SHALL say at the end that `npx supabase db reset`
+SHALL ask nothing, because the backup's name was typed, and SHALL say at the end that `npx supabase db reset`
 brings the test data back and that a running local site shows old pages until it is started again.
 
 #### Scenario: Older backup
@@ -282,7 +180,7 @@ brings the test data back and that a running local site shows old pages until it
 
 #### Scenario: Local stack stopped
 - **GIVEN** the local stack is not running
-- **WHEN** `db:restore --target local` runs
+- **WHEN** `db:restore` runs
 - **THEN** it stops before opening the disk and says to run `npx supabase start`
 
 #### Scenario: Backup from a newer repository
@@ -297,7 +195,7 @@ brings the test data back and that a running local site shows old pages until it
 
 ### Requirement: Every backup can be listed (FR-9)
 `npm run db:list` SHALL open the encrypted disk, print every backup folder on it, newest first, and close the disk. A
-complete backup SHALL show its name, date, source project, numbers and lost pictures if any. A folder that `db:restore`
+complete backup SHALL show its name, date, source project and numbers. A folder that `db:restore`
 does not accept SHALL be shown too, with the reason. The command SHALL read the manifests only, change nothing, and need no
 Docker, no local stack and no network.
 
@@ -319,22 +217,15 @@ Docker, no local stack and no network.
 
 ### Requirement: Nothing secret is printed or passed (NFR-1)
 The commands SHALL print no password, token, connection string, email address or row, and no raw error text of the CLI or
-the database: an error SHALL name the step, the table or path if known, and the command to run by hand to see more. The
-database password SHALL reach its process through the environment only, never as an argument and never in a file.
+the database: an error SHALL name the step, the table or path if known, and the command to run by hand to see more.
 
 #### Scenario: Database error that quotes a row
 - **GIVEN** the database refuses a row and its message quotes an email address
 - **WHEN** the command reports the failure
 - **THEN** the output holds neither the address nor the row
 
-#### Scenario: Process list
-- **GIVEN** a hosted restore is running
-- **WHEN** the arguments of its processes are read
-- **THEN** none holds the database password
-
 ### Requirement: Hosted data is written to known places only (NFR-2)
-The commands SHALL write hosted data to the encrypted disk, the local stack and, by a hosted restore that the owner
-confirmed, the linked project, and leave no copy elsewhere: Docker logs the output of the dump container and deletes that
+The commands SHALL write hosted data to the encrypted disk and the local stack, and leave no copy elsewhere: Docker logs the output of the dump container and deletes that
 log with the container. They SHALL write to the disk only at the place where macOS reports that very disk image open, and
 only when it is encrypted.
 
@@ -390,15 +281,9 @@ a replaced address matches nobody.
 - **WHEN** an author signs in locally with their own Google account
 - **THEN** they land in their own restored profile, because the Google account id is kept
 
-#### Scenario: Hosted copy
-- **GIVEN** the same backup
-- **WHEN** it is restored to the hosted project
-- **THEN** addresses and second factors are the backup's own, so the admin's authenticator app keeps working
-
 ### Requirement: By hand only (NFR-3)
 The four commands SHALL be npm scripts named `db:backup`, `db:restore`, `db:pull` and `db:list`, SHALL be referenced by no workflow,
-and SHALL add no package. No script SHALL send local data to a hosted project, and only the hosted restore SHALL pass a
-hosted target to a command that writes.
+and SHALL add no package. No script SHALL write to a hosted project.
 
 #### Scenario: Repository as committed
 - **GIVEN** `package.json` and the workflow files

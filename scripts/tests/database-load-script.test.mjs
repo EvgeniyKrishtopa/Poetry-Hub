@@ -7,12 +7,6 @@ import { parseDump } from "../database/dump-file.mjs";
 import { buildLoadScript } from "../database/load-script.mjs";
 import { EMAIL, copyBlock, dataDump } from "./database-fixtures.mjs";
 
-const LOCAL = { kind: "local" };
-const HOSTED = { kind: "hosted", ref: "abcdefghijklmnopqrst" };
-const TARGETS = [
-  ["local", LOCAL],
-  ["hosted", HOSTED],
-];
 const GOOGLE_ID = "102030405060708090";
 const PHONE = "380501112233";
 const NEW_PHONE = "380504445566";
@@ -67,9 +61,9 @@ const SIGN_IN_BLOCKS = [
   copyBlock("supabase_functions.hooks", ["id"], [["hook-1"]]),
 ];
 
-function build(target, text = [dataDump(), ...SIGN_IN_BLOCKS].join("\n")) {
+function build(text = [dataDump(), ...SIGN_IN_BLOCKS].join("\n")) {
   const { tables } = parseDump(text);
-  return buildLoadScript(target, tables);
+  return buildLoadScript(tables);
 }
 
 /** The tables whose rows the script loads, in its order. */
@@ -94,9 +88,9 @@ function emptiedTables({ text }) {
   return list.split(", ").map((name) => name.replaceAll('"', ""));
 }
 
-describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
+describe("the load script", () => {
   it("does everything inside one transaction with triggers off, and says so after the commit", () => {
-    const { text } = build(target);
+    const { text } = build();
     const lines = text.trimEnd().split("\n");
 
     expect(lines.filter((line) => line === "begin;")).toHaveLength(1);
@@ -111,7 +105,7 @@ describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
   });
 
   it("empties every table it may load in one statement, before the first row", () => {
-    const script = build(target);
+    const script = build();
     const emptied = emptiedTables(script);
 
     expect(script.text.match(/^truncate /gm)).toHaveLength(1);
@@ -123,7 +117,7 @@ describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
   });
 
   it("carries the rows of a table exactly as the dump wrote them", () => {
-    const { text } = build(target);
+    const { text } = build();
 
     expect(text).toContain(
       ['copy "public"."poems" ("id", "text", "illustration_path") from stdin;', "poem-1\tfirst line\\nsecond\\tline\t"].join("\n"),
@@ -132,7 +126,7 @@ describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
   });
 
   it("loads no session, sign-in in progress or token, and leaves other schemas alone", () => {
-    const script = build(target);
+    const script = build();
     const loaded = loadedTables(script);
 
     expect(loaded.filter((name) => /session|refresh|one_time|flow_state/.test(name))).toEqual([]);
@@ -142,7 +136,7 @@ describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
   });
 
   it("empties every token column of the accounts after they are loaded, never with null", () => {
-    const { text } = build(target);
+    const { text } = build();
     const afterRows = text.slice(text.lastIndexOf("\\.\n"));
 
     for (const column of TOKEN_COLUMNS) expect(afterRows).toContain(`${column} = ''`);
@@ -150,7 +144,7 @@ describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
 
   it("announces each step by its number, so a name from the file never reaches psql as a command", () => {
     const odd = copyBlock("public.`date`", ["id"], [["1"]]);
-    const script = build(target, [dataDump(), odd].join("\n"));
+    const script = build([dataDump(), odd].join("\n"));
     const announced = script.text.match(/^\\echo step .*$/gm);
 
     expect(announced).toEqual(script.steps.map((_step, index) => `\\echo step ${index}`));
@@ -158,15 +152,15 @@ describe.each(TARGETS)("the load script for a %s target", (_name, target) => {
   });
 
   it("loads a backup made before Supabase had recovery codes", () => {
-    const script = build(target, dataDump());
+    const script = build(dataDump());
 
     expect(loadedTables(script)).not.toContain("auth.mfa_recovery_codes");
   });
 });
 
-describe("the load script for the local target", () => {
+describe("the accounts in the load script", () => {
   it("loads accounts and identities, and no second factor or banned address", () => {
-    const script = build(LOCAL);
+    const script = build();
     const accountTables = loadedTables(script).filter((name) => name.startsWith("auth."));
 
     expect(accountTables).toEqual(["auth.users", "auth.identities"]);
@@ -177,14 +171,14 @@ describe("the load script for the local target", () => {
 
   // The database logs a row that it refuses, so nothing of a reader may be in the text at all.
   it("sends the database nothing that identifies a reader", () => {
-    const { text } = build(LOCAL);
+    const { text } = build();
 
     const personal = [EMAIL, NEW_EMAIL, PHONE, NEW_PHONE, FULL_NAME, PASSWORD_HASH];
     expect(personal.filter((value) => text.includes(value))).toEqual([]);
   });
 
   it("loads the kept columns of an account with a made-up address, and no column it does not know", () => {
-    const script = build(LOCAL);
+    const script = build();
 
     expect(loadedRow(script, "auth.users")).toEqual({
       id: "user-1",
@@ -198,7 +192,7 @@ describe("the load script for the local target", () => {
   });
 
   it("keeps the Google account id, so an author still reaches their own profile", () => {
-    const script = build(LOCAL);
+    const script = build();
 
     expect(loadedRow(script, "auth.identities")).toEqual({
       provider_id: GOOGLE_ID,
@@ -210,24 +204,12 @@ describe("the load script for the local target", () => {
 
   it("writes an account id with a backslash so that the database reads the same one", () => {
     const odd = { ...IDENTITY, provider_id: "a\\\\b" };
-    const script = build(LOCAL, [dataDump(), oneRow("auth.identities", odd)].join("\n"));
+    const script = build([dataDump(), oneRow("auth.identities", odd)].join("\n"));
     const { provider_id: providerId, identity_data: field } = loadedRow(script, "auth.identities");
     const data = JSON.parse(field.replaceAll("\\\\", "\\"));
 
     expect(providerId).toBe("a\\\\b");
     expect(data.sub).toBe("a\\b");
-  });
-});
-
-describe("the load script for the hosted target", () => {
-  it("brings second factors back and changes no address", () => {
-    const script = build(HOSTED);
-
-    expect(loadedTables(script)).toEqual(expect.arrayContaining(["auth.mfa_factors", "auth.mfa_recovery_codes"]));
-    expect(loadedTables(script)).toContain("public.banned_emails");
-    expect(script.text).toContain("totp-secret");
-    expect(loadedRow(script, "auth.users")).toEqual(READER);
-    expect(loadedRow(script, "auth.identities")).toEqual(IDENTITY);
   });
 });
 
@@ -243,13 +225,5 @@ describe("buildLoadScript", () => {
 
     expect(migrations.length).toBeGreaterThan(0);
     expect(withSequence).toEqual([]);
-  });
-
-  it.each(TARGETS)("names the %s target it was built for", (_name, target) => {
-    expect(build(target).target).toBe(target);
-  });
-
-  it("builds nothing for a target it does not know", () => {
-    expect(() => build({ kind: "production" })).toThrow(TypeError);
   });
 });

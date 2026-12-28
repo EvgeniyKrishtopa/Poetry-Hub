@@ -29,6 +29,7 @@ npm run knip           # dead code: unused files, exports, dependencies (ignores
 npm run deps:audit     # npm audit, fails on high/critical advisories not in scripts/audit-allowlist.json (each entry needs a reason + expiry)
 npm run deps:outdated  # ncu, fails on any available upgrade; held majors and why live in .ncurc.cjs
 npm run check:hosted   # compares the hosted Supabase project with the expected setup; by hand right before a deploy (docs/environment.md)
+npm run db:backup      # hosted data onto the owner's encrypted disk; also db:list, db:restore <name>, db:pull (local only; docs/pre-deploy-checklist.md, section 8)
 ```
 
 Validate with `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` before finishing a task.

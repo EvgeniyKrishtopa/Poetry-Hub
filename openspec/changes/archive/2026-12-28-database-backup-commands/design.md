@@ -1,5 +1,8 @@
 # Design
 
+> **2026-12-28, owner:** the restore into the hosted project (FR-5, group 4) was dropped before it was built. What is said about it
+> below was not built. `db:restore` takes only a backup's name and restores locally.
+
 ## Context
 
 See proposal.md, Why. Checked on 2026-12-28 against CLI 3.7.0, Postgres 17.12 and the local stack:
@@ -50,6 +53,7 @@ scripts/database/
   run-psql.mjs      run psql in the container, report the failing table
   pictures.mjs      compare a bucket with the target's rows, remove and upload
   restore.mjs       the local and the hosted restore
+  pull.mjs          db:pull: the question, then a backup and its local restore in one disk session
   prompts.mjs       ask for a typed answer; ask for a password without showing it
 ```
 
@@ -291,12 +295,16 @@ sequenceDiagram
   participant CLI as Supabase CLI
   participant Disk as Encrypted disk
   participant Local as Local stack
-  Cmd->>Local: running?
-  alt stopped
-    Cmd-->>Owner: run npx supabase start, exit 1
+  Cmd->>Local: running? (and is a hosted project linked?)
+  alt no
+    Cmd-->>Owner: what to run, exit 1
   end
   Cmd-->>Owner: local data will be erased, type yes
   Owner->>Cmd: yes
+  Cmd->>CLI: migration list
+  alt cannot be read, or has a migration this checkout does not have
+    Cmd-->>Owner: the reason, local data unchanged, exit 1
+  end
   Cmd->>CLI: backup of the hosted project (first diagram)
   alt incomplete
     Cmd-->>Owner: failed step, local data unchanged, exit 1

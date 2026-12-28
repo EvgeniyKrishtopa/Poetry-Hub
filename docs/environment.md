@@ -145,10 +145,9 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
     minute 17; the first two scheduled runs, on 2026-12-22 and 23, started about five hours late), so a day may bring
     three reads, not four. Supabase publishes no threshold: if it emails a pause
     warning anyway, raise the count (the `cron` line); a project that did pause is restored from its dashboard.
-- **Backups** (Supabase Free has none): `supabase db dump` of the roles, the schema and the data, plus a copy of
-  both buckets, by hand on the owner's machine into an encrypted folder: right after the first deploy, weekly, and
-  before every migration push onto a project with readers' data. Never in the repository or in GitHub. The
-  commands, the checks and the restore are section 8 of `docs/pre-deploy-checklist.md`.
+- **Backups** (Supabase Free has none; ADR 0038): `npm run db:backup` by hand on the owner's machine, weekly and before
+  every migration push onto a project with readers' data. It writes to an encrypted disk image, never to the
+  repository or GitHub. All four commands are in section 8 of `docs/pre-deploy-checklist.md`.
 - **Launch without email** (`email-delivery-flag`; ADR 0036):
   - [ ] Leave `EMAIL_DELIVERY_ENABLED`, `RESEND_API_KEY` and `EMAIL_FROM` unset on the hosting platform. No domain,
         SMTP sender or letter template is needed.

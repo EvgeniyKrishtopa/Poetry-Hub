@@ -19,6 +19,7 @@
     "keep-alive": "node scripts/keep-alive.mjs",
     "db:backup": "node scripts/db-backup.mjs",
     "db:list": "node scripts/db-list.mjs",
+    "db:pull": "node scripts/db-pull.mjs",
     "db:restore": "node scripts/db-restore.mjs",
     "prepare": "husky",
     "knip": "knip"

@@ -108,9 +108,10 @@ export function makeBackup(io, { source, projectRef, migrations, mountPoint }) {
   const numbers = countNumbers(dump.tables);
   const rows = countRows(dump.tables);
   const createdAt = startedAt.toISOString();
-  writeManifest(folder, { createdAt, projectRef, migrations, numbers, rows, lostPictures: [] });
+  const manifest = { createdAt, projectRef, migrations, numbers, rows };
+  writeManifest(folder, manifest);
   renameSync(folder, finalFolder);
-  return { ok: true, name, numbers };
+  return { ok: true, name, manifest };
 }
 
 /** `npm run db:backup`. */
@@ -126,7 +127,7 @@ export async function runBackup(io, { image, readLinkedRefFile }) {
     const { target } = project;
     const backup = makeBackup(io, { source: target, projectRef: target.ref, migrations: applied.versions, mountPoint });
     if (!backup.ok) return backup;
-    const numbers = describeNumbers(backup.numbers);
+    const numbers = describeNumbers(backup.manifest.numbers);
     return done(`backup ${backup.name} is complete: ${numbers}`);
   });
 }
