@@ -10,7 +10,8 @@ Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the il
 2026-12-18 (web analytics in `main`; the owner's checks by hand that were kept only in the progress notes) and
 2026-12-19 (the launch has Google sign-in only and no email, ADR 0036) and 2026-12-22 (the owner's platform
 decisions of 2026-12-18, the backup in section 8, a regression run of `main`) and 2026-12-23
-(`deploy-preparation` is in `main`; the regression defects checked again). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since
+(`deploy-preparation` is in `main`; the regression defects checked again) and 2026-12-28 (the first deploy is done:
+the finished steps are ticked, and section 7 lists what is only half checked). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since
 2026-12-02; their details are in `docs/environment.md`.
 
 The first deploy runs on **Vercel Hobby** and **Supabase Free** (owner, 2026-12-18), both in Frankfurt: Vercel's
@@ -68,7 +69,7 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
   - [x] The keep-alive workflow (PR #421): four reads a day with the publishable key only. It runs on `main` already
         and reads nothing until section 3 sets its two variables.
   - [x] ADR 0017 amended, and ADR 0037: only `main` deploys, in Frankfurt.
-- [ ] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy. Optional: take the patch
+- [x] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy. Optional: take the patch
       and minor upgrades `npm run deps:outdated` lists (on 2026-12-23: `lucide-react` 1.96.0 and `supabase` 3.8.0) as
       a chore run first.
 
@@ -96,37 +97,38 @@ site defect.
 
 Checks by hand that the recent changes left to the owner (a real browser or phone, not the assistant's):
 
-- [ ] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
+- [x] The header logo in Firefox under the dark colour scheme, and the tab icon in a real tab, light and dark browser
       themes (`docs/deferred.md`, `vintage-design-upgrade` 6.1).
-- [ ] The captcha and the theme button on a real phone (`ui-polish-and-theme-switcher`).
-- [ ] The phone menu on a real iPhone (`responsive-header-and-layout-polish`).
-- [ ] The hover states and the pen cursor (`url(/cursor-pen.svg)`) on a production build (`vintage-design-upgrade`).
-- [ ] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
+- [x] The captcha and the theme button on a real phone (`ui-polish-and-theme-switcher`; the live site, 2026-12-28).
+- [x] The phone menu on a real iPhone (`responsive-header-and-layout-polish`; the live site on the owner's phone,
+      2026-12-28, its model not recorded).
+- [x] The hover states and the pen cursor (`url(/cursor-pen.svg)`) on a production build (`vintage-design-upgrade`).
+- [x] A poem with a landscape illustration at 412 px width: the picture is whole and the text does not move while
       it loads (`web-vitals-and-search-visibility`; the local storage had no landscape file).
 
 ## 1. Accounts and services to create
 
-- [ ] A hosted Supabase project on the Free plan, region `eu-central-1` (Frankfurt): the region cannot be changed
-      later. Keep the database password in a password manager; the hosted check and the backups ask for it.
-- [ ] A Vercel project for this repository, on the Hobby plan. Note its production address. A connected repository
+- [x] A hosted Supabase project on the Free plan, region `eu-central-1` (Frankfurt): the region cannot be changed
+      later. Keep the database password in a password manager; the hosted check asks for it.
+- [x] A Vercel project for this repository, on the Hobby plan. Note its production address. A connected repository
       deploys `main` to production by itself, so a build can go out before steps 2 to 5 are done: connect it late,
       or keep the address private until step 6 and redeploy then. Check the Deployments tab right after the import.
-- [ ] Node 24: `package.json` sets `engines.node` to `24.x`, the major of `.nvmrc` and CI, and Vercel builds with it
+- [x] Node 24: `package.json` sets `engines.node` to `24.x`, the major of `.nvmrc` and CI, and Vercel builds with it
       whatever its own default (Node 26 as of 2026-12-15) or the project's Settings → Build and Deployment →
       Node.js Version say. Nothing to set; after the first build, look at that setting and at the Node version the
       build ran on.
-- [ ] The Function Region is `fra1`: `vercel.json` sets it, so nothing to set; look under Settings → Functions after
+- [x] The Function Region is `fra1`: `vercel.json` sets it, so nothing to set; look under Settings → Functions after
       the first build.
-- [ ] **[web-analytics]** In that project, Analytics → Enable, before the deploy of step 6.
-- [ ] A Contentful space and a Content Delivery API token.
-- [ ] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
+- [x] **[web-analytics]** In that project, Analytics → Enable, before the deploy of step 6.
+- [x] A Contentful space and a Content Delivery API token.
+- [x] A Google Cloud OAuth consent screen and a "Web application" client, redirect URI
       `https://<project-ref>.supabase.co/auth/v1/callback`.
-- [ ] Publish that consent screen: Google Auth Platform → Audience → Publish app, from "Testing" to "In production".
+- [x] Publish that consent screen: Google Auth Platform → Audience → Publish app, from "Testing" to "In production".
       In "Testing" only the listed test users can sign in.
-- [ ] A Telegram bot and the chat id for the contact form.
+- [x] A Telegram bot and the chat id for the contact form.
 - No domain, SMTP sender or Resend account: the launch sends no email (`docs/environment.md`, Email delivery). The
   built-in Supabase sender would reach only the organisation's members, at most 2 letters an hour.
-- [ ] **[hardening]** A Cloudflare Turnstile widget for the site's host.
+- [x] **[hardening]** A Cloudflare Turnstile widget for the site's host.
 - [x] **[hardening]** A Sentry project with the Next.js platform (created 2026-11-30).
 - [x] **[hardening]** In that project's settings, Security & Privacy: "Prevent Storing of IP Addresses" on. The
       app cannot strip what Sentry adds on receipt (done by the owner, 2026-11-30).
@@ -134,13 +136,13 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 
 ## 2. Contentful content
 
-- [ ] Content type `tag` (`name`, `slug`) and one published entry per genre.
-- [ ] One published Home banner entry (`homeBanner`) and the Greeting entries `about_project_home` and
+- [x] Content type `tag` (`name`, `slug`) and one published entry per genre.
+- [x] One published Home banner entry (`homeBanner`) and the Greeting entries `about_project_home` and
       `call_to_action_signup`.
-- [ ] Published `greeting` entries (`key`, `title`, `message`) with the keys `about_page` and
+- [x] Published `greeting` entries (`key`, `title`, `message`) with the keys `about_page` and
       `privacy_policy`. Without them `/about` and `/privacy` show the error screen.
-- [ ] The About page's rules: paste them from [`docs/launch-texts.md`](launch-texts.md).
-- [ ] The privacy policy (the `privacy_policy` entry): paste it from [`docs/launch-texts.md`](launch-texts.md). It
+- [x] The About page's rules: paste them from [`docs/launch-texts.md`](launch-texts.md).
+- [x] The privacy policy (the `privacy_policy` entry): paste it from [`docs/launch-texts.md`](launch-texts.md). It
       names Sentry, Cloudflare Turnstile and Vercel Web Analytics, says that only necessary cookies are set and that
       data is processed abroad, and promises no letters.
 
@@ -148,37 +150,37 @@ Checks by hand that the recent changes left to the owner (a real browser or phon
 
 Push every migration **before** the app ships. On an empty project one command applies them all in order.
 
-- [ ] Link the CLI to the hosted project (`npx supabase login`, then `npx supabase link --project-ref <ref>`),
+- [x] Link the CLI to the hosted project (`npx supabase login`, then `npx supabase link --project-ref <ref>`),
       then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3). Never add
       `--include-seed`. An empty project needs no backup before this first push; every later push onto a project
       with readers' data needs one first (section 8).
-- [ ] Start the keep-alive workflow (`keep-alive.yml`) right after the push: the free project's quiet week begins
+- [x] Start the keep-alive workflow (`keep-alive.yml`) right after the push: the free project's quiet week begins
       when it is created, not when the site goes live. In the repository's Settings → Secrets and variables →
       Actions → Variables, add the variables `SUPABASE_URL` (the project's `https://<ref>.supabase.co`) and
       `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key; the run refuses any other key). Then run the workflow by
       hand (Actions → Keep-alive → Run workflow): its log shows `keep-alive: status 200`, not the "not configured"
       notice (`docs/environment.md`, Keep-alive).
-- [ ] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
-- [ ] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
-  - [ ] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
-  - [ ] trigger `cap_author_folder_objects` on `storage.objects`;
-  - [ ] policy `image buckets take the plain upload only` on `storage.objects`.
+- [x] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
+- [x] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
+  - [x] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;
+  - [x] trigger `cap_author_folder_objects` on `storage.objects`;
+  - [x] policy `image buckets take the plain upload only` on `storage.objects`.
 
 ## 4. Supabase dashboard
 
-- [ ] URL Configuration: Site URL is the production address.
-- [ ] Redirect URLs, exact, no `**` and no `localhost`: only `<site>/auth/callback?from=sign-in` and
+- [x] URL Configuration: Site URL is the production address.
+- [x] Redirect URLs, exact, no `**` and no `localhost`: only `<site>/auth/callback?from=sign-in` and
       `<site>/auth/callback?from=sign-up`. The hosted config check fails on any extra entry.
-- [ ] Providers → Google: enabled, with the client id and secret. "Allow new users to sign up" on.
-- [ ] Hooks → Before User Created: Postgres function `public.reject_banned_signup`.
-- [ ] **[hardening]** Providers → Email, password settings: minimum length 12; lowercase, uppercase, digits and
+- [x] Providers → Google: enabled, with the client id and secret. "Allow new users to sign up" on.
+- [x] Hooks → Before User Created: Postgres function `public.reject_banned_signup`.
+- [x] **[hardening]** Providers → Email, password settings: minimum length 12; lowercase, uppercase, digits and
       symbols; "Secure password change" on; "Require current password" on if offered. The hosted check compares them.
-- [ ] Providers → Email: then turn the provider **off**. No letter template and no SMTP sender.
-- [ ] **[hardening]** Multi-Factor: app authenticator (TOTP) enabled.
-- [ ] **[hardening]** Attack Protection: captcha on, provider Turnstile, the secret key. Turn it on together
+- [x] Providers → Email: then turn the provider **off**. No letter template and no SMTP sender.
+- [x] **[hardening]** Multi-Factor: app authenticator (TOTP) enabled.
+- [x] **[hardening]** Attack Protection: captcha on, provider Turnstile, the secret key. Turn it on together
       with the deploy of the app that sends tokens.
-- [ ] **[hardening]** Storage settings: S3 protocol connection off, no S3 access keys.
-- [ ] JWT Keys: note the signing mode. **[hardening]** The plan expects asymmetric signing keys.
+- [x] **[hardening]** Storage settings: S3 protocol connection off, no S3 access keys.
+- [x] JWT Keys: note the signing mode. **[hardening]** The plan expects asymmetric signing keys.
 
 ## 5. Environment variables on Vercel
 
@@ -202,7 +204,7 @@ Set them in the Production environment. "Build" ones must exist when the app is 
 
 No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in Sentry show minified code.
 
-- [ ] Every required variable above, and each optional one you need, is set in Vercel's Production environment
+- [x] Every required variable above, and each optional one you need, is set in Vercel's Production environment
       before the build, with no quotes around the value.
 - [ ] Each variable above is saved for Production only, with Preview and Development unticked, and in the project's
       Settings → Security, Git Fork Protection stays on. `vercel.json` decides for this repository's own branches
@@ -212,34 +214,50 @@ No `SENTRY_AUTH_TOKEN`: source maps are not uploaded, so browser stack traces in
 
 ## 6. Deploy and the first hour
 
-- [ ] **[hardening]** Right before step 1, run `npm run check:hosted` (`docs/environment.md`, "Hosted config
+- [x] **[hardening]** Right before step 1, run `npm run check:hosted` (`docs/environment.md`, "Hosted config
       check") and fix every mismatch. On the first deploy the only one to expect is the captcha, if it is not on
       yet (section 4). Step 9 runs the check again with the captcha on.
 
 In this order:
 
-1. [ ] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
-2. [ ] Contentful → Settings → Webhooks: `POST https://<site>/api/revalidate`, header
+1. [x] Deploy, or redeploy if Vercel already built: `NEXT_PUBLIC_` values are fixed at build time.
+2. [x] Contentful → Settings → Webhooks: `POST https://<site>/api/revalidate`, header
        `x-contentful-webhook-secret`, triggers Entry and Asset → Publish and Unpublish.
-3. [ ] Sign up on `/signup` with the owner's Google account.
-4. [ ] Make it the admin in the SQL editor, and check that one row was inserted:
+3. [x] Sign up on `/signup` with the owner's Google account.
+4. [x] Make it the admin in the SQL editor, and check that one row was inserted:
        `insert into public.admins (user_id) select id from auth.users where email = '<owner email>';`
-5. [ ] **[hardening]** At once, open `/admin/verify` and enrol the authenticator app. Until then anyone with the
+5. [x] **[hardening]** At once, open `/admin/verify` and enrol the authenticator app. Until then anyone with the
        owner's password could enrol theirs.
-6. [ ] **[hardening]** Vercel Firewall, one rate-limiting rule (the Hobby plan allows one): per IP, counting
-       Server Action POSTs only, 60 per minute on all paths. The owner chose it on 2026-12-18 because it also covers
+6. [x] **[hardening]** Vercel Firewall, one rate-limiting rule (the Hobby plan allows one): per IP, counting
+       Server Action POSTs only (Method equals `POST` and Request Header `Next-Action` exists), 60 per minute on all
+       paths. The owner chose it on 2026-12-18 because it also covers
        the contact form, which has no other per-IP limit besides the captcha; the 10-per-minute rule on `/login` and
        `/signup` is left out (the captcha and Supabase's own limits cover them).
-7. [ ] **[hardening]** Check that the captcha works (the contact form), and only then raise Supabase's Rate Limits,
-       per 5 minutes: token refreshes 1800.
-8. [ ] On `/admin/home`, choose the poems and authors for the home page.
-9. [ ] **[hardening]** Run the hosted configuration check script (group 11) and fix every mismatch.
+7. [x] **[hardening]** Check that the captcha works (the contact form), and only then raise Supabase's Rate Limits,
+       per 5 minutes: token refreshes 1800. The field is "Rate limit for sign-ins (PKCE flow, passwords, ID token) and
+       token refreshes"; its default is 150, shown as "1800 requests per hour".
+8. [x] On `/admin/home`, choose the poems and authors for the home page.
+9. [ ] **[hardening]** Run the hosted configuration check script (group 11) and fix every mismatch. Skipped on the
+       first deploy (owner, 2026-12-28): the run before step 1 was on 2026-12-26, and since then only the captcha and
+       the limit of step 7 were changed.
 
 ## 7. Checks on the live site
 
+Half checked on 2026-12-28, so still unticked below:
+
+| Check | Done | Left |
+| --- | --- | --- |
+| Section 1 of `docs/security-post-deploy.md` | See the notes there | See the notes there |
+| Web analytics | A guest's report goes out without the query; no cookie or storage entry | The dashboard; no report from the admin |
+| Contentful publish | The webhook answers 200 in Contentful's Activity log | Watch the very next load of `/` show a new title |
+| Google only on `/login` and `/signup` | No password field, Google sign-up works | Sign out and sign in with Google on `/login` |
+| Poems | 12 created | Edit one, delete one |
+| Share cards | Telegram and WhatsApp show the title and the picture | VK |
+| Sentry | A browser error is accepted, the email masked, the query dropped | See it in the Issues list; an error from the server |
+
 - [ ] **[hardening]** On the same day, run section 1 of `docs/security-post-deploy.md`: it confirms the
       protections on the hosted stack.
-- [ ] `/about` and `/privacy` open.
+- [x] `/about` and `/privacy` open.
 - [ ] **[web-analytics]** As a guest: the report goes to `/_vercel/insights/view`, visits and countries appear in
       the dashboard, addresses carry no query, no analytics cookie or storage entry appears. Signed in as the admin,
       no report is sent (`docs/environment.md`, Web Analytics).
@@ -248,20 +266,21 @@ In this order:
 - [ ] **[hardening]** Sign in with Google, return after more than an hour, and you are still signed in
       (`docs/deferred.md`, `pre-deploy-security-hardening` 4.5).
 - [ ] `/login` and `/signup` offer Google only, with no email or password field; sign up and sign in with Google.
-- [ ] Direct calls to Supabase Auth for password sign-up, password sign-in and recovery are each refused with
-      the expected error code (`docs/environment.md`, Launch without email). **An accepted call stops the launch.** This proves the captcha;
-      only `npm run check:hosted` proves the Email provider is off.
-- [ ] One contact form message arrives in Telegram.
-- [ ] Upload one author photo and one poem illustration; both show.
+- [x] Direct calls to Supabase Auth for password sign-up, password sign-in and recovery are each refused with
+      the expected error code (`docs/environment.md`, Launch without email). **An accepted call stops the launch.** This
+      proves the captcha; that the Email provider is off shows in `npm run check:hosted`, or in `external.email: false`
+      of the public `GET <project>/auth/v1/settings`.
+- [x] One contact form message arrives in Telegram.
+- [x] Upload one author photo and one poem illustration; both show.
 - [ ] Create, edit and delete a poem.
 - [ ] A blocked and a banned throwaway account, all steps of `docs/environment.md`, Blocked account, on the live
       site: the refused Google sign-in, the direct call with a token from before the block, and the ban hook.
 - [ ] The hosted half of the admin check (`docs/deferred.md`, `admin-moderation` 2.8).
 - [ ] `/` signed out in both themes at 360, 768 and 1280 px: the hero text reads over the photo.
-- [ ] `/robots.txt`, `/sitemap.xml` and one poem page's `<head>` use the production address, not `localhost`.
+- [x] `/robots.txt`, `/sitemap.xml` and one poem page's `<head>` use the production address, not `localhost`.
 - [ ] Submit the sitemap in Google Search Console and Yandex Webmaster.
 - [ ] Share a poem link in Telegram, VK and WhatsApp and check the card (`docs/deferred.md`, `seo-metadata` 6.5).
-- [ ] **[hardening]** Scan the `/admin/verify` QR code with a phone app, if not done during enrolment.
+- [x] **[hardening]** Scan the `/admin/verify` QR code with a phone app, if not done during enrolment.
 - [ ] **[hardening]** Sentry's Issues list receives errors from the live site, and an event shows no address, cookie,
       query string; the error message arrives with such values masked. No alert rules are set up, so look there
       yourself. Rollback: remove
@@ -272,7 +291,7 @@ In this order:
       example `chore/deploy-check`) and open a pull request from it; Vercel's Deployments tab shows no deployment for
       either. Delete the branch. The production deployment's functions run in `fra1` (its details page, or
       Settings → Functions).
-- [ ] The keep-alive workflow (`keep-alive.yml`, set up in section 3 with `SUPABASE_URL` and
+- [x] The keep-alive workflow (`keep-alive.yml`, set up in section 3 with `SUPABASE_URL` and
       `SUPABASE_PUBLISHABLE_KEY`) ran on schedule on the first day (GitHub → Actions → Keep-alive; 00:17, 06:17, 12:17
       and 18:17 UTC): every run is green and shows `status 200`. GitHub starts runs late (hours late on 2026-12-22 and
       23) and can drop one at a busy time, so judge by the day's runs, not by the clock.
@@ -286,9 +305,12 @@ in an unencrypted cloud folder: the data dump holds readers' emails, sign-in rec
 admin's second-factor secret. A scheduled dump in CI was rejected for the same reason (the database password
 would live in CI secrets, the dumps in GitHub storage).
 
-- [ ] Open the encrypted folder and make a new dated one inside it, `<dated folder>` below.
-- [ ] The database, in three files (the CLI asks for the database password, or reads `SUPABASE_DB_PASSWORD` from
-      the shell):
+First backup: 2026-12-28 (12 poems, 1 photo, 8 illustrations).
+
+- [x] Open the encrypted folder and make a new dated one inside it, `<dated folder>` below.
+- [x] The database, in three files. Docker must run. After `npx supabase login` the CLI makes a temporary database
+      login by itself, so it needs no database password; run the three commands one after another, because two at once
+      replace each other's login and one fails with `password authentication failed`:
 
       ```sh
       npx supabase db dump --remote=<ref> --role-only -f <dated folder>/roles.sql
@@ -296,7 +318,7 @@ would live in CI secrets, the dumps in GitHub storage).
       npx supabase db dump --remote=<ref> --data-only --use-copy -f <dated folder>/data.sql
       ```
 
-- [ ] The uploaded pictures, which a database dump does not hold (Supabase CLI storage commands are
+- [x] The uploaded pictures, which a database dump does not hold (Supabase CLI storage commands are
       experimental; if one fails, download the two buckets from the Storage page of the dashboard instead):
 
       ```sh
@@ -304,8 +326,9 @@ would live in CI secrets, the dumps in GitHub storage).
       npx supabase storage cp -r ss:///poem-illustrations <dated folder>/poem-illustrations --remote=<ref> --experimental
       ```
 
-- [ ] Check that none of the files is empty, and that `data.sql` names the `public.poems` table.
-- [ ] Close the encrypted folder. Keep the last four weekly backups and the one before each migration.
+- [x] Check that none of the files is empty, and that `data.sql` has rows under its `COPY "public"."poems"` line (the
+      dump quotes the names, so a search for `public.poems` does not find it).
+- [x] Close the encrypted folder. Keep the last four weekly backups and the one before each migration.
 - A restore into a new project (Supabase's backup and restore guide), with `<connection string>` from the new
   project's Connect panel: `psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file
   schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "<connection string>"`,
@@ -321,7 +344,7 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 
 - The wording of the letters (recovery, "Confirm sign up", the admin's warning and action emails) is not needed for
   the launch; decide it when email delivery is turned on.
-- [ ] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
+- [x] The texts on the home page, the hero image and the hero photo in Contentful (`home-page-sections`,
       `home-contentful-content`).
 - [x] The production address (`seo-metadata`): Vercel's `*.vercel.app` one, so `SITE_URL` is not set (owner,
       2026-12-04; a custom domain, if ever, not soon). If one is added, redeploy, set `SITE_URL` if the pages do
@@ -333,7 +356,7 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [x] The free-plan limits (owner, 2026-12-18): uploads lowered to 4 MB, a keep-alive read against pausing,
       backups by hand (section 8), only `main` builds on Vercel, Node 24 through `engines`. The code half is in
       `main` (section 0).
-- [ ] The admin's texts (`admin-moderation`, `admin-violations-feedback`), in `src/features/admin/model/`:
+- [x] The admin's texts (`admin-moderation`, `admin-violations-feedback`), in `src/features/admin/model/`:
       `admin-messages.ts`.
 - [x] **[hardening]** Russian law on cross-border data transfer (152-FZ): not treated as applicable (owner,
       2026-11-30; no lawyer consulted). Extended on 2026-12-04 to the assistant reading production error events

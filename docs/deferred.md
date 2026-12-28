@@ -58,7 +58,7 @@ Archived at `openspec/changes/archive/2026-09-29-add-contentful-home-greeting/`.
 - **Why:** after the user published an edited title, the Contentful Delivery API still served the old entry (`publishedAt` 2026-09-28, `publishedVersion` 10), so the fresh title could not be observed.
 - **Verified instead:** production server: correct secret → 200 `{"revalidated":true}`; wrong or missing secret → 401; `GET` → 405; secret unset → 503 plus a server log line. Unit tests assert `revalidateTag("contentful", { expire: 0 })` is called only on a valid secret.
 - **Decision:** user, 2026-09-29: skip the live step.
-- **Status:** open. Natural place to close it is the deploy step (design.md rollout steps 3 and 5): after setting up the real Contentful webhook, publish once and confirm the page updates.
+- **Status:** open. The real webhook is set up (first deploy, 2026-12-28): Contentful's Activity log shows HTTP 200 for a publish, and an edited text reached `/`, but that load followed the page's own refresh, not the webhook. To close it: publish an edited title and confirm that the very next load of `/` shows it.
 
 ## add-ci-pipeline
 
@@ -226,7 +226,7 @@ Archived at `openspec/changes/archive/2026-11-20-seo-metadata/`.
 - **Why:** no public address exists yet: the app is not deployed, and a local production build cannot be reached by the messengers' servers. The production address is decided (owner, 2026-12-04): Vercel's `*.vercel.app` one.
 - **Verified instead:** the nine crawler user agents (Googlebot, YandexBot, bingbot, `TelegramBot (like TwitterBot)`, vkShare, WhatsApp, facebookexternalhit, Twitterbot, `Slackbot-LinkExpanding`) against the final production build: eight have `og:title`, `og:description`, `og:image` and the canonical link inside `<head>`, and Googlebot streams them after `</head>`, which it reads (task 5.5).
 - **Decision:** none yet; the task's own text says to record the step here as blocked when no public address is available.
-- **Status:** open. To close it: after the first deploy (or with a production build behind a tunnel), paste a poem link into Telegram, VK and WhatsApp, record what each shows, and add a bot that shows the generic card to `htmlLimitedBots` in `next.config.ts` (the full default pattern from task 1.4 plus the addition, with a comment). Then remove the `blocked` marker, tick 6.5 in `tasks.md` and set this entry to `resolved`.
+- **Status:** open, VK is left. Telegram and WhatsApp show the poem's title, its author and the illustration (the owner, first deploy, 2026-12-28; a 3.7 MB PNG). To close it: after the first deploy (or with a production build behind a tunnel), paste a poem link into Telegram, VK and WhatsApp, record what each shows, and add a bot that shows the generic card to `htmlLimitedBots` in `next.config.ts` (the full default pattern from task 1.4 plus the addition, with a comment). Then remove the `blocked` marker, tick 6.5 in `tasks.md` and set this entry to `resolved`.
 
 ## home-page-sections
 
@@ -292,7 +292,7 @@ Archived at `openspec/changes/archive/2026-12-02-pre-deploy-security-hardening/`
 - **Why:** more changes will land before the deploy, so a run now would go stale.
 - **Verified instead:** unit tests of every comparison and guard; the script without variables exits 1 and prints variable names only; field names read from the Management API's OpenAPI schema; the account query run on the local stack as `supabase_read_only_user` (the role bypasses row security and counted the six seeded accounts).
 - **Decision:** owner, 2026-12-01.
-- **Status:** open. To close it: run the check right before the deploy (`docs/environment.md`, Deploy checklist, Hosted config check). A mismatch on a correct project there is a defect of the script.
+- **Status:** resolved (first deploy: the owner ran the check against the hosted project on 2026-12-26, before the captcha was turned on, and closed the step; its output was not recorded here). The second run, with the captcha on, was skipped by the owner on 2026-12-28. Seen instead from outside that day: Google is the only provider on, and calls without a captcha token answer `captcha_failed`.
 
 ### pre-deploy-security-hardening · 12.3 — SonarQube Cloud analysis not yet seen on a pull request
 
@@ -392,7 +392,7 @@ Archived at `openspec/changes/archive/2026-12-19-email-delivery-flag/`.
 - **Why:** nothing is deployed yet.
 - **Verified instead:** the step is written in the Deploy checklist of `docs/environment.md` (Launch without email) and in section 7 of `docs/pre-deploy-checklist.md`; the calls were not run.
 - **Decision:** opsx-propose-review, 2026-12-19: a deploy-time check by the owner.
-- **Status:** open. To close it: run the three calls right after the first deploy and record the answers here. An accepted call stops the launch.
+- **Status:** resolved (first deploy, 2026-12-28): sign-up, password sign-in and recovery, each without a captcha token, answered HTTP 400 `captcha_failed`. The public `/auth/v1/settings` shows Google as the only provider on, so Email is off.
 
 ### email-delivery-flag · 4.4 — owner has not followed the checklist on an empty project
 
@@ -402,4 +402,4 @@ Archived at `openspec/changes/archive/2026-12-19-email-delivery-flag/`.
 - **Why:** it is the first deploy itself.
 - **Verified instead:** the documents were searched for SMTP, recovery and "Confirm sign up": each mention is marked as needed only with email delivery on.
 - **Decision:** opsx-propose-review, 2026-12-19: a deploy-time check by the owner.
-- **Status:** open. To close it: after the first deploy, record the outcome here. The `check:hosted` half is also 11.3 of `pre-deploy-security-hardening`.
+- **Status:** resolved (first deploy, 2026-12-25 to 2026-12-28): the owner followed the checklist on an empty project, signed up with Google and set no SMTP sender or letter template. The `check:hosted` half is 11.3 of `pre-deploy-security-hardening`: run on 2026-12-26, the second run skipped.
