@@ -84,13 +84,18 @@ function prepareLocalRestore(folder, manifest, readRepoVersions) {
   return { ok: true, tables: dump.tables, script };
 }
 
-function describeFailedLoad(load) {
-  if (load.isUnknown) return fail(...load.lines, "run the same restore again", TEST_DATA_BACK);
-  return fail(...load.lines, "the local database is empty now", TEST_DATA_BACK);
+// The whole command, because `db:pull` restores too, and its owner has typed no restore to repeat.
+function restoreAgain(name) {
+  return `run the restore again: npm run db:restore -- --target local --backup ${name}`;
+}
+
+function describeFailedLoad(load, name) {
+  const outcome = load.isUnknown ? restoreAgain(name) : "the local database is empty now";
+  return fail(...load.lines, outcome, TEST_DATA_BACK);
 }
 
 /** Replaces the local database and pictures with one backup of the open disk. */
-function restoreLocally(io, { mountPoint, name, manifest, readRepoVersions }) {
+export function restoreLocally(io, { mountPoint, name, manifest, readRepoVersions }) {
   const folder = join(mountPoint, name);
   const prepared = prepareLocalRestore(folder, manifest, readRepoVersions);
   if (!prepared.ok) return fail(...prepared.lines, NOTHING_CHANGED);
@@ -104,7 +109,7 @@ function restoreLocally(io, { mountPoint, name, manifest, readRepoVersions }) {
 
   io.report("loading the rows");
   const load = runLoadScript(io, prepared.script);
-  if (!load.ok) return describeFailedLoad(load);
+  if (!load.ok) return describeFailedLoad(load, name);
 
   io.report("applying later migrations");
   const migrated = applyLaterMigrations(io);
@@ -117,8 +122,8 @@ function restoreLocally(io, { mountPoint, name, manifest, readRepoVersions }) {
   // The reset has emptied the buckets, so there is nothing to lose that a fresh backup would have to hold.
   const pictures = restorePictures(io, LOCAL_TARGET, { chosen, safetyCopy: chosen });
   if (!pictures.ok) {
-    const advice = "the rows are restored; for the pictures run the same restore again";
-    return fail(...pictures.lines, advice, CACHED_PAGES, TEST_DATA_BACK);
+    const advice = restoreAgain(name);
+    return fail(...pictures.lines, `the rows are restored; for the pictures ${advice}`, CACHED_PAGES, TEST_DATA_BACK);
   }
   const numbers = describeNumbers(manifest.numbers);
   return done(`backup ${name} is restored locally: ${numbers}`, ...pictures.lines, CACHED_PAGES, TEST_DATA_BACK);

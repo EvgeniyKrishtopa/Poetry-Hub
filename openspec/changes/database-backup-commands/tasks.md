@@ -42,7 +42,14 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
 
 ## 3. Pull <!-- judgement-heavy -->
 
-- [ ] 3.1 `prompts.mjs`, `db-pull.mjs` and the `db:pull` script (FR-7, NFR-3); verify with tests: `yes` goes on, anything else, an empty answer and a run without a terminal change nothing, a stopped stack is reported before the question, a failed backup leaves the local data alone
+- [x] 3.1 `prompts.mjs`, `db-pull.mjs` and the `db:pull` script (FR-7, NFR-3); verify with tests: `yes` goes on, anything else, an empty answer and a run without a terminal change nothing, a stopped stack is reported before the question, a failed backup leaves the local data alone
+  - Result (2026-12-28), group 3: the tests above pass; of 20 deliberate breakages 19 were noticed by a test, the other is the
+    entry not handing on the reader of the link file, which stops the command before the question. In a real terminal, with
+    a throwaway encrypted image in the scratchpad and the local stack read as the source: `yes`, then the disk password typed
+    for `hdiutil`, for a new disk and for an existing one, and the disk closed afterwards; Ctrl+C, a wrong disk password and
+    an answer from a pipe each ended with exit code 1 and no step of the restore. The steps that change the local stack were
+    not run there but written down; the same code ran for real in task 2.4. Not run: the command against the hosted project
+    (task 6.2). The password prompt of `prompts.mjs` belongs to group 4, the only one that needs it
 
 ## 4. Hosted restore <!-- judgement-heavy -->
 

@@ -10,6 +10,7 @@ export async function runCommand(name, work) {
     env: process.env,
     now: () => new Date(),
     wait,
+    terminal: { input: process.stdin, output: process.stdout },
     // A backup takes minutes, so each step is announced when it starts.
     report: (line) => console.log(`${name}: ${line}`),
   };

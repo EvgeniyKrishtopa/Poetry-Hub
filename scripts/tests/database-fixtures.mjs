@@ -3,6 +3,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
+import { PassThrough } from "node:stream";
 import { vi } from "vitest";
 
 export const REF = "abcdefghijklmnopqrst";
@@ -52,6 +53,16 @@ export function dataDump({ files = FILES, photoPath = PHOTO.path } = {}) {
   const cases = copyBlock("public.violation_cases", ["id"], []);
   const objects = copyBlock("storage.objects", ["bucket_id", "name", "metadata"], files.map(fileRow));
   return ["SET row_security = off;", users, profiles, poems, cases, objects, "RESET ALL;", ""].join("\n");
+}
+
+/** A terminal whose owner has typed one answer, or has left with Ctrl+D when there is none. `output.read()` is what they saw. */
+export function createTerminal({ answer, isTTY = true }) {
+  const input = new PassThrough();
+  input.isTTY = isTTY;
+  if (answer === undefined) input.end();
+  else input.write(`${answer}\n`);
+  const output = new PassThrough({ encoding: "utf8" });
+  return { input, output };
 }
 
 function valueAfter(words, flag) {

@@ -16,6 +16,7 @@ const SECOND_NAME = "2026-12-28_141333";
 const LATER_MIGRATION = "20261101000000";
 const USAGE = "usage: npm run db:restore -- --target local|hosted --backup <name>";
 const RESET = `npx supabase db reset --no-seed --version ${MIGRATIONS.at(-1)}`;
+const RESTORE_AGAIN = `run the restore again: npm run db:restore -- --target local --backup ${BACKUP_NAME}`;
 const TEST_DATA_BACK = "to bring the test data back, run: npx supabase db reset";
 const CACHED_PAGES = expect.stringContaining("shows old pages from its cache");
 const LOCAL_RUN = ["--target", "local", "--backup", BACKUP_NAME];
@@ -207,7 +208,7 @@ describe("db:restore, when a step fails", () => {
 
     expect(result.ok).toBe(false);
     expect(result.lines[0]).toContain("unknown");
-    expect(result.lines).toContain("run the same restore again");
+    expect(result.lines).toContain(RESTORE_AGAIN);
     expect(result.lines).not.toContain("the local database is empty now");
     expect(changes(mac)).toEqual(["db reset", "load"]);
   });
@@ -233,7 +234,7 @@ describe("db:restore, when a step fails", () => {
     expect(result.lines).toEqual([
       `${PHOTO.bucket}: ${PHOTO.path} could not be uploaded`,
       `to see the files of ${PHOTO.bucket}, run: npx supabase storage ls -r ss:///${PHOTO.bucket} --experimental`,
-      "the rows are restored; for the pictures run the same restore again",
+      `the rows are restored; for the pictures ${RESTORE_AGAIN}`,
       CACHED_PAGES,
       TEST_DATA_BACK,
     ]);

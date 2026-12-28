@@ -457,7 +457,8 @@ describe("makeBackup", () => {
     const { mountPoint } = mac.state;
     const backup = makeBackup(mac.io, { source: { kind: "local" }, projectRef: "local", migrations: [], mountPoint });
 
-    expect(backup).toEqual({ ok: true, name: BACKUP_NAME, numbers: { poems: 2, authors: 1, pictures: 2 } });
+    expect(backup).toMatchObject({ ok: true, name: BACKUP_NAME });
+    expect(backup.manifest.numbers).toEqual({ poems: 2, authors: 1, pictures: 2 });
     expect(mac.started().filter((line) => line.includes("--remote"))).toEqual([]);
   });
 });
