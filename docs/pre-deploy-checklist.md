@@ -304,22 +304,21 @@ in an unencrypted cloud folder: the data dump holds readers' emails, sign-in rec
 admin's second-factor secret. A scheduled dump in CI was rejected for the same reason (the database password
 would live in CI secrets, the dumps in GitHub storage).
 
-The commands (macOS, Docker running, the CLI linked to the project). The backups lie on the encrypted disk image
-`~/Documents/PoetryHubBackups.sparsebundle`; macOS asks for its password. Keep that password in the password manager:
-without it every backup is lost.
+The commands (macOS, Docker running, the CLI linked to the project). They ask for the password of the encrypted disk
+image `~/Documents/PoetryHubBackups.sparsebundle`, kept in the password manager: without it every backup is lost.
 
 | Command | What it does |
 | --- | --- |
-| `npm run db:backup` | copies the hosted database and the pictures into a new dated folder and checks the copy |
-| `npm run db:list` | shows the backups on the disk |
+| `npm run db:backup` | copies the hosted database and the pictures into a new dated folder |
+| `npm run db:list` | shows the backups on the disk; one that ends in `.partial` was not finished |
 | `npm run db:restore <name>` | replaces the **local** data with one backup |
-| `npm run db:pull` | makes a backup and restores it locally, after a typed `yes` |
+| `npm run db:pull` | makes a backup and restores it locally |
 
 - No command writes to the hosted project. Bring it back by hand into a new project (last item below).
 - The local copy has made-up email addresses and no sessions. `npx supabase db reset` brings the test data back.
-- The local stack listens on every network interface with a well-known password: on a network of others, stop it
-  (`npx supabase stop`) or bring the test data back.
-- Old backups are deleted by hand. Every `db:pull` leaves one too.
+- Eject the disk in Finder first if it is open there. Delete old backups by hand; every `db:pull` leaves one too.
+- On a new Mac, make the disk once: `hdiutil create -size 2g -type SPARSEBUNDLE -fs APFS -encryption AES-256 -volname
+  PoetryHubBackups ~/Documents/PoetryHubBackups.sparsebundle`.
 
 By hand, without the repository, and how the first backup was made: 2026-12-28 (12 poems, 1 photo, 8 illustrations).
 

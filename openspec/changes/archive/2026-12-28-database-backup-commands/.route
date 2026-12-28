@@ -1,2 +1,0 @@
-full
-# more than one module: yes (a new scripts/database/, package.json, docs); data schema: no (no migration; a restore changes rows, not tables); shared contract: no
