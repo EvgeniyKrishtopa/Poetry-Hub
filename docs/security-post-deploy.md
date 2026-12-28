@@ -25,13 +25,20 @@ Effort: **small** is up to a day of work, **medium** is two to four days with th
 
 Closes A02-4 and confirms the pre-deploy protections work on the hosted stack. Small effort, no code.
 
-- [ ] The response carries `Strict-Transport-Security`. Vercel adds it itself; check it again for a custom
+Run on 2026-12-28 against `https://poetry-hub-oglk.vercel.app`. Confirmed parts of the items still unticked: the CSP
+header is there and `X-Powered-By` is not; Google sign-up works, both pages offer Google only, and the captcha shows on
+the contact form; the owner has enrolled TOTP, and `/admin` signed out answers 200 and leads to `/login`; a browser
+error reached Sentry with the email masked and no cookie; the public author photo has no EXIF, but nobody recorded
+whether the original had any.
+
+- [x] The response carries `Strict-Transport-Security`. Vercel adds it itself; check it again for a custom
       domain (`curl -I https://<production domain>`). If it is missing, add it to `SECURITY_HEADERS` in
       `src/proxy.ts`.
 - [ ] The CSP header is present, the `sb-*` cookies are HttpOnly and Secure, and there is no `X-Powered-By`.
 - [ ] Google sign-in works, `/login` and `/signup` offer nothing else, and the captcha shows on the contact form.
       With email delivery on, also check password sign-in, recovery and the captcha on their forms.
-- [ ] The Vercel Firewall rule fires on a burst of POST requests from one IP.
+- [x] The Vercel Firewall rule fires on a burst of POST requests from one IP (2026-12-28: of 80 Server Action POSTs, 60
+      passed and 20 got 429; pages and the webhook kept answering).
 - [ ] The admin has enrolled TOTP, and `/admin` is closed without the code. Signed out, `/admin` answers 200, not
       307: the redirect to `/login` is streamed inside the page (seen on a local production build, accepted).
 - [ ] Signing up with Google as a banned test address whose account was deleted is refused with `signup not allowed`
@@ -161,7 +168,7 @@ Six low-risk findings stay as they are: the fix costs more than the harm. Each h
 
 | # | Item | When | Closes | How | Effort | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Check the live address | Deploy day | A02-4 | No code | Small | open |
+| 1 | Check the live address | Deploy day | A02-4 | No code | Small | in progress (2026-12-28, see section 1) |
 | 2 | Alerts on the real baseline | 1–2 weeks after | A09-1, A09-2 | Sentry settings | Small | open |
 | 3 | Broken ban hook visible | After deploy | A09-3, A10-1 | OpenSpec change | Small | open |
 | 4 | Strict `script-src` | After deploy | A02-1 | ADR, then OpenSpec change | Medium | open |
