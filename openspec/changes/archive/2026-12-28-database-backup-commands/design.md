@@ -1,5 +1,8 @@
 # Design
 
+> **2026-12-28, owner:** the restore into the hosted project (FR-5, group 4) was dropped before it was built. What is said about it
+> below was not built. `db:restore` takes only a backup's name and restores locally.
+
 ## Context
 
 See proposal.md, Why. Checked on 2026-12-28 against CLI 3.7.0, Postgres 17.12 and the local stack:

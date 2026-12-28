@@ -1,5 +1,8 @@
 # Proposal
 
+> **2026-12-28, owner:** the restore into the hosted project (FR-5, group 4) was dropped before it was built. What is said about it
+> below was not built. `db:restore` takes only a backup's name and restores locally.
+
 ## Why
 
 The site is in production since 2026-12-28 on Supabase Free, which keeps no backups. The first backup was a 19-line
@@ -23,17 +26,14 @@ restore is not a backup. The owner asked for npm commands (2026-12-28).
 
 - FR-1: `db:backup` writes a complete dated backup of the hosted project to the encrypted disk.
 - FR-2: A backup that is not complete is never restored, nor offered for a restore.
-- FR-3: `db:restore` acts only on a target and a backup that are both named.
+- FR-3: `db:restore` acts only on a backup that is named, and only on the local stack.
 - FR-4: A restore replaces the data of the target as one step: all of it, or nothing.
-- FR-5: A hosted restore needs a fresh safety copy, a matching structure and the ref typed by hand.
-- FR-6: After a restore the two buckets hold the pictures that profiles and poems refer to, and no file without a copy is
-  removed.
+- FR-6: After a restore the two buckets hold the pictures that profiles and poems refer to.
 - FR-7: `db:pull` replaces the local data with the hosted data of the moment.
 - FR-8: A local restore starts from an empty database with the backup's structure and ends with the repository's.
 - FR-9: `db:list` shows every backup on the disk and changes nothing.
-- NFR-1: No command prints a password, token, email address or row, or puts a password into a process argument or a file.
-- NFR-2: Hosted data is written only to the encrypted disk, the local stack and, by a confirmed hosted restore, the linked
-  project.
+- NFR-1: No command prints a password, token, email address or row.
+- NFR-2: Hosted data is written only to the encrypted disk and the local stack.
 - NFR-3: The commands run by hand on the owner's machine only, never in CI, and add no dependency.
 - NFR-4: The local copy holds no sign-in secret and no real email address.
 
@@ -75,6 +75,4 @@ None.
 
 ## Open Questions
 
-- proposal.md, FR-5 — should the hosted restore be rehearsed on a second, throwaway Supabase Free project before anyone
-  relies on it? The owner decided it is never tried on the live one, so without a rehearsal its first real run is an
-  emergency — owner: the site owner, due: task 6.3.
+None.

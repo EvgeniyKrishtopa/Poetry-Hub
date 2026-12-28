@@ -1,5 +1,5 @@
 // @vitest-environment node
-// implements FR-5, FR-7, NFR-1, NFR-3 of database-backup-commands
+// implements FR-7, NFR-1, NFR-3 of database-backup-commands
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,7 +25,7 @@ import {
 const UNFINISHED = `${BACKUP_NAME}.partial`;
 const QUESTION = "type yes to go on: ";
 const UNCHANGED = "the local data was not changed";
-const RESTORE_AGAIN = `npm run db:restore -- --target local --backup ${BACKUP_NAME}`;
+const RESTORE_AGAIN = `npm run db:restore ${BACKUP_NAME}`;
 const TEST_DATA_BACK = "to bring the test data back, run: npx supabase db reset";
 const DUMPS = ["hosted db dump", "hosted db dump", "hosted db dump"];
 const COPIES = ["hosted storage cp", "hosted storage cp"];

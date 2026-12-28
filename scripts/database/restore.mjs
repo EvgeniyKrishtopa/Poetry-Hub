@@ -1,48 +1,22 @@
 // `npm run db:restore`: puts the rows and pictures of one backup into the local stack.
 import { join } from "node:path";
-import { parseArgs } from "node:util";
 
 import { diskExists, withDisk } from "./backup-disk.mjs";
 import { describeBackup, describeNumbers, listBackups } from "./backup-folder.mjs";
 import { checkChosenBackup } from "./check-backup.mjs";
 import { NO_BACKUP } from "./list-backups.mjs";
 import { buildLoadScript } from "./load-script.mjs";
-import { restorePictures } from "./pictures.mjs";
+import { uploadPictures } from "./pictures.mjs";
 import { checkDocker, checkLocalStack, checkRepoMigrations } from "./project.mjs";
 import { done, fail } from "./result.mjs";
 import { runLoadScript } from "./run-psql.mjs";
 import { LOCAL_TARGET, applyLaterMigrations, commandByHand, resetLocalDatabase } from "./supabase-cli.mjs";
 
-const TARGETS = ["local", "hosted"];
-const USAGE = "usage: npm run db:restore -- --target local|hosted --backup <name>";
-// Repeated options are collected and not overwritten, so that naming both targets is refused.
-const OPTIONS = { target: { type: "string", multiple: true }, backup: { type: "string", multiple: true } };
-
+const USAGE = "usage: npm run db:restore <name of a backup>";
 const NOTHING_CHANGED = "nothing was changed";
 const CACHED_PAGES =
   "a running local site shows old pages from its cache: start it again, and build it first if it runs from a build";
 const TEST_DATA_BACK = `to bring the test data back, run: ${commandByHand(LOCAL_TARGET, ["db", "reset"])}`;
-
-function parseOptions(argv) {
-  try {
-    const { values } = parseArgs({ args: argv, options: OPTIONS });
-    return { ok: true, targets: values.target ?? [], backups: values.backup ?? [] };
-  } catch {
-    // An unknown option or a loose word: npm swallows the options when the `--` before them is missing.
-    return fail("the options were not understood");
-  }
-}
-
-function readChoice(argv) {
-  const options = parseOptions(argv);
-  if (!options.ok) return options;
-  const { targets, backups } = options;
-  const lines = [];
-  if (targets.length !== 1 || !TARGETS.includes(targets[0])) lines.push(`--target must be one of: ${TARGETS.join(", ")}`);
-  if (backups.length !== 1) lines.push("--backup must name one backup");
-  if (lines.length > 0) return fail(...lines);
-  return { ok: true, target: targets[0], backupName: backups[0] };
-}
 
 function describeChoices(backups) {
   const complete = backups.filter((backup) => backup.state === "complete");
@@ -77,13 +51,13 @@ function prepareLocalRestore(folder, manifest, readRepoVersions) {
   if (!dump.ok) return dump;
   const checkout = checkRepoMigrations(manifest.migrations, readRepoVersions);
   if (!checkout.ok) return checkout;
-  const script = buildLoadScript(LOCAL_TARGET, dump.tables);
+  const script = buildLoadScript(dump.tables);
   return { ok: true, tables: dump.tables, script };
 }
 
 // The whole command, because `db:pull` restores too, and its owner has typed no restore to repeat.
 function restoreAgain(name) {
-  return `run the restore again: npm run db:restore -- --target local --backup ${name}`;
+  return `run the restore again: npm run db:restore ${name}`;
 }
 
 function describeFailedLoad(load, name) {
@@ -117,9 +91,7 @@ export function restoreLocally(io, { mountPoint, name, manifest, readRepoVersion
     return fail(reason, "the rows are loaded on the older structure, and no picture was uploaded", TEST_DATA_BACK);
   }
 
-  const chosen = { folder, tables: prepared.tables };
-  // The reset has emptied the buckets, so there is nothing to lose that a fresh backup would have to hold.
-  const pictures = restorePictures(io, LOCAL_TARGET, { chosen, safetyCopy: chosen });
+  const pictures = uploadPictures(io, { folder, tables: prepared.tables });
   if (!pictures.ok) {
     const advice = restoreAgain(name);
     return fail(...pictures.lines, `the rows are restored; for the pictures ${advice}`, CACHED_PAGES, TEST_DATA_BACK);
@@ -130,9 +102,8 @@ export function restoreLocally(io, { mountPoint, name, manifest, readRepoVersion
 
 /** `npm run db:restore`. */
 export async function runRestore(io, { image, argv, readRepoVersions }) {
-  const choice = readChoice(argv);
-  if (!choice.ok) return refuseWithChoices(io, image, [...choice.lines, USAGE]);
-  if (choice.target === "hosted") return fail("a hosted restore is not available yet", NOTHING_CHANGED);
+  if (argv.length !== 1) return refuseWithChoices(io, image, ["name one backup", USAGE]);
+  const [backupName] = argv;
 
   const docker = checkDocker(io);
   if (!docker.ok) return docker;
@@ -141,7 +112,6 @@ export async function runRestore(io, { image, argv, readRepoVersions }) {
   if (!diskExists(image)) return fail(NO_BACKUP);
 
   return withDisk(io, image, (mountPoint) => {
-    const { backupName } = choice;
     const chosen = chooseBackup(mountPoint, backupName);
     if (!chosen.ok) return chosen;
     return restoreLocally(io, { mountPoint, name: backupName, manifest: chosen.manifest, readRepoVersions });

@@ -35,7 +35,6 @@ function addManifest(mac, folder, overrides = {}) {
     migrations: [],
     numbers: { poems: 12, authors: 2, pictures: 9 },
     rows: {},
-    lostPictures: [],
     ...overrides,
   };
   writeManifest(join(mac.state.mountPoint, folder), content);
@@ -61,15 +60,6 @@ describe("db:list", () => {
       ],
     });
     expect(mac.state.isOpen).toBe(false);
-  });
-
-  it("says how many pictures the project had already lost", async () => {
-    const mac = setUp();
-    addDisk(mac, ["2026-12-28_141233"]);
-    addManifest(mac, "2026-12-28_141233", { lostPictures: ["author-photos/a/b.png"] });
-    const result = await list(mac);
-
-    expect(result.lines[0]).toContain("pictures 9, 1 lost before the backup");
   });
 
   it.each([

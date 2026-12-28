@@ -20,30 +20,11 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-2 a backup damaged later | `check-backup` refuses a lost picture and a data file cut short; by hand in task 2.4 | integration, end-to-end |
 | FR-2 restore named after an incomplete backup | `db:restore` refuses a `.partial` name and a folder with no manifest, lists the others | integration |
 | FR-3 no arguments | `db:restore` prints the usage and both backups with date, source project and numbers, starts no writing command, exits 1 | integration |
-| FR-3 unknown target | `db:restore --target production` names the two values, starts nothing | integration |
 | FR-4 restored rows | `load-script` empties in one statement and loads every wanted block inside one transaction; row counts equal the manifest's, task 2.4 | unit, end-to-end |
 | FR-4 an error in the middle | `run-psql` always passes `ON_ERROR_STOP=1`, names the last table marker; `restore` starts no later step; a broken row by hand, task 2.4 | integration, end-to-end |
-| FR-4 a closed session stays closed | `load-script` holds no session or refresh token block for either target | unit |
 | FR-4 an unused link in an account row | `load-script` empties the token columns for either target; checked in the database, task 2.4 | unit, end-to-end |
-| FR-5 confirmed | hosted `restore` runs the steps in the spec's order and prints the redeploy reminder; rehearsal, task 6.3 | integration, end-to-end |
-| FR-5 wrong password | hosted `restore` reports it with the reset hint, touches no picture | integration |
-| FR-5 wrong ref typed | hosted `restore`: another ref, another case, an empty answer; no writing command started | integration |
-| FR-5 not a terminal | `prompts` refuses without a terminal; hosted `restore` starts no writing command | integration |
-| FR-5 the fresh backup fails | hosted `restore` with a failed dump, an empty one and one without `public.poems` never asks | integration |
-| FR-5 the damaged project has lost a picture | summary and manifest name it; the typed ref goes on | integration |
-| FR-5 going back after a restore of a damaged project | `check-backup` accepts a picture the manifest names as lost and refuses another missing one; the list shows the number | integration |
-| FR-5 the local stack or the address is wrong | hosted `restore`: stopped stack, user of another ref, host outside the pooler domain; the disk is not opened | integration |
-| FR-5 too late before the question | hosted `restore` with the clock past 10 minutes at the summary does not ask; same at the password | integration |
-| FR-5 backup of another project | the summary names both refs | integration |
-| FR-5 the connection drops at the end | `run-psql` without the last marker returns "unknown"; hosted `restore` touches no picture and says to run it again | integration |
-| FR-5 other migrations | hosted `restore` names the differing ones, both ways round, before the fresh backup | integration |
-| FR-6 a listed picture whose file is lost | `pictures` removes the listing and uploads the backup's file | integration |
-| FR-6 a newer picture that could not be saved | `pictures` leaves it and returns a note | integration |
-| FR-6 deleted picture comes back | `pictures` uploads it with its path, type and cache time; the poem's page shows it, task 2.4 | integration, end-to-end |
-| FR-6 newer picture goes away | `pictures` removes a file that no row names and the fresh backup holds, before the first upload | integration |
 | FR-6 a file nobody refers to | `pictures` does not upload it and succeeds | integration |
 | FR-6 an upload fails | `pictures` tries the other seven, names the failed one; the second run uploads one file | integration |
-| FR-6 a picture uploaded while the command works | `pictures` keeps a file that the fresh backup does not list, and returns a note | integration |
 | FR-6 a row names a picture that the backup never had | `pictures` succeeds with a note | integration |
 | FR-7 pull | `db:pull` backs up, then restores that same backup; the local site by hand, task 6.2 (owner) | integration, end-to-end |
 | FR-7 any other answer | `db:pull` with "no", "YES " and an empty answer starts nothing | integration |
@@ -59,7 +40,6 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-9 no backup yet | `db:list` without a disk creates none; with an empty one says the same; both exit 0 | integration |
 | FR-9 wrong disk password | `db:list` exits 1 and does not say that there is no backup | integration |
 | NFR-1 database error that quotes a row | `run-psql` passes `VERBOSITY=sqlstate` and drops everything but the code; the same check on every failing CLI step | integration |
-| NFR-1 process list | hosted `restore`: the password is in no argument, no printed line and no written file | integration |
 | NFR-2 a folder with the disk's name | `backup-disk` takes the place from `hdiutil info` and ignores the folder | integration |
 | NFR-2 a disk without encryption | `backup-disk` refuses it, open before or not, and leaves it as it was | integration |
 | NFR-2 a picture name that leads out | `make-backup` starts no copy at all | integration |
@@ -69,7 +49,6 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | NFR-4 the local database refuses an account | `load-script` for local: the text for psql holds no address, phone or profile data of the backup; the server's log read after a refused row, task 2.4 | unit, end-to-end |
 | NFR-4 Supabase adds a personal column | `load-script` for local leaves out a column it does not know | unit |
 | NFR-4 the author works on the local copy | `load-script` for local keeps the Google account id; sign-in by hand, task 6.2 (owner) | unit, end-to-end |
-| NFR-4 hosted copy | `load-script` for hosted keeps addresses and second factors; second factor counted, task 2.4 | unit, end-to-end |
 | NFR-3 an old CLI | `restore` refuses another major version before the disk is opened | integration |
 | FR-4 a changed data file | `parseDump` refuses a raw carriage return in a row | unit |
 | NFR-3 repository as committed | a test reads `package.json` and the workflow files; `supabase-cli` gives `db reset` and `migration up` no target | integration |

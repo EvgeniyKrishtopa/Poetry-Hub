@@ -74,7 +74,5 @@ export function describeBackup({ name, state, manifest }) {
   }
   const created = new Date(manifest.createdAt).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
   const numbers = describeNumbers(manifest.numbers);
-  const lost = manifest.lostPictures.length;
-  const lostNote = lost === 0 ? "" : `, ${lost} lost before the backup`;
-  return `${name}: made ${created}, project ${manifest.projectRef}, ${numbers}${lostNote}`;
+  return `${name}: made ${created}, project ${manifest.projectRef}, ${numbers}`;
 }

@@ -108,7 +108,7 @@ export function makeBackup(io, { source, projectRef, migrations, mountPoint }) {
   const numbers = countNumbers(dump.tables);
   const rows = countRows(dump.tables);
   const createdAt = startedAt.toISOString();
-  const manifest = { createdAt, projectRef, migrations, numbers, rows, lostPictures: [] };
+  const manifest = { createdAt, projectRef, migrations, numbers, rows };
   writeManifest(folder, manifest);
   renameSync(folder, finalFolder);
   return { ok: true, name, manifest };

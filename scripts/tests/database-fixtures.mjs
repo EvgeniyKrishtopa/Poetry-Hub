@@ -81,9 +81,9 @@ const FAILED = { status: 1, stdout: "", stderr: `password=secret for ${EMAIL}` }
 /**
  * The outside world of one test. `state` can be changed before or during a run: `brokenDumps` and `emptyDumps` name dump
  * files, `brokenPaths` pictures that never copy, `stopsCopy` a picture that stops the copy of its whole bucket, and
- * `openedPath` the path by which macOS knows the open disk. For a restore: `targetFiles` and `named` are what the target
- * lists and what its rows name, `refusedStep` the number of the step the database refuses, `brokenActions` the CLI commands
- * that fail, and `brokenUploads` pictures that Storage refuses.
+ * `openedPath` the path by which macOS knows the open disk. For a restore: `targetFiles` are what the local buckets hold,
+ * `refusedStep` the number of the step the database refuses, `brokenActions` the CLI commands that fail, and
+ * `brokenUploads` pictures that Storage refuses.
  */
 export function createMac(overrides = {}) {
   const root = mkdtempSync(join(tmpdir(), "database-backup-"));
@@ -110,10 +110,8 @@ export function createMac(overrides = {}) {
     cliVersion: "3.7.0",
     closeFailures: 0,
     targetFiles: [],
-    named: [PHOTO, ILLUSTRATION],
     refusedStep: undefined,
     connectionLost: false,
-    unreadableState: false,
     brokenActions: [],
     brokenUploads: [],
     ...overrides,
@@ -178,12 +176,6 @@ export function createMac(overrides = {}) {
 
   // A database that answers like psql: it announces each step, and an error is a code on the other stream.
   function psql(input) {
-    if (!input.includes("truncate")) {
-      if (state.unreadableState) return FAILED;
-      const files = state.targetFiles.map(({ bucket, path }) => ({ bucket, path }));
-      const named = state.named.map(({ bucket, path }) => ({ bucket, path }));
-      return { status: 0, stdout: `${JSON.stringify({ files, named })}\n`, stderr: "" };
-    }
     const steps = input.match(/^\\echo step \d+$/gm).map((line) => line.replace("\\echo ", ""));
     if (state.connectionLost) {
       return { status: 2, stdout: `${steps[0]}\n`, stderr: `FATAL:  57P01 ${EMAIL}` };
@@ -209,12 +201,6 @@ export function createMac(overrides = {}) {
     return DONE;
   }
 
-  function removeFile(address) {
-    const picture = pictureAt(address);
-    state.targetFiles = state.targetFiles.filter((file) => file.bucket !== picture.bucket || file.path !== picture.path);
-    return DONE;
-  }
-
   function supabase(words) {
     const [group, action] = words;
     if (group === "status") return state.stack ? DONE : FAILED;
@@ -224,7 +210,6 @@ export function createMac(overrides = {}) {
       return DONE;
     }
     if (group === "migration" && action === "up") return DONE;
-    if (group === "storage" && action === "rm") return removeFile(words[2]);
     if (group === "storage" && words[3].startsWith("ss:///") && words[2] !== "-r") return uploadFile(words[2], words[3]);
     if (group === "migration") {
       const migrations = MIGRATIONS.map((version) => ({ local: version, remote: version }));

@@ -14,12 +14,12 @@ import { BACKUP_NAME, EMAIL, ILLUSTRATION, MIGRATIONS, NOW, PHOTO, REF, createMa
 
 const SECOND_NAME = "2026-12-28_141333";
 const LATER_MIGRATION = "20261101000000";
-const USAGE = "usage: npm run db:restore -- --target local|hosted --backup <name>";
+const USAGE = "usage: npm run db:restore <name of a backup>";
 const RESET = `npx supabase db reset --no-seed --version ${MIGRATIONS.at(-1)}`;
-const RESTORE_AGAIN = `run the restore again: npm run db:restore -- --target local --backup ${BACKUP_NAME}`;
+const RESTORE_AGAIN = `run the restore again: npm run db:restore ${BACKUP_NAME}`;
 const TEST_DATA_BACK = "to bring the test data back, run: npx supabase db reset";
 const CACHED_PAGES = expect.stringContaining("shows old pages from its cache");
-const LOCAL_RUN = ["--target", "local", "--backup", BACKUP_NAME];
+const LOCAL_RUN = [BACKUP_NAME];
 const ONE_MINUTE_MS = 60_000;
 
 const roots = [];
@@ -49,7 +49,7 @@ function changes(mac) {
     if (command === "docker" && options.input?.includes("truncate")) return "load";
     if (command !== "npx") return undefined;
     const action = words.slice(2, 4).join(" ");
-    return ["db reset", "migration up", "storage cp", "storage rm"].includes(action) ? action : undefined;
+    return ["db reset", "migration up", "storage cp"].includes(action) ? action : undefined;
   });
   return writing.filter((action) => action !== undefined);
 }
@@ -58,7 +58,7 @@ function openedDisk(mac) {
   return mac.started().some((line) => line.startsWith("hdiutil"));
 }
 
-describe("db:restore --target local", () => {
+describe("db:restore", () => {
   it("builds the structure, loads the rows, applies later migrations, then uploads the pictures", async () => {
     const mac = await setUp();
     const result = await restore(mac, LOCAL_RUN, [...MIGRATIONS, LATER_MIGRATION]);
@@ -97,7 +97,7 @@ describe("db:restore --target local", () => {
   });
 });
 
-describe("db:restore --target local, before anything is changed", () => {
+describe("db:restore, before anything is changed", () => {
   it("reports a stopped local stack before the disk is opened", async () => {
     const mac = await setUp({ stack: false });
     const result = await restore(mac);
@@ -169,7 +169,7 @@ describe("db:restore --target local, before anything is changed", () => {
   ])("refuses a backup that %s and lists the usable ones", async (_case, name, reason) => {
     const mac = await setUp();
     if (!name.startsWith("..")) mkdirSync(join(mac.state.mountPoint, name));
-    const result = await restore(mac, ["--target", "local", "--backup", name]);
+    const result = await restore(mac, [name]);
 
     expect(result.ok).toBe(false);
     expect(result.lines[0]).toContain(reason);
@@ -245,7 +245,6 @@ describe("db:restore, when a step fails", () => {
     const broken = [
       { refusedStep: 2 },
       { connectionLost: true },
-      { unreadableState: true },
       { brokenActions: ["db reset"] },
       { brokenActions: ["migration up"] },
       { password: false },
@@ -277,8 +276,7 @@ describe("db:restore, when the choice is not clear", () => {
 
     expect(result.ok).toBe(false);
     expect(result.lines).toEqual([
-      "--target must be one of: local, hosted",
-      "--backup must name one backup",
+      "name one backup",
       USAGE,
       "the backups that can be restored:",
       `${SECOND_NAME}: made 2026-12-28 14:13, project ${REF}, poems 2, authors 1, pictures 2`,
@@ -288,20 +286,11 @@ describe("db:restore, when the choice is not clear", () => {
     expect(new Set(programs)).toEqual(new Set(["hdiutil", "plutil"]));
   });
 
-  it.each([
-    ["an unknown target", ["--target", "production", "--backup", BACKUP_NAME], "--target must be one of: local, hosted"],
-    ["both targets", ["--target", "local", "--target", "hosted", "--backup", BACKUP_NAME], "--target must be one of"],
-    ["two backups", [...LOCAL_RUN, "--backup", SECOND_NAME], "--backup must name one backup"],
-    ["no backup", ["--target", "local"], "--backup must name one backup"],
-    ["no target", ["--backup", BACKUP_NAME], "--target must be one of: local, hosted"],
-    ["an option without the `--` that npm needs", ["local", BACKUP_NAME], "the options were not understood"],
-  ])("changes nothing for %s", async (_case, argv, reason) => {
+  it("changes nothing when two backups are named", async () => {
     const mac = await setUp();
-    const result = await restore(mac, argv);
+    const result = await restore(mac, [BACKUP_NAME, SECOND_NAME]);
 
     expect(result.ok).toBe(false);
-    expect(result.lines[0]).toContain(reason);
-    expect(result.lines.at(-1)).toContain(`${BACKUP_NAME}: made`);
     expect(changes(mac)).toEqual([]);
   });
 
@@ -322,14 +311,19 @@ describe("db:restore, when the choice is not clear", () => {
 
     expect(result.lines.at(-1)).toBe("the disk has no backup that can be restored");
   });
+});
 
-  it("starts nothing for a hosted target, which has no restore yet", async () => {
-    const mac = await setUp();
-    const result = await restore(mac, ["--target", "hosted", "--backup", BACKUP_NAME]);
+describe("the repository", () => {
+  it("has the four commands by hand only, and none that sends local data to the hosted project", () => {
+    const root = new URL("../../", import.meta.url);
+    const { scripts } = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
+    const folder = new URL(".github/workflows/", root);
+    const workflows = readdirSync(folder).map((name) => readFileSync(new URL(name, folder), "utf8"));
 
-    expect(result.ok).toBe(false);
-    expect(result.lines).toContain("nothing was changed");
-    expect(mac.started()).toEqual([]);
+    const names = Object.keys(scripts).filter((name) => name.startsWith("db:"));
+    expect(names.sort()).toEqual(["db:backup", "db:list", "db:pull", "db:restore"]);
+    expect(workflows.length).toBeGreaterThan(0);
+    expect(workflows.filter((text) => /db:(backup|list|pull|restore)|scripts\/db-/.test(text))).toEqual([]);
   });
 });
 
@@ -341,11 +335,11 @@ describe("db-restore.mjs", () => {
     // No Docker on this PATH, and a home folder with no disk in it.
     const env = { PATH: emptyFolder, HOME: emptyFolder };
     const run = (...options) => spawnSync(process.execPath, [script, ...options], { env, encoding: "utf8" });
-    const unclear = run("--target", "production", "--backup", BACKUP_NAME);
+    const unclear = run();
     const clear = run(...LOCAL_RUN);
 
     expect(unclear.status).toBe(1);
-    expect(unclear.stderr).toContain("db:restore: --target must be one of: local, hosted");
+    expect(unclear.stderr).toContain("db:restore: name one backup");
     expect(clear.status).toBe(1);
     expect(clear.stderr).toContain("db:restore: Docker is not running");
     expect(readdirSync(emptyFolder)).toEqual([]);

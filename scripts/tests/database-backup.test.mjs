@@ -101,7 +101,6 @@ describe("db:backup", () => {
         "public.violation_cases": 0,
         "storage.objects": FILES.length,
       },
-      lostPictures: [],
     });
   });
 
@@ -489,17 +488,6 @@ describe("checkChosenBackup", () => {
         `poem-illustrations: ${ILLUSTRATION.path} is missing or damaged`,
       ],
     });
-  });
-
-  it("accepts a picture that the manifest names as lost before the backup, and no other", async () => {
-    const { folder, manifest } = await makeOne();
-    rmSync(join(folder, PHOTO.bucket, PHOTO.path));
-    const known = { ...manifest, lostPictures: [`${PHOTO.bucket}/${PHOTO.path}`] };
-    expect(checkChosenBackup(folder, known).ok).toBe(true);
-
-    rmSync(join(folder, LEFTOVER.bucket, LEFTOVER.path));
-    const result = checkChosenBackup(folder, known);
-    expect(result.lines).toEqual([`poem-illustrations: ${LEFTOVER.path} is missing or damaged`]);
   });
 
   it("notices a data file that lost its end", async () => {

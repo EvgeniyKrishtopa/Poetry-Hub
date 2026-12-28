@@ -73,14 +73,23 @@ export function countRows(tables) {
   return Object.fromEntries(entries);
 }
 
-/** The numbers the site shows: a profile without both names is a draft, and a file that no row names is a leftover. */
+/** The pictures the site shows: a file that no row names is a leftover. */
+export function listNamedPictures(tables) {
+  const [photosBucket, illustrationsBucket] = BUCKETS;
+  const profiles = readRows(tables, PROFILES_TABLE);
+  const poems = readRows(tables, POEMS_TABLE);
+  const photos = profiles.map((profile) => ({ bucket: photosBucket, path: profile.photo_path }));
+  const illustrations = poems.map((poem) => ({ bucket: illustrationsBucket, path: poem.illustration_path }));
+  return [...photos, ...illustrations].filter((picture) => picture.path !== null);
+}
+
+/** The numbers the site shows: a profile without both names is a draft. */
 export function countNumbers(tables) {
   const poems = readRows(tables, POEMS_TABLE);
   const profiles = readRows(tables, PROFILES_TABLE);
   const authors = profiles.filter((profile) => profile.first_name !== null && profile.last_name !== null);
-  const photos = profiles.filter((profile) => profile.photo_path !== null);
-  const illustrations = poems.filter((poem) => poem.illustration_path !== null);
-  return { poems: poems.length, authors: authors.length, pictures: photos.length + illustrations.length };
+  const pictures = listNamedPictures(tables);
+  return { poems: poems.length, authors: authors.length, pictures: pictures.length };
 }
 
 /** Every file the two buckets hold, leftovers included, as Storage itself recorded it. */
