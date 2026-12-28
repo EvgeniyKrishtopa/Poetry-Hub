@@ -179,15 +179,17 @@ describe("db:pull, when a step fails", () => {
     expect(steps(mac)).toEqual(["hosted migration list"]);
   });
 
-  it("keeps the backup and changes nothing when this checkout is older than the hosted project", async () => {
+  it("makes no backup when this checkout is older than the hosted project, and names the migration", async () => {
     const mac = setUp();
     const [known, missing] = MIGRATIONS;
     const result = await pull(mac, { repoVersions: [known] });
 
-    expect(result.ok).toBe(false);
-    expect(result.lines[0]).toContain(missing);
-    expect(steps(mac)).toEqual(BACKUP_STEPS);
-    expect(readdirSync(mac.state.mountPoint)).toEqual([BACKUP_NAME]);
+    expect(result).toEqual({
+      ok: false,
+      lines: [`this checkout is too old, it has no migration ${missing}: update it first`, UNCHANGED],
+    });
+    expect(steps(mac)).toEqual(["hosted migration list"]);
+    expect(openedDisk(mac)).toEqual([]);
   });
 
   it("names the restore that finishes the work, so no second backup is needed", async () => {

@@ -8,7 +8,7 @@ import { checkChosenBackup } from "./check-backup.mjs";
 import { NO_BACKUP } from "./list-backups.mjs";
 import { buildLoadScript } from "./load-script.mjs";
 import { restorePictures } from "./pictures.mjs";
-import { checkDocker, checkLocalStack } from "./project.mjs";
+import { checkDocker, checkLocalStack, checkRepoMigrations } from "./project.mjs";
 import { done, fail } from "./result.mjs";
 import { runLoadScript } from "./run-psql.mjs";
 import { LOCAL_TARGET, applyLaterMigrations, commandByHand, resetLocalDatabase } from "./supabase-cli.mjs";
@@ -75,11 +75,8 @@ function chooseBackup(mountPoint, name) {
 function prepareLocalRestore(folder, manifest, readRepoVersions) {
   const dump = checkChosenBackup(folder, manifest);
   if (!dump.ok) return dump;
-  const repoVersions = readRepoVersions();
-  const unknown = manifest.migrations.filter((version) => !repoVersions.includes(version));
-  if (unknown.length > 0) {
-    return fail(`this checkout is older than the backup, it has no migration ${unknown.join(", ")}: update it first`);
-  }
+  const checkout = checkRepoMigrations(manifest.migrations, readRepoVersions);
+  if (!checkout.ok) return checkout;
   const script = buildLoadScript(LOCAL_TARGET, dump.tables);
   return { ok: true, tables: dump.tables, script };
 }

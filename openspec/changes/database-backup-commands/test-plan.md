@@ -47,7 +47,8 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-6 a row names a picture that the backup never had | `pictures` succeeds with a note | integration |
 | FR-7 pull | `db:pull` backs up, then restores that same backup; the local site by hand, task 6.2 (owner) | integration, end-to-end |
 | FR-7 any other answer | `db:pull` with "no", "YES " and an empty answer starts nothing | integration |
-| FR-7 the backup fails | `db:pull` never starts the reset | integration |
+| FR-7 the backup fails | `db:pull` never starts the reset and says that the local data is unchanged: a failed dump, an unexpected error, a disk that is not opened or not encrypted | integration |
+| FR-7 the checkout is older than the hosted project | `db:pull` names the migration, opens no disk, starts no dump | integration |
 | FR-7 the local stack is stopped | `db:pull` says so before the question | integration |
 | FR-8 older backup | local `restore` resets to the backup's last migration, loads, then applies the later ones, in that order | integration |
 | FR-8 a later migration fails on real data | local `restore` names the step and says the data is on the older structure | integration |

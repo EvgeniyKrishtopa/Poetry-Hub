@@ -242,7 +242,8 @@ that failed; running it again SHALL finish the work.
 
 ### Requirement: The local database follows the hosted one (FR-7)
 `npm run db:pull` SHALL say that the local data will be erased and wait for `yes`, then make a complete backup of the
-hosted project and restore it into the local stack (FR-8).
+hosted project and restore it into the local stack (FR-8). When it ends before the local data is touched, it SHALL say that
+this data was not changed.
 
 #### Scenario: Pull
 - **GIVEN** a running local stack with the seeded data
@@ -255,9 +256,14 @@ hosted project and restore it into the local stack (FR-8).
 - **THEN** no backup is made and the local data is unchanged
 
 #### Scenario: The backup fails
-- **GIVEN** the owner answered `yes` and a dump fails
+- **GIVEN** the owner answered `yes`, and a dump fails or the backup disk is not opened
 - **WHEN** the command ends
-- **THEN** it exits non-zero and the local data is unchanged
+- **THEN** it exits non-zero, the local data is unchanged, and the command says so
+
+#### Scenario: The checkout is older than the hosted project (added by defect fix)
+- **GIVEN** the hosted project has a migration that this checkout does not have
+- **WHEN** the owner answers `yes`
+- **THEN** the command names the migration and exits non-zero before the disk is opened, with no backup made
 
 #### Scenario: The local stack is stopped
 - **GIVEN** the local stack is not running

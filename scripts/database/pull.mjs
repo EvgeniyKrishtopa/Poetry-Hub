@@ -1,7 +1,13 @@
 // `npm run db:pull`: a new backup of the hosted project, and that same backup restored into the local stack.
 import { withDisk } from "./backup-disk.mjs";
 import { makeBackup } from "./make-backup.mjs";
-import { checkDocker, checkLocalStack, findHostedTarget, readAppliedMigrations } from "./project.mjs";
+import {
+  checkDocker,
+  checkLocalStack,
+  checkRepoMigrations,
+  findHostedTarget,
+  readAppliedMigrations,
+} from "./project.mjs";
 import { confirmByTyping } from "./prompts.mjs";
 import { restoreLocally } from "./restore.mjs";
 import { fail } from "./result.mjs";
@@ -23,6 +29,9 @@ export async function runPull(io, { image, readLinkedRefFile, readRepoVersions }
   if (!consent.ok) return fail(...consent.lines, LOCAL_DATA_UNCHANGED);
   const applied = readAppliedMigrations(io, target);
   if (!applied.ok) return fail(...applied.lines, LOCAL_DATA_UNCHANGED);
+  // The restore checks this too, but only after the minutes that the backup takes.
+  const checkout = checkRepoMigrations(applied.versions, readRepoVersions);
+  if (!checkout.ok) return fail(...checkout.lines, LOCAL_DATA_UNCHANGED);
 
   // One session of the disk for both halves, so its password is typed once.
   return withDisk(io, image, (mountPoint) => {

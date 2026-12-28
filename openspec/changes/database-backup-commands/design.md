@@ -298,6 +298,10 @@ sequenceDiagram
   end
   Cmd-->>Owner: local data will be erased, type yes
   Owner->>Cmd: yes
+  Cmd->>CLI: migration list
+  alt cannot be read, or has a migration this checkout does not have
+    Cmd-->>Owner: the reason, local data unchanged, exit 1
+  end
   Cmd->>CLI: backup of the hosted project (first diagram)
   alt incomplete
     Cmd-->>Owner: failed step, local data unchanged, exit 1

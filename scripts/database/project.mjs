@@ -33,6 +33,15 @@ export function findHostedTarget({ env, readLinkedRefFile }) {
   return { ok: true, target: { kind: "hosted", ref } };
 }
 
+/** The local structure is built from this checkout, so it needs every migration that the rows were saved with. */
+export function checkRepoMigrations(migrations, readRepoVersions) {
+  const repoVersions = readRepoVersions();
+  const unknown = migrations.filter((version) => !repoVersions.includes(version));
+  if (unknown.length === 0) return { ok: true };
+  const names = unknown.join(", ");
+  return fail(`this checkout is too old, it has no migration ${names}: update it first`);
+}
+
 /** The versions of the migrations applied to the hosted project. */
 export function readAppliedMigrations({ spawn, env }, target) {
   try {
