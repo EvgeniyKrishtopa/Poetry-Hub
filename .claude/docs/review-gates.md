@@ -37,7 +37,7 @@ by design (see below).
   signal in the diff (auth, permissions, payments, migrations, config,
   secrets, uploads, CI/CD configuration — `.github/workflows/`,
   `Dockerfile`, `vercel.json` and the like). Most runs skip it, and the skip
-  is logged too. It is not a seventh gate — it pauses on a CONFIRMED
+  is logged too. It is not an eighth gate — it pauses on a CONFIRMED
   finding exactly like Gate 4.
 - **Gate 6 — harness-review**, on the run's last group with pending tasks,
   before its commit — but only when a 0-token precondition check finds this
@@ -151,7 +151,7 @@ same ratchet principle this harness applies to what gets *added* — it's
 also supposed to apply to what's already here.
 
 Same cadence, separate ritual: run the `dead-code-report` skill about once a
-month too. None of the six gates above ever looks at code a task stopped
+month too. None of the seven gates above ever looks at code a task stopped
 referencing without touching it, so that only accumulates unless something
 goes looking on a schedule. It only reports and drafts a change proposal —
 it never deletes anything itself.
