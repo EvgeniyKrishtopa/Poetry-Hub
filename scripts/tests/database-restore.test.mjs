@@ -187,6 +187,7 @@ describe("db:restore, when a step fails", () => {
     expect(result.ok).toBe(false);
     expect(result.lines).toEqual([
       `the local database could not be built again; to see why, run: ${RESET}`,
+      `once that is solved, ${RESTORE_AGAIN}`,
       TEST_DATA_BACK,
     ]);
     expect(changes(mac)).toEqual(["db reset"]);

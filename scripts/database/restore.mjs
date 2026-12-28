@@ -104,7 +104,9 @@ export function restoreLocally(io, { mountPoint, name, manifest, readRepoVersion
   const lastVersion = manifest.migrations.toSorted().at(-1);
   const reset = resetLocalDatabase(io, lastVersion);
   if (!reset.ok) {
-    return fail(`the local database could not be built again; to see why, run: ${reset.byHand}`, TEST_DATA_BACK);
+    const reason = `the local database could not be built again; to see why, run: ${reset.byHand}`;
+    const advice = restoreAgain(name);
+    return fail(reason, `once that is solved, ${advice}`, TEST_DATA_BACK);
   }
 
   io.report("loading the rows");

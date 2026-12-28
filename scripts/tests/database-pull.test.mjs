@@ -191,7 +191,8 @@ describe("db:pull, when a step fails", () => {
   });
 
   it("names the restore that finishes the work, so no second backup is needed", async () => {
-    for (const overrides of [{ connectionLost: true }, { brokenUploads: [PHOTO.path] }]) {
+    const broken = [{ brokenActions: ["db reset"] }, { connectionLost: true }, { brokenUploads: [PHOTO.path] }];
+    for (const overrides of broken) {
       const mac = setUp(overrides);
       const result = await pull(mac);
 
