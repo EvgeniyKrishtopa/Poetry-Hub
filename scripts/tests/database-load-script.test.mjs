@@ -1,5 +1,6 @@
 // @vitest-environment node
 // implements FR-4, NFR-4 of database-backup-commands
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { parseDump } from "../database/dump-file.mjs";
@@ -231,6 +232,19 @@ describe("the load script for the hosted target", () => {
 });
 
 describe("buildLoadScript", () => {
+  // A restore would leave the counter of a sequence where it was, and the next insert could reuse a restored number.
+  it("has no sequence to restore, because no migration makes one", () => {
+    const folder = new URL("../../supabase/migrations/", import.meta.url);
+    const migrations = readdirSync(folder);
+    const withSequence = migrations.filter((name) => {
+      const sql = readFileSync(new URL(name, folder), "utf8");
+      return /\b(?:small|big)?serial\b|\bcreate sequence\b|\bas identity\b/i.test(sql);
+    });
+
+    expect(migrations.length).toBeGreaterThan(0);
+    expect(withSequence).toEqual([]);
+  });
+
   it.each(TARGETS)("names the %s target it was built for", (_name, target) => {
     expect(build(target).target).toBe(target);
   });
