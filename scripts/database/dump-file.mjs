@@ -9,7 +9,7 @@ const NULL_FIELD = "\\N";
 const ESCAPE_PATTERN = /\\(.)/g;
 const ESCAPED_CHARACTERS = { b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v" };
 
-const ACCOUNTS_TABLE = "auth.users";
+export const ACCOUNTS_TABLE = "auth.users";
 const POEMS_TABLE = "public.poems";
 const PROFILES_TABLE = "public.author_profiles";
 const FILES_TABLE = "storage.objects";

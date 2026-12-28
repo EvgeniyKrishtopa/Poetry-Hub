@@ -75,7 +75,8 @@ so a check with test data copies the local stack into another image in the scrat
 never lies next to the real ones. The folder to write to is the one `hdiutil info` reports for that image, never a guess
 by the name in `/Volumes`. The same answer says whether the image is encrypted; one that is not is closed again unused.
 A command opens the disk once and closes it in a `finally`, unless it was open before; a disk
-that does not close is an error, because it stays readable. `db:pull` and a hosted restore make their backup inside the
+that does not close is an error, because it stays readable. Closing is tried three times, a second apart: on 2026-12-28
+macOS itself once held the disk for a moment, and a whole run ended as failed. `db:pull` and a hosted restore make their backup inside the
 same session, so the owner types the disk password once. `hdiutil` asks for it itself; the scripts never see it. After
 Ctrl+C the disk can stay open; the next run says so and how to close it.
 
@@ -108,7 +109,8 @@ out is a new project (migrations pushed, then this command); the docs say so.
 2. one `truncate` without `cascade`, the same for both targets: every `public` table and the `auth` tables that point at
    an account, from a named list. A table that Supabase adds later and that is not on the list makes the statement fail
    instead of being emptied silently. Provider settings and the audit log do not point at accounts and are not touched;
-3. per table, an `\echo` marker and the `COPY` block; the last marker before a failure names the table;
+3. per table, an `\echo` marker and the `COPY` block; the last marker before a failure names the table. Every step has a
+   marker, the opening one included. A marker is a number, because psql runs a shell command it finds between backquotes;
 4. both targets: the token columns of `auth.users` become empty strings, not nulls, because Supabase Auth cannot read null
    there; local only: the clean-up of NFR-4;
 5. `commit`, then a last marker. Its absence after a lost connection means "unknown", not "nothing changed". The advice is
@@ -155,7 +157,7 @@ The target decides, read after the commit: files in `storage.objects`, and paths
 - A named path that neither has: a note, not a failure, because no second run could fix it.
 
 Files go one by one with an explicit path, type and cache time: a recursive copy into an existing bucket adds the local
-folder's name to every path. One file takes one to two seconds; acceptable for tens of pictures. Rows come first because
+folder's name to every path. Both commands get `--yes`: without a terminal CLI 3.7 skips an unconfirmed removal and exits 0. One file takes one to two seconds; acceptable for tens of pictures. Rows come first because
 the upload cap (ADR 0026) counts an author's poems, and it binds the CLI too. A profile names at most one picture and so
 does a poem, so the cap can never refuse one of them. A leftover file that no row names stays in the backup only.
 

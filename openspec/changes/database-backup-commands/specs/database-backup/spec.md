@@ -264,7 +264,7 @@ hosted project and restore it into the local stack (FR-8).
 A local restore SHALL re-create the local database at the backup's last migration without the seed, load the data, and
 then apply the repository's later migrations. It SHALL refuse a backup with a migration the repository does not have. It
 SHALL ask nothing, because the target and the backup were typed, and SHALL say at the end that `npx supabase db reset`
-brings the test data back.
+brings the test data back and that a running local site shows old pages until it is started again.
 
 #### Scenario: Older backup
 - **GIVEN** a backup made before the repository's last migration

@@ -4,6 +4,7 @@ import { REPOSITORY_ROOT } from "../hosted-config/local-project.mjs";
 
 // `--no`: without a local install npx would otherwise download the latest CLI and hand it the stored login.
 const CLI = ["--no", "supabase"];
+export const LOCAL_TARGET = { kind: "local" };
 
 // CLI 3 has no flag that names the local stack: a command without `--remote` is a local one.
 function targetArguments(target) {
@@ -37,4 +38,16 @@ export function runSupabase({ spawn, env }, target, command, { timeoutMs } = {})
   const options = { cwd: REPOSITORY_ROOT, env: childEnv, stdio: "ignore", timeout: timeoutMs };
   const result = spawn("npx", cliArguments, options);
   return { ok: result.status === 0 };
+}
+
+// The next two take no target, so there is no way to ask for them on a hosted project.
+
+/** Erases the local database and builds its structure up to one migration, without the test data. */
+export function resetLocalDatabase(io, lastVersion) {
+  return runSupabase(io, LOCAL_TARGET, ["db", "reset", "--no-seed", "--version", lastVersion]);
+}
+
+/** Applies the repository's migrations that the local database does not have yet. */
+export function applyLaterMigrations(io) {
+  return runSupabase(io, LOCAL_TARGET, ["migration", "up"]);
 }

@@ -53,7 +53,7 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-8 a later migration fails on real data | local `restore` names the step and says the data is on the older structure | integration |
 | FR-8 local stack stopped | `db:restore --target local` stops before the disk | integration |
 | FR-8 backup from a newer repository | local `restore` names the migration, starts no reset | integration |
-| FR-8 test data back | `npx supabase db reset` after a restore, task 2.4 | end-to-end |
+| FR-8 test data back | `db:restore` ends with that command and the note on cached pages; the reset itself after a restore, task 2.4 | integration, end-to-end |
 | FR-9 three kinds of folders | `db:list` prints all three newest first with their state, closes the disk, exits 0; the real disk, task 6.1 (owner) | integration, end-to-end |
 | FR-9 no backup yet | `db:list` without a disk creates none; with an empty one says the same; both exit 0 | integration |
 | FR-9 wrong disk password | `db:list` exits 1 and does not say that there is no backup | integration |
@@ -63,7 +63,7 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | NFR-2 a disk without encryption | `backup-disk` refuses it, open before or not, and leaves it as it was | integration |
 | NFR-2 a picture name that leads out | `make-backup` starts no copy at all | integration |
 | NFR-2 the disk opens but its place is not found | `backup-disk` says it is open, when macOS fails to answer and when it does not list the image | integration |
-| NFR-2 the disk does not close | `backup-disk` fails with the closing hint, after a successful backup too | integration |
+| NFR-2 the disk does not close | `backup-disk` tries again when macOS holds the disk for a moment, then fails with the closing hint, after a successful backup too | integration |
 | NFR-4 local copy | `load-script` for local holds no second factor and no `banned_emails` block and replaces addresses; counted in the database, task 2.4 | unit, end-to-end |
 | NFR-4 the author works on the local copy | `load-script` for local keeps the Google account id; sign-in by hand, task 6.2 (owner) | unit, end-to-end |
 | NFR-4 hosted copy | `load-script` for hosted keeps addresses and second factors; second factor counted, task 2.4 | unit, end-to-end |
