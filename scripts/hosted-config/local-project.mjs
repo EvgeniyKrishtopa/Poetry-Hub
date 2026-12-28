@@ -21,6 +21,11 @@ export function readLinkedRefFile() {
   }
 }
 
+/** The project the CLI acts on: it takes SUPABASE_PROJECT_ID over its link file, so this reads them in the same order. */
+export function findLinkedRef({ env, readLinkedRefFile }) {
+  return env.SUPABASE_PROJECT_ID || readLinkedRefFile();
+}
+
 export function readRepoVersions() {
   const fileNames = readdirSync(MIGRATIONS_FOLDER);
   const matches = fileNames.map((fileName) => MIGRATION_FILE_PATTERN.exec(fileName));

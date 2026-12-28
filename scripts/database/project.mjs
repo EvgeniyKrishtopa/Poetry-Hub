@@ -1,7 +1,7 @@
 // What must be true before a command starts: the tools run, and the CLI is linked to a hosted project.
 import { parseAppliedVersions } from "../hosted-config/compare.mjs";
 import { listMigrations } from "../hosted-config/list-migrations.mjs";
-import { PROJECT_REF_PATTERN, REPOSITORY_ROOT } from "../hosted-config/local-project.mjs";
+import { PROJECT_REF_PATTERN, REPOSITORY_ROOT, findLinkedRef } from "../hosted-config/local-project.mjs";
 import { ReadError } from "../hosted-config/run-check.mjs";
 import { fail } from "./result.mjs";
 
@@ -12,9 +12,9 @@ export function checkDocker({ spawn }) {
   return { ok: true };
 }
 
-/** The hosted project this checkout is linked to. The CLI takes the variable over its link file, so this does too. */
+/** The hosted project this checkout is linked to. */
 export function findHostedTarget({ env, readLinkedRefFile }) {
-  const ref = env.SUPABASE_PROJECT_ID || readLinkedRefFile();
+  const ref = findLinkedRef({ env, readLinkedRefFile });
   if (ref === undefined || !PROJECT_REF_PATTERN.test(ref)) {
     return fail("no hosted project is linked: run `npx supabase link --project-ref <ref>`");
   }

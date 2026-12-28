@@ -9,9 +9,12 @@ const NULL_FIELD = "\\N";
 const ESCAPE_PATTERN = /\\(.)/g;
 const ESCAPED_CHARACTERS = { b: "\b", f: "\f", n: "\n", r: "\r", t: "\t", v: "\v" };
 
-export const POEMS_TABLE = "public.poems";
+const ACCOUNTS_TABLE = "auth.users";
+const POEMS_TABLE = "public.poems";
 const PROFILES_TABLE = "public.author_profiles";
 const FILES_TABLE = "storage.objects";
+/** A dump writes a block for an empty table too, so one without these is not whole. */
+export const REQUIRED_TABLES = [ACCOUNTS_TABLE, PROFILES_TABLE, POEMS_TABLE, FILES_TABLE];
 export const BUCKETS = ["author-photos", "poem-illustrations"];
 
 function parseColumns(list) {

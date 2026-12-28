@@ -3,7 +3,7 @@ import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { DATA_FILE, DUMPS } from "./backup-folder.mjs";
-import { POEMS_TABLE, countRows, listPictures, parseDump } from "./dump-file.mjs";
+import { REQUIRED_TABLES, countRows, listPictures, parseDump } from "./dump-file.mjs";
 import { fail } from "./result.mjs";
 
 const PARENT_FOLDER = "..";
@@ -32,7 +32,8 @@ export function findMissingPictures(folder, pictures) {
 
 /** One dump right after it was written: a failed or interrupted dump can leave an empty file. */
 export function hasContent(folder, file) {
-  const size = fileSize(join(folder, file));
+  const path = join(folder, file);
+  const size = fileSize(path);
   return size !== undefined && size > 0;
 }
 
@@ -43,10 +44,12 @@ export function readDumps(folder) {
     const lines = empty.map(({ step, file }) => `${step}: ${file} is missing or empty`);
     return fail(...lines);
   }
-  const text = readFileSync(join(folder, DATA_FILE), "utf8");
+  const dataPath = join(folder, DATA_FILE);
+  const text = readFileSync(dataPath, "utf8");
   const dump = parseDump(text);
   if (!dump.ok) return fail(`data: ${DATA_FILE} is cut short`);
-  if (!dump.tables.has(POEMS_TABLE)) return fail(`data: ${DATA_FILE} has no ${POEMS_TABLE}`);
+  const absent = REQUIRED_TABLES.filter((name) => !dump.tables.has(name));
+  if (absent.length > 0) return fail(`data: ${DATA_FILE} has no ${absent.join(", ")}`);
   return dump;
 }
 

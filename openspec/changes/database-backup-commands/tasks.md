@@ -12,10 +12,11 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
 - [x] 1.3 `backup-disk.mjs`, `backup-folder.mjs` and `check-backup.mjs`: open, create and close the disk, leave an open one open; the folder from `hdiutil info`; list the backups with their state; the manifest; the checks (design D2, D3) (FR-2, NFR-2); verify with tests: first run, disk already open, a plain folder with the disk's name, a disk that does not close, `.partial` and manifest-less folders marked as not restorable, a lost picture, a data file cut short, the disk closed after a failure
 - [x] 1.4 `make-backup.mjs`, `db-backup.mjs` and the `db:backup` script (FR-1, FR-2, NFR-1, NFR-2, NFR-3); verify with tests: dumps strictly one after another, each failing step named with the folder left `.partial`, a missing picture tried once more, a wrong-sized one, an empty bucket, no CLI error text in the output, every written path inside the disk
 - [x] 1.5 `db-list.mjs` and the `db:list` script (design D2) (FR-9, NFR-3); verify with tests: the three kinds of folders, newest first, no disk and an empty disk, a refused password, the disk closed afterwards, no Docker or CLI call
-  - Result (2026-12-28), group 1: the tests above pass; six deliberate breakages of the code were each noticed by a test.
-    Beyond the tests, `makeBackup` ran with the real CLI against the seeded local stack onto a throwaway encrypted image in
-    the scratchpad: 10 poems, 7 accounts and one uploaded picture saved and accepted by `checkChosenBackup`, 3 seconds. Not
-    run: the two commands against the hosted project and the owner's disk (task 6.1)
+  - Result (2026-12-28), group 1: the tests above pass; 15 deliberate breakages of the code were each noticed by a test.
+    Beyond the tests, the real `hdiutil`, Docker and CLI copied the seeded local stack onto throwaway images in the
+    scratchpad: disk created, opened again, listed and closed each time; a wrong password and an unencrypted disk refused;
+    10 poems, 7 accounts and one uploaded picture accepted by `checkChosenBackup`. The password came from the script, not
+    the terminal. Not run: the two commands against the hosted project and the owner's disk (task 6.1)
 
 ## 2. Local restore <!-- judgement-heavy -->
 

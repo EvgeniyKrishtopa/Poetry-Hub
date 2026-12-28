@@ -19,7 +19,8 @@ function saveDumps(io, source, folder) {
   for (const { step, file, flags } of DUMPS) {
     io.report(`copying the ${step}`);
     const command = ["db", "dump", ...flags, "--file"];
-    const dump = runSupabase(io, source, [...command, join(folder, file)], { timeoutMs: DUMP_TIMEOUT_MS });
+    const path = join(folder, file);
+    const dump = runSupabase(io, source, [...command, path], { timeoutMs: DUMP_TIMEOUT_MS });
     if (!dump.ok || !hasContent(folder, file)) {
       const byHand = commandByHand(source, [...command, NOWHERE]);
       return fail(`${step}: the dump failed; to see why, run: ${byHand}`);
@@ -29,15 +30,16 @@ function saveDumps(io, source, folder) {
 }
 
 function copyBucket(io, source, folder, bucket) {
-  const command = ["storage", "cp", "-r", `ss:///${bucket}`, join(folder, bucket), "--experimental"];
+  const bucketFolder = join(folder, bucket);
+  const command = ["storage", "cp", "-r", `ss:///${bucket}`, bucketFolder, "--experimental"];
   runSupabase(io, source, command);
 }
 
 function copyPicture(io, source, folder, picture) {
   const file = pictureFile(folder, picture);
-  if (file === undefined) return;
+  const parent = dirname(file);
   rmSync(file, { force: true });
-  mkdirSync(dirname(file), { recursive: true });
+  mkdirSync(parent, { recursive: true });
   const command = ["storage", "cp", `ss:///${picture.bucket}/${picture.path}`, file, "--experimental"];
   runSupabase(io, source, command);
 }
@@ -53,7 +55,16 @@ function savePictures(io, source, folder, pictures) {
   // One bad file can stop the copy of a whole bucket, so what is missing is tried once more by itself.
   const missing = findMissingPictures(folder, pictures);
   for (const picture of missing) copyPicture(io, source, folder, picture);
-  return findMissingPictures(folder, missing);
+  // All of them again: a second try can overwrite a file whose name differs only in capital letters.
+  return findMissingPictures(folder, pictures);
+}
+
+// The CLI builds its own paths from these names when it copies a whole bucket, so they are checked before the first copy.
+function checkPictureNames(folder, pictures) {
+  const misnamed = pictures.filter((picture) => pictureFile(folder, picture) === undefined);
+  if (misnamed.length === 0) return { ok: true };
+  const lines = misnamed.map((picture) => `${picture.bucket}: the name ${picture.path} leads out of the backup`);
+  return fail(...lines);
 }
 
 function describeMissingPictures(source, missing) {
@@ -73,6 +84,8 @@ function fillFolder(io, source, folder) {
   if (!dump.ok) return dump;
 
   const pictures = listPictures(dump.tables);
+  const names = checkPictureNames(folder, pictures);
+  if (!names.ok) return names;
   const missing = savePictures(io, source, folder, pictures);
   if (missing.length > 0) {
     const lines = describeMissingPictures(source, missing);

@@ -29,13 +29,15 @@ export function folderName(date) {
 export function writeManifest(folder, content) {
   const manifest = { version: MANIFEST_VERSION, ...content };
   const text = JSON.stringify(manifest, null, 2);
-  writeFileSync(join(folder, MANIFEST_FILE), `${text}\n`);
+  const path = join(folder, MANIFEST_FILE);
+  writeFileSync(path, `${text}\n`);
 }
 
 /** The manifest, or undefined when the folder has none that this version can read. */
 function readManifest(folder) {
+  const path = join(folder, MANIFEST_FILE);
   try {
-    const text = readFileSync(join(folder, MANIFEST_FILE), "utf8");
+    const text = readFileSync(path, "utf8");
     const manifest = JSON.parse(text);
     return manifest.version === MANIFEST_VERSION ? manifest : undefined;
   } catch {
@@ -45,7 +47,8 @@ function readManifest(folder) {
 
 function readBackup(mountPoint, name) {
   if (name.endsWith(UNFINISHED_ENDING)) return { name, state: "unfinished" };
-  const manifest = readManifest(join(mountPoint, name));
+  const folder = join(mountPoint, name);
+  const manifest = readManifest(folder);
   if (manifest === undefined) return { name, state: "no-manifest" };
   return { name, state: "complete", manifest };
 }

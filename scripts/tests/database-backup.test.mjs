@@ -1,14 +1,24 @@
 // @vitest-environment node
 // implements FR-1, FR-2, NFR-1, NFR-2, NFR-3 of database-backup-commands
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkChosenBackup } from "../database/check-backup.mjs";
 import { makeBackup, runBackup } from "../database/make-backup.mjs";
+import { runCommand } from "../database/run-command.mjs";
 import { runSupabase } from "../database/supabase-cli.mjs";
 import {
   BACKUP_NAME,
@@ -99,6 +109,8 @@ describe("db:backup", () => {
     const mac = setUp();
     await backUp(mac);
     const firstManifest = readManifest(mac);
+    const firstData = join(mac.state.mountPoint, BACKUP_NAME, "data.sql");
+    const firstText = readFileSync(firstData, "utf8");
     mac.io.now = () => new Date(NOW.getTime() + 60_000);
     mac.state.dump = dataDump({ files: [PHOTO] });
     const result = await backUp(mac);
@@ -106,13 +118,13 @@ describe("db:backup", () => {
     expect(result.ok).toBe(true);
     expect(readdirSync(mac.state.mountPoint)).toEqual([BACKUP_NAME, "2026-12-28_141333"]);
     expect(readManifest(mac)).toEqual(firstManifest);
+    expect(readFileSync(firstData, "utf8")).toBe(firstText);
     const attached = mac.started().filter((line) => line.startsWith("hdiutil attach"));
     expect(attached).toEqual([`hdiutil attach ${mac.state.image}`]);
   });
 
   it("leaves the disk open when the owner had it open, and says so", async () => {
     const mac = setUp({ isOpen: true });
-    mkdirSync(mac.state.mountPoint);
     const result = await backUp(mac);
 
     expect(result.ok).toBe(true);
@@ -130,6 +142,8 @@ describe("db:backup", () => {
       expect(words.slice(0, 2)).toEqual(["--no", "supabase"]);
       expect(words).toContain(`--remote=${REF}`);
       expect(options.env).toEqual({ SUPABASE_PROJECT_ID: REF, HOME: "/home/owner" });
+      // Nothing the CLI prints may reach the screen; only the migration list is read, by the script itself.
+      if (words[2] !== "migration") expect(options.stdio).toBe("ignore");
     }
     const actions = calls.map(([, words]) => words.slice(2, 4).join(" "));
     expect(new Set(actions)).toEqual(new Set(["migration list", "db dump", "storage cp"]));
@@ -179,6 +193,15 @@ describe("db:backup, before the disk is opened", () => {
   });
 });
 
+describe("db:backup, when the migration list is unreadable", () => {
+  it("does not quote what the CLI answered", async () => {
+    const mac = setUp({ migrationList: `secret of ${EMAIL}` });
+    const result = await backUp(mac);
+
+    expect(result).toEqual({ ok: false, lines: ["the migration list could not be read (SyntaxError)"] });
+  });
+});
+
 describe("db:backup, when something fails", () => {
   function expectUnfinished(mac, result) {
     expect(result.ok).toBe(false);
@@ -220,7 +243,8 @@ describe("db:backup, when something fails", () => {
   });
 
   it.each([
-    ["has no poems table", "RESET ALL;\n", "public.poems"],
+    ["has no tables", "RESET ALL;\n", "no auth.users, public.author_profiles, public.poems, storage.objects"],
+    ["has no list of files", dataDump().replace(/COPY "storage"[^]*?\n\\\.\n/, ""), "no storage.objects"],
     ["is cut short", dataDump().slice(0, -80), "cut short"],
   ])("refuses a data dump that %s", async (_case, dump, reason) => {
     const mac = setUp({ dump });
@@ -262,14 +286,16 @@ describe("db:backup, when something fails", () => {
     expect(result.lines[0]).toContain(PHOTO.path);
   });
 
-  it("copies nothing to a path that leads out of the backup", async () => {
+  it("starts no copy when a picture's name leads out of the backup", async () => {
     const outside = { bucket: "author-photos", path: "../../../outside.png", content: "x" };
-    const mac = setUp({ dump: dataDump({ files: [outside] }), hostedFiles: [] });
+    const files = [outside, ILLUSTRATION];
+    const mac = setUp({ dump: dataDump({ files }), hostedFiles: files });
     const result = await backUp(mac);
 
     expectUnfinished(mac, result);
-    const single = mac.started().filter((line) => line.includes("outside.png"));
-    expect(single).toEqual([]);
+    expect(result.lines[0]).toContain("author-photos: the name ../../../outside.png leads out");
+    expect(mac.started().filter((line) => line.includes("storage cp"))).toEqual([]);
+    expect(existsSync(join(mac.state.root, "outside.png"))).toBe(false);
   });
 
   it("saves the other pictures when one stops the copy of its bucket", async () => {
@@ -283,12 +309,29 @@ describe("db:backup, when something fails", () => {
     expect(existsSync(join(folder, LEFTOVER.path))).toBe(true);
   });
 
-  it("starts no copy of an empty bucket", async () => {
+  it("notices a picture that the second try of another one damaged", async () => {
+    const mac = setUp({ stopsCopy: ILLUSTRATION.path });
+    const { spawn } = mac.io;
+    const photo = join(mac.state.mountPoint, UNFINISHED, PHOTO.bucket, PHOTO.path);
+    // As on a disk where two names that differ only in capital letters are one file.
+    mac.io.spawn = (command, words, options) => {
+      const result = spawn(command, words, options);
+      if (words.includes(`ss:///${ILLUSTRATION.bucket}/${ILLUSTRATION.path}`)) writeFileSync(photo, "cut");
+      return result;
+    };
+    const result = await backUp(mac);
+
+    expectUnfinished(mac, result);
+    expect(result.lines[0]).toContain(PHOTO.path);
+  });
+
+  it("starts no copy of an empty bucket and counts none of its pictures", async () => {
     const files = [ILLUSTRATION];
-    const mac = setUp({ dump: dataDump({ files }), hostedFiles: files });
+    const mac = setUp({ dump: dataDump({ files, photoPath: "\\N" }), hostedFiles: files });
     const result = await backUp(mac);
 
     expect(result.ok).toBe(true);
+    expect(readManifest(mac).numbers.pictures).toBe(1);
     expect(mac.started().some((line) => line.includes("author-photos"))).toBe(false);
   });
 
@@ -321,6 +364,51 @@ describe("the backup disk", () => {
     expect(result.ok).toBe(false);
     expect(result.lines[0]).toContain("was not opened");
     expect(readdirSync(mac.state.mountPoint)).toEqual([]);
+  });
+
+  it.each([
+    ["was closed", false],
+    ["was already open", true],
+  ])("is not used when it is not encrypted and %s", async (_case, isOpen) => {
+    const mac = setUp({ encrypted: false, isOpen });
+    const result = await backUp(mac);
+
+    expect(result.ok).toBe(false);
+    expect(result.lines[0]).toContain("not encrypted");
+    expect(readdirSync(mac.state.mountPoint)).toEqual([]);
+    expect(mac.state.isOpen).toBe(isOpen);
+  });
+
+  it("is recognised when macOS knows it by another path", async () => {
+    const mac = setUp({ isOpen: true });
+    const link = join(mac.state.root, "link.sparsebundle");
+    symlinkSync(mac.state.image, link);
+    mac.state.openedPath = link;
+    const result = await backUp(mac);
+
+    expect(result.ok).toBe(true);
+    expect(mac.started().some((line) => line.startsWith("hdiutil attach"))).toBe(false);
+  });
+
+  it.each([
+    ["macOS does not answer", { infoFails: true }],
+    ["macOS does not list it", { openedPath: "/elsewhere.sparsebundle" }],
+  ])("is never called closed after it was opened, when %s", async (_case, overrides) => {
+    const mac = setUp(overrides);
+    const result = await backUp(mac);
+
+    expect(result.ok).toBe(false);
+    expect(result.lines[0]).toContain("is open, but its folder was not found");
+    expect(result.lines[0]).toContain("in Finder");
+  });
+
+  it("asks for its password in the owner's own terminal", async () => {
+    const mac = setUp();
+    await backUp(mac);
+    await backUp(mac);
+
+    const calls = mac.io.spawn.mock.calls.filter(([, words]) => ["create", "attach"].includes(words[0]));
+    expect(calls.map(([, , options]) => options)).toEqual([{ stdio: "inherit" }, { stdio: "inherit" }]);
   });
 
   it("fails the run when it does not close, though the backup is whole", async () => {
@@ -396,19 +484,28 @@ describe("checkChosenBackup", () => {
     expect(result.lines).toEqual([`poem-illustrations: ${LEFTOVER.path} is missing or damaged`]);
   });
 
-  it("notices a data file that lost whole tables or rows", async () => {
+  it("notices a data file that lost its end", async () => {
+    const { folder, manifest } = await makeOne();
+    const file = join(folder, "data.sql");
+    const text = readFileSync(file, "utf8");
+    writeFileSync(file, text.slice(0, text.indexOf('COPY "storage"."objects"')));
+
+    expect(checkChosenBackup(folder, manifest)).toEqual({ ok: false, lines: ["data: data.sql has no storage.objects"] });
+  });
+
+  it("notices a data file that lost a row or a whole table", async () => {
     const { folder, manifest } = await makeOne();
     const file = join(folder, "data.sql");
     const text = readFileSync(file, "utf8");
     const withoutLastPoem = text.replace(/^poem-2.*\n/m, "");
-    writeFileSync(file, withoutLastPoem.slice(0, withoutLastPoem.indexOf('COPY "public"."violation_cases"')));
+    const withoutCases = withoutLastPoem.replace(/^COPY "public"."violation_cases".*\n\\\.\n/m, "");
+    writeFileSync(file, withoutCases);
     const result = checkChosenBackup(folder, manifest);
 
     expect(result.ok).toBe(false);
     expect(result.lines).toEqual([
       "data: public.poems should have 2 rows, found 1",
       "data: public.violation_cases should have 0 rows, found no table",
-      "data: storage.objects should have 3 rows, found no table",
     ]);
   });
 
@@ -421,6 +518,17 @@ describe("checkChosenBackup", () => {
 });
 
 describe("runSupabase", () => {
+  it("stops a dump that hangs, and never a copy", async () => {
+    const mac = setUp();
+    await backUp(mac);
+
+    const calls = mac.io.spawn.mock.calls.filter(([, words]) => words[2] === "db" || words[2] === "storage");
+    const TEN_MINUTES_MS = 600_000;
+    for (const [, words, options] of calls) {
+      expect(options.timeout).toBe(words[2] === "db" ? TEN_MINUTES_MS : undefined);
+    }
+  });
+
   it("names no hosted project for the local stack, not even through the environment", () => {
     const mac = setUp();
     mac.io.env = { SUPABASE_PROJECT_ID: REF };
@@ -445,6 +553,23 @@ describe("runSupabase", () => {
 
     // Before moving this to a new major, check what a command without `--remote` acts on there.
     expect(devDependencies.supabase).toMatch(/^\^3\./);
+  });
+});
+
+describe("runCommand", () => {
+  it("names an unexpected error by its type only and exits non-zero", async () => {
+    const print = vi.spyOn(console, "error").mockImplementation(() => {});
+    const exitCodeBefore = process.exitCode;
+    await runCommand("db:backup", () => {
+      throw new TypeError(`secret of ${EMAIL}`);
+    });
+    const printed = print.mock.calls;
+    const { exitCode } = process;
+    print.mockRestore();
+    process.exitCode = exitCodeBefore;
+
+    expect(printed).toEqual([["db:backup: stopped by an unexpected error (TypeError)"]]);
+    expect(exitCode).toBe(1);
   });
 });
 

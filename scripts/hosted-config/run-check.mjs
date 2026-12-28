@@ -1,7 +1,7 @@
 // The order of the hosted check: guards first, then the three reads, then the comparison. Everything that touches
 // the outside world is passed in, so tests run it without a project, a CLI or a network.
 import { compareAuthConfig, compareMigrations, compareSeededAccounts, parseAppliedVersions } from "./compare.mjs";
-import { PROJECT_REF_PATTERN } from "./local-project.mjs";
+import { PROJECT_REF_PATTERN, findLinkedRef } from "./local-project.mjs";
 
 const REQUIRED_VARIABLES = ["SUPABASE_ACCESS_TOKEN", "SUPABASE_PROJECT_REF", "EXPECTED_SITE_URL"];
 const MANAGEMENT_API = "https://api.supabase.com/v1/projects";
@@ -60,8 +60,7 @@ export async function runCheck({ env, readLinkedRefFile, readRepoVersions, listM
   const siteOrigin = readSiteOrigin(env.EXPECTED_SITE_URL);
   if (siteOrigin === undefined) return fail("EXPECTED_SITE_URL is not an https address");
 
-  // The CLI takes SUPABASE_PROJECT_ID over its link file, so the guard reads them in the same order.
-  const linkedRef = env.SUPABASE_PROJECT_ID || readLinkedRefFile();
+  const linkedRef = findLinkedRef({ env, readLinkedRefFile });
   if (linkedRef !== ref) {
     return fail("the CLI is not linked to SUPABASE_PROJECT_REF: run `npx supabase link --project-ref <ref>`");
   }

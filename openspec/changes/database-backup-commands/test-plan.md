@@ -15,6 +15,7 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | FR-1 Docker is not running | `db:backup` stops before the disk, says to start Docker | integration |
 | FR-2 a dump fails | `make-backup`, one case per dump: failed and empty; step named, `.partial` kept, disk closed, next dump not started | integration |
 | FR-2 a picture is missing | `make-backup` tries it once more, then fails naming bucket and path; same for a wrong size | integration |
+| FR-2 the data has no list of files | `make-backup` refuses a dump without `storage.objects`, and one without any table | integration |
 | FR-2 empty bucket | `make-backup` starts no copy for it and succeeds with zero photos | integration |
 | FR-2 a backup damaged later | `check-backup` refuses a lost picture and a data file cut short; by hand in task 2.4 | integration, end-to-end |
 | FR-2 restore named after an incomplete backup | `db:restore` refuses a `.partial` name and a folder with no manifest, lists the others | integration |
@@ -59,6 +60,9 @@ End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of gr
 | NFR-1 database error that quotes a row | `run-psql` passes `VERBOSITY=sqlstate` and drops everything but the code; the same check on every failing CLI step | integration |
 | NFR-1 process list | hosted `restore`: the password is in no argument, no printed line and no written file | integration |
 | NFR-2 a folder with the disk's name | `backup-disk` takes the place from `hdiutil info` and ignores the folder | integration |
+| NFR-2 a disk without encryption | `backup-disk` refuses it, open before or not, and leaves it as it was | integration |
+| NFR-2 a picture name that leads out | `make-backup` starts no copy at all | integration |
+| NFR-2 the disk opens but its place is not found | `backup-disk` says it is open, when macOS fails to answer and when it does not list the image | integration |
 | NFR-2 the disk does not close | `backup-disk` fails with the closing hint, after a successful backup too | integration |
 | NFR-4 local copy | `load-script` for local holds no second factor and no `banned_emails` block and replaces addresses; counted in the database, task 2.4 | unit, end-to-end |
 | NFR-4 the author works on the local copy | `load-script` for local keeps the Google account id; sign-in by hand, task 6.2 (owner) | unit, end-to-end |

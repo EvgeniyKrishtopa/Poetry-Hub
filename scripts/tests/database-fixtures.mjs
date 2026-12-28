@@ -29,13 +29,13 @@ function fileRow({ bucket, path, content }) {
 }
 
 /** Two poems, one author with a photo, one draft profile without names, and an illustration that no poem names. */
-export function dataDump({ files = FILES } = {}) {
+export function dataDump({ files = FILES, photoPath = PHOTO.path } = {}) {
   const users = copyBlock("auth.users", ["id", "email"], [["user-1", EMAIL]]);
   const profiles = copyBlock(
     "public.author_profiles",
     ["id", "first_name", "last_name", "photo_path"],
     [
-      ["author-1", "Ann", "Lee", PHOTO.path],
+      ["author-1", "Ann", "Lee", photoPath],
       ["author-2", "\\N", "\\N", "\\N"],
     ],
   );
@@ -67,7 +67,8 @@ const FAILED = { status: 1, stdout: "", stderr: `password=secret for ${EMAIL}` }
 
 /**
  * The outside world of one test. `state` can be changed before or during a run: `brokenDumps` and `emptyDumps` name dump
- * files, `brokenPaths` pictures that never copy, `stopsCopy` a picture that stops the copy of its whole bucket.
+ * files, `brokenPaths` pictures that never copy, `stopsCopy` a picture that stops the copy of its whole bucket, and
+ * `openedPath` the path by which macOS knows the open disk.
  */
 export function createMac(overrides = {}) {
   const root = mkdtempSync(join(tmpdir(), "database-backup-"));
@@ -76,6 +77,10 @@ export function createMac(overrides = {}) {
     image: join(root, "Backups.sparsebundle"),
     mountPoint: join(root, "volume"),
     isOpen: false,
+    encrypted: true,
+    infoFails: false,
+    openedPath: undefined,
+    migrationList: undefined,
     docker: true,
     password: true,
     closes: true,
@@ -89,8 +94,13 @@ export function createMac(overrides = {}) {
     ...overrides,
   };
 
+  if (state.isOpen) {
+    mkdirSync(state.image);
+    mkdirSync(state.mountPoint);
+  }
+
   function hdiutil([action]) {
-    if (action === "info") return DONE;
+    if (action === "info") return state.infoFails && state.isOpen ? FAILED : DONE;
     if (action === "detach") {
       if (state.closes) state.isOpen = false;
       return state.closes ? DONE : FAILED;
@@ -105,7 +115,8 @@ export function createMac(overrides = {}) {
   function plutil() {
     const other = { "image-path": join(root, "Other.dmg"), "system-entities": [{ "mount-point": "/Volumes/Other" }] };
     const entities = [{}, { "mount-point": state.mountPoint }];
-    const ours = { "image-path": state.image, "system-entities": entities };
+    const imagePath = state.openedPath ?? state.image;
+    const ours = { "image-path": imagePath, "image-encrypted": state.encrypted, "system-entities": entities };
     const images = state.isOpen ? [other, ours] : [other];
     return { status: 0, stdout: JSON.stringify({ images }) };
   }
@@ -139,7 +150,8 @@ export function createMac(overrides = {}) {
     const [group, action] = words;
     if (group === "migration") {
       const migrations = MIGRATIONS.map((version) => ({ local: version, remote: version }));
-      return state.migrationsFail ? FAILED : { status: 0, stdout: JSON.stringify({ migrations }) };
+      const stdout = state.migrationList ?? JSON.stringify({ migrations });
+      return state.migrationsFail ? FAILED : { status: 0, stdout };
     }
     if (group === "db" && action === "dump") return dumpDatabase(words);
     if (group === "storage" && action === "cp") {
