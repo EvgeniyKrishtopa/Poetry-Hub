@@ -21,7 +21,7 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
 ## 2. Local restore <!-- judgement-heavy -->
 
 - [x] 2.1 `load-script.mjs`: the psql input of design D4 for the local target, clean-up of NFR-4 included, and for the hosted one (FR-4, NFR-4); verify with tests: tables emptied in one statement, one transaction, no `storage`, session or token block and no filled token column for either target, second factors for hosted only, the clean-up for local only, the last marker after `commit`
-- [x] 2.2 `run-psql.mjs` and `pictures.mjs` (design D4, D7) (FR-4, FR-6, NFR-1); verify with tests: `ON_ERROR_STOP=1` always passed, the failing table is named and the row is not, no last marker means unknown, a file that no row names is not uploaded, a file newer than the restore is not removed, a listed file that the fresh backup could not copy is replaced, a file whose only copy is the bucket's is left with a note, a named path without a file gives a note, removals before uploads, every file tried, recorded type and cache time passed, failed uploads named, a second run uploads only what is missing
+- [x] 2.2 `run-psql.mjs` and `pictures.mjs` (design D4, D7) (FR-4, FR-6, NFR-1); verify with tests: `ON_ERROR_STOP=1` always passed, the failing table is named and the row is not, no last marker means unknown, a file that no row names is not uploaded, a listed file that the fresh backup could not copy is replaced, a file that the fresh backup does not hold is left with a note, a named path without a file gives a note, removals before uploads, every file tried, recorded type and cache time passed, failed uploads named, a second run uploads only what is missing
 - [x] 2.3 `restore.mjs` (local part), `db-restore.mjs` and the `db:restore` script (FR-3, FR-8, NFR-3); verify with tests: missing and unknown `--target` and `--backup` change nothing and print the list, a stopped local stack is reported before the disk opens, a newer backup is refused, the chosen backup is checked before the reset, the reset is never given a target, later migrations applied after the data, a failed later migration
 - [x] 2.4 On the local stack, with a script in the scratchpad that copies the seeded local data into a separate disk image there (never the owner's disk, design D2) (FR-4, FR-6, FR-8, NFR-4): restore it locally; verify the row counts equal the manifest's for every loaded table and are zero for the ones NFR-4 leaves out, and an author's page and a poem with an illustration open; break one row and verify the message names the table only; remove a picture from the backup and verify the restore refuses it before the reset; run the hosted variant of the load script against the local database and verify the second factor is there and no session is; then bring the test data back with `npx supabase db reset`
   - Result (2026-12-28), group 2: the tests above pass; 27 deliberate breakages of the code were each noticed by a test.
@@ -33,7 +33,11 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
     restore before the reset; a backup one migration older got that migration on top. An old unnamed file was removed, a
     newer one stayed, a listed one was uploaded again, one without another copy was left with a note. The hosted variant of
     the load script brought the second factor and the addresses back and no session. `npx supabase db reset` brought the test
-    data back; then the owner's own local rows were loaded again from a copy made before. Not run: a sign-in on the local
+    data back; then the owner's own local rows were loaded again from a copy made before.
+    After the review fixes (`_debug/`), run again on the local stack: the full restore (12 seconds, same counts, no address
+    outside `example.test`, every account read by Supabase Auth), a refused poem row, and two refused account rows, which left no
+    address in the database's own log. Of two files that no row names, the one in the safety copy was removed and the other
+    stayed with a note, which replaces the rule by age above. 41 deliberate breakages were each noticed by a test. Not run: a sign-in on the local
     copy (the local captcha refuses a scripted one; task 6.2), anything against a hosted project
 
 ## 3. Pull <!-- judgement-heavy -->
@@ -46,7 +50,7 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
 
 ## 5. Docs and verification <!-- isolated -->
 
-- [ ] 5.1 ADR 0038 (design D8); section 8 of `docs/pre-deploy-checklist.md`: the commands first, the hand procedure kept for the backup of 2026-12-28 and for a machine without the repository, what to repeat after a hosted restore, the new-project route, the hosted restore called unrehearsed until 6.3; `docs/environment.md`; the `scripts/tests` line of `docs/testing.md`; row A04-1 of `docs/security-post-deploy.md`; Commands in `CLAUDE.md`; the comment on the `scripts/tests` include in `vitest.config.mts` (FR-1, FR-3, FR-5, FR-7)
+- [ ] 5.1 ADR 0038 (design D8); section 8 of `docs/pre-deploy-checklist.md`: the commands first, the hand procedure kept for the backup of 2026-12-28 and for a machine without the repository, what to repeat after a hosted restore, the new-project route, the hosted restore called unrehearsed until 6.3; `docs/environment.md`; the `scripts/tests` line of `docs/testing.md`; the local copy on a shared network (design, Risks); row A04-1 of `docs/security-post-deploy.md`; Commands in `CLAUDE.md`; the comment on the `scripts/tests` include in `vitest.config.mts` (FR-1, FR-3, FR-5, FR-7)
 - [ ] 5.2 Test that no workflow runs a `db:` script and that `package.json` has the four scripts and no `db:push` (NFR-3)
 - [ ] 5.3 Verification: `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` pass, `package.json` gained four scripts and no package, and each scenario of the spec is matched to a test, a manual result or a task of group 6 (FR-1 to FR-9, NFR-1 to NFR-4)
 

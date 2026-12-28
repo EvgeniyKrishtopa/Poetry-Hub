@@ -120,6 +120,11 @@ exceptions of NFR-4.
 - **WHEN** it is restored to either target
 - **THEN** that column is empty
 
+#### Scenario: A changed data file (added by defect fix)
+- **GIVEN** a data file in which a row ends in a raw carriage return, which a dump never writes
+- **WHEN** a restore reads it
+- **THEN** it calls the file damaged and stops before anything is changed
+
 ### Requirement: A hosted restore is guarded (FR-5)
 Before it changes a hosted project, `db:restore` SHALL, in this order: compare the backup's migrations with the
 project's; make a fresh backup of the project; print the ref, both dates and the numbers now and after; wait for the
@@ -190,11 +195,10 @@ command with nothing changed.
 - **THEN** it stops before the fresh backup and names the differing migrations
 
 ### Requirement: Pictures match the restored rows (FR-6)
-After the rows are restored, the command SHALL make each of the two buckets hold the pictures that the target's profiles
-and poems now refer to, under the same paths, with their recorded type and cache time: remove older files that no row
-names, then upload the missing ones. A hosted restore SHALL never remove a file whose only copy is the bucket's. It
-SHALL try every file, then exit non-zero naming each one that failed; running the same command again SHALL finish the
-work.
+After the rows, the command SHALL make the two buckets hold the pictures that the target's rows now name, with the same
+path, type and cache time: remove the files that no row names, then upload the missing ones. A hosted restore SHALL
+remove a file only when the fresh backup holds it. The command SHALL try every file, then exit non-zero naming each one
+that failed; running it again SHALL finish the work.
 
 #### Scenario: A listed picture whose file is lost
 - **GIVEN** the project lists an illustration whose file is gone, and the chosen backup has the file
@@ -227,9 +231,9 @@ work.
 - **THEN** the other seven are uploaded, it exits non-zero naming the bucket and the path, and a second run uploads the file
 
 #### Scenario: A picture uploaded while the command works
-- **GIVEN** the rows of a hosted project are restored, and a reader then uploads a new photo
+- **GIVEN** a reader uploads a new photo after the fresh backup copied the pictures, before or after the rows are replaced
 - **WHEN** the command cleans the bucket
-- **THEN** the new photo stays
+- **THEN** the new photo stays, and the command names it in a note
 
 #### Scenario: A row names a picture that the backup never had
 - **GIVEN** a profile whose photo path has no file and no listing in the backup
@@ -360,15 +364,26 @@ only when it is encrypted.
 - **THEN** it exits non-zero saying that the disk is still open and how to close it
 
 ### Requirement: The local copy opens nobody's account (NFR-4)
-Of the `auth` schema a local restore SHALL load `users` and `identities` only, and in the same transaction replace every
-email address with `<user id>@example.test`, empty the profile data Google sent, and clear phones, passwords and tokens.
-It SHALL leave `public.banned_emails` empty: a hash of a replaced address matches nobody.
+Of the `auth` schema a local restore SHALL load `users` and `identities` only. Before a row is sent to the database, it
+SHALL replace every email address with `<user id>@example.test`, empty the profile data Google sent, and leave out phones,
+passwords, tokens and every column that the command does not know. It SHALL leave `public.banned_emails` empty: a hash of
+a replaced address matches nobody.
 
 #### Scenario: Local copy
 - **GIVEN** a backup with a reader who has a session, and the admin's second factor
 - **WHEN** it is restored locally
 - **THEN** the local database has no session, refresh token, one-time token or second factor, and no address outside
   `example.test`
+
+#### Scenario: The local database refuses an account (added by defect fix)
+- **GIVEN** a backup with an account row that the local database refuses
+- **WHEN** it is restored locally
+- **THEN** neither the terminal nor the database's own log holds an address from the backup
+
+#### Scenario: Supabase adds a personal column (added by defect fix)
+- **GIVEN** a backup whose account table has a column that the command does not know
+- **WHEN** it is restored locally
+- **THEN** the column is not loaded
 
 #### Scenario: The author works on the local copy
 - **GIVEN** a local copy, and Google sign-in set up for the local stack
@@ -389,3 +404,8 @@ hosted target to a command that writes.
 - **GIVEN** `package.json` and the workflow files
 - **WHEN** they are read
 - **THEN** the four scripts exist, no workflow runs them, and no `db:push` script exists
+
+#### Scenario: An old CLI (added by defect fix)
+- **GIVEN** an installed Supabase CLI older than version 3, whose storage commands go to the linked project by default
+- **WHEN** a local restore starts
+- **THEN** it exits non-zero before the disk is opened, and says to install the repository's version

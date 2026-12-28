@@ -111,8 +111,7 @@ out is a new project (migrations pushed, then this command); the docs say so.
    instead of being emptied silently. Provider settings and the audit log do not point at accounts and are not touched;
 3. per table, an `\echo` marker and the `COPY` block; the last marker before a failure names the table. Every step has a
    marker, the opening one included. A marker is a number, because psql runs a shell command it finds between backquotes;
-4. both targets: the token columns of `auth.users` become empty strings, not nulls, because Supabase Auth cannot read null
-   there; local only: the clean-up of NFR-4;
+4. the token columns of `auth.users` become empty strings, not nulls, because Supabase Auth cannot read null there;
 5. `commit`, then a last marker. Its absence after a lost connection means "unknown", not "nothing changed". The advice is
    to run the same restore again: it ends in the same state whether or not the first one was committed.
 
@@ -124,6 +123,15 @@ since.
 An error in an `auth` table or in the `truncate` adds a hint: Supabase upgrades that schema by itself, so an old backup
 may not fit; the fresh backup and the error code are what to look at.
 
+For a local target the rows of `users` and `identities` are rewritten before psql gets them: a named list of columns is
+kept, the address and the profile data are made up, and everything else is left out. An `update` after the load would do
+the same to the tables, but the server logs a row that it refuses, with the real address in it, whatever psql prints. A
+list of what to keep also leaves out a personal column that Supabase adds later.
+
+The parser refuses a row with a raw carriage return. A dump writes it as `\r`; psql takes `\.` and a carriage return for
+the end of the table and would run the next line of a changed file as a command. The built script carries the target it
+was built for, so rows prepared for one target cannot be sent to another.
+
 Alternative: `psql --file data.sql`, as Supabase documents. Rejected: it cannot leave anything out, runs into rows that
 already exist, and executes whatever the file says.
 
@@ -131,7 +139,8 @@ already exist, and executes whatever the file says.
 
 `npx supabase db reset --no-seed --version <last migration of the backup>`, then D4, then `npx supabase migration up`
 for later repository migrations, then the pictures. The seed is skipped because it refuses real accounts and would mix
-test authors in.
+test authors in. The command refuses a CLI of another major version than 3 before it opens the disk: before version 3 a
+storage command without `--remote` went to the linked project, and an old installation would upload there.
 
 ### D6. Hosted restore
 
@@ -148,10 +157,13 @@ one transaction over many calls is not possible.
 ### D7. Pictures after rows
 
 The target decides, read after the commit: files in `storage.objects`, and paths named by `author_profiles.photo_path` and
-`poems.illustration_path`. The load script prints the time its transaction began, for the first rule.
+`poems.illustration_path`. Two backups are read: the chosen one, and the fresh one as the safety copy. A local restore has
+no fresh backup and needs none, because the reset has emptied the buckets.
 
-- Removed: files older than that time that no row names. A picture that a reader uploads meanwhile is newer and stays.
-- Left in place, with a note: such a file when the fresh backup could not copy it, because the bucket has its only copy.
+- Removed: files that no row names and that the fresh backup holds.
+- Left in place, with a note: any other file that no row names, because the bucket has its only copy. Either the fresh
+  backup could not copy it, or a reader uploaded it after that backup. Comparing times instead was rejected: a file from
+  between the fresh backup and the transaction is older than the transaction and saved nowhere.
 - Uploaded: named paths that have no file, and named paths that the fresh backup could not copy and the chosen backup has.
   The latter are removed first, because their listing outlived the file.
 - A named path that neither has: a note, not a failure, because no second run could fix it.
@@ -325,6 +337,9 @@ sequenceDiagram
 - [Supabase changes its `auth` schema] → the restore fails as a whole, with the hint of D4; the rehearsal would show it.
 - [A CLI upgrade changes the dump's format] → a dump without the accounts, profiles, poems or list of files fails the
   backup, loudly.
+- [The local stack listens on every network interface with Supabase's well-known password, so on a shared network another
+  device may read the local copy unless a firewall blocks it] → accepted for a machine at home; the docs advise the macOS
+  firewall, `npx supabase stop` on a network of others, and `npx supabase db reset` when the copy is no longer needed.
 - [Docker logs what the dump container prints, so for a few seconds the data lies on the Mac outside the encrypted disk] →
   accepted: checked on 2026-12-28 with CLI 3.7.0, the container and its log are deleted at once, the hand procedure did
   the same, and FileVault encrypts that disk while the Mac is off. ADR 0038 records it.
