@@ -4,14 +4,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { backup, list, pull, restore } from "../database/backups.mjs";
-import { buildLoadSql, listPictures } from "../database/dump.mjs";
+import { backup, list, pull, restore, restoreSite } from "../database/backups.mjs";
+import { buildLocalSql, buildSiteSql, listPictures } from "../database/dump.mjs";
 
 const REF = "abcdefghijklmnopqrst";
 const REMOTE = `--remote=${REF}`;
 const EMAIL = "reader@real-mail.test";
 const OLD_BACKUP = "2026-12-20_100000";
 const PHOTO = "author-1/photo.jpg";
+const DELETED_PHOTO = "author-2/deleted.jpg";
+const PASSWORD = "database-password";
 const DONE = { status: 0 };
 const FAILED = { status: 1 };
 
@@ -47,6 +49,8 @@ let io;
 let broken;
 let started;
 let loadedSql;
+let psqlOptions;
+let answers;
 
 function save(folder, path, content) {
   mkdirSync(join(folder, path, ".."), { recursive: true });
@@ -65,7 +69,11 @@ function spawn(command, words, options) {
   if (words[0] === "detach") unlinkSync(words[1]);
   if (line.includes(" db dump ")) writeFileSync(words[words.indexOf("--file") + 1], DUMP);
   if (line.includes(" storage cp -r ")) save(words[6], PHOTO, "photo");
-  if (command === "docker") loadedSql = options.input;
+  if (command === "docker") {
+    loadedSql = options.input;
+    psqlOptions = options;
+  }
+  if (command === "bash") return { status: 0, stdout: answers.shift() };
   return DONE;
 }
 
@@ -81,7 +89,9 @@ beforeEach(() => {
   broken = undefined;
   started = [];
   loadedSql = undefined;
-  io = { spawn, report: vi.fn() };
+  answers = [REF, PASSWORD];
+  const poolerUrl = `postgresql://postgres.${REF}:[YOUR-PASSWORD]@aws-0.pooler.supabase.com:5432/postgres\n`;
+  io = { spawn, report: vi.fn(), readPoolerUrl: () => poolerUrl };
   vi.stubEnv("SUPABASE_PROJECT_ID", REF);
 });
 
@@ -145,7 +155,7 @@ describe("db:restore", () => {
     restore(io, OLD_BACKUP);
 
     expect(startedWith("db reset --no-seed")).toHaveLength(1);
-    expect(loadedSql).toBe(buildLoadSql(DUMP));
+    expect(loadedSql).toBe(buildLocalSql(DUMP));
     const [upload] = startedWith("storage cp");
     expect(upload).toContain(`ss:///author-photos/${PHOTO} --content-type image/jpeg --cache-control max-age=3600`);
     expect(startedWith("--remote")).toEqual([]);
@@ -165,7 +175,7 @@ describe("db:pull", () => {
 
     const [name] = readdirSync(disk).filter((folder) => folder !== OLD_BACKUP);
     expect(startedWith("storage cp").at(-1)).toContain(`/${name}/author-photos/${PHOTO}`);
-    expect(loadedSql).toBe(buildLoadSql(DUMP));
+    expect(loadedSql).toBe(buildLocalSql(DUMP));
   });
 
   it.each(["supabase status", "db dump"])("keeps the local data when `%s` fails", (part) => {
@@ -176,9 +186,65 @@ describe("db:pull", () => {
   });
 });
 
+describe("db:restore-site", () => {
+  beforeEach(() => {
+    const deleted = `author-photos\t${DELETED_PHOTO}\t${METADATA}\n`;
+    const dump = DUMP.replace(`author-photos\t${PHOTO}`, `${deleted}author-photos\t${PHOTO}`);
+    writeFileSync(join(disk, OLD_BACKUP, "data.sql"), dump);
+  });
+
+  it("saves the site first, then replaces its data and brings back only the missing pictures", () => {
+    restoreSite(io, OLD_BACKUP);
+
+    const lastDump = started.findLastIndex((line) => line.includes(" db dump "));
+    const load = started.findLastIndex((line) => line.startsWith("docker"));
+    expect(load).toBeGreaterThan(lastDump);
+    expect(started[load]).toContain(`host=aws-0.pooler.supabase.com port=5432 user=postgres.${REF}`);
+    expect(loadedSql).toBe(buildSiteSql(DUMP));
+    const uploads = startedWith("--content-type");
+    expect(uploads).toHaveLength(1);
+    expect(uploads[0]).toContain(DELETED_PHOTO);
+    expect(uploads[0]).toContain(REMOTE);
+    expect(startedWith("db reset")).toEqual([]);
+  });
+
+  it("hands the password over in the environment only", () => {
+    restoreSite(io, OLD_BACKUP);
+
+    expect(psqlOptions.env.PGPASSWORD).toBe(PASSWORD);
+    expect(startedWith(PASSWORD)).toEqual([]);
+  });
+
+  it.each(["", "yes"])("changes nothing when the typed ref is `%s`", (answer) => {
+    answers = [answer];
+
+    expect(() => restoreSite(io, OLD_BACKUP)).toThrow("nothing was changed");
+    expect(startedWith("docker")).toEqual([]);
+    expect(startedWith("hdiutil")).toEqual([]);
+  });
+
+  it("refuses the saved address of another project", () => {
+    io.readPoolerUrl = () => "postgresql://postgres.zzzzzzzzzzzzzzzzzzzz@aws-0.pooler.supabase.com:5432/postgres";
+
+    expect(() => restoreSite(io, OLD_BACKUP)).toThrow("another project");
+    expect(started).toEqual([]);
+  });
+
+  it.each([
+    ["the site cannot be saved first", "db dump", OLD_BACKUP],
+    ["the backup does not exist", undefined, "2026-01-01_000000"],
+  ])("does not touch the site when %s", (_case, part, name) => {
+    broken = part;
+
+    expect(() => restoreSite(io, name)).toThrow();
+    expect(loadedSql).toBe("select 1;");
+    expect(startedWith("--content-type")).toEqual([]);
+  });
+});
+
 describe("the data file", () => {
   it("is loaded in one transaction, without sessions, second factors and banned addresses", () => {
-    const sql = buildLoadSql(DUMP);
+    const sql = buildLocalSql(DUMP);
 
     expect(sql).toMatch(/^begin;\n[\s\S]*\ncommit;\n$/);
     expect(sql).toContain("truncate auth.users, auth.identities, public.poems, public.violation_cases cascade;");
@@ -187,9 +253,18 @@ describe("the data file", () => {
   });
 
   it("gets made-up addresses after its accounts are loaded", () => {
-    const sql = buildLoadSql(DUMP);
+    const sql = buildLocalSql(DUMP);
 
     expect(sql.indexOf("update auth.users set email = id || '@example.test'")).toBeGreaterThan(sql.indexOf(EMAIL));
+  });
+
+  it("keeps real addresses, second factors and bans for the real site, and no session", () => {
+    const sql = buildSiteSql(DUMP);
+
+    expect(sql).toMatch(/^begin;\n[\s\S]*\ncommit;\n$/);
+    for (const kept of [EMAIL, "totp-secret", "hash-1"]) expect(sql).toContain(kept);
+    expect(sql).not.toMatch(/session-1|example\.test/);
+    expect(sql).toContain("recovery_token = ''");
   });
 
   it("is refused when it was cut short", () => {

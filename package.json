@@ -21,6 +21,7 @@
     "db:list": "node scripts/db-list.mjs",
     "db:pull": "node scripts/db-pull.mjs",
     "db:restore": "node scripts/db-restore.mjs",
+    "db:restore-site": "node scripts/db-restore-site.mjs",
     "prepare": "husky",
     "knip": "knip"
   },
