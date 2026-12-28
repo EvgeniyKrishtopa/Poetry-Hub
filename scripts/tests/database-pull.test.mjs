@@ -171,11 +171,14 @@ describe("db:pull, when a step fails", () => {
     expect(mac.state.isOpen).toBe(false);
   });
 
-  it("changes nothing when the disk is not opened", async () => {
-    const mac = setUp({ password: false });
+  it.each([
+    ["is not opened", { password: false }, "was not opened"],
+    ["is not encrypted", { encrypted: false }, "not encrypted"],
+  ])("changes nothing and says so when the disk %s", async (_case, overrides, reason) => {
+    const mac = setUp(overrides);
     const result = await pull(mac);
 
-    expect(result.ok).toBe(false);
+    expect(result).toEqual({ ok: false, lines: [expect.stringContaining(reason), UNCHANGED] });
     expect(steps(mac)).toEqual(["hosted migration list"]);
   });
 
