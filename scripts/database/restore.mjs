@@ -68,7 +68,7 @@ function chooseBackup(mountPoint, name) {
   if (chosen?.state === "complete") return { ok: true, manifest: chosen.manifest };
   const reason = chosen === undefined ? `there is no backup named ${name}` : describeBackup(chosen);
   const choices = describeChoices(backups);
-  return fail(reason, NOTHING_CHANGED, ...choices);
+  return fail(reason, NOTHING_CHANGED, USAGE, ...choices);
 }
 
 /** What has to hold before the local database is erased: a whole backup whose structure this checkout can build. */
@@ -98,23 +98,28 @@ function restoreLocally(io, { mountPoint, name, manifest, readRepoVersions }) {
   io.report("erasing the local database and building its structure");
   const lastVersion = manifest.migrations.toSorted().at(-1);
   const reset = resetLocalDatabase(io, lastVersion);
-  if (!reset.ok) return fail("the local database could not be built again", TEST_DATA_BACK);
+  if (!reset.ok) {
+    return fail(`the local database could not be built again; to see why, run: ${reset.byHand}`, TEST_DATA_BACK);
+  }
 
   io.report("loading the rows");
-  const load = runLoadScript(io, LOCAL_TARGET, prepared.script);
+  const load = runLoadScript(io, prepared.script);
   if (!load.ok) return describeFailedLoad(load);
 
   io.report("applying later migrations");
   const migrated = applyLaterMigrations(io);
   if (!migrated.ok) {
-    const byHand = commandByHand(LOCAL_TARGET, ["migration", "up"]);
-    const reason = `later migrations: one failed, so the data is loaded on the older structure; to see why, run: ${byHand}`;
-    return fail(reason, TEST_DATA_BACK);
+    const reason = `later migrations: one failed; to see why, run: ${migrated.byHand}`;
+    return fail(reason, "the rows are loaded on the older structure, and no picture was uploaded", TEST_DATA_BACK);
   }
 
-  const { tables } = prepared;
-  const pictures = restorePictures(io, LOCAL_TARGET, { folder, tables, beganAt: load.beganAt, lostPictures: [] });
-  if (!pictures.ok) return fail(...pictures.lines, "the rows are restored; for the pictures run the same restore again");
+  const chosen = { folder, tables: prepared.tables };
+  // The reset has emptied the buckets, so there is nothing to lose that a fresh backup would have to hold.
+  const pictures = restorePictures(io, LOCAL_TARGET, { chosen, safetyCopy: chosen });
+  if (!pictures.ok) {
+    const advice = "the rows are restored; for the pictures run the same restore again";
+    return fail(...pictures.lines, advice, CACHED_PAGES, TEST_DATA_BACK);
+  }
   const numbers = describeNumbers(manifest.numbers);
   return done(`backup ${name} is restored locally: ${numbers}`, ...pictures.lines, CACHED_PAGES, TEST_DATA_BACK);
 }

@@ -23,14 +23,16 @@ function parseColumns(list) {
 }
 
 /**
- * `{ ok: true, tables }`, where `tables` maps `schema.table` to its `columns` and its raw `rows`; `{ ok: false }` when a
- * block has no end, which is a file that was cut short.
+ * `{ ok: true, tables }`, where `tables` maps `schema.table` to its `columns` and its raw `rows`; `{ ok: false }` for a
+ * file that was cut short, whose last block has no end, or damaged. A dump writes a carriage return inside a value as
+ * `\r`, and psql would take a raw one after `\.` for the end of the table and run the next line as a command.
  */
 export function parseDump(text) {
   const tables = new Map();
   let current;
   for (const line of text.split("\n")) {
     if (current !== undefined) {
+      if (line.includes("\r")) return { ok: false };
       if (line === END_OF_ROWS) current = undefined;
       else current.rows.push(line);
       continue;
@@ -45,9 +47,14 @@ export function parseDump(text) {
   return { ok: true, tables };
 }
 
-function decodeField(field) {
+export function decodeField(field) {
   if (field === NULL_FIELD) return null;
   return field.replace(ESCAPE_PATTERN, (_match, character) => ESCAPED_CHARACTERS[character] ?? character);
+}
+
+/** For text without tabs and line breaks, such as what `JSON.stringify` returns. */
+export function encodeField(text) {
+  return text.replaceAll("\\", "\\\\");
 }
 
 /** The rows of one table as objects of decoded text values; none when the dump has no such table. */

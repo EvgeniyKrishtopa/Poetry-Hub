@@ -36,16 +36,14 @@ function describeRefusal(stepName, code) {
 }
 
 /**
- * Runs what `buildLoadScript` built. `{ ok: true, beganAt }`, or `{ ok: false, isUnknown, lines }`: without the last
- * marker and without an error code the connection was lost, and then nobody can tell whether the rows were replaced.
+ * Runs what `buildLoadScript` built, at the target it was built for. `{ ok: true }`, or `{ ok: false, isUnknown, lines }`:
+ * without the last marker and without an error code the connection was lost, and then nobody can tell whether the rows
+ * were replaced.
  */
-export function runLoadScript(io, target, { text, steps }) {
+export function runLoadScript(io, { target, text, steps }) {
   const result = startPsql(io, target, text);
   const printed = result.stdout.split("\n");
-  if (printed.includes(MARKERS.committed)) {
-    const beganLine = printed.find((line) => line.startsWith(MARKERS.began));
-    return { ok: true, beganAt: beganLine.slice(MARKERS.began.length) };
-  }
+  if (printed.includes(MARKERS.committed)) return { ok: true };
   const refusal = ERROR_CODE_PATTERN.exec(result.stderr);
   if (refusal === null) {
     const failure = fail("the database stopped answering, so it is unknown whether the rows were replaced");

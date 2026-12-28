@@ -52,7 +52,7 @@ export function readDumps(folder) {
   const dataPath = join(folder, DATA_FILE);
   const text = readFileSync(dataPath, "utf8");
   const dump = parseDump(text);
-  if (!dump.ok) return fail(`data: ${DATA_FILE} is cut short`);
+  if (!dump.ok) return fail(`data: ${DATA_FILE} is cut short or damaged`);
   const absent = REQUIRED_TABLES.filter((name) => !dump.tables.has(name));
   if (absent.length > 0) return fail(`data: ${DATA_FILE} has no ${absent.join(", ")}`);
   return dump;

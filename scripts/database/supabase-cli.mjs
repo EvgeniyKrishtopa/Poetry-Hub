@@ -40,14 +40,41 @@ export function runSupabase({ spawn, env }, target, command, { timeoutMs } = {})
   return { ok: result.status === 0 };
 }
 
+/** The first number of the installed CLI's version; undefined when it does not start. */
+export function readCliMajor({ spawn, env }) {
+  // Without the `--` npx answers with its own version.
+  const version = ["--no", "--", "supabase", "--version"];
+  const childEnv = childEnvironment(env, LOCAL_TARGET);
+  const options = { cwd: REPOSITORY_ROOT, env: childEnv, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] };
+  const result = spawn("npx", version, options);
+  if (result.status !== 0) return undefined;
+  const [major] = result.stdout.trim().split(".");
+  return major;
+}
+
+/** How the owner sees what the given buckets hold. */
+export function listByHand(target, buckets) {
+  const names = [...new Set(buckets)];
+  return names.map((bucket) => {
+    const byHand = commandByHand(target, ["storage", "ls", "-r", `ss:///${bucket}`, "--experimental"]);
+    return `to see the files of ${bucket}, run: ${byHand}`;
+  });
+}
+
+function runLocally(io, command) {
+  const result = runSupabase(io, LOCAL_TARGET, command);
+  const byHand = commandByHand(LOCAL_TARGET, command);
+  return { ...result, byHand };
+}
+
 // The next two take no target, so there is no way to ask for them on a hosted project.
 
 /** Erases the local database and builds its structure up to one migration, without the test data. */
 export function resetLocalDatabase(io, lastVersion) {
-  return runSupabase(io, LOCAL_TARGET, ["db", "reset", "--no-seed", "--version", lastVersion]);
+  return runLocally(io, ["db", "reset", "--no-seed", "--version", lastVersion]);
 }
 
 /** Applies the repository's migrations that the local database does not have yet. */
 export function applyLaterMigrations(io) {
-  return runSupabase(io, LOCAL_TARGET, ["migration", "up"]);
+  return runLocally(io, ["migration", "up"]);
 }

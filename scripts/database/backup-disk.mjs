@@ -88,14 +88,18 @@ function refuseUnencrypted() {
   return fail("the backup disk is not encrypted, so it is not used: move it away and run `npm run db:backup` for a new one");
 }
 
+function detachDisk({ spawn }, mountPoint) {
+  const closed = spawn("hdiutil", ["detach", mountPoint], { stdio: "ignore" });
+  return closed.status === 0;
+}
+
 // macOS itself can hold a disk for a moment after files were written to it.
-async function closeDisk({ spawn, wait }, mountPoint) {
-  for (let attempt = 1; attempt <= CLOSE_ATTEMPTS; attempt += 1) {
-    const closed = spawn("hdiutil", ["detach", mountPoint], { stdio: "ignore" });
-    if (closed.status === 0) return true;
-    await wait(CLOSE_PAUSE_MS);
+async function closeDisk(io, mountPoint) {
+  for (let attempt = 1; attempt < CLOSE_ATTEMPTS; attempt += 1) {
+    if (detachDisk(io, mountPoint)) return true;
+    await io.wait(CLOSE_PAUSE_MS);
   }
-  return false;
+  return detachDisk(io, mountPoint);
 }
 
 async function runWork(work, mountPoint) {

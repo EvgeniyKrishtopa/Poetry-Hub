@@ -4,7 +4,7 @@ import { listMigrations } from "../hosted-config/list-migrations.mjs";
 import { PROJECT_REF_PATTERN, REPOSITORY_ROOT, findLinkedRef } from "../hosted-config/local-project.mjs";
 import { ReadError } from "../hosted-config/run-check.mjs";
 import { fail } from "./result.mjs";
-import { LOCAL_TARGET, runSupabase } from "./supabase-cli.mjs";
+import { LOCAL_TARGET, readCliMajor, runSupabase } from "./supabase-cli.mjs";
 
 /** The CLI starts its own database tools in Docker, for a hosted project too. */
 export function checkDocker({ spawn }) {
@@ -13,7 +13,12 @@ export function checkDocker({ spawn }) {
   return { ok: true };
 }
 
+// Before version 3 a storage command without `--remote` went to the linked hosted project.
+const CLI_MAJOR = "3";
+
 export function checkLocalStack(io) {
+  const major = readCliMajor(io);
+  if (major !== CLI_MAJOR) return fail(`the Supabase CLI here is not version ${CLI_MAJOR}: run \`npm ci\` first`);
   const status = runSupabase(io, LOCAL_TARGET, ["status"]);
   if (!status.ok) return fail("the local stack is not running: run `npx supabase start` and then the command again");
   return { ok: true };

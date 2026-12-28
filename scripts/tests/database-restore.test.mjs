@@ -14,6 +14,8 @@ import { BACKUP_NAME, EMAIL, ILLUSTRATION, MIGRATIONS, NOW, PHOTO, REF, createMa
 
 const SECOND_NAME = "2026-12-28_141333";
 const LATER_MIGRATION = "20261101000000";
+const USAGE = "usage: npm run db:restore -- --target local|hosted --backup <name>";
+const RESET = `npx supabase db reset --no-seed --version ${MIGRATIONS.at(-1)}`;
 const TEST_DATA_BACK = "to bring the test data back, run: npx supabase db reset";
 const CACHED_PAGES = expect.stringContaining("shows old pages from its cache");
 const LOCAL_RUN = ["--target", "local", "--backup", BACKUP_NAME];
@@ -104,6 +106,15 @@ describe("db:restore --target local, before anything is changed", () => {
     expect(openedDisk(mac)).toBe(false);
   });
 
+  it.each(["2.109.0", ""])("refuses the CLI version '%s', which could write to the linked project", async (cliVersion) => {
+    const mac = await setUp({ cliVersion });
+    const result = await restore(mac);
+
+    expect(result).toEqual({ ok: false, lines: ["the Supabase CLI here is not version 3: run `npm ci` first"] });
+    expect(openedDisk(mac)).toBe(false);
+    expect(changes(mac)).toEqual([]);
+  });
+
   it("reports a stopped Docker before the disk is opened", async () => {
     const mac = await setUp({ docker: false });
     const result = await restore(mac);
@@ -112,13 +123,16 @@ describe("db:restore --target local, before anything is changed", () => {
     expect(openedDisk(mac)).toBe(false);
   });
 
-  it("creates no disk when there is none", async () => {
+  it.each([
+    ["with a named backup", LOCAL_RUN],
+    ["without options", []],
+  ])("creates no disk when there is none, %s", async (_case, argv) => {
     const mac = createMac();
     roots.push(mac.state.root);
-    const result = await restore(mac);
+    const result = await restore(mac, argv);
 
     expect(result.ok).toBe(false);
-    expect(result.lines[0]).toContain("npm run db:backup");
+    expect(result.lines.at(-1)).toContain("npm run db:backup");
     expect(openedDisk(mac)).toBe(false);
   });
 
@@ -158,8 +172,8 @@ describe("db:restore --target local, before anything is changed", () => {
 
     expect(result.ok).toBe(false);
     expect(result.lines[0]).toContain(reason);
-    expect(result.lines.slice(1, 3)).toEqual(["nothing was changed", "the backups that can be restored:"]);
-    expect(result.lines.slice(3)).toEqual([expect.stringContaining(`${BACKUP_NAME}: made`)]);
+    expect(result.lines.slice(1, 4)).toEqual(["nothing was changed", USAGE, "the backups that can be restored:"]);
+    expect(result.lines.slice(4)).toEqual([expect.stringContaining(`${BACKUP_NAME}: made`)]);
     expect(changes(mac)).toEqual([]);
   });
 });
@@ -170,7 +184,10 @@ describe("db:restore, when a step fails", () => {
     const result = await restore(mac);
 
     expect(result.ok).toBe(false);
-    expect(result.lines).toEqual(["the local database could not be built again", TEST_DATA_BACK]);
+    expect(result.lines).toEqual([
+      `the local database could not be built again; to see why, run: ${RESET}`,
+      TEST_DATA_BACK,
+    ]);
     expect(changes(mac)).toEqual(["db reset"]);
   });
 
@@ -200,9 +217,11 @@ describe("db:restore, when a step fails", () => {
     const result = await restore(mac, LOCAL_RUN, [...MIGRATIONS, LATER_MIGRATION]);
 
     expect(result.ok).toBe(false);
-    expect(result.lines[0]).toContain("later migrations: one failed");
-    expect(result.lines[0]).toContain("older structure");
-    expect(result.lines[0]).toContain("npx supabase migration up");
+    expect(result.lines).toEqual([
+      "later migrations: one failed; to see why, run: npx supabase migration up",
+      "the rows are loaded on the older structure, and no picture was uploaded",
+      TEST_DATA_BACK,
+    ]);
     expect(changes(mac)).toEqual(["db reset", "load", "migration up"]);
   });
 
@@ -211,8 +230,13 @@ describe("db:restore, when a step fails", () => {
     const result = await restore(mac);
 
     expect(result.ok).toBe(false);
-    expect(result.lines[0]).toBe(`${PHOTO.bucket}: ${PHOTO.path} could not be uploaded`);
-    expect(result.lines[1]).toContain("run the same restore again");
+    expect(result.lines).toEqual([
+      `${PHOTO.bucket}: ${PHOTO.path} could not be uploaded`,
+      `to see the files of ${PHOTO.bucket}, run: npx supabase storage ls -r ss:///${PHOTO.bucket} --experimental`,
+      "the rows are restored; for the pictures run the same restore again",
+      CACHED_PAGES,
+      TEST_DATA_BACK,
+    ]);
   });
 
   it("prints none of the programs' own error text", async () => {
@@ -253,7 +277,7 @@ describe("db:restore, when the choice is not clear", () => {
     expect(result.lines).toEqual([
       "--target must be one of: local, hosted",
       "--backup must name one backup",
-      "usage: npm run db:restore -- --target local|hosted --backup <name>",
+      USAGE,
       "the backups that can be restored:",
       `${SECOND_NAME}: made 2026-12-28 14:13, project ${REF}, poems 2, authors 1, pictures 2`,
       `${BACKUP_NAME}: made 2026-12-28 14:12, project ${REF}, poems 2, authors 1, pictures 2`,

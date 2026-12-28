@@ -13,6 +13,33 @@ const TARGETS = [
   ["hosted", HOSTED],
 ];
 const GOOGLE_ID = "102030405060708090";
+const PHONE = "380501112233";
+const NEW_PHONE = "380504445566";
+const NEW_EMAIL = "new-address@real-mail.test";
+const FULL_NAME = "Reader Realname";
+const PASSWORD_HASH = "password-hash";
+const FUTURE_VALUE = "a value of a later Supabase version";
+const READER = {
+  id: "user-1",
+  role: "authenticated",
+  email: EMAIL,
+  encrypted_password: PASSWORD_HASH,
+  confirmation_token: "",
+  email_change: NEW_EMAIL,
+  raw_app_meta_data: '{"provider": "google"}',
+  raw_user_meta_data: JSON.stringify({ email: EMAIL, full_name: FULL_NAME }),
+  phone: PHONE,
+  phone_change: NEW_PHONE,
+  is_anonymous: "f",
+  added_by_supabase_later: FUTURE_VALUE,
+};
+const IDENTITY = {
+  provider_id: GOOGLE_ID,
+  user_id: "user-1",
+  identity_data: JSON.stringify({ sub: GOOGLE_ID, email: EMAIL, full_name: FULL_NAME }),
+  provider: "google",
+  added_by_supabase_later: FUTURE_VALUE,
+};
 const TOKEN_COLUMNS = [
   "confirmation_token",
   "recovery_token",
@@ -22,8 +49,13 @@ const TOKEN_COLUMNS = [
   "reauthentication_token",
 ];
 
+function oneRow(table, row) {
+  return copyBlock(table, Object.keys(row), [Object.values(row)]);
+}
+
 const SIGN_IN_BLOCKS = [
-  copyBlock("auth.identities", ["provider_id", "user_id"], [[GOOGLE_ID, "user-1"]]),
+  oneRow("auth.users", READER),
+  oneRow("auth.identities", IDENTITY),
   copyBlock("auth.sessions", ["id"], [["session-1"]]),
   copyBlock("auth.refresh_tokens", ["token"], [["refresh-1"]]),
   copyBlock("auth.one_time_tokens", ["token_hash"], [["one-time-1"]]),
@@ -43,6 +75,17 @@ function build(target, text = [dataDump(), ...SIGN_IN_BLOCKS].join("\n")) {
 function loadedTables({ text }) {
   const matches = text.matchAll(/^copy "(\w+)"\."(\w+)" /gm);
   return [...matches].map(([, schema, name]) => `${schema}.${name}`);
+}
+
+/** The only loaded row of a table, as an object. */
+function loadedRow({ text }, table) {
+  const [schema, name] = table.split(".");
+  const [, block] = text.split(`copy "${schema}"."${name}" (`);
+  const [columnList, row] = block.split("\n");
+  const columns = columnList.replace(") from stdin;", "").replaceAll('"', "").split(", ");
+  const fields = row.split("\t");
+  const entries = columns.map((column, index) => [column, fields[index]]);
+  return Object.fromEntries(entries);
 }
 
 function emptiedTables({ text }) {
@@ -131,24 +174,47 @@ describe("the load script for the local target", () => {
     expect(script.text).not.toContain("hash-1");
   });
 
-  it("replaces what identifies a reader, in the same transaction", () => {
+  // The database logs a row that it refuses, so nothing of a reader may be in the text at all.
+  it("sends the database nothing that identifies a reader", () => {
     const { text } = build(LOCAL);
-    const cleanUp = text.slice(text.lastIndexOf("\\.\n"), text.indexOf("commit;"));
 
-    expect(cleanUp).toContain("email = concat(id, '@example.test')");
-    expect(cleanUp).toContain("email_change = ''");
-    expect(cleanUp).toContain("raw_user_meta_data = '{}'");
-    expect(cleanUp).toContain("phone = null");
-    expect(cleanUp).toContain("encrypted_password = null");
-    expect(cleanUp).toMatch(/update auth\.identities set\s+identity_data = jsonb_build_object\(/);
+    const personal = [EMAIL, NEW_EMAIL, PHONE, NEW_PHONE, FULL_NAME, PASSWORD_HASH];
+    expect(personal.filter((value) => text.includes(value))).toEqual([]);
+  });
+
+  it("loads the kept columns of an account with a made-up address, and no column it does not know", () => {
+    const script = build(LOCAL);
+
+    expect(loadedRow(script, "auth.users")).toEqual({
+      id: "user-1",
+      role: "authenticated",
+      raw_app_meta_data: READER.raw_app_meta_data,
+      is_anonymous: "f",
+      email: "user-1@example.test",
+      raw_user_meta_data: "{}",
+      email_change: "",
+    });
   });
 
   it("keeps the Google account id, so an author still reaches their own profile", () => {
-    const { text } = build(LOCAL);
+    const script = build(LOCAL);
 
-    expect(text).toContain(`${GOOGLE_ID}\tuser-1`);
-    expect(text).toContain("'sub', provider_id");
-    expect(text).not.toContain("provider_id =");
+    expect(loadedRow(script, "auth.identities")).toEqual({
+      provider_id: GOOGLE_ID,
+      user_id: "user-1",
+      provider: "google",
+      identity_data: JSON.stringify({ sub: GOOGLE_ID, email: "user-1@example.test" }),
+    });
+  });
+
+  it("writes an account id with a backslash so that the database reads the same one", () => {
+    const odd = { ...IDENTITY, provider_id: "a\\\\b" };
+    const script = build(LOCAL, [dataDump(), oneRow("auth.identities", odd)].join("\n"));
+    const { provider_id: providerId, identity_data: field } = loadedRow(script, "auth.identities");
+    const data = JSON.parse(field.replaceAll("\\\\", "\\"));
+
+    expect(providerId).toBe("a\\\\b");
+    expect(data.sub).toBe("a\\b");
   });
 });
 
@@ -159,12 +225,16 @@ describe("the load script for the hosted target", () => {
     expect(loadedTables(script)).toEqual(expect.arrayContaining(["auth.mfa_factors", "auth.mfa_recovery_codes"]));
     expect(loadedTables(script)).toContain("public.banned_emails");
     expect(script.text).toContain("totp-secret");
-    expect(script.text).toContain(EMAIL);
-    expect(script.text).not.toContain("example.test'");
+    expect(loadedRow(script, "auth.users")).toEqual(READER);
+    expect(loadedRow(script, "auth.identities")).toEqual(IDENTITY);
   });
 });
 
 describe("buildLoadScript", () => {
+  it.each(TARGETS)("names the %s target it was built for", (_name, target) => {
+    expect(build(target).target).toBe(target);
+  });
+
   it("builds nothing for a target it does not know", () => {
     expect(() => build({ kind: "production" })).toThrow(TypeError);
   });
