@@ -1,10 +1,9 @@
 // The order of the hosted check: guards first, then the three reads, then the comparison. Everything that touches
 // the outside world is passed in, so tests run it without a project, a CLI or a network.
 import { compareAuthConfig, compareMigrations, compareSeededAccounts, parseAppliedVersions } from "./compare.mjs";
+import { PROJECT_REF_PATTERN } from "./local-project.mjs";
 
 const REQUIRED_VARIABLES = ["SUPABASE_ACCESS_TOKEN", "SUPABASE_PROJECT_REF", "EXPECTED_SITE_URL"];
-// A hosted project ref. Checked before it becomes part of a request address.
-const PROJECT_REF_PATTERN = /^[a-z]{20}$/;
 const MANAGEMENT_API = "https://api.supabase.com/v1/projects";
 const SEEDED_ACCOUNTS_QUERY =
   "select row_security_active('auth.users') as filtered, count(*)::int as seeded " +

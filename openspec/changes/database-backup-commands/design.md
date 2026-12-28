@@ -35,12 +35,17 @@ is a macOS feature); databases too large for memory (Supabase Free stops at 500 
 scripts/db-backup.mjs, db-restore.mjs, db-pull.mjs, db-list.mjs
                     entries: real spawn, files, terminal; print lines, set the exit code
 scripts/database/
-  supabase-cli.mjs  the one place that starts the CLI: `npx --no`, hosted target always named, error text dropped
+  result.mjs        the `{ ok, lines }` answer of every step
+  run-command.mjs   what the entries share: the real outside world, the printing, the exit code
+  supabase-cli.mjs  starts the CLI: `npx --no`, hosted target always named, error text dropped (the migration list alone
+                    goes through hosted-config/list-migrations.mjs)
   project.mjs       tools running, linked ref, repository and applied migrations
-  backup-disk.mjs   open, create, close the disk; list the backups with their state; read and write the manifest
+  backup-disk.mjs   open, create and close the disk
+  backup-folder.mjs what a backup folder holds: file names, the manifest, the list of backups with their state
   dump-file.mjs     pure: split a data dump into tables, count rows, list the pictures
   check-backup.mjs  the checks of FR-2, for a new backup and for a chosen one
-  make-backup.mjs   the steps of one backup inside an open disk
+  make-backup.mjs   the steps of one backup inside an open disk; db:backup
+  list-backups.mjs  db:list
   load-script.mjs   pure: build the psql input for a local or a hosted target
   run-psql.mjs      run psql in the container, report the failing table
   pictures.mjs      compare a bucket with the target's rows, remove and upload
@@ -177,12 +182,15 @@ sequenceDiagram
   alt no
     Cmd-->>Owner: what to run, exit 1
   end
+  Cmd->>CLI: migration list (before the disk: a missing login or network costs no password)
+  CLI->>Hosted: read
+  alt cannot be read
+    Cmd-->>Owner: the command to run by hand, exit 1
+  end
   Cmd->>Disk: open or create (hdiutil asks for the disk password)
   alt refused
     Cmd-->>Owner: disk not opened, exit 1
   end
-  Cmd->>CLI: migration list
-  CLI->>Hosted: read
   loop roles, structure, data, one after another
     Cmd->>CLI: db dump
     CLI->>Hosted: read

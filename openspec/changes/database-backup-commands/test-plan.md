@@ -1,7 +1,8 @@
 # Test Plan
 
 One row per acceptance criterion (the scenarios of the delta spec). Unit: a pure function on an invented dump. Integration: a
-command or module with `spawn`, files, clock and terminal passed in, so nothing touches Docker, the disk or a project.
+command or module with `spawn`, clock and terminal passed in and files in a temporary folder, so nothing touches Docker, the
+encrypted disk or a project.
 End-to-end: by hand, recorded in the task it names. "Owner" rows are tasks of group 6.
 
 | Requirement | Tests | Level |
