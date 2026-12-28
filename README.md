@@ -25,7 +25,7 @@ by anyone. The full catalogue of built behaviour and its rules is in
 - **Observability** — refusals (failed sign-in, captcha, rate limit, refused admin call or password change) are one JSON log line each, holding no reader data. Unexpected server and browser errors go to Sentry, scrubbed of cookies, headers and query strings, with personal data masked in the error message ([ADR 0029](docs/decisions/0029-error-tracker-sends-scrubbed-errors-only.md)). Unexpected failures the server answers itself, such as a database or content outage, are sent too ([ADR 0030](docs/decisions/0030-handled-server-and-browser-failures-reach-the-error-tracker.md)).
 - **Rendering** — Cache Components: public pages are cached or partially prerendered and session-free; account, admin and reset-password pages render per request. A link prefetches one shared shell per route (partial prefetching), not every target page.
 
-In production since 2026-12-28 at <https://poetry-hub-oglk.vercel.app>, on Vercel Hobby (region `fra1`) and Supabase Free (`eu-central-1`). The order of work of the first deploy, the checks still open and the backup procedure are in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md). Not yet built: `/admin` numbered pagination.
+In production since 2026-12-28 at <https://poetry-hub-oglk.vercel.app>, on Vercel Hobby (region `fra1`) and Supabase Free (`eu-central-1`). The order of work of the first deploy and the checks still open are in [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md). Not yet built: `/admin` numbered pagination.
 
 ## Stack
 
@@ -95,8 +95,23 @@ npm run knip           # unused files, exports, dependencies
 npm run deps:audit     # npm audit, fails on high/critical advisories not in scripts/audit-allowlist.json
 npm run deps:outdated  # fails on any available upgrade (held majors in .ncurc.cjs)
 npm run check:hosted   # compares the hosted Supabase project with the expected setup, by hand before a deploy
+npm run keep-alive     # one read against the hosted database, so Supabase Free does not pause it; runs four times a day in GitHub Actions
 npx playwright test    # replay recorded browser scenarios in tests/web-qa-scenarios
 ```
+
+### Backups
+
+Supabase Free keeps no backups, so they are made by hand, on macOS with Docker running and the Supabase CLI linked to the project. They stay on an encrypted disk image, `~/Documents/PoetryHubBackups.sparsebundle`; the commands ask for its password.
+
+```bash
+npm run db:backup               # copy the hosted database and pictures into a new dated folder
+npm run db:list                 # show the backups
+npm run db:restore <name>       # replace the local data with a backup (made-up email addresses, no sessions)
+npm run db:pull                 # make a backup and restore it locally
+npm run db:restore-site <name>  # replace the data of the REAL site with a backup
+```
+
+`db:restore-site` asks for the project's ref and the database password and makes a fresh backup first; restoring that one undoes it. Everything written since the chosen backup is lost, and everybody signs in again. Redeploy in Vercel afterwards.
 
 Before finishing a change, run:
 
@@ -128,6 +143,7 @@ src/
   shared/             feature-agnostic code; never imports from features/ or app/
   proxy.ts            session refresh, account-route and guest-only-page redirects, security headers
 supabase/             migrations, seed.sql, pgTAP tests, email templates
+scripts/              plain Node scripts behind the npm commands: backups, hosted check, audit, keep-alive
 openspec/             capability specs (specs/) and changes (changes/)
 tests/web-qa-scenarios/   recorded Playwright scenarios
 ```
@@ -161,7 +177,7 @@ Changes are spec-driven with [OpenSpec](https://github.com/Fission-AI/OpenSpec):
 | [`docs/design-system.md`](docs/design-system.md) | design tokens, primitives and states |
 | [`docs/testing.md`](docs/testing.md) | test layout and coverage |
 | [`docs/environment.md`](docs/environment.md) | environment variables, the Contentful webhook, the Supabase dashboard setup and the Deploy checklist |
-| [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md) | the order of work before, during and after the first deploy, and the backups |
+| [`docs/pre-deploy-checklist.md`](docs/pre-deploy-checklist.md) | the order of work before, during and after the first deploy |
 | [`docs/deploy-checklist-review.md`](docs/deploy-checklist-review.md) | the record of the 2026-12-15 review of the Deploy checklist |
 | [`docs/launch-texts.md`](docs/launch-texts.md) | the About rules and the privacy policy pasted into Contentful for the launch |
 | [`docs/security-post-deploy.md`](docs/security-post-deploy.md) | security checks and follow-ups after the deploy |

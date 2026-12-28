@@ -118,7 +118,7 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
 - **Plans, regions and free-plan limits** (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase
   Free in `eu-central-1`. Vercel Functions take request bodies up to 4.5 MB, so the app accepts uploads up to 4 MB
   and its Server Action body limit is `4.5mb` (deploy-preparation). Supabase Free pauses a project after a week of
-  low activity (the Keep-alive item below reads it four times a day) and keeps no backups (the Backups item below).
+  low activity (the Keep-alive item below reads it four times a day) and keeps no backups.
 - **Keep-alive** (`deploy-preparation`; against Supabase Free pausing): `.github/workflows/keep-alive.yml` reads one
   public poem id of the hosted project at 00:17, 06:17, 12:17 and 18:17 UTC and on manual dispatch: a request to the
   database, which is what Supabase's guide says keeps a project from pausing. By hand:
@@ -145,9 +145,6 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
     minute 17; the first two scheduled runs, on 2026-12-22 and 23, started about five hours late), so a day may bring
     three reads, not four. Supabase publishes no threshold: if it emails a pause
     warning anyway, raise the count (the `cron` line); a project that did pause is restored from its dashboard.
-- **Backups** (Supabase Free has none; ADR 0038): `npm run db:backup` by hand on the owner's machine, weekly and before
-  every migration push onto a project with readers' data. It writes to an encrypted disk image, never to the
-  repository or GitHub. All four commands are in section 8 of `docs/pre-deploy-checklist.md`.
 - **Launch without email** (`email-delivery-flag`; ADR 0036):
   - [ ] Leave `EMAIL_DELIVERY_ENABLED`, `RESEND_API_KEY` and `EMAIL_FROM` unset on the hosting platform. No domain,
         SMTP sender or letter template is needed.

@@ -9,7 +9,7 @@ change is merged; the cookie section of the privacy policy) and 2026-12-15 (revi
 Node.js version, the Hobby plan's rule limit, the owner's checks by hand, the illustration size migration) and
 2026-12-18 (web analytics in `main`; the owner's checks by hand that were kept only in the progress notes) and
 2026-12-19 (the launch has Google sign-in only and no email, ADR 0036) and 2026-12-22 (the owner's platform
-decisions of 2026-12-18, the backup in section 8, a regression run of `main`) and 2026-12-23
+decisions of 2026-12-18, a regression run of `main`) and 2026-12-23
 (`deploy-preparation` is in `main`; the regression defects checked again) and 2026-12-28 (the first deploy is done:
 the finished steps are ticked, and section 7 lists what is only half checked). Items marked **[hardening]** belong to the change `pre-deploy-security-hardening`, in `main` since
 2026-12-02; their details are in `docs/environment.md`.
@@ -23,7 +23,7 @@ Supabase Free pauses a project after a week of low activity and keeps no backups
 | --- | --- |
 | Before the production build | 0 to 5 (captcha protection in 4 is switched on with the deploy itself), and "Owner decisions still open" |
 | Deploy and the first hour, in order | 6 |
-| After the deploy | 7, then the first backup (8), then "Recommended, not blocking" |
+| After the deploy | 7, then "Recommended, not blocking" |
 
 `NEXT_PUBLIC_…` variables, `SITE_URL` and the Contentful space id, token and environment are read **during the
 build**: set them before it. Any variable change on Vercel takes effect only after a redeploy.
@@ -153,7 +153,7 @@ Push every migration **before** the app ships. On an empty project one command a
 - [x] Link the CLI to the hosted project (`npx supabase login`, then `npx supabase link --project-ref <ref>`),
       then `npx supabase db push --remote=<ref>` (a bare `db push` acts on the local stack since CLI 3). Never add
       `--include-seed`. An empty project needs no backup before this first push; every later push onto a project
-      with readers' data needs one first (section 8).
+      with readers' data needs one first (`npm run db:backup`).
 - [x] Start the keep-alive workflow (`keep-alive.yml`) right after the push: the free project's quiet week begins
       when it is created, not when the site goes live. In the repository's Settings → Secrets and variables →
       Actions → Variables, add the variables `SUPABASE_URL` (the project's `https://<ref>.supabase.co`) and
@@ -295,64 +295,6 @@ Half checked on 2026-12-28, so still unticked below (section 1 of `docs/security
       and 18:17 UTC): every run is green and shows `status 200`. GitHub starts runs late (hours late on 2026-12-22 and
       23) and can drop one at a busy time, so judge by the day's runs, not by the clock.
 
-## 8. Backup
-
-Supabase Free keeps no backups, so the owner makes them by hand (owner, 2026-12-18): **right after the first
-deploy, once a week, and before every `db push` onto a project that holds readers' data**. They stay on the
-owner's machine, in an encrypted folder (on macOS, an encrypted disk image), never in the repository, in GitHub or
-in an unencrypted cloud folder: the data dump holds readers' emails, sign-in records, refresh tokens and the
-admin's second-factor secret. A scheduled dump in CI was rejected for the same reason (the database password
-would live in CI secrets, the dumps in GitHub storage).
-
-The commands (macOS, Docker running, the CLI linked to the project). They ask for the password of the encrypted disk
-image `~/Documents/PoetryHubBackups.sparsebundle`, kept in the password manager: without it every backup is lost.
-
-| Command | What it does |
-| --- | --- |
-| `npm run db:backup` | copies the hosted database and the pictures into a new dated folder |
-| `npm run db:list` | shows the backups on the disk; one that ends in `.partial` was not finished |
-| `npm run db:restore <name>` | replaces the **local** data with one backup |
-| `npm run db:pull` | makes a backup and restores it locally |
-
-- No command writes to the hosted project. Bring it back by hand into a new project (last item below).
-- The local copy has made-up email addresses and no sessions. `npx supabase db reset` brings the test data back.
-- Eject the disk in Finder first if it is open there. Delete old backups by hand; every `db:pull` leaves one too.
-- On a new Mac, make the disk once: `hdiutil create -size 2g -type SPARSEBUNDLE -fs APFS -encryption AES-256 -volname
-  PoetryHubBackups ~/Documents/PoetryHubBackups.sparsebundle`.
-
-By hand, without the repository, and how the first backup was made: 2026-12-28 (12 poems, 1 photo, 8 illustrations).
-
-- [ ] Open the encrypted folder and make a new dated one inside it, `<dated folder>` below.
-- [ ] The database, in three files. Docker must run. After `npx supabase login` the CLI makes a temporary database
-      login by itself, so no database password is needed; if that login fails, set `SUPABASE_DB_PASSWORD` in the shell.
-      Run the three commands one after another: of two started at once, one failed on 2026-12-28 with `password
-      authentication failed`.
-
-      ```sh
-      npx supabase db dump --remote=<ref> --role-only -f <dated folder>/roles.sql
-      npx supabase db dump --remote=<ref> -f <dated folder>/schema.sql
-      npx supabase db dump --remote=<ref> --data-only --use-copy -f <dated folder>/data.sql
-      ```
-
-- [ ] The uploaded pictures, which a database dump does not hold (Supabase CLI storage commands are
-      experimental; if one fails, download the two buckets from the Storage page of the dashboard instead):
-
-      ```sh
-      npx supabase storage cp -r ss:///author-photos <dated folder>/author-photos --remote=<ref> --experimental
-      npx supabase storage cp -r ss:///poem-illustrations <dated folder>/poem-illustrations --remote=<ref> --experimental
-      ```
-
-- [ ] Check that none of the files is empty, and that `data.sql` has rows under its `COPY "public"."poems"` line (the
-      dump quotes the names, so a search for `public.poems` does not find it).
-- [ ] Close the encrypted folder. Keep the last four weekly backups and the one before each migration.
-- A restore into a new project (Supabase's backup and restore guide), with `<connection string>` from the new
-  project's Connect panel: `psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file
-  schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "<connection string>"`,
-  then the pictures back into their buckets under the same paths. A recursive `storage cp` into a bucket that
-  exists nests the local folder's name, so compare the paths with `npx supabase storage ls` before and after. A
-  rollback of the app alone needs no backup: Vercel → Deployments → the previous production
-  deployment → Instant Rollback.
-
 ## Owner decisions still open
 
 The code carries an assumed answer for each; confirm or change it. Where the named change's `proposal.md` has an
@@ -370,7 +312,7 @@ The code carries an assumed answer for each; confirm or change it. Where the nam
 - [x] The plans and regions (owner, 2026-12-18): Vercel Hobby with Function Region `fra1`, Supabase Free in
       `eu-central-1`; one Firewall rule, 60 Server Action POSTs per minute per IP on all paths (section 6).
 - [x] The free-plan limits (owner, 2026-12-18): uploads lowered to 4 MB, a keep-alive read against pausing,
-      backups by hand (section 8), only `main` builds on Vercel, Node 24 through `engines`. The code half is in
+      backups by hand, only `main` builds on Vercel, Node 24 through `engines`. The code half is in
       `main` (section 0).
 - [x] The admin's texts (`admin-moderation`, `admin-violations-feedback`), in `src/features/admin/model/`:
       `admin-messages.ts`.
