@@ -49,7 +49,10 @@ project, 6.3 writes to a throwaway one. Nothing here writes to the live project.
     for `hdiutil`, for a new disk and for an existing one, and the disk closed afterwards; Ctrl+C, a wrong disk password and
     an answer from a pipe each ended with exit code 1 and no step of the restore. The steps that change the local stack were
     not run there but written down; the same code ran for real in task 2.4. Not run: the command against the hosted project
-    (task 6.2). The password prompt of `prompts.mjs` belongs to group 4, the only one that needs it
+    (task 6.2). The password prompt of `prompts.mjs` belongs to group 4, the only one that needs it.
+    After the review: an older checkout is refused before the backup, every early end says that the local data is unchanged,
+    and a failed reset names the restore to run. 10 more deliberate breakages were each noticed by a test. The terminal check
+    was not repeated after these fixes, which do not touch the question or the disk's password
 
 ## 4. Hosted restore <!-- judgement-heavy -->
 

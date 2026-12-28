@@ -1,7 +1,7 @@
 // @vitest-environment node
 // implements FR-5, FR-7, NFR-1, NFR-3 of database-backup-commands
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +26,7 @@ const UNFINISHED = `${BACKUP_NAME}.partial`;
 const QUESTION = "type yes to go on: ";
 const UNCHANGED = "the local data was not changed";
 const RESTORE_AGAIN = `npm run db:restore -- --target local --backup ${BACKUP_NAME}`;
+const TEST_DATA_BACK = "to bring the test data back, run: npx supabase db reset";
 const DUMPS = ["hosted db dump", "hosted db dump", "hosted db dump"];
 const COPIES = ["hosted storage cp", "hosted storage cp"];
 const BACKUP_STEPS = ["hosted migration list", ...DUMPS, ...COPIES];
@@ -85,7 +86,7 @@ describe("db:pull", () => {
       lines: [
         `backup ${BACKUP_NAME} is restored locally: poems 2, authors 1, pictures 2`,
         expect.stringContaining("shows old pages from its cache"),
-        "to bring the test data back, run: npx supabase db reset",
+        TEST_DATA_BACK,
       ],
     });
     expect(mac.state.targetFiles.map((file) => file.path)).toEqual([PHOTO.path, ILLUSTRATION.path]);
@@ -195,9 +196,50 @@ describe("db:pull, when a step fails", () => {
     expect(openedDisk(mac)).toEqual([]);
   });
 
+  it("changes nothing and says so when the backup stops on an unexpected error", async () => {
+    const mac = setUp();
+    // The folder of this very second is already there, so it cannot be made.
+    mkdirSync(join(mac.state.mountPoint, UNFINISHED), { recursive: true });
+    const result = await pull(mac);
+
+    expect(result).toEqual({ ok: false, lines: ["stopped by an unexpected error (EEXIST)", UNCHANGED] });
+    expect(steps(mac)).toEqual(["hosted migration list"]);
+    expect(mac.state.isOpen).toBe(false);
+  });
+
+  it.each([
+    [
+      "the local database is not built again",
+      { brokenActions: ["db reset"] },
+      ["local db reset"],
+      [expect.stringContaining("could not be built again"), `once that is solved, run the restore again: ${RESTORE_AGAIN}`],
+    ],
+    [
+      "a later migration fails",
+      { brokenActions: ["migration up"] },
+      ["local db reset", "local load", "local migration up"],
+      [expect.stringContaining("later migrations: one failed"), expect.stringContaining("on the older structure")],
+    ],
+    [
+      "the database refuses a row",
+      { refusedStep: 2 },
+      ["local db reset", "local load"],
+      [expect.stringContaining("refused by the database"), "the local database is empty now"],
+    ],
+  ])("says what became of the local data when %s", async (_case, overrides, localSteps, lines) => {
+    const mac = setUp(overrides);
+    const result = await pull(mac);
+
+    expect(result.ok).toBe(false);
+    expect(result.lines).toEqual(expect.arrayContaining([...lines, TEST_DATA_BACK]));
+    expect(result.lines).not.toContain(UNCHANGED);
+    expect(steps(mac)).toEqual([...BACKUP_STEPS, ...localSteps]);
+    expect(readdirSync(mac.state.mountPoint)).toEqual([BACKUP_NAME]);
+    expect(mac.state.isOpen).toBe(false);
+  });
+
   it("names the restore that finishes the work, so no second backup is needed", async () => {
-    const broken = [{ brokenActions: ["db reset"] }, { connectionLost: true }, { brokenUploads: [PHOTO.path] }];
-    for (const overrides of broken) {
+    for (const overrides of [{ connectionLost: true }, { brokenUploads: [PHOTO.path] }]) {
       const mac = setUp(overrides);
       const result = await pull(mac);
 
