@@ -1,11 +1,12 @@
 # Automated Review Gates
 
 AI review is a sensor, not a final verdict — the human owns the merge.
-Gates 1, 2, 2b, 4, 5 surface findings and pause only on a CONFIRMED finding;
-PLAUSIBLE-only or clean reviews never pause anything. Gates 3 and 6 differ
-by design (see below).
+Gates 1, 2, 2b, 4, 5 pause on a CONFIRMED finding. A PLAUSIBLE one is asked
+about when a human is in the run, and only written into the report and the PR
+when a batch works on its own. Gates 3 and 6 differ by design (see below).
 
-- **Gate 1 — architecture-review**, after `design.md` is drafted.
+- **Gate 1 — architecture-review**, after the documents are written, their
+  ambiguities settled and, for an interface, `ui-plan.md` is ready.
 - **Gate 2 — spec-review**, after the full artifact set is done. Also
   classifies every `tasks.md` group isolated/judgement-heavy.
 - **Gate 2b — scaffold-review**, inside `opsx-scaffold`, on a change whose
@@ -17,9 +18,11 @@ by design (see below).
   `no` never invokes `opsx-scaffold` at all; a repo without the manifest key
   (or `enabled: false`) still invokes it, but it stops at its own key check
   before reaching this gate. Either way, no scaffold-review line is logged.
-- **Gate 3 — web-qa**, on the last group only, if the change touched
-  user-facing UI. Must-pass with a fix loop, not CONFIRMED/PLAUSIBLE.
-- **Gate 4 + Gate 5 — code-review**, once per run: correctness/
+- **Gate 3 — web-qa**, on the last group only, over the whole change, if it touched
+  user-facing UI (checked in a real browser) or an API endpoint (checked with
+  live requests). Must-pass with a fix loop, not CONFIRMED/PLAUSIBLE.
+- **Gate 4 + Gate 5 — `sdd-harness-web-ykryshtopa:code-review`** (Claude Code
+  has a `code-review` of its own; this is the plugin's), once per run: correctness/
   simplification and test-coverage gaps in one delegation (same diff, one
   spawn). For a judgement-heavy run this is that one group's diff; for an
   autonomous isolated batch it's the whole batch's cumulative diff, reviewed
@@ -30,18 +33,19 @@ by design (see below).
   pre-filter skips this whole delegation for a trivial run — under
   `trivialDiffThreshold` changed lines (default 10) and every changed path
   matching `trivialDiffPaths` (default `*.md`, `*.css`, `*.svg`,
-  `public/**`), both configured in `.claude/harness.json`.
+  `public/**`), both configured in `.claude/harness.json`. A script or HTML
+  file is always reviewed, even under `public/`.
 - **Deep review**, inside the same `code-review` step and logged under its
   own `deep-review` name: a security and architecture-as-built pass on top
   of Gates 4/5, spawned only when a second 0-token prefilter finds a risk
   signal in the diff (auth, permissions, payments, migrations, config,
-  secrets, uploads, CI/CD configuration — `.github/workflows/`,
+  secrets, uploads, server entry points, CI/CD configuration — `.github/workflows/`,
   `Dockerfile`, `vercel.json` and the like). Most runs skip it, and the skip
-  is logged too. It is not an eighth gate — it pauses on a CONFIRMED
+  is logged too. It is not a seventh gate — it pauses on a CONFIRMED
   finding exactly like Gate 4.
-- **Gate 6 — harness-review**, on the run's last group with pending tasks,
-  before its commit — but only when a 0-token precondition check finds this
-  run actually touched something it could review (`CLAUDE.md`/`AGENTS.md`,
+- **Gate 6 — harness-review**, on the run that finishes the change's last
+  pending group, after its commits and before the push — but only when a 0-token check finds that the whole
+  change touched something it could review (`CLAUDE.md`/`AGENTS.md`,
   `.claude/`, `.husky/`, `openspec/config.yaml`, or a `package.json`
   script/dependency change);
   skipped otherwise, since most runs never touch the harness. When it runs,
@@ -71,12 +75,13 @@ change as a whole — not any one of them in isolation:
    was already in the lockfile, including transitively. The only exceptions
    are entries in `scripts/audit-allowlist.json`, each with a reason and an
    expiry date; an expired entry blocks again.
-3. **System** — Gate 3 (`web-qa`), a real-browser pass over the change's
-   whole diff, run once on the last task group before Gate 4 *if the change
-   touched user-facing UI*; not applicable to a change that didn't (e.g.
-   backend/API-only), in which case Static and Runtime are the whole
-   contract for that change. Like the first two layers, it now leaves files
-   behind: a passed flow the human agreed to keep is saved as a
+3. **System** — Gate 3 (`web-qa`), a pass over the change's whole diff on
+   the running app, once on the last task group before Gate 4: a real browser
+   *if the change touched user-facing UI*, live requests to the local server
+   *if it touched an API endpoint*, both if both. Not applicable to a change
+   that touched neither, in which case Static and Runtime are the whole
+   contract for that change. The browser pass leaves files behind, like the
+   first two layers: a passed flow the human agreed to keep is saved as a
    `@playwright/test` scenario under `tests.e2e.dir` (default
    `tests/web-qa-scenarios`), and every later
    Gate 3 run replays the accumulated set before its own click pass. Those
@@ -97,18 +102,19 @@ number; it is who does what inside the Static layer.
 **The interface plan is written before implementation, the same way tests
 are.** When `designSystem.enabled` is on, a change touching the interface
 gets its `ui-plan.md` from the `ui-plan` skill before `opsx-scaffold` or
-`opsx-apply-git` write any component code. Like the test-plan ordering
-above, this is not a gate and has no number; a change with no user-facing
-surface, or a repo that hasn't opted in, reports one line and moves on
-without blocking the flow.
+`opsx-apply-git` write any component code, and `docs/design-system.md` is
+written first if it is missing or stale. This is mandatory: without the plan
+no spec PR opens and no component code is written. Like the test-plan
+ordering above, it has no gate number; a change with no user-facing surface,
+or a repo that hasn't opted in, reports one line and moves on.
 
 **No refactor before green.** Don't clean up, simplify, or restructure code
 in a change until all three layers pass for that change as a whole — a
 tidier version of code that isn't yet Static/Runtime/System-green isn't
 progress, it's a second unfinished thing stacked on the first. This is also
 why Gate 4 downgrades simplification/refactor findings to PLAUSIBLE on a
-run that isn't the change's final one (see `agents/code-reviewer.md`'s
-Verification bar) — the System layer hasn't covered the change as a whole
+run that isn't the change's final one (the `code-reviewer` agent's
+verification bar) — the System layer hasn't covered the change as a whole
 yet on a non-final run, so refactoring ahead of it is premature by this same
 rule.
 
@@ -132,9 +138,9 @@ Then, once a month: temporarily skip one gate's delegation (no config flag
 for this — just don't invoke it for the trial window) or downgrade one
 gate's model via `.claude/harness.json`'s `models.*`, run the normal flow of
 changes for that stretch,
-then compare the `harness-review` skill's stats summary (the
-`references/harness-stats.md` procedure inside that skill, reading this repo's own
-log under `.claude/harness-log/`) from before and after. If nothing measurable
+then compare the harness statistics from before and after (ask for "harness
+stats"; the `harness-review` skill reads them from this repo's own log under
+`.claude/harness-log/`). If nothing measurable
 changed — verdict distribution, escalation count, `reviewConfidence: low`
 share, `tokensTotal` sum/median (a cheaper-per-step model can still cost
 more if it needs several times the steps; `durationMs` alone won't show
@@ -151,7 +157,7 @@ same ratchet principle this harness applies to what gets *added* — it's
 also supposed to apply to what's already here.
 
 Same cadence, separate ritual: run the `dead-code-report` skill about once a
-month too. None of the seven gates above ever looks at code a task stopped
+month too. None of the gates above ever looks at code a task stopped
 referencing without touching it, so that only accumulates unless something
 goes looking on a schedule. It only reports and drafts a change proposal —
 it never deletes anything itself.
