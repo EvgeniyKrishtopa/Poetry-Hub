@@ -50,3 +50,6 @@ next-env.d.ts
 
 # harness: local session progress, not shared (sdd-harness 0.12.0)
 PROGRESS.md
+
+# Claude Code: this machine only (rules with a local plugin path)
+.claude/settings.local.json

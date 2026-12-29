@@ -18,23 +18,6 @@
   "trivialDiffThreshold": 10,
   "trivialDiffPaths": ["*.md", "*.css", "*.svg", "public/**"],
   "maxFixAttempts": 2,
-  "openspec": {
-    "profile": "custom",
-    "workflows": [
-      "propose",
-      "explore",
-      "new",
-      "continue",
-      "apply",
-      "update",
-      "ff",
-      "sync",
-      "archive",
-      "bulk-archive",
-      "verify",
-      "onboard"
-    ]
-  },
   "disabledRules": [],
   "sizeRouting": {
     "enabled": true
@@ -59,8 +42,8 @@
     "clarify": "opus",
     "default": "sonnet"
   },
-  "harnessVersion": "0.12.0",
-  "toolchainVerifiedAt": "2026-10-13T13:37:58Z",
+  "harnessVersion": "0.18.0",
+  "toolchainVerifiedAt": "2026-12-29T12:12:44Z",
   "depsAudit": "script",
   "tests": {
     "e2e": {

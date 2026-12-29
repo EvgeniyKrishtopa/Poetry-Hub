@@ -10,7 +10,6 @@ Web app for discovering, reading, and collecting poems.
 - **TanStack Query v5** (server state), **Zustand v5** (client UI state)
 - **Supabase** (`@supabase/supabase-js`, `@supabase/ssr`): auth and session; user-owned content (poems, collections) in Supabase. Contentful holds editorial content.
 - **Sentry** (`@sentry/nextjs`): scrubbed error reports only; off unless `NEXT_PUBLIC_SENTRY_DSN` is set (ADR 0029). Never run its setup wizard.
-- **Vercel Web Analytics** (`@vercel/analytics`): cookieless page views of guests and readers; the admin is not counted.
 - **Tailwind CSS v4** (layout, basic styling) + **CSS Modules** (custom element styles)
 - npm as package manager
 
@@ -28,8 +27,6 @@ npm run test:coverage  # single run with coverage (80% statements/lines/function
 npm run knip           # dead code: unused files, exports, dependencies (ignores need a reason comment in knip.jsonc)
 npm run deps:audit     # npm audit, fails on high/critical advisories not in scripts/audit-allowlist.json (each entry needs a reason + expiry)
 npm run deps:outdated  # ncu, fails on any available upgrade; held majors and why live in .ncurc.cjs
-npm run check:hosted   # compares the hosted Supabase project with the expected setup; by hand right before a deploy (docs/environment.md)
-npm run db:backup      # hosted data onto the owner's encrypted disk; also db:list, db:restore <name>, db:pull (both local only), db:restore-site <name> (replaces the REAL site's data: only the owner runs it)
 ```
 
 Validate with `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` before finishing a task.
@@ -75,11 +72,9 @@ Not auto-loaded — open the file before doing the matching kind of work.
 ## Harness (sdd-harness-web-ykryshtopa)
 
 - @.claude/docs/git-conventions.md — branch/commit conventions. This is
-  also the documented authorization for `opsx-apply-git` to commit
-  automatically at task-group and archive boundaries (its §3/§5.3) and
-  at the end of a chore run (`references/chore-run.md`) —
-  without this reference, that override isn't discoverable and shouldn't
-  be assumed.
+  also the documented authorization for this harness's skills to commit
+  automatically, only at the points its list names — without this
+  reference, that override isn't discoverable and shouldn't be assumed.
 - `.claude/docs/review-gates.md` — the seven automated review gates, their
   order, and the Definition of Done. Not `@`-imported: read it before
   implementing, reviewing, or calling a change done. One rule holds even

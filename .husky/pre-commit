@@ -1,1 +1,5 @@
-npm run typecheck && npm run lint && npx lint-staged
+# pre-commit: secrets first; a commit of the harness log alone needs no other check
+sh .husky/secret-scan.sh || exit 1
+if git diff --cached --name-only | grep -qvxE '\.claude/harness-log(\.jsonl|/[^/]+\.jsonl)'; then
+  npm run typecheck && npm run lint && npx lint-staged
+fi
