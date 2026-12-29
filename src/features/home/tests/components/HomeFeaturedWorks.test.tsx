@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { HomeFeaturedWorks } from "../../components/HomeFeaturedWorks/HomeFeaturedWorks";
+import { WORK_COVER_PLACEHOLDER_PATH } from "../../model/home.constants";
 import { SECTION_HEADINGS } from "../../model/home-messages";
 import type { FeaturedWork } from "../../model/home-section.types";
 
@@ -17,6 +18,12 @@ function work(index: number, coverUrl: string | null = COVER_URL): FeaturedWork 
     href: `/authors/a${index}/poems/p${index}`,
     coverUrl,
   };
+}
+
+/** An image's source with the optimizer's encoding undone, so the original path can be read in it. */
+function sourceOf(image: Element): string {
+  const source = image.getAttribute("src") ?? "";
+  return decodeURIComponent(source);
 }
 
 function renderSection(items: readonly FeaturedWork[]) {
@@ -38,8 +45,7 @@ describe("HomeFeaturedWorks", () => {
       "Стихотворение 4, Автор 4",
     ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual(items.map((item) => item.href));
-    expect(container.querySelectorAll("img")).toHaveLength(3);
-    expect(container.querySelectorAll("a svg")).toHaveLength(1);
+    expect(container.querySelectorAll("img")).toHaveLength(4);
   });
 
   // implements FR-4, NFR-1 of long-title-overflow
@@ -82,30 +88,62 @@ describe("HomeFeaturedWorks", () => {
   });
 
   // implements NFR-3, NFR-5 of home-page-sections
-  it("gives each cover an empty alt, a sizes hint and room for 16:9 until it loads", () => {
+  it("gives each cover an empty alt and a sizes hint", () => {
     const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
 
     const image = container.querySelector("img");
     expect(image).toHaveAttribute("alt", "");
     expect(image).toHaveAttribute("sizes");
-    expect(image).toHaveClass("aspect-[auto_16/9]");
   });
 
-  // implements FR-7 of ui-polish-and-theme-switcher
-  it("shows each cover whole at its own ratio, as wide as the card, with no empty band", () => {
+  // implements FR-1 of uniform-featured-covers
+  it("gives every cover the same card-wide 3:2 box, never taken from the file, and lets the card fill its row", () => {
+    const { container } = renderSection([work(1), work(2, REMOTE_COVER_URL)]);
+
+    const images = [...container.querySelectorAll("img")];
+    expect(images).toHaveLength(2);
+    for (const image of images) {
+      expect(image).toHaveClass("aspect-3/2", "w-full");
+      expect(image.className).not.toContain("auto");
+    }
+    for (const link of screen.getAllByRole("link")) expect(link).toHaveClass("h-full");
+  });
+
+  // implements FR-1 of uniform-featured-covers
+  it("fills the box from the top of the picture and stays centred sideways", () => {
     const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
 
     const image = container.querySelector("img");
-    expect(image).toHaveClass("w-full", "h-auto");
-    expect(image).not.toHaveClass("object-cover", "object-contain");
-    expect(image?.parentElement).not.toHaveClass("bg-surface", "aspect-video");
+    expect(image).toHaveClass("object-cover", "object-top");
+    expect(image?.className).not.toMatch(/object-(top-)?(left|right)/);
   });
 
-  // implements FR-7 of ui-polish-and-theme-switcher
-  it("keeps the 16:9 box for a card with no picture", () => {
+  // implements FR-2 of uniform-featured-covers
+  it("shows the shared picture in the same box, and no icon, for a poem without a picture", () => {
+    const { container } = renderSection([work(1, REMOTE_COVER_URL), work(2, null)]);
+
+    const [cover, placeholder] = [...container.querySelectorAll("img")];
+    expect(sourceOf(placeholder)).toContain(WORK_COVER_PLACEHOLDER_PATH);
+    expect(sourceOf(cover)).not.toContain(WORK_COVER_PLACEHOLDER_PATH);
+    expect(placeholder.className).toBe(cover.className);
+    expect(container.querySelector("a svg")).toBeNull();
+  });
+
+  // implements FR-2 of uniform-featured-covers
+  it("shows one and the same picture, with nothing chosen by theme, for every poem without a picture", () => {
+    const { container } = renderSection([work(1, null), work(2, null)]);
+
+    const images = [...container.querySelectorAll("img")];
+    expect(images).toHaveLength(2);
+    expect(sourceOf(images[0])).toBe(sourceOf(images[1]));
+    for (const image of images) expect(image.className).not.toContain("dark");
+  });
+
+  // implements NFR-1 of uniform-featured-covers
+  it("keeps the shared picture decorative and the link named title and author", () => {
     const { container } = renderSection([work(1, null)]);
 
-    const placeholder = container.querySelector("[aria-hidden='true']");
-    expect(placeholder).toHaveClass("aspect-video", "w-full");
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.getByRole("link", { name: "Стихотворение 1, Автор 1" })).toBeInTheDocument();
   });
 });
