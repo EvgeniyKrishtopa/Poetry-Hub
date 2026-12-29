@@ -23,6 +23,8 @@ const SHARED_HEADINGS = [
   "Авторы проекта",
   "Последние публикации",
 ] as const;
+const ABOUT_POSITION = SHARED_HEADINGS.indexOf(CONTENTFUL_HEADING);
+const ABOUT_LINK = "Подробнее о проекте";
 const INVITATION_BUTTON = "Присоединиться к проекту";
 
 const VIEWPORT_HEIGHT = 900;
@@ -78,10 +80,13 @@ async function expectSections(
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(headings);
   await expect(main.getByRole("link", { name: "Читать произведения" })).toHaveAttribute("href", "/authors");
   await expect(main.getByRole("link", { name: secondButton.name })).toHaveAttribute("href", secondButton.href);
-  await expect(main.getByRole("link", { name: "Подробнее о проекте" })).toHaveAttribute("href", "/about");
-  const invitationButton = main.getByRole("link", { name: INVITATION_BUTTON });
+  // The two Contentful headings look alike to the check above, so each section's own link pins its place.
+  const sections = main.locator("section").filter({ has: page.getByRole("heading", { level: 2 }) });
+  const aboutLink = sections.nth(ABOUT_POSITION).getByRole("link", { name: ABOUT_LINK });
+  await expect(aboutLink).toHaveAttribute("href", "/about");
+  const invitationButton = sections.last().getByRole("link", { name: INVITATION_BUTTON });
   if (withInvitation) await expect(invitationButton).toHaveAttribute("href", "/signup");
-  else await expect(invitationButton).toHaveCount(0);
+  else await expect(main.getByRole("link", { name: INVITATION_BUTTON })).toHaveCount(0);
 }
 
 // The chosen lists are shared, so this runs in the project that runs after the rest; it removes everything it
