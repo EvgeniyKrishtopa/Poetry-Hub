@@ -1,8 +1,10 @@
 // pages: /
 import { expect, test, type Page } from "@playwright/test";
 
+import { homeSectionHeading } from "./support/home-section-heading";
+
 const VIEWPORT_HEIGHT = 900;
-const INVITATION_HEADING = "Станьте частью Поэтического Хаба";
+const INVITATION_BUTTON = "Присоединиться к проекту";
 const INVITATION_WIDTHS = [
   { width: 320, bleeds: true },
   { width: 768, bleeds: true },
@@ -23,7 +25,7 @@ test(
     for (const { width, bleeds } of INVITATION_WIDTHS) {
       await page.setViewportSize({ width, height: VIEWPORT_HEIGHT });
       await page.goto("/");
-      const heading = page.getByRole("main").getByRole("heading", { level: 2, name: INVITATION_HEADING });
+      const heading = homeSectionHeading(page, INVITATION_BUTTON);
 
       const frame = await heading.evaluate((element) => {
         const box = element.parentElement!.getBoundingClientRect();
