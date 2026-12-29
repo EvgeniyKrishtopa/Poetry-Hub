@@ -16,6 +16,12 @@ export const ABOUT_GREETING_KEY = "about_project_home";
 /** The key of the Greeting entry that holds the closing invitation's title and message. */
 export const JOIN_GREETING_KEY = "call_to_action_signup";
 
+/**
+ * The picture under `public/` for a poem without one of its own. A replacement needs a new file name: under the old
+ * one a cache may keep serving the old picture.
+ */
+export const WORK_COVER_PLACEHOLDER_PATH = "/poem-cover-placeholder.jpg";
+
 /** The size `next/image` gets for a cover: it only states the box's 3:2 ratio, the card sets the width. */
 export const WORK_COVER_WIDTH = 900;
 export const WORK_COVER_HEIGHT = 600;
@@ -26,7 +32,7 @@ export const WORK_COVER_SIZES = "(min-width: 896px) 412px, (min-width: 640px) 50
 /** The author card's round photo, in CSS pixels (96 px in the mockups); also its `sizes` hint. */
 export const AUTHOR_PHOTO_SIZE = 96;
 
-/** The icon of a missing cover or photo, in CSS pixels. */
+/** The icon of a missing author photo, in CSS pixels. */
 export const PLACEHOLDER_ICON_SIZE = 40;
 
 /** The title or name inside a whole-card link: red on the card's hover and keyboard focus. */
