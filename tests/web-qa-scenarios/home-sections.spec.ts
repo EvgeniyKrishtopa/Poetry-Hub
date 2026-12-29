@@ -15,13 +15,14 @@ const ADDED_NOTICE = "Показано на главной.";
 const PAGE_TITLE = "Главная страница";
 const REMOVE_BUTTON = /^Убрать/;
 
+/** The about and closing headings are edited in Contentful: only their place and that they are not empty is checked. */
+const CONTENTFUL_HEADING = /\S/;
 const SHARED_HEADINGS = [
   "Избранные произведения",
-  "О проекте",
+  CONTENTFUL_HEADING,
   "Авторы проекта",
   "Последние публикации",
 ] as const;
-const INVITATION_HEADING = "Станьте частью Поэтического Хаба";
 const INVITATION_BUTTON = "Присоединиться к проекту";
 
 const VIEWPORT_HEIGHT = 900;
@@ -73,7 +74,7 @@ async function expectSections(
 ): Promise<void> {
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
-  const headings = withInvitation ? [...SHARED_HEADINGS, INVITATION_HEADING] : [...SHARED_HEADINGS];
+  const headings = withInvitation ? [...SHARED_HEADINGS, CONTENTFUL_HEADING] : [...SHARED_HEADINGS];
   await expect(main.getByRole("heading", { level: 2 })).toHaveText(headings);
   await expect(main.getByRole("link", { name: "Читать произведения" })).toHaveAttribute("href", "/authors");
   await expect(main.getByRole("link", { name: secondButton.name })).toHaveAttribute("href", secondButton.href);

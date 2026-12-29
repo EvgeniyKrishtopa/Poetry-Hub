@@ -1,11 +1,13 @@
 // pages: /, /login, /authors
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
+import { homeSectionHeading } from "./support/home-section-heading";
 import { waitForHydration } from "./support/hydration";
 import { signIn } from "./support/sign-in";
 
 const CHANGE_TAG = { tag: ["@responsive-header-and-layout-polish"] };
 const AUTHOR_EMAIL = "author5@example.test";
+const ABOUT_LINK = "Подробнее о проекте";
 const PHONE = { width: 390, height: 844 };
 const MIDDLE = { width: 896, height: 800 };
 const DESKTOP = { width: 1440, height: 900 };
@@ -94,10 +96,11 @@ test("the home page's bands share the header's and the footer's edges", CHANGE_T
     await open(page, "/", viewport);
     const main = page.getByRole("main");
     const mark = await textEdges(wordmark(page));
-    const aboutHeading = await textEdges(main.getByRole("heading", { level: 2, name: "О проекте" }));
-    const aboutLink = await textEdges(main.getByRole("link", { name: "Подробнее о проекте" }));
+    const heading = homeSectionHeading(page, ABOUT_LINK);
+    const aboutHeading = await textEdges(heading);
+    const aboutLink = await textEdges(main.getByRole("link", { name: ABOUT_LINK }));
     const footer = await textEdges(footerStart(page));
-    const column = await boxEdges(main.getByRole("heading", { level: 2, name: "О проекте" }).locator(".."));
+    const column = await boxEdges(heading.locator(".."));
 
     expectSameEdge(aboutHeading.left, mark.left, `heading at ${viewport.width}px`);
     expectSameEdge(aboutLink.left, aboutHeading.left, `borderless link at ${viewport.width}px`);
