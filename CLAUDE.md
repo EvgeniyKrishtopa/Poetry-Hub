@@ -29,7 +29,7 @@ npm run deps:audit     # npm audit, fails on high/critical advisories not in scr
 npm run deps:outdated  # ncu, fails on any available upgrade; held majors and why live in .ncurc.cjs
 ```
 
-Validate with `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` before finishing a task.
+Validate with `npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run knip` before finishing a task. Never run `npm run db:restore-site`: it replaces the REAL site's data, only the owner runs it.
 
 CI (`.github/workflows/ci.yml`) runs six checks (all of the above except `deps:outdated`) on every PR as separate status checks; a ruleset on `main` blocks merging until all six pass and rejects direct pushes, with no bypass for anyone. `deps:outdated` runs weekly and on manual dispatch (`.github/workflows/deps-outdated.yml`), not on PRs. The only other scheduled workflow is `.github/workflows/keep-alive.yml` (`npm run keep-alive`, four times a day, one read against the hosted database; see `docs/environment.md`).
 
