@@ -1,5 +1,5 @@
 // pages: /, /login, /admin/home, /authors/10000000-0000-4000-8000-000000000005, /authors/10000000-0000-4000-8000-000000000005/poems/30000000-0000-4000-8000-000000000051
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
 import { signInAsAdmin } from "./support/sign-in-as-admin";
@@ -36,6 +36,12 @@ const COLUMN_CONTENT_PX = 848;
 const CARD_GRIDS = 2;
 const CARDS_PER_ROW = 2;
 
+/** The chosen poem has no picture of its own, so its card shows the shared one. */
+const SHARED_COVER_SOURCE = /poem-cover-placeholder/;
+/** The shared picture is 3:2 itself, so only the ratio set in the styles tells a fixed box from the picture's own shape. */
+const COVER_BOX = { ratio: 1.5, styleRatio: "3 / 2" } as const;
+const RATIO_DIGITS = 2;
+
 /** Presses «Показать на главной» on a public page and waits for the result line. */
 async function addFrom(page: Page, path: string): Promise<void> {
   await page.goto(path);
@@ -63,6 +69,21 @@ async function clearLists(page: Page): Promise<void> {
 /** The page's width, to compare with the viewport's: a wider page scrolls sideways. */
 async function documentWidth(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth);
+}
+
+/** The card's cover is the shared picture, loaded, in the fixed 3:2 box. */
+async function expectSharedCover(card: Locator): Promise<void> {
+  const cover = card.locator("img");
+  await expect(cover).toHaveAttribute("src", SHARED_COVER_SOURCE);
+  // The browser loads a cover only when it comes near the viewport.
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).not.toHaveJSProperty("naturalWidth", 0);
+  const box = await cover.evaluate((image) => {
+    const { width, height } = image.getBoundingClientRect();
+    return { ratio: width / height, styleRatio: getComputedStyle(image).aspectRatio };
+  });
+  expect(box.ratio).toBeCloseTo(COVER_BOX.ratio, RATIO_DIGITS);
+  expect(box.styleRatio).toBe(COVER_BOX.styleRatio);
 }
 
 /** The second hero button by visitor (FR-1 of ui-polish-and-theme-switcher); the seeded admin has no public profile. */
@@ -135,6 +156,8 @@ test(
         await guest.goto("/");
         await expect(guestMain.getByRole("heading", { level: 1 })).toBeVisible();
         expect(await documentWidth(guest)).toBeLessThanOrEqual(width);
+        // implements FR-1, FR-2 of uniform-featured-covers: a poem without a picture has a loaded 3:2 cover.
+        await expectSharedCover(guestMain.getByRole("link", { name: `${POEM_TITLE}, ${AUTHOR_NAME}` }));
       }
       await guestContext.close();
 
