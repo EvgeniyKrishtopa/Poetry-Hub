@@ -22,9 +22,9 @@
 
 ## 3. Check in a browser <!-- judgement-heavy -->
 
-- [ ] 3.1 FR-1, FR-2: extend `tests/web-qa-scenarios/home-sections.spec.ts`: the featured card without a picture has a
+- [x] 3.1 FR-1, FR-2: extend `tests/web-qa-scenarios/home-sections.spec.ts`: the featured card without a picture has a
       loaded 3:2 cover at 360 px and at 1280 px
-- [ ] 3.2 FR-1, FR-2: check `/` by hand at 320 px and at 896 px, in both themes, with a portrait, a landscape and a missing
+- [x] 3.2 FR-1, FR-2: check `/` by hand at 320 px and at 896 px, in both themes, with a portrait, a landscape and a missing
       picture and one wider than 3:2: equal cover heights, the top of the portrait picture visible, both sides of the wide
       one cut equally, cards of a row ending on one line, long titles still cut at two lines. The seeded poems have no
       pictures: upload them through the edit form on the local stack first
