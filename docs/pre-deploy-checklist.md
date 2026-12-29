@@ -70,8 +70,7 @@ build**: set them before it. Any variable change on Vercel takes effect only aft
         and reads nothing until section 3 sets its two variables.
   - [x] ADR 0017 amended, and ADR 0037: only `main` deploys, in Frankfurt.
 - [x] `main` is green in CI, and `npm run deps:audit` passes on the day of the deploy. Optional: take the patch
-      and minor upgrades `npm run deps:outdated` lists (on 2026-12-23: `lucide-react` 1.96.0 and `supabase` 3.8.0) as
-      a chore run first.
+      and minor upgrades `npm run deps:outdated` lists as a chore run first (last taken on 2026-12-29).
 
 ### Defects from the regression run of 2026-12-22
 
