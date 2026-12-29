@@ -403,3 +403,17 @@ Archived at `openspec/changes/archive/2026-12-19-email-delivery-flag/`.
 - **Verified instead:** the documents were searched for SMTP, recovery and "Confirm sign up": each mention is marked as needed only with email delivery on.
 - **Decision:** opsx-propose-review, 2026-12-19: a deploy-time check by the owner.
 - **Status:** resolved (first deploy, 2026-12-25 to 2026-12-28): the owner followed the checklist on an empty project, signed up with Google and set no SMTP sender or letter template. The `check:hosted` half is 11.3 of `pre-deploy-security-hardening`: run on 2026-12-26, the second run skipped.
+
+## turnstile-1-7-0
+
+Dependency chore run, no OpenSpec change.
+
+### turnstile-1-7-0 — `@marsidev/react-turnstile` 1.8.0 not taken yet
+
+- **State:** skipped
+- **Requirement:** none (dependency upkeep)
+- **What is missing:** the upgrade from 1.7.0 to 1.8.0. Until it is taken, `npm run deps:outdated` and its weekly workflow fail on this package, which serves as the reminder.
+- **Why:** 1.8.0 was published on 2026-12-29, the same day it was merged in PR #436, and the package runs in the sign-in and contact forms. A bad release is usually found within its first days.
+- **Verified instead:** 1.7.0 on a clean install: unit tests, build, and the recorded sign-in scenarios.
+- **Decision:** the owner, 2026-12-29: go back to 1.7.0 and take the newer version a few days later.
+- **Status:** open
