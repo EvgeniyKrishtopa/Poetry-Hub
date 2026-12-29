@@ -19,7 +19,7 @@ import type { WorkCardProps } from "./WorkCard.types";
 
 
 /**
- * One featured poem: a single link with the 16:9 cover (or the placeholder), the title and the author's name,
+ * One featured poem: a single link with the 3:2 cover (or the placeholder), the title and the author's name,
  * named «title, author» for assistive technology; the cover is decorative.
  */
 export function WorkCard({ work }: WorkCardProps) {
@@ -35,10 +35,10 @@ export function WorkCard({ work }: WorkCardProps) {
             <AlignLeft size={PLACEHOLDER_ICON_SIZE} strokeWidth={1.5} />
           </div>
         ) : (
-          // The whole picture at its own ratio (FR-7): no crop and no empty band. `auto 16/9` holds room until
-          // the file's ratio is known.
+          // One box for every picture, so all covers are equally tall. It is filled from the top: authors put the
+          // poem's title there, so a tall picture loses its bottom.
           <Image
-            className="aspect-[auto_16/9] h-auto w-full"
+            className="aspect-3/2 w-full object-cover object-top"
             src={work.coverUrl}
             alt=""
             width={WORK_COVER_WIDTH}

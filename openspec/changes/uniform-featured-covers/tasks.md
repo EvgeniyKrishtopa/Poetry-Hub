@@ -2,11 +2,11 @@
 
 ## 1. Covers of one height <!-- isolated -->
 
-- [ ] 1.1 FR-1: give the cover image in `WorkCard` the fixed 3:2 box, filled and aligned to the top (design D1, D4);
+- [x] 1.1 FR-1: give the cover image in `WorkCard` the fixed 3:2 box, filled and aligned to the top (design D1, D4);
       correct the comments that say 16:9 or «real ratio» in `WorkCard` and `home.constants.ts`
-- [ ] 1.2 FR-1: component tests for the box and the fill; replace the two tests of ui-polish-and-theme-switcher FR-7 and
+- [x] 1.2 FR-1: component tests for the box and the fill; replace the two tests of ui-polish-and-theme-switcher FR-7 and
       the 16:9 check of home-page-sections NFR-3, whose behaviour this change ends
-- [ ] 1.3 FR-1: update the `WorkCard` row of `docs/design-system.md`
+- [x] 1.3 FR-1: update the `WorkCard` row of `docs/design-system.md`
 
 ## 2. Shared picture for poems without one <!-- isolated -->
 

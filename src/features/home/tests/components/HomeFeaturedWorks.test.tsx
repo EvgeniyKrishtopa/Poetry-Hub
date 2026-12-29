@@ -82,23 +82,34 @@ describe("HomeFeaturedWorks", () => {
   });
 
   // implements NFR-3, NFR-5 of home-page-sections
-  it("gives each cover an empty alt, a sizes hint and room for 16:9 until it loads", () => {
+  it("gives each cover an empty alt and a sizes hint", () => {
     const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
 
     const image = container.querySelector("img");
     expect(image).toHaveAttribute("alt", "");
     expect(image).toHaveAttribute("sizes");
-    expect(image).toHaveClass("aspect-[auto_16/9]");
   });
 
-  // implements FR-7 of ui-polish-and-theme-switcher
-  it("shows each cover whole at its own ratio, as wide as the card, with no empty band", () => {
+  // implements FR-1 of uniform-featured-covers
+  it("gives every cover the same card-wide 3:2 box, never taken from the file, and lets the card fill its row", () => {
+    const { container } = renderSection([work(1), work(2, REMOTE_COVER_URL)]);
+
+    const images = [...container.querySelectorAll("img")];
+    expect(images).toHaveLength(2);
+    for (const image of images) {
+      expect(image).toHaveClass("aspect-3/2", "w-full");
+      expect(image.className).not.toContain("auto");
+    }
+    for (const link of screen.getAllByRole("link")) expect(link).toHaveClass("h-full");
+  });
+
+  // implements FR-1 of uniform-featured-covers
+  it("fills the box from the top of the picture and stays centred sideways", () => {
     const { container } = renderSection([work(1, REMOTE_COVER_URL)]);
 
     const image = container.querySelector("img");
-    expect(image).toHaveClass("w-full", "h-auto");
-    expect(image).not.toHaveClass("object-cover", "object-contain");
-    expect(image?.parentElement).not.toHaveClass("bg-surface", "aspect-video");
+    expect(image).toHaveClass("object-cover", "object-top");
+    expect(image?.className).not.toMatch(/object-(top-)?(left|right)/);
   });
 
   // implements FR-7 of ui-polish-and-theme-switcher
