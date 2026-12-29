@@ -110,7 +110,7 @@ pull an infected minor release that runs on the developer's machine. There is no
   `minimumReleaseAge` in Renovate), so an infected version is usually pulled before it reaches us.
 - `.npmrc` with `ignore-scripts=true`, and explicit script runs for the packages that need them (`sharp` and
   others). Check that `npm ci`, the build and the tests pass.
-- Settle the red `deps:outdated` (supabase CLI 3, openspec 2): upgrade, or hold with a reason in `.ncurc.cjs`.
+- Settle the red `deps:outdated` (supabase CLI 3): upgrade, or hold with a reason in `.ncurc.cjs`.
   Done (`upgrade-cli-majors`): supabase CLI 3 is installed and every hosted command names `--remote=<ref>`.
   OpenSpec 2 is held in `.ncurc.cjs` until the harness plugin is updated.
 

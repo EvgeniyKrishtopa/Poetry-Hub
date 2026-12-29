@@ -44,7 +44,7 @@ A chore run with no OpenSpec change.
 - **Why:** `@fission-ai/openspec` pins `cross-spawn` 7.0.6 exactly, which the advisory covers.
 - **Verified instead:** the dependency audit and all project checks pass; `openspec --version` and `openspec list` run.
 - **Decision:** owner, 2026-12-01.
-- **Status:** open. To close it: once `@fission-ai/openspec` allows `cross-spawn` 7.1.0 or later, upgrade it, remove the override and set this entry to `resolved`. As of 2026-12-16 the 1.x line (1.17.0) still pins 7.0.6; 2.4.1 declares 7.1.2, so moving to openspec 2 closes it. That move is done with a harness plugin update, not in this project: since 2026-12-18 `@fission-ai/openspec` is held to its current major in `.ncurc.cjs` (change `upgrade-cli-majors` dropped its OpenSpec group), so this entry stays open until then.
+- **Status:** resolved 2026-12-29 (harness upgrade to 0.18.0). The harness no longer needs `@fission-ai/openspec`, so the package was removed, and the `cross-spawn` override and the `.ncurc.cjs` hold with it. ESLint is the only package left that uses `cross-spawn`, and it resolves to 7.1.2 without the override.
 
 ## add-contentful-home-greeting
 
