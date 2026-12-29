@@ -71,6 +71,11 @@ describe.each(CARD_STYLESHEETS)("%s", (path) => {
     expect(hoverRules.length).toBeGreaterThan(0);
     for (const rule of hoverRules) expect(rule).not.toMatch(/width|height|margin|padding|font-weight|font-size|scale/);
   });
+
+  // implements FR-1 of uniform-featured-covers
+  it("fills the link's height, so the cards of one row end on one line", () => {
+    expect(outsideMedia(css)).toMatch(/^\.card\s*{[^}]*\sheight:\s*100%/m);
+  });
 });
 
 describe("heading rule", () => {

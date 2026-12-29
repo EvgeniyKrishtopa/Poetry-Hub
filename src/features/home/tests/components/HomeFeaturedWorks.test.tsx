@@ -104,7 +104,7 @@ describe("HomeFeaturedWorks", () => {
     expect(images).toHaveLength(2);
     for (const image of images) {
       expect(image).toHaveClass("aspect-3/2", "w-full");
-      expect(image.className).not.toContain("auto");
+      expect(image.className).not.toMatch(/aspect-\S*auto/);
     }
     for (const link of screen.getAllByRole("link")) expect(link).toHaveClass("h-full");
   });
