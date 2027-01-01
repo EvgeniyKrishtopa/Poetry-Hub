@@ -1,0 +1,274 @@
+# Design
+
+## Context
+
+See `proposal.md` for the why. What matters here:
+
+- `MarkdownText` (`variant="poem"`) is a block as wide as the 896 px column; `.epigraph` is pushed to its right edge and
+  `.separator` is centred in it. `PoemView` and the editor's preview share it.
+- The public section (`PublicCollectionsSection`) is a Server Component in a feature that must hold no client module
+  (public-collections NFR-4). The owner's board (`work-ordering`) is a client tree on `@dnd-kit`, with its rules in pure
+  functions under `model/`.
+- A poem's handle exists only while its list is rendered, and the board's keyboard places are computed from the
+  arrangement alone, so the model has to learn which collections are closed.
+- The collection page (`collection-management`) already reads its poems in the author's order and shows a static list.
+- `AddToHomeControlContent` checks the admin right on the server and renders a client button.
+
+## Goals / Non-Goals
+
+Goals: no new package, no migration, no new server action; the public pages gain no client JavaScript.
+
+Non-goals: a shared "collapsible" component for both lists (D3), animation of the list itself, a remembered open state.
+
+## Decisions
+
+### D1. The poem's text block shrinks to its content
+
+`.poem` gets `width: fit-content` with `max-width: 100%`. The epigraph's auto left margin and the separator's centring
+then work inside the poem's own width, with no change to the two rules. Long lines still wrap, because `fit-content`
+never exceeds the column.
+
+Rejected: a fixed narrower column (wrong for both short and long poems); measuring the widest line in the browser.
+
+### D2. On the public page a collection is a native `<details>`
+
+Each item is a row with the title link and the count, followed by a `<details>` whose `<summary>` holds only the arrow
+and a screen-reader text, «Произведения сборника «<title>»». The `<summary>` is placed at the right end of the row with
+CSS (the list item is the positioning box, and the row keeps room for it); the nested list is the details' content. The
+browser owns the state, announces it, and gives Enter and Space. No client module, so NFR-4 of public-collections stays
+as it is, and the button works before hydration (NFR-1). It is not a promise for a browser without JavaScript: the
+author page is streamed, and React's own scripts reveal it. The browser's default marker is hidden. The poems stay in
+the page's HTML, so search engines still see the links.
+
+Next keeps recently left pages mounted but hidden (`cacheComponents`), so a collection a guest opened is still open when
+they come back, by link or by Back. The owner wants exactly that (2027-01-01), and nothing has to be written for it.
+
+The title link stays outside `<summary>`: a link inside a button-like element is unreliable for screen readers.
+
+Rejected: a client component with `aria-expanded` (JavaScript on a public page for what the browser does by itself).
+
+### D3. On the board the state is a set of open collection ids, and the button is a plain `button`
+
+`SortableWorkBoard` holds `openCollectionIds` in `useState`, empty at first. Only the button changes the set: an id
+stays in it when its collection becomes empty, so that collection is open again with its next poem (owner, 2027-01-01).
+It is UI state of one component, so no store. `BoardRow` gets an optional slot at its right end; `BoardCollectionItem`
+puts there the count and, when the collection has poems, a `button` with `aria-expanded` and the same label as D2. The
+drag code has to know and keep the state, which a native `<details>` would hide from it.
+
+The public row and the board's row repeat a few classes. The two features do not import each other, and the project's
+rule is to repeat a sibling's look rather than extract it. Only the plural form is shared (D5).
+
+### D4. A closed collection is one place
+
+The model gets one new value next to the arrangement:
+
+```ts
+/** What the board shows beyond the arrangement: which lists a held poem can enter, and how. */
+interface BoardLayout {
+  readonly openCollectionIds: ReadonlySet<string>;
+  /** False on a collection's own page, where no free list exists. */
+  readonly hasFreeList: boolean;
+}
+```
+
+- `boardPlaces`: an open collection keeps its `n + 1` places, a closed or an empty one has the place with index 0, and
+  the free list is left out when `hasFreeList` is false.
+- `arrangeOverByPointer`: over the row of a closed collection the poem goes to index 0, over an open list's own area it
+  goes last, as today.
+- `BoardCollectionItem` registers its row as a droppable that answers `{ kind: "list", container }`, enabled only while
+  the collection is closed and has poems, under its own droppable id: the nested list's id stays with the nested list.
+  An empty collection keeps today's drop area.
+- While a poem is held inside a closed collection, `BoardPoemList` renders that poem alone. The held row stays mounted,
+  which `@dnd-kit` needs, and the author sees what they hold. It costs one row of height on entering and nothing when
+  the drag starts, so the page does not jump under the pointer.
+- The layout is part of the drag: `beginDrag` stores it in `DragState`, and the buttons ignore presses while an item is
+  held. So the places cannot change under a held item, and no handler reads an outdated set.
+- After a stored drop into a closed collection no handle exists. The target is decided at the drop: a collection closed
+  then gives focus to its button, also when the author opened it while the move was sending (owner, 2027-01-01). If the
+  handle is gone when the answer arrives, because the author closed the collection meanwhile, the button takes focus
+  too. `useHandleFocusRepair` clears its pending id on the first pass with the handles enabled; leaving it pending would
+  steal focus when the collection is opened later. This replaces today's "keeps waiting when the handle does not exist
+  yet", and its test changes on purpose.
+- The repair looks for the handle or the button inside its own list's root, not in the whole document: a hidden kept page
+  can hold the same poem's handle. It handles each stored drop once, and `useMoveSubmit` gives each alert
+  focus once (as `use-collection-poems-form.ts` does), so a kept page that comes back does not pull focus. The alert
+  itself stays, as FR-6 of `work-ordering` asks.
+
+Rejected: opening a collection when a poem hovers over it (timers, a page that jumps, and the owner chose "stays
+closed"); showing a drop area under every closed collection while a poem is held (with ten collections the page would
+grow by ten rows as the drag starts).
+
+### D5. Counts are derived, and only the plural rule is shared
+
+`src/shared/lib/text/` gets one pure function that picks a Russian form for a number with `Intl.PluralRules("ru")`,
+given the three forms. It knows nothing about poems. The forms themselves live in each feature's messages module.
+
+- Public count: `collection.poems.length`. Board count: the length of the list in the shown arrangement.
+- Public total: a small server component in `poems` (`AuthorPoemsTotal`) that reads the same memoized `listAuthorPoems`
+  as the sections below, so it adds no read. The author route puts it before the two sections.
+- Board total: the sum over the shown arrangement. A move never changes it.
+
+### D6. Bold titles use the text face
+
+In the two lists the title drops `font-display` and takes `font-bold`. Noto Sans is loaded as a variable font, so no
+font file is added. Prata stays everywhere else, `font-synthesis-weight: none` included.
+
+### D7. The collection page gets its list from the route
+
+`CollectionPage` takes `renderPoems: (target) => ReactNode`, called with the collection's id, title and its poems in the
+author's order, also when there are none: after a stale move that emptied the collection the list must stay mounted, or
+its alert would vanish with it (owner, 2027-01-01). The heading is rendered only with poems, in a wrapper that stays in
+place, so the list keeps its state when the heading goes. With no poems and no alert the list renders no element at all,
+its live region included, and the wrapper is `empty:hidden`, because an empty child of a `gap` column still takes a gap.
+The wrapper is labelled by the heading only while the heading exists. The route file passes `work-ordering`'s new
+`CollectionPoemsOrder`. This is the same pattern as `renderModeration`; neither feature learns about the other. The page
+keeps its own reads and its failure rules, and no read is added. The heading «Произведения» stays in
+`collection-management`.
+
+`CollectionPoemsOrder` is a client component that reuses `useMoveSubmit`, `useBoardDrag`, `BoardPoemList`, the alert and
+the live region with an arrangement of one open collection, no free poems, and `hasFreeList: false`. The list
+keeps the page's present look: `BoardPoemList` gets a flat variant with the `text-lg` titles of today's
+`CollectionPoemList`, no indent and no side line (owner, 2027-01-01). It renders no collection row and no
+`ConnectionNotice`; `useConnection` only disables its handles. `movePoemAction` is used as is: `from` and `to` are the
+same collection, which the database function already supports.
+
+The hooks now have two users, so by `docs/architecture.md` they move first, in a step with no change in behaviour: the
+`use-*` hooks, `board-dnd-config.ts` and `board-drag-ids.ts` go from `SortableWorkBoard/` to `work-ordering/hooks/`.
+Each `DndContext` gets its own id.
+
+`SortableWorkBoard` and `CollectionPoemsOrder` share the hooks, not a common "board" component: two callers with
+different lists do not justify one.
+
+Rejected: a second read inside `work-ordering` (the page would read the same poems twice); importing `work-ordering`
+from `collection-management` (NFR-3).
+
+```mermaid
+sequenceDiagram
+    actor A as Author
+    participant P as CollectionPoemsOrder (browser)
+    participant S as movePoemAction (server)
+    participant D as Database
+    A->>P: drops «В» above «А»
+    P->>P: shows the new order at once, disables the handles
+    P->>S: poem id, from and to = this collection, index 0
+    S->>S: ids guard, then session
+    alt no session
+        S-->>P: unauthenticated
+        P->>A: redirect to /login with the session-expired message
+    else session
+        S->>D: consume the move allowance (order_move)
+        alt over 30 a minute
+            S-->>P: rate-limited
+            P->>A: old order, alert with focus
+        else allowed
+            S->>D: move_my_poem
+            alt moved
+                D-->>S: moved, author id
+                S->>S: expire the author's public tag, refresh
+                S-->>P: ok, the page with the new order
+                P->>A: focus on the handle
+            else stale or not-found
+                D-->>S: stale
+                S->>S: refresh only
+                S-->>P: stale, the page with the stored list
+                P->>A: alert with focus
+            else blocked account, or database unreachable
+                D-->>S: error
+                S-->>P: restricted or failed
+                P->>A: old order, alert with focus
+            end
+        end
+    end
+    Note over P,S: A call that never answers is caught in the browser and shown as failed
+```
+
+A drop into a closed collection on `/account/poems` takes the same path on the server. What is new is where focus goes:
+
+```mermaid
+sequenceDiagram
+    actor A as Author
+    participant B as SortableWorkBoard (browser)
+    participant S as movePoemAction (server)
+    A->>B: drops a free poem on the closed «Осень»
+    B->>B: poem first in «Осень», new counts, remembers that «Осень» was closed
+    B->>S: poem id, from free, to «Осень», index 0
+    opt the author opens «Осень» meanwhile
+        A->>B: presses its button, the poems are shown
+    end
+    alt moved
+        S-->>B: ok
+        B->>A: focus on «Осень»'s button
+    else refused, failed, or no answer
+        S-->>B: the reason
+        B->>A: the poem back among the free ones, old counts, alert with focus
+    else stale
+        S-->>B: stale, the stored lists
+        B->>A: alert with focus
+    end
+```
+
+### D8. The home list decides on the server whether the button exists
+
+After the admin check, `AddToHomeControlContent` asks `listHomeEntries()` (the existing guarded
+`admin_list_home_entries`) whether the entry is in its list and passes `isChosen` to the button component. Only an admin
+at the second factor pays for this read. A failed read counts as "not chosen": the button shows, and the database still
+answers `already-in-list`.
+
+The button component stays mounted either way, so the message survives the refresh: with `isChosen` it renders the
+message, if there is one, and no button; with neither it renders `null`, not an empty box that would take a gap.
+`already-in-list` now also refreshes the page (it changed nothing, so no cache tag expires), which makes the server the
+only source of `isChosen`. When an answer arrives the message takes focus, because the button that had it may be gone.
+The message is cleared when the page is hidden, the way `useSaveNotice` does it, so a kept page does not come back with
+an old one. An answer that arrives while the page is hidden sets no message, since the server already has the new state;
+the pending state is reset all the same, or the button would stay disabled on return.
+
+Rejected: hiding the button from the last answer in the browser (a second source of the same fact); returning `null`
+from the server component when chosen (the success message would vanish with the button); reading the public
+`home_featured_ids` (`admin` may not import `home`, and it leaves out entries whose author is not public).
+
+```mermaid
+sequenceDiagram
+    actor A as Admin
+    participant B as AddToHomeButton (browser)
+    participant S as Server
+    participant D as Database
+    A->>S: opens a poem page
+    S->>D: admin check, then admin_list_home_entries
+    alt the list can't be read
+        D-->>S: error
+        S-->>B: isChosen = false
+    else the list is read
+        D-->>S: entries
+        S-->>B: isChosen = is the poem in the list
+    end
+    A->>B: presses «Показать на главной»
+    B->>S: addHomePoemAction
+    S->>D: admin_add_home_poem
+    alt added
+        S->>S: expire the home tag, refresh
+        S-->>B: added, isChosen = true
+        B->>A: success message with focus, no button
+    else already-in-list
+        S->>S: refresh only
+        S-->>B: already-in-list, isChosen = true
+        B->>A: «Уже показано на главной.» with focus, no button
+    else limit-reached, not-found, refused or failed
+        S-->>B: the reason
+        B->>A: message with focus, the button stays
+    end
+    Note over B,S: A call that never answers is caught in the browser and shown as failed, the button stays
+```
+
+## Risks / Trade-offs
+
+- A poem dropped into a closed or an empty collection disappears from view → the count changes at once, the live region
+  names the collection, and focus lands on the button that opens it.
+- `@dnd-kit` loses a held item whose node unmounts → the held poem is always rendered (D4); a component test drives a
+  drag into a closed collection, and the browser check repeats it with mouse, touch and keyboard.
+- Recorded browser scenarios and component tests that read nested poems will fail → they open the collection first;
+  tests change only where the requirement changed.
+- A kept page comes back with a collection open, though the request said "always closed" → the owner's decision after
+  Gate 1; a full load always starts closed.
+- The collection page's client bundle grows by the drag-and-drop library → only for signed-in authors, and NFR-2 checks
+  that no public route and no other account route gets it (two admin pages already use the library).
+- An epigraph longer than every line of the poem sets the block's width → correct by FR-1; its own limit of 28em stays.

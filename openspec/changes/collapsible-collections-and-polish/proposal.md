@@ -1,0 +1,207 @@
+# Proposal
+
+## Why
+
+The owner went over the live site and listed six small defects and wishes: the epigraph and the «* * *» separator fly
+away from the poem, long collections push the page down, nothing says how many poems there are, collection titles look
+like poem titles, poems cannot be reordered on a collection's own page, and the admin is offered «Показать на главной»
+for something that is already there.
+
+## What Changes
+
+- A poem's text block is as wide as the poem itself, so the epigraph ends at the poem's right edge and «* * *» stands
+  in the poem's middle.
+- Every collection in the two lists of collections (the public author page and the author's «Мои произведения») is
+  shown closed, with an arrow on the right that opens and closes its poems.
+- Each collection in those lists shows how many poems it holds, and a line above the lists shows the author's total.
+- Collection titles in those lists are bold.
+- On `/account/poems` a poem can be dropped on a closed collection without opening it.
+- The author can drag poems into order on the collection's own page `/account/poems/collections/<id>`.
+- An admin no longer sees «Показать на главной» for a poem or an author already chosen for the home page.
+
+Owner's decisions, 2027-01-01, the first two made on a live comparison page: the epigraph and the separator follow the
+poem's width (not the left edge); bold titles use Noto Sans, because Prata has no bold weight; collections are closed
+in both lists; the total counts all of the author's poems, free ones included; dragging goes on the collection's page,
+not on «Редактирование сборника».
+
+## Requirements
+
+### FR-1: The epigraph and the separator keep to the poem's width
+
+A poem's text block is as wide as its widest line, the epigraph included, and never wider than the column. Inside it
+the epigraph is right-aligned and ends at the block's right edge, and «* * *» is centred in the block. The same holds
+in the editor's «Просмотр».
+
+- **Given** a poem whose lines are much shorter than the column, with an epigraph and a «* * *» line, **When** its page
+  renders at 1440 px, **Then** the epigraph's right edge is the right edge of the widest line, and the middle of
+  «* * *» is the middle of the widest line.
+- **Given** the same text in the editor, **When** the author opens «Просмотр», **Then** it looks the same.
+- **Given** a poem with a line longer than the column, **When** its page renders, **Then** the block is as wide as the
+  column, the line wraps, and nothing scrolls sideways.
+
+### FR-2: Collections are closed on the author page
+
+On `/authors/<id>` every collection is shown closed: its title, its count and an arrow button on the right, without its
+poems. Pressing the button opens the list of poems and turns the arrow; pressing it again closes the list. The title
+stays a link to the collection's page. Each collection opens and closes on its own.
+A full load starts with every collection closed; coming back within the site shows them as they were left.
+
+- **Given** an author with two visible collections, **When** a guest opens the page, **Then** both titles are shown and
+  no poem of a collection is visible.
+- **Given** the closed collection «Весна», **When** the guest presses its button, **Then** its poems appear under it,
+  the arrow points up, and the other collection stays closed.
+- **Given** the open collection «Весна», **When** the guest presses the button again, **Then** its poems are hidden and
+  the arrow points down.
+- **Given** a closed collection, **When** the guest activates its title, **Then** the collection's page opens.
+
+### FR-3: Counts
+
+Each collection in the two lists shows its number of poems with the right Russian word form («1 произведение»,
+«3 произведения», «5 произведений»). Above the lists the line «Всего произведений: <n>» shows the number of all the
+author's poems, in collections and free. With no poems the line is absent.
+
+- **Given** collections of 1, 3 and 5 poems and 3 free poems, **When** the author page or `/account/poems` renders,
+  **Then** the counts read «1 произведение», «3 произведения», «5 произведений» and the line reads
+  «Всего произведений: 12».
+- **Given** a collection of 11 and one of 21 poems, **When** the list renders, **Then** the counts read
+  «11 произведений» and «21 произведение».
+- **Given** an empty collection on `/account/poems`, **When** the page renders, **Then** its count reads
+  «0 произведений».
+- **Given** a poem dropped into another collection on `/account/poems`, **When** the board shows it there, **Then** both
+  counts have changed and the total has not.
+
+### FR-4: Collections are closed on the author's board, and dragging works with them
+
+On `/account/poems` every collection starts closed, with the same button. A poem can be dropped on a closed collection:
+it becomes the first poem there and the collection stays closed. Taking a poem out of a collection, or reordering inside
+it, needs it open. An empty collection has no button, because there is nothing to open.
+Only the button opens or closes: a collection the author opened stays open even if it was empty for a while.
+
+- **Given** the free poem «Первый снег» and the closed collection «Осень» with «А», «Б», **When** the author drops
+  «Первый снег» on «Осень», **Then** «Осень» stays closed, its count reads «3 произведения», and opening it shows
+  «Первый снег», «А», «Б».
+- **Given** a poem held with the keyboard, **When** the arrows reach a closed collection, **Then** it is one place, the
+  first one in it, and the next step leaves it.
+- **Given** a poem dropped into a closed collection and stored, **When** the answer arrives, **Then** focus is on that
+  collection's button, even if the author opened the collection while the move was sending.
+- **Given** an open collection, **When** the author drags the whole collection, **Then** it keeps its poems and stays
+  open.
+
+### FR-5: Collection titles are bold in the lists
+
+In the two lists of collections the title is set in Noto Sans, bold. As a page heading it stays in Prata.
+
+- **Given** an author page with a collection, **When** it renders, **Then** the collection's title is bold Noto Sans and
+  its poems' titles are Prata.
+
+### FR-6: Reorder poems on the collection's own page
+
+On `/account/poems/collections/<id>` each poem has a drag handle, and the author can put the poems in order by mouse,
+touch or keyboard, with the saving, the messages and the limit of the board on `/account/poems`. A poem cannot leave the
+collection there.
+
+- **Given** the collection page with «А», «Б», «В», **When** the author drags «В» above «А», **Then** the page lists
+  «В», «А», «Б», and so do the public collection page and the author page after a reload.
+- **Given** «В» picked up with Space at the last place, **When** the author presses ArrowDown, **Then** nothing moves.
+- **Given** the database can't be reached, **When** the author drops a poem in a new place, **Then** the old order
+  returns and «Не удалось сохранить порядок. Попробуйте ещё раз.» is shown above the list and has focus.
+- **Given** the collection was deleted in another tab, **When** the author drops a poem, **Then** the 404 page is shown.
+- **Given** the browser is offline, **When** the page is open, **Then** every handle is disabled and exactly one offline
+  notice is shown, the existing one above the buttons.
+
+### FR-7: No «Показать на главной» for what is already there
+
+An admin does not see the control on the page of a poem or an author that is already in its home list. After a
+successful press the button goes away and the success message stays.
+
+- **Given** a chosen poem, **When** an admin opens its page, **Then** no «Показать на главной» button is rendered.
+- **Given** a poem that isn't chosen, **When** the admin presses the button, **Then** «Показано на главной.» is shown,
+  has focus, and the button is gone.
+- **Given** a page opened before another admin chose the same poem, **When** the admin presses the button, **Then**
+  «Уже показано на главной.» is shown and the button is gone.
+- **Given** a poem added from its page and then removed on `/admin/home`, **When** the admin returns to the page by link,
+  **Then** the button is shown and the old message is not.
+- **Given** the home list can't be read, **When** an admin opens a poem page, **Then** the button is shown and works.
+
+### NFR-1: The public lists need no client code
+
+Opening and closing on the author page is the browser's own, and the public collections feature still holds no client
+module.
+
+- **Given** the change is complete, **When** `src/features/collections/` is searched for `"use client"`, **Then** there
+  are no matches.
+
+### NFR-2: The dragging code stays off the public pages
+
+`work-ordering`'s dragging code loads on `/account/poems` and `/account/poems/collections/[collectionId]` only. The
+drag-and-drop library itself is also used by the admin pages `/admin` and `/admin/home`, as today, and by no other page.
+
+- **Given** the build output, **When** the client chunks are inspected, **Then** no public route and no other account
+  route loads the drag-and-drop library.
+
+### NFR-3: Module boundaries hold
+
+`work-ordering` is imported by the route files of those two pages only, and `collection-management` and `work-ordering`
+do not import each other. `collections`, `poems`, `authors` and `home` do not import `admin`.
+
+- **Given** the repository, **When** the boundary tests run, **Then** they pass with exactly those two importers.
+
+### NFR-4: Accessible open and close buttons
+
+The button is reached by keyboard, works with Enter and Space, has the accessible name
+«Произведения сборника «<title>»», tells a screen reader whether the list is open, and shows the focus ring. The turn of
+the arrow respects reduced motion.
+
+- **Given** a guest using only the keyboard, **When** they tab through a closed collection, **Then** focus goes to the
+  title, then to the button, then to the next collection's title; with the collection open, its poems come after the
+  button.
+
+### NFR-5: Design tokens only
+
+- **Given** the changed components, **When** the style checks run, **Then** they find no raw colour, no font family name
+  and no arbitrary value.
+
+### NFR-6: UI copy verbatim
+
+| Where | Text |
+| --- | --- |
+| count, one | «<n> произведение» |
+| count, few | «<n> произведения» |
+| count, many | «<n> произведений» |
+| total line | «Всего произведений: <n>» |
+| button's accessible name | «Произведения сборника «<title>»» |
+
+- **Given** the features' messages modules, **When** they are compared with this table, **Then** every text matches
+  character for character.
+
+## Out of Scope
+
+- Remembering which collections a reader opened after a reload, in another tab, or on a page the app no longer keeps.
+- Counts on the collection's own pages and on the home page.
+- «Открыть все» and «Закрыть все».
+- Dragging on «Редактирование сборника» and on «Произведения сборника» (the checklist stays newest first).
+- Any database change.
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `author-poems`: the epigraph and the separator keep to the poem's width; the total line on the author page
+- `public-collections`: collections are closed, with a count and a bold title
+- `work-ordering`: closed collections on the board, counts, and ordering on the collection's page
+- `poem-management`: the contents of `/account/poems`: closed collections, counts, the total line
+- `collection-management`: the collection page's poem list can be reordered
+- `home-curation`: the control is hidden for what is already chosen
+- `visual-identity`: collection titles in lists are bold Noto Sans
+
+## Impact
+
+- Code: `src/shared/ui/MarkdownText`, a plural-form helper in `src/shared/lib`, `src/features/poems`,
+  `src/features/collections`, `src/features/work-ordering`, `src/features/collection-management`, `src/features/admin`,
+  and the route files `/authors/[id]` and `/account/poems/collections/[collectionId]`.
+- Recorded browser scenarios that read poems under a collection must open it first.
+- No new package, no migration, no environment variable.
