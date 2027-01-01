@@ -26,6 +26,8 @@
       "Bash(git checkout --no-track -b *)",
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh run view:*)",
       "mcp__sonarqube__get_component_measures",
       "mcp__sonarqube__get_project_quality_gate_status",
       "mcp__sonarqube__list_branches",
