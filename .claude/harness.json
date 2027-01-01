@@ -42,8 +42,8 @@
     "clarify": "opus",
     "default": "sonnet"
   },
-  "harnessVersion": "0.18.0",
-  "toolchainVerifiedAt": "2026-12-29T12:12:44Z",
+  "harnessVersion": "0.20.0",
+  "toolchainVerifiedAt": "2027-01-01T20:51:12Z",
   "depsAudit": "script",
   "tests": {
     "e2e": {
