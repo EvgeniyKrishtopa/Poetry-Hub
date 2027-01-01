@@ -1,0 +1,3 @@
+no
+# New module folder? no: every file goes into an existing feature or shared/
+# New boundary crossing? no: no route handler, server action or external client is added

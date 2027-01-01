@@ -1,0 +1,4 @@
+full
+# More than one module? yes: shared/ui, poems, collections, work-ordering, collection-management, admin, two route files
+# Data schema changed? no: no table, column, migration or stored shape
+# Contract other code depends on? yes: the work-ordering public API gains a second export, the collection page a new prop
