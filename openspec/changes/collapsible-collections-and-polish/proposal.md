@@ -13,7 +13,8 @@ for something that is already there.
   in the poem's middle.
 - Every collection in the two lists of collections (the public author page and the author's «Мои произведения») is
   shown closed, with an arrow on the right that opens and closes its poems.
-- Each collection in those lists shows how many poems it holds, and a line above the lists shows the author's total.
+- Each collection in those lists and on its own page in the account shows how many poems it holds, and a line above the
+  lists shows the author's total.
 - Collection titles in those lists are bold.
 - On `/account/poems` a poem can be dropped on a closed collection without opening it.
 - The author can drag poems into order on the collection's own page `/account/poems/collections/<id>`.
@@ -23,6 +24,21 @@ Owner's decisions, 2027-01-01, the first two made on a live comparison page: the
 poem's width (not the left edge); bold titles use Noto Sans, because Prata has no bold weight; collections are closed
 in both lists; the total counts all of the author's poems, free ones included; dragging goes on the collection's page,
 not on «Редактирование сборника».
+
+## Mockups
+
+Approved Claude Design canvas (owner, 2027-01-02): https://claude.ai/artifact/J4TzxKMWTqSz5Km636MRTL#page-98f9ef582ff7. Each state is drawn in
+light and dark at 1440 px and 320 px. Where the canvas and this change differ, the owner's decisions of 2027-01-02
+count; `ui-plan.md` lists them.
+
+| Screen | Canvas page | Artboards |
+| --- | --- | --- |
+| Poem page: short lines, a wide epigraph, a long line (FR-1) | «Произведение и просмотр» | `RwWork-*` |
+| The editor's «Просмотр», the same three (FR-1) | «Произведение и просмотр» | `RwPrev-*` |
+| `/authors/<id>`: closed, open, hover and focus, no poems, collections unavailable (FR-2, FR-3, FR-5) | «Страница автора: сборники» | `RwAuthor-*` |
+| `/account/poems`: 15 states (FR-3, FR-4, FR-5) | «Ваши произведения» | `RwMine-*` |
+| `/account/poems/collections/<id>`: 12 states (FR-3, FR-6) | «Сборник в кабинете» | `RwColl-*` |
+| «Показать на главной» on an author and on a poem (FR-7) | «Админ: показать на главной» | `RwAdmin-*` |
 
 ## Requirements
 
@@ -59,6 +75,8 @@ A full load starts with every collection closed; coming back within the site sho
 Each collection in the two lists shows its number of poems with the right Russian word form («1 произведение»,
 «3 произведения», «5 произведений»). Above the lists the line «Всего произведений: <n>» shows the number of all the
 author's poems, in collections and free. With no poems the line is absent.
+On a screen narrower than 640 px the count stands under the title, so a short title is not broken inside a word.
+The collection's own page `/account/poems/collections/<id>` shows «Сборник · <count>» under its title.
 
 - **Given** collections of 1, 3 and 5 poems and 3 free poems, **When** the author page or `/account/poems` renders,
   **Then** the counts read «1 произведение», «3 произведения», «5 произведений» and the line reads
@@ -69,6 +87,11 @@ author's poems, in collections and free. With no poems the line is absent.
   «0 произведений».
 - **Given** a poem dropped into another collection on `/account/poems`, **When** the board shows it there, **Then** both
   counts have changed and the total has not.
+- **Given** the collection «Зимние тетради» of 5 poems, **When** the author page or `/account/poems` renders at 320 px,
+  **Then** «5 произведений» stands under the title, the button is at the right end of the title's first line, and no word
+  of the title is broken.
+- **Given** a collection of 5 poems and an empty one, **When** the author opens their own pages in the account, **Then**
+  «Сборник · 5 произведений» and «Сборник · 0 произведений» stand under the titles.
 
 ### FR-4: Collections are closed on the author's board, and dragging works with them
 
@@ -90,9 +113,12 @@ Only the button opens or closes: a collection the author opened stays open even 
 ### FR-5: Collection titles are bold in the lists
 
 In the two lists of collections the title is set in Noto Sans, bold. As a page heading it stays in Prata.
+A thin line stands above the first collection and below each one, an open one's poems included (owner, 2027-01-02).
 
 - **Given** an author page with a collection, **When** it renders, **Then** the collection's title is bold Noto Sans and
   its poems' titles are Prata.
+- **Given** two collections, the first one open, **When** either list renders, **Then** a line stands above the first
+  collection, below its last poem, and below the second collection, and no line stands between poems.
 
 ### FR-6: Reorder poems on the collection's own page
 
@@ -170,6 +196,7 @@ the arrow respects reduced motion.
 | count, many | «<n> произведений» |
 | total line | «Всего произведений: <n>» |
 | button's accessible name | «Произведения сборника «<title>»» |
+| line under the title on the collection's own page in the account | «Сборник · <count>» |
 
 - **Given** the features' messages modules, **When** they are compared with this table, **Then** every text matches
   character for character.
@@ -177,7 +204,7 @@ the arrow respects reduced motion.
 ## Out of Scope
 
 - Remembering which collections a reader opened after a reload, in another tab, or on a page the app no longer keeps.
-- Counts on the collection's own pages and on the home page.
+- Counts on the public collection page and on the home page.
 - «Открыть все» and «Закрыть все».
 - Dragging on «Редактирование сборника» and on «Произведения сборника» (the checklist stays newest first).
 - Any database change.
@@ -194,7 +221,7 @@ None.
 - `public-collections`: collections are closed, with a count and a bold title
 - `work-ordering`: closed collections on the board, counts, and ordering on the collection's page
 - `poem-management`: the contents of `/account/poems`: closed collections, counts, the total line
-- `collection-management`: the collection page's poem list can be reordered
+- `collection-management`: the collection page shows its number of poems, and its poem list can be reordered
 - `home-curation`: the control is hidden for what is already chosen
 - `visual-identity`: collection titles in lists are bold Noto Sans
 
