@@ -3,18 +3,19 @@
 ## MODIFIED Requirements
 
 ### Requirement: Collection page (FR-6)
-`/account/poems/collections/<collectionId>` SHALL show the collection's title as the level-1 heading, its description split into paragraphs on blank lines when it has one, a single line break inside a paragraph shown as a line break (spec-clarify, 2026-11-04); then, when the collection holds poems, the level-2 heading «Произведения» and a list of the collection's poems, in the author's order (drag-and-drop-ordering FR-9), each item a drag handle and the title as a link to `/account/poems/<poemId>` (add-poems-to-collections FR-2), where the author can change the order (collapsible-collections-and-polish FR-6); and below them, in one row, the link styled as a button «Редактировать сборник» (to `/account/poems/collections/<collectionId>/edit`), the button «Произведения сборника» (add-poems-to-collections FR-2, FR-3), and the danger button «Удалить сборник», in that order. «Произведения сборника» SHALL be shown exactly when the collection holds at least one poem or the author has at least one free poem (user decision, 2026-11-07); otherwise it SHALL not be rendered. With no poems in the collection, neither the «Произведения» heading nor the list SHALL be rendered. An id that isn't one of the signed-in author's collections — unknown, malformed, or another author's — or any collection while the own profile isn't public SHALL render the 404 page. A failed read of the collection or of its poems SHALL show the generic error screen. While loading, the page SHALL show a skeleton.
+`/account/poems/collections/<collectionId>` SHALL show the collection's title as the level-1 heading, under it the line «Сборник · <count>», where count is the number of the collection's poems with the right Russian word form («0 произведений», «1 произведение», «3 произведения», «5 произведений»; collapsible-collections-and-polish FR-3), its description split into paragraphs on blank lines when it has one, a single line break inside a paragraph shown as a line break (spec-clarify, 2026-11-04); then, when the collection holds poems, the level-2 heading «Произведения» and a list of the collection's poems, in the author's order (drag-and-drop-ordering FR-9), each item a drag handle and the title as a link to `/account/poems/<poemId>` (add-poems-to-collections FR-2), where the author can change the order (collapsible-collections-and-polish FR-6); and below them, in one row, the link styled as a button «Редактировать сборник» (to `/account/poems/collections/<collectionId>/edit`), the button «Произведения сборника» (add-poems-to-collections FR-2, FR-3), and the danger button «Удалить сборник», in that order. «Произведения сборника» SHALL be shown exactly when the collection holds at least one poem or the author has at least one free poem (user decision, 2026-11-07); otherwise it SHALL not be rendered. With no poems in the collection, neither the «Произведения» heading nor the list SHALL be rendered. An id that isn't one of the signed-in author's collections — unknown, malformed, or another author's — or any collection while the own profile isn't public SHALL render the 404 page. A failed read of the collection or of its poems SHALL show the generic error screen. While loading, the page SHALL show a skeleton.
 
 #### Scenario: Own collection
 - **GIVEN** a signed-in author with the collection «Осенний цикл», description «Стихи октября», holding no poems, and no free poems
 - **WHEN** they open its page
-- **THEN** the heading «Осенний цикл», the paragraph «Стихи октября», «Редактировать сборник», and «Удалить сборник» are shown
+- **THEN** the heading «Осенний цикл», the line «Сборник · 0 произведений», the paragraph «Стихи октября», «Редактировать сборник», and «Удалить сборник» are shown
 - **AND** no «Произведения» heading and no «Произведения сборника» button exist
 
 #### Scenario: Collection with poems
 - **GIVEN** the collection «Осенний цикл» holds «Ночной вокзал» (created 2026-10-02) and «Осенний сад» (created 2026-10-01)
 - **WHEN** its author opens its page
-- **THEN** the heading «Произведения» and the links «Ночной вокзал», «Осенний сад», in the author's order for that collection, each to `/account/poems/<its id>` and each after its handle «Переместить произведение «<title>»», are shown between the description and the button row
+- **THEN** «Сборник · 2 произведения» stands under the title
+- **AND** the heading «Произведения» and the links «Ночной вокзал», «Осенний сад», in the author's order for that collection, each to `/account/poems/<its id>` and each after its handle «Переместить произведение «<title>»», are shown between the description and the button row
 - **AND** the button row reads «Редактировать сборник», «Произведения сборника», «Удалить сборник»
 
 #### Scenario: Empty collection, free poems exist
@@ -36,7 +37,7 @@
 #### Scenario: No description
 - **GIVEN** a collection stored without a description, no poems in it, and no free poems
 - **WHEN** its author opens its page
-- **THEN** only the heading and the two buttons are shown, with no empty paragraph
+- **THEN** only the heading, the line «Сборник · 0 произведений», and the two buttons are shown, with no empty paragraph
 
 #### Scenario: Another author's collection
 - **GIVEN** a signed-in author and a collection id of another author
@@ -82,3 +83,17 @@ While the browser reports no connection, or its own estimate reports a slow one,
 - **GIVEN** a changed selection on the collection poems page
 - **WHEN** the author presses «Сохранить выбранное» and the request fails because the connection dropped
 - **THEN** the offline notice is shown, no failure alert is shown, and the selection is kept
+
+### Requirement: Collection module boundaries (NFR-3)
+Collections SHALL live in their own feature, imported only through its public API by `breadcrumbs` and the route files; `poem-management` and `collection-management` SHALL NOT import each other, and `/account/poems`'s route file SHALL compose them through slot props and one read function: the feature's per-request read of which own poems are in a collection, which the route passes to the poem list so it can leave those poems out (show-only-free-poems NFR-1). The section and the poem list SHALL use that one read, memoized per request, so they always agree (show-only-free-poems NFR-2). The feature SHALL import `auth` and `authors` only through their public APIs and nothing from `poems`, `poem-management`, or the public `collections` feature (public-collections NFR-3); the one cache tag of an author's public works SHALL come from `shared/config`. It SHALL repeat the poem flows' logic in its own files — its form hook, leave guard, leave dialog, write-log helpers, the tag expiry, and the owner's poem page path — and SHALL reuse from `shared/` only domain-free code that is already there (the connection status and its notice, the leave-block store and its answers, the one-time notice hook, the session-expired store, the Supabase clients and error classifier, the UI primitives) plus the `TextAreaField` primitive (user decision, 2026-11-04), the per-author cache tag (public-collections NFR-3), and the function that picks a Russian plural form (collapsible-collections-and-polish FR-3). Its leave guard SHALL exist once, in the feature's `hooks/`, used by both the edit form and the collection poems form (add-poems-to-collections NFR-3).
+
+#### Scenario: Static check
+- **GIVEN** the change is complete
+- **WHEN** `src/features/collection-management/` is searched for `@/features/poems`, `@/features/poem-management`, `@/features/collections`, and `navigator.onLine`, and `src/features/poem-management/` for `@/features/collection-management`
+- **THEN** there are no matches
+- **AND** `beforeunload` appears in `collection-management` only in `hooks/use-leave-guard.ts`
+
+#### Scenario: One membership read per request
+- **GIVEN** a signed-in author with collections and poems
+- **WHEN** they open `/account/poems`
+- **THEN** `my_collected_poems` is called once for the request, and the section and the poem list are built from that one result

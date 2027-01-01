@@ -51,9 +51,10 @@ Rejected: a client component with `aria-expanded` (JavaScript on a public page f
 
 `SortableWorkBoard` holds `openCollectionIds` in `useState`, empty at first. Only the button changes the set: an id
 stays in it when its collection becomes empty, so that collection is open again with its next poem (owner, 2027-01-01).
-It is UI state of one component, so no store. `BoardRow` gets an optional slot at its right end; `BoardCollectionItem`
-puts there the count and, when the collection has poems, a `button` with `aria-expanded` and the same label as D2. The
-drag code has to know and keep the state, which a native `<details>` would hide from it.
+It is UI state of one component, so no store. `BoardRow` takes two optional parts after the title, each a child of the
+row of its own, so CSS can put the count under the title and leave the button on the title's line (D5): the count and,
+when the collection has poems, a `button` with `aria-expanded` and the same label as D2. The drag code has to know and
+keep the state, which a native `<details>` would hide from it.
 
 The public row and the board's row repeat a few classes. The two features do not import each other, and the project's
 rule is to repeat a sibling's look rather than extract it. Only the plural form is shared (D5).
@@ -103,6 +104,10 @@ grow by ten rows as the drag starts).
 `src/shared/lib/text/` gets one pure function that picks a Russian form for a number with `Intl.PluralRules("ru")`,
 given the three forms. It knows nothing about poems. The forms themselves live in each feature's messages module.
 
+- Below 640 px the count goes under the title by CSS alone; the order in the DOM stays title, count, button (owner,
+  2027-01-02: beside the count a 320 px row leaves the title about 60 px and breaks words).
+- The collection's own page: `CollectionContent` shows «Сборник · <count>» from the poems it already filters for the
+  list, so no read is added. A move there never changes it; after a stale move the refresh brings the new number.
 - Public count: `collection.poems.length`. Board count: the length of the list in the shown arrangement.
 - Public total: a small server component in `poems` (`AuthorPoemsTotal`) that reads the same memoized `listAuthorPoems`
   as the sections below, so it adds no read. The author route puts it before the two sections.
@@ -182,6 +187,9 @@ sequenceDiagram
     Note over P,S: A call that never answers is caught in the browser and shown as failed
 ```
 
+When the collection itself is gone, the refresh of the "stale or not-found" branch ends in the page's own 404, without an
+alert.
+
 A drop into a closed collection on `/account/poems` takes the same path on the server. What is new is where focus goes:
 
 ```mermaid
@@ -219,8 +227,9 @@ message, if there is one, and no button; with neither it renders `null`, not an 
 `already-in-list` now also refreshes the page (it changed nothing, so no cache tag expires), which makes the server the
 only source of `isChosen`. When an answer arrives the message takes focus, because the button that had it may be gone.
 The message is cleared when the page is hidden, the way `useSaveNotice` does it, so a kept page does not come back with
-an old one. An answer that arrives while the page is hidden sets no message, since the server already has the new state;
-the pending state is reset all the same, or the button would stay disabled on return.
+an old one. An answer that arrives while the page is hidden sets no message, because a message does not outlive the
+visit (home-curation FR-8): on return the server says whether the entry is chosen, and after a refusal the button is
+there to press again; the pending state is reset all the same, or the button would stay disabled on return.
 
 Rejected: hiding the button from the last answer in the browser (a second source of the same fact); returning `null`
 from the server component when chosen (the success message would vanish with the button); reading the public
