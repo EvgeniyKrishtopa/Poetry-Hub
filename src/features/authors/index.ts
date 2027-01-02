@@ -1,6 +1,7 @@
 // Public API of the authors feature, imported by route files and, server-side only, by the breadcrumbs
 // feature (its titles, paths, and the author-name read) and the poem-management feature (the own public
-// author read). The panels and the DAL reach server-only code, so a client import fails the build.
+// author read). The panels and the DAL reach server-only code, so a client import of them fails the build; a
+// plain value, such as a path, passes (ADR 0038).
 export { AccountPage } from "./components/AccountPage/AccountPage";
 export { AuthorDirectory } from "./components/AuthorDirectory/AuthorDirectory";
 export { AuthorEditorPanel } from "./components/AuthorEditorPanel/AuthorEditorPanel";

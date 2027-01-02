@@ -37,6 +37,9 @@ by reading a module, but for ours it did not.
 - Next.js loads `src/instrumentation-client.ts` itself, and the file exports nothing. It is not on the list and the
   build keeps it: with a test DSN an error in the browser was sent to the tracker (Next.js 16.5.3). No test would notice
   if a later version dropped it, so check this again on a major upgrade of Next.js.
+- A Client Component can import a plain value from a feature's index whose other exports are server-only: the build
+  passes, because it skips them. Importing server code there still fails the build. Both tried on a production build
+  (Next.js 16.5.3).
 - In the account the library can still arrive early: a link to `/account/poems` prefetches that page's scripts.
 
 ## Alternatives Considered
