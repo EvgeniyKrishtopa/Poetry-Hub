@@ -2,6 +2,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
+import { openOnBoard } from "./support/own-works";
 import { signIn } from "./support/sign-in";
 
 /** `author4@example.test` in `supabase/seed.sql`: a public author no other scenario signs in as. */
@@ -75,7 +76,7 @@ async function deleteOpenCollection(page: Page, title: string) {
 // implements FR-10 of drag-and-drop-ordering: the freed poems go first among the free poems, ahead of `free`.
 test(
   "deleting a collection moves its poems into the free-poem list",
-  { tag: ["@show-only-free-poems"] },
+  { tag: ["@show-only-free-poems", "@collapsible-collections-and-polish"] },
   async ({ page }) => {
     // Unique per run, so parallel repeats never find each other's rows.
     const runId = `${Date.now()}-${test.info().repeatEachIndex}`;
@@ -96,8 +97,10 @@ test(
     await createCollectionWith(page, deletedTitle, freed);
     await createCollectionWith(page, keptTitle, kept);
 
-    // Before the delete: collected poems only under their collection.
+    // Before the delete: collected poems only under their collection, once it is opened.
     await page.goto("/account/poems");
+    await waitForHydration(page);
+    await openOnBoard(page, deletedTitle);
     await expect(section.getByRole("link", { name: freed })).toBeVisible();
     await expect(main.getByRole("link", { name: freed })).toHaveCount(1);
     await expect(freeList.getByRole("link", { name: free })).toBeVisible();
@@ -113,6 +116,7 @@ test(
       await expect(page).toHaveURL(/\/account\/poems$/);
       await expect(main.getByRole("link", { name: deletedTitle })).toHaveCount(0);
       await expect(section.getByRole("link", { name: keptTitle })).toBeVisible();
+      await openOnBoard(page, keptTitle);
       await expect(section.getByRole("link", { name: kept })).toBeVisible();
       await expect(main.getByRole("link", { name: kept })).toHaveCount(1);
       await expect(main.getByRole("link", { name: freed })).toHaveCount(1);

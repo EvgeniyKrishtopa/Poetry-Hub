@@ -23,12 +23,16 @@ const poemPath = (poem: { id: string }) => `/authors/${FULL_LIST_AUTHOR_ID}/poem
 const [AUTUMN_POEM, REPLACED_POEM, WINTER_POEM, MORNING_POEM] = POEMS;
 
 const ADD_BUTTON = "Показать на главной";
+/** The admin control next to it: once it is there, the page knows its visitor is the admin. */
+const VIOLATION_BUTTON = "В список нарушителей (админ)";
 const ADDED_NOTICE = "Показано на главной.";
 const REPLACE_DIALOG = "Заменить произведение на главной";
 const CONFIRM_BUTTON = "Заменить";
 const CANCEL_BUTTON = "Отмена";
 const FEATURED_HEADING = "Избранные произведения";
 const PAGE_TITLE = "Главная страница";
+const ADMIN_LINK = "Админка";
+const HOME_LIST_LINK = "Главная на сайте";
 const POEMS_HEADING = "Произведения";
 const AUTHORS_HEADING = "Авторы";
 const AUTHOR_NAME = "Ольга Северина";
@@ -120,13 +124,34 @@ async function expectFeaturedPoems(page: Page, paths: readonly string[]): Promis
     .toEqual(paths);
 }
 
+/** Adds the poem from its page, removes it on `/admin/home` reached by links, and comes back with Back. */
+async function expectButtonBackAfterRemoval(page: Page, poem: { id: string; title: string }): Promise<void> {
+  await addFrom(page, poemPath(poem));
+  const button = page.getByRole("button", { name: ADD_BUTTON });
+  await expect(button).toHaveCount(0);
+
+  await page.getByRole("link", { name: ADMIN_LINK, exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: HOME_LIST_LINK }).click();
+  await expect(page.getByRole("heading", { level: 1, name: PAGE_TITLE })).toBeVisible();
+  const poems = page.getByRole("main").getByRole("region", { name: POEMS_HEADING });
+  await poems.getByRole("button", { name: `Убрать «${poem.title}» с главной` }).click();
+  await expect.poll(() => rowTitles(poems)).not.toContain(poem.title);
+
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(poemPath(poem));
+  await expect(button).toBeEnabled();
+  await expect(page.getByText(ADDED_NOTICE)).toBeHidden();
+}
+
 // The shared lists of the home page change, so this runs in the project that runs after the rest; it removes everything it
 // added through the app before it ends.
 // implements FR-8, FR-9, FR-13 of home-page-sections: add, reorder by mouse and keyboard, remove.
-// implements FR-8 of collapsible-collections-and-polish: a fifth poem replaces a chosen one in its place.
+// implements FR-7, FR-8 of collapsible-collections-and-polish: a chosen poem has no button until it is removed, and a
+// fifth poem replaces a chosen one in its place.
 test(
   "an admin fills the home page's poem list, replaces one with a fifth, reorders by mouse and keyboard, and removes entries",
-  { tag: ["@home-page-sections"] },
+  { tag: ["@home-page-sections", "@collapsible-collections-and-polish"] },
   async ({ page }) => {
     await signInAsAdmin(page);
     await clearLists(page);
@@ -188,6 +213,14 @@ test(
     // FR-9: remove one entry; the others keep their order and the freed slot takes the poem that was replaced.
     await poems.getByRole("button", { name: "Убрать «Осенний сад» с главной" }).click();
     await expect.poll(() => rowTitles(poems)).toEqual(["Утренний двор", "Зимний мост", "Ночной вокзал"]);
+
+    // A chosen poem's page has no button, on a later visit too; a removed one has it again, without the old message.
+    await page.goto(poemPath(WINTER_POEM));
+    await waitForHydration(page);
+    await expect(page.getByRole("heading", { level: 1, name: WINTER_POEM.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: VIOLATION_BUTTON })).toBeVisible();
+    await expect(page.getByRole("button", { name: ADD_BUTTON })).toHaveCount(0);
+    await expectButtonBackAfterRemoval(page, AUTUMN_POEM);
     await addFrom(page, poemPath(REPLACED_POEM));
 
     // FR-8, FR-9: an author goes into the other list, and leaves it again.

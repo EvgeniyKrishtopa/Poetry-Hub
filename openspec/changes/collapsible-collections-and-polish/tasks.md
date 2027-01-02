@@ -55,8 +55,8 @@
 
 ## 6. Checks across the groups <!-- judgement-heavy -->
 
-- [ ] 6.1 FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, NFR-4: update the recorded browser scenarios that read poems under a collection or press «Показать на главной»; in `public-collection-guest-reads` also Back and a reload, the keyboard steps, the fonts, and the row at 320 px; add three: the poem's text block on its page and in «Просмотр», a drop on a closed collection (with the row at 320 px), and ordering on the collection page
-- [ ] 6.2 FR-3, FR-4, FR-6, NFR-4: check by hand in a browser with mouse, touch emulation and keyboard, in both themes, at 320 px and 1440 px, against every artboard of `ui-plan.md` except where that file lists a difference; no word of a short title is broken at 320 px; the empty collection's page has no extra gap; Back from a poem shows the collections as they were left
-- [ ] 6.3 NFR-2: build, then check that no public route and no account route but those two loads the drag-and-drop library, and that every route keeps its render mode
-- [ ] 6.4 FR-1, FR-2, FR-4, FR-5, NFR-5: refresh `docs/design-system.md` from the code (`MarkdownText`, the collection row, the bold title) and `docs/architecture.md` (the importers of `work-ordering`, its `hooks/` folder and `CollectionPoemsOrder`)
-- [ ] 6.5 NFR-3, NFR-5, NFR-6: run typecheck, lint, coverage, build and knip
+- [x] 6.1 FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, NFR-4: update the recorded browser scenarios that read poems under a collection or press «Показать на главной»; in `public-collection-guest-reads` also Back and a reload, the keyboard steps, the fonts, and the row at 320 px; add three: the poem's text block on its page and in «Просмотр», a drop on a closed collection (with the row at 320 px), and ordering on the collection page
+- [x] 6.2 FR-3, FR-4, FR-6, NFR-4: check by hand in a browser with mouse, touch emulation and keyboard, in both themes, at 320 px and 1440 px, against every artboard of `ui-plan.md` except where that file lists a difference; no word of a short title is broken at 320 px; the empty collection's page has no extra gap; Back from a poem shows the collections as they were left
+- [x] 6.3 NFR-2: build, then check that no public route and no account route but those two loads the drag-and-drop library, and that every route keeps its render mode
+- [x] 6.4 FR-1, FR-2, FR-4, FR-5, NFR-5: refresh `docs/design-system.md` from the code (`MarkdownText`, the collection row, the bold title) and `docs/architecture.md` (the importers of `work-ordering`, its `hooks/` folder and `CollectionPoemsOrder`)
+- [x] 6.5 NFR-3, NFR-5, NFR-6: run typecheck, lint, coverage, build and knip
