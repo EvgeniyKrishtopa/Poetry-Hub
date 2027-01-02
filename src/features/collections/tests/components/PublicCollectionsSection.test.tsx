@@ -142,6 +142,22 @@ describe("PublicCollectionsSection", () => {
     expect(screen.getByRole("link", { name: "Весна" }).closest("details")).toBeNull();
   });
 
+  // implements FR-2, FR-3 of collapsible-collections-and-polish
+  // The styles test reads the stylesheet alone; this one ties its rules to the markup.
+  it("puts the classes that place the count and turn the arrow on the row, the title, and the button", async () => {
+    vi.mocked(listAuthorCollections).mockResolvedValue({ ok: true, collections: [SPRING] });
+
+    await renderSection();
+
+    const title = screen.getByRole("link", { name: "Весна" });
+    expect(title).toHaveClass("title");
+    expect(title.parentElement).toHaveClass("row");
+    const toggle = toggleOf("Весна");
+    expect(toggle).toHaveClass("toggle");
+    expect(toggle.parentElement).toHaveClass("poems");
+    expect(toggle.querySelector("svg")).toHaveClass("arrow");
+  });
+
   // implements FR-3 of collapsible-collections-and-polish
   it("shows each collection's number of poems after its title, in the right word form", async () => {
     const [firstId, secondId, thirdId] = COLLECTION_IDS;
