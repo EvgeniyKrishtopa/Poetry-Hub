@@ -1,0 +1,6 @@
+{"ts":"2027-01-02T14:12:57Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"FR-8 failed replacement: where focus goes","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:12:57Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"FR-8 cancel while offline: the button cannot take focus","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:12:57Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"D9 an answer that arrives after the return","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:12:57Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"FR-8 an author in the dialog who has no name","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:12:57Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"task 7.9 where the migration reminder goes","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:12:57Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"ui-plan where the not-shown mark stands in the card","outcome":"fixed","ruleNumber":""}
