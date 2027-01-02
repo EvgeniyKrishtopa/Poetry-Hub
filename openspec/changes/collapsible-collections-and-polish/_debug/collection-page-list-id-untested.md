@@ -23,5 +23,5 @@ In `CollectionContent.tsx` replace `renderPoems({ id, title, poems })` with `ren
 
 ## Outcome
 
-- Fixed on attempt 1 of 2
+- Fixed on attempt 1 of 2. The test moved right after that to `src/app/tests/collection-page.test.tsx` (finding DR-07), where the move has a test of its own.
 - Spec case: 1 regression. FR-6 already says that a move on this page is stored in the collection; the code did so, and now a test holds it.
