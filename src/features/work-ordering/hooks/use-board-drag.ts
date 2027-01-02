@@ -7,7 +7,7 @@ import type {
   DragStartEvent,
   KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { enteredContainer } from "../model/board-drag";
 import { beginDrag, cancelDrag, dragOver, endDrag, moveDrag } from "../model/board-drag-session";
@@ -15,7 +15,7 @@ import type { DragState, DragTransition } from "../model/board-drag-session.type
 import { resolveKeyboardDrag } from "../model/keyboard-drag-step";
 import type { Arrangement, BoardLayout, DraggedItem, Drop, FocusTarget, PoemContainer } from "../model/work-ordering.types";
 
-import { BOARD_ACCESSIBILITY, BOARD_ID, boardCollisionDetection } from "./board-dnd-config";
+import { BOARD_ACCESSIBILITY, boardCollisionDetection } from "./board-dnd-config";
 import { activatorOf, draggedItemOf, overTargetOf } from "./board-drag-ids";
 import { useBoardSensors } from "./use-board-sensors";
 import { useScreenReaderAnnouncement } from "./use-screen-reader-announcement";
@@ -51,6 +51,9 @@ interface UseBoardDrag {
  * region text and focus repair each live in their own module.
  */
 export function useBoardDrag({ arrangement, layout, onDrop, queueFocus }: UseBoardDragOptions): UseBoardDrag {
+  // The library names the handles' instructions by it, and Next keeps a left page in the document: two boards with one
+  // id would share the text of the hidden one.
+  const contextId = useId();
   const [drag, setDrag] = useState<DragState | null>(null);
   // The keyboard getter and the handlers read the latest step synchronously, before React re-renders.
   const latestDragRef = useRef<DragState | null>(null);
@@ -117,7 +120,7 @@ export function useBoardDrag({ arrangement, layout, onDrop, queueFocus }: UseBoa
       drag?.item.type === "poem" && drag.origin !== null ? enteredContainer(drag.arrangement, drag.item.id, drag.origin) : null,
     screenReaderAnnouncement,
     dndProps: {
-      id: BOARD_ID,
+      id: contextId,
       sensors,
       collisionDetection: boardCollisionDetection,
       onDragStart,

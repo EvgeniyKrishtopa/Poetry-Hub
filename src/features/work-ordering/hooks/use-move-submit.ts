@@ -11,10 +11,7 @@ import { moveCollectionAction } from "../actions/move-collection.actions";
 import { movePoemAction } from "../actions/move-poem.actions";
 import { arrangeDrop } from "../model/arrange-drop";
 import { MOVE_FAILURE_REASON } from "../model/work-ordering.constants";
-import type { Arrangement, Drop, FocusTarget, MoveFailureReason, MoveResult } from "../model/work-ordering.types";
-
-/** Why a refused move keeps the author on the page; an expired session sends them to sign in instead. */
-type MoveAlertReason = Exclude<MoveFailureReason, typeof MOVE_FAILURE_REASON.unauthenticated>;
+import type { Arrangement, Drop, FocusTarget, MoveAlertReason, MoveResult } from "../model/work-ordering.types";
 
 interface UseMoveSubmitOptions {
   /** The stored arrangement: the board starts from it and returns to it after a refusal. */

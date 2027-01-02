@@ -26,12 +26,12 @@
 
 ## 4. Ordering on the collection's own page <!-- judgement-heavy -->
 
-- [ ] 4.1 FR-6: `CollectionPoemsOrder` in `work-ordering`, exported from its public API, with the alert, the live region and no connection notice
-- [ ] 4.2 FR-6, NFR-3: `CollectionPage` takes `renderPoems`; the route file passes the list; `CollectionPoemList` keeps the heading and the wrapper that stays in place, and shows the passed list instead of its own links
-- [ ] 4.3 FR-6: the collection page's skeleton gets a bar for the line under the title and list rows with handle placeholders
-- [ ] 4.4 NFR-3: the boundary test names the two route files and the two exports
-- [ ] 4.5 FR-3, NFR-6: the line «Сборник · <count>» under the title of the collection's page, its text in the `collection-management` messages module, with the copy test and component tests for 0 and 5 poems
-- [ ] 4.6 FR-6: component tests: a stored move, a refusal, a stale move, a stale move that leaves the collection empty, a collection deleted in another tab (404), an empty collection that renders no heading and no empty element, the ends of the list with the keyboard, disabled handles offline with one notice on the page, title links
+- [x] 4.1 FR-6: `CollectionPoemsOrder` in `work-ordering`, exported from its public API, with the alert, the live region and no connection notice
+- [x] 4.2 FR-6, NFR-3: `CollectionPage` takes `renderPoems`; the route file passes the list; `CollectionPoemList` keeps the heading and the wrapper that stays in place, and shows the passed list instead of its own links
+- [x] 4.3 FR-6: the collection page's skeleton gets a bar for the line under the title and list rows with handle placeholders
+- [x] 4.4 NFR-3: the boundary test names the two route files and the two exports
+- [x] 4.5 FR-3, NFR-6: the line «Сборник · <count>» under the title of the collection's page, its text in the `collection-management` messages module, with the copy test and component tests for 0 and 5 poems
+- [x] 4.6 FR-6: component tests: a stored move, a refusal, a stale move, a stale move that leaves the collection empty, a collection deleted in another tab (404), an empty collection that renders no heading and no empty element, the ends of the list with the keyboard, disabled handles offline with one notice on the page, title links
 
 ## 5. The home page control <!-- judgement-heavy -->
 

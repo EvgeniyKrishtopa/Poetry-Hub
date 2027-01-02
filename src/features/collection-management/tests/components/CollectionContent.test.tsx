@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireSession } from "@/features/auth";
 
 import { CollectionContent } from "../../components/CollectionContent/CollectionContent";
+import type { CollectionContentProps } from "../../components/CollectionContent/CollectionContent.types";
 import { CollectionPage } from "../../components/CollectionPage/CollectionPage";
 import { CollectionPageSkeleton } from "../../components/CollectionPageSkeleton/CollectionPageSkeleton";
 import { EditCollectionButton } from "../../components/EditCollectionButton/EditCollectionButton";
@@ -47,14 +48,37 @@ const OTHER_COLLECTIONS_POEM: CollectedPoem = {
 };
 const MANAGE_NAME = "Произведения сборника";
 
-async function renderContent() {
-  return render(await CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) }));
+/** Stands for the list the route passes: the poems' titles as they come. */
+const renderPoems = vi.fn<CollectionContentProps["renderPoems"]>(({ poems }) => (
+  <ul aria-label="poems">
+    {poems.map((poem) => (
+      <li key={poem.id}>{poem.title}</li>
+    ))}
+  </ul>
+));
+
+function content() {
+  return CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID), renderPoems });
 }
 
-/** The page's own paragraphs; the closed delete dialog's description is one too. */
-function paragraphs(): HTMLParagraphElement[] {
-  return Array.from(document.querySelectorAll("p")).filter((paragraph) => paragraph.closest("dialog") === null);
+async function renderContent() {
+  const element = await content();
+  return render(element);
 }
+
+/** The line right under the title. */
+function summary(): Element | null {
+  return screen.getByRole("heading", { level: 1 }).nextElementSibling;
+}
+
+/** The description's paragraphs: not the line under the title, and not the closed delete dialog's text. */
+function paragraphs(): HTMLParagraphElement[] {
+  return Array.from(document.querySelectorAll("p")).filter(
+    (paragraph) => paragraph.closest("dialog") === null && paragraph !== summary(),
+  );
+}
+
+const shownPoems = () => screen.getAllByRole("listitem").map((item) => item.textContent);
 
 beforeEach(() => {
   vi.mocked(requireSession).mockResolvedValue({ state: "signed-in", userId: USER_ID, aal: "aal1", amr: [] });
@@ -122,16 +146,30 @@ describe("CollectionContent", () => {
   it("renders the 404 page for a collection that isn't the author's own", async () => {
     vi.mocked(getOwnCollection).mockResolvedValue({ ok: false, reason: "not-found" });
 
-    await expect(CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(content()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
   // implements FR-6 of add-poem-collections
   it("throws to the error screen when the collection can't be read", async () => {
     vi.mocked(getOwnCollection).mockResolvedValue({ ok: false, reason: "unavailable" });
 
-    await expect(CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) })).rejects.toThrow(
+    await expect(content()).rejects.toThrow(
       "Collection page unavailable",
     );
+  });
+
+  // implements FR-3 of collapsible-collections-and-polish
+  it.each([
+    [0, "Сборник · 0 произведений"],
+    [5, "Сборник · 5 произведений"],
+  ])("says under the title that it is a collection of %i poems", async (count, text) => {
+    const poems = Array.from({ length: count }, (_, index) => ({ ...OWN_POEM, id: `poem-${index}` }));
+    vi.mocked(listCollectedPoems).mockResolvedValue({ ok: true, poems: [...poems, OTHER_COLLECTIONS_POEM] });
+
+    await renderContent();
+
+    expect(summary()).toHaveTextContent(text);
+    expect(summary()).toHaveClass("text-sm", "text-muted");
   });
 
   // implements FR-2 of add-poems-to-collections
@@ -153,14 +191,12 @@ describe("CollectionContent", () => {
     await renderContent();
 
     const heading = screen.getByRole("heading", { level: 2, name: "Произведения" });
-    const poemLink = screen.getByRole("link", { name: "Ночной вокзал" });
-    expect(poemLink).toHaveAttribute("href", `/account/poems/${IN_COLLECTION.id}`);
-    expect(screen.queryByRole("link", { name: "Осенний сад" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Туман" })).toBeNull();
+    expect(shownPoems()).toEqual(["Ночной вокзал"]);
+    const poem = screen.getByText("Ночной вокзал");
     const [description] = paragraphs();
     const edit = screen.getByRole("link", { name: "Редактировать сборник" });
     expect((description as Node).compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(poemLink.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(poem.compareDocumentPosition(edit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("button", { name: MANAGE_NAME }).parentElement).toBe(edit.parentElement);
   });
 
@@ -174,8 +210,7 @@ describe("CollectionContent", () => {
 
     await renderContent();
 
-    const titles = screen.getAllByRole("link", { name: /Метель|Ночной вокзал/ }).map((link) => link.textContent);
-    expect(titles).toEqual(["Метель", "Ночной вокзал"]);
+    expect(shownPoems()).toEqual(["Метель", "Ночной вокзал"]);
   });
 
   // implements FR-2 of add-poems-to-collections
@@ -192,7 +227,7 @@ describe("CollectionContent", () => {
   it("throws to the error screen when the collection's poems can't be read", async () => {
     vi.mocked(getCollectionPoemChoices).mockResolvedValue({ ok: false });
 
-    await expect(CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) })).rejects.toThrow(
+    await expect(content()).rejects.toThrow(
       "Collection poems unavailable",
     );
   });
@@ -201,7 +236,7 @@ describe("CollectionContent", () => {
   it("throws to the error screen when the collected poems can't be read", async () => {
     vi.mocked(listCollectedPoems).mockResolvedValue({ ok: false });
 
-    await expect(CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) })).rejects.toThrow(
+    await expect(content()).rejects.toThrow(
       "Collection poems unavailable",
     );
   });
@@ -210,7 +245,7 @@ describe("CollectionContent", () => {
   it("reads no poems for a collection that isn't the author's own", async () => {
     vi.mocked(getOwnCollection).mockResolvedValue({ ok: false, reason: "not-found" });
 
-    await expect(CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(content()).rejects.toThrow("NEXT_NOT_FOUND");
     expect(getCollectionPoemChoices).not.toHaveBeenCalled();
     expect(listCollectedPoems).not.toHaveBeenCalled();
   });
@@ -230,7 +265,7 @@ describe("CollectionContent", () => {
     const redirect = new Error("NEXT_REDIRECT");
     vi.mocked(requireSession).mockRejectedValue(redirect);
 
-    await expect(CollectionContent({ collectionId: Promise.resolve(COLLECTION_ID) })).rejects.toBe(redirect);
+    await expect(content()).rejects.toBe(redirect);
     expect(getOwnCollection).not.toHaveBeenCalled();
   });
 
@@ -262,9 +297,9 @@ describe("CollectionPage", () => {
   // implements FR-6, NFR-8 of add-poem-collections
   it("streams the collection behind its skeleton, on a lang=ru root", () => {
     const collectionId = Promise.resolve(COLLECTION_ID);
-    const element = CollectionPage({ collectionId }) as ReactElement<{
+    const element = CollectionPage({ collectionId, renderPoems }) as ReactElement<{
       lang: string;
-      children: ReactElement<{ fallback: ReactElement; children: ReactElement<{ collectionId: Promise<string> }> }>;
+      children: ReactElement<{ fallback: ReactElement; children: ReactElement<CollectionContentProps> }>;
     }>;
 
     expect(element.props.lang).toBe("ru");
@@ -272,16 +307,30 @@ describe("CollectionPage", () => {
     expect(boundary.type).toBe(Suspense);
     expect(boundary.props.fallback.type).toBe(CollectionPageSkeleton);
     expect(boundary.props.children.type).toBe(CollectionContent);
-    expect(boundary.props.children.props.collectionId).toBe(collectionId);
+    expect(boundary.props.children.props).toEqual({ collectionId, renderPoems });
   });
 });
 
 describe("CollectionPageSkeleton", () => {
   // implements FR-6 of add-poem-collections
-  it("announces loading and draws a heading bar, two text bars, and two button bars", () => {
+  it("announces loading and draws bars for the title, the line under it, the description, the poems and the buttons", () => {
     const { container } = render(<CollectionPageSkeleton />);
 
     expect(screen.getByRole("status")).toHaveTextContent("Загрузка…");
-    expect(container.querySelectorAll("[data-skeleton]")).toHaveLength(5);
+    const blocks = [...container.querySelectorAll('[aria-hidden="true"]')];
+    const barsPerBlock = blocks.map((block) => block.querySelectorAll("[data-skeleton]").length);
+    expect(barsPerBlock).toEqual([2, 2, 7, 2]);
+  });
+
+  // implements FR-6 of collapsible-collections-and-polish
+  it("starts each poem's placeholder with one for its handle", () => {
+    const { container } = render(<CollectionPageSkeleton />);
+
+    const rows = [...container.querySelectorAll("[data-skeleton-row]")];
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      expect(row.children).toHaveLength(2);
+      expect(row.firstElementChild).toHaveClass("size-8");
+    }
   });
 });

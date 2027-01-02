@@ -7,7 +7,7 @@ const LONG_TITLE = "Очень длинное название стихотво�
 
 describe("BoardRow", () => {
   // implements FR-5, NFR-1 of long-title-overflow
-  it.each(["poem", "collection"] as const)(
+  it.each(["poem", "flatPoem", "collection"] as const)(
     "caps a %s title at two lines while the link name holds the whole title",
     (variant) => {
       render(

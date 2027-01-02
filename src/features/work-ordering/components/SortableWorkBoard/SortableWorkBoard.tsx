@@ -5,17 +5,18 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { useId, useState } from "react";
 
 import { useConnection } from "@/shared/lib/network/use-connection";
-import { Alert, ConnectionNotice } from "@/shared/ui";
+import { ConnectionNotice } from "@/shared/ui";
 
 import { useBoardDrag } from "../../hooks/use-board-drag";
 import { useFocusRepair } from "../../hooks/use-focus-repair";
 import { useMoveSubmit } from "../../hooks/use-move-submit";
 import { countPoems } from "../../model/board-lookup";
-import { boardPoemsTotal, MOVE_FAILURE_MESSAGES } from "../../model/work-ordering-messages";
+import { boardPoemsTotal } from "../../model/work-ordering-messages";
 import type { Arrangement, BoardLayout } from "../../model/work-ordering.types";
 import { BoardCollectionItem } from "../BoardCollectionItem/BoardCollectionItem";
 import { BoardPoemList } from "../BoardPoemList/BoardPoemList";
 import { BoardSectionHeading } from "../BoardSectionHeading/BoardSectionHeading";
+import { MoveAlert } from "../MoveAlert/MoveAlert";
 
 import type { SortableWorkBoardProps } from "./SortableWorkBoard.types";
 
@@ -66,12 +67,7 @@ export function SortableWorkBoard({ collections: storedCollections, freePoems: s
     // Clipped sideways so a lifted item dragged toward the edge never gives the page a horizontal scrollbar.
     <div ref={rootRef} className="flex flex-col gap-4 self-stretch overflow-x-clip" aria-busy={isPending}>
       <ConnectionNotice status={connectionStatus} />
-      {alertReason !== null && (
-        // Focusable by script only: focus lands here after a refused or failed move (FR-6, FR-11).
-        <div data-move-alert tabIndex={-1}>
-          <Alert tone="danger">{MOVE_FAILURE_MESSAGES[alertReason]}</Alert>
-        </div>
-      )}
+      <MoveAlert reason={alertReason} />
       {poemsTotal > 0 && <p className="text-sm text-muted">{boardPoemsTotal(poemsTotal)}</p>}
       <DndContext {...board.dndProps}>
         {collections.length > 0 && (

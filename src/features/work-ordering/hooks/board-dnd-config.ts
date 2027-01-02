@@ -4,8 +4,6 @@ import { WORK_BOARD_COPY } from "../model/work-ordering-messages";
 
 import { draggedItemOf, isClosedRowDroppable, overTargetOf } from "./board-drag-ids";
 
-export const BOARD_ID = "work-board";
-
 // The library's own live region stays silent: the board writes the only announcements (FR-7, NFR-4).
 const SILENT_SCREEN_READER_ANNOUNCEMENTS: NonNullable<DndContextProps["accessibility"]>["announcements"] = {
   onDragStart: () => undefined,

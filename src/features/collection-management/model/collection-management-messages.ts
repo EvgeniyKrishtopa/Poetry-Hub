@@ -1,3 +1,5 @@
+import { pickRussianPlural } from "@/shared/lib/text/russian-plural";
+
 import { COLLECTION_DESCRIPTION_MAX_LENGTH, COLLECTION_TITLE_MAX_LENGTH } from "./collection-management.constants";
 import type {
   CreateCollectionFailure,
@@ -66,6 +68,14 @@ export const COLLECTION_PAGE_COPY = {
   close: "Закрыть",
   deleteFailure: "Не удалось удалить сборник. Попробуйте позже.",
 } as const;
+
+const POEM_WORD_FORMS = { one: "произведение", few: "произведения", many: "произведений" } as const;
+
+/** The line under the collection page's title: what it is and how many poems it holds. */
+export function collectionSummary(poemCount: number): string {
+  const word = pickRussianPlural(poemCount, POEM_WORD_FORMS);
+  return `Сборник · ${poemCount} ${word}`;
+}
 
 /** The delete dialog's alert, one text per failure that keeps the owner in the dialog (FR-15). */
 export const DELETE_COLLECTION_FAILURE_MESSAGES: Readonly<Record<DeleteAlertFailure, string>> = {
