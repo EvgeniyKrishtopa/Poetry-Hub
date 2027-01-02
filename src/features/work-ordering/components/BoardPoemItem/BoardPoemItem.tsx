@@ -9,7 +9,7 @@ import { BoardRow } from "../BoardRow/BoardRow";
 import type { BoardPoemItemProps } from "./BoardPoemItem.types";
 
 /** One poem of a list: a sortable item whose handle is the only drag activator (design D8). */
-export function BoardPoemItem({ poem, isLifted, handlesDisabled }: BoardPoemItemProps) {
+export function BoardPoemItem({ poem, rowVariant, isLifted, handlesDisabled }: BoardPoemItemProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition } = useSortable({
     id: poem.id,
     data: { kind: "poem", id: poem.id },
@@ -22,7 +22,7 @@ export function BoardPoemItem({ poem, isLifted, handlesDisabled }: BoardPoemItem
       style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, transition }}
     >
       <BoardRow
-        variant="poem"
+        variant={rowVariant}
         itemId={poem.id}
         title={poem.title}
         href={boardPoemPath(poem.id)}

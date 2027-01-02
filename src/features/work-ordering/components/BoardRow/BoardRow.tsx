@@ -4,12 +4,13 @@ import Link from "next/link";
 import styles from "./BoardRow.module.css";
 import type { BoardRowProps } from "./BoardRow.types";
 
-const ROW_CLASS = { collection: styles.collection, poem: styles.poem } as const;
+const ROW_CLASS = { collection: styles.collection, poem: styles.poem, flatPoem: styles.poem } as const;
 
 // A collection's title takes the text face, because Prata has no bold weight.
 const TITLE_CLASS = {
   collection: "text-lg font-bold",
   poem: "font-display text-base leading-6",
+  flatPoem: "font-display text-lg",
 } as const;
 
 /**

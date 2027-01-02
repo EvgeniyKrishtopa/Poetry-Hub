@@ -1,3 +1,3 @@
-export interface CollectionContentProps {
-  readonly collectionId: Promise<string>;
-}
+import type { CollectionPageProps } from "../CollectionPage/CollectionPage.types";
+
+export type CollectionContentProps = Pick<CollectionPageProps, "collectionId" | "renderPoems">;

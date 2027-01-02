@@ -49,6 +49,14 @@ describe("BoardPoemList styles", () => {
     expect(declarationsOf(row, ".collection")).toMatch(/column-gap:\s*0\.625rem/);
     expect(declarationsOf(row, ".poem")).toMatch(/\bgap:\s*0\.625rem/);
   });
+
+  // implements FR-6 of collapsible-collections-and-polish
+  it("gives the flat list no indent and no side line", () => {
+    const flat = declarationsOf(stylesOf("BoardPoemList"), ".flat");
+
+    expect(flat).toMatch(/padding:\s*0 0\.1875rem;/);
+    expect(flat).not.toMatch(/border/);
+  });
 });
 
 describe("CollectionToggle styles", () => {

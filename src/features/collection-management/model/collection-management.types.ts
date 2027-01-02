@@ -112,6 +112,13 @@ export interface CollectedPoem {
   readonly title: string;
 }
 
+/** The collection on its page with its poems in the author's order, as the page hands it to the list it is given. */
+export interface CollectionPoemsTarget {
+  readonly id: string;
+  readonly title: string;
+  readonly poems: readonly Pick<CollectedPoem, "id" | "title">[];
+}
+
 export type CollectionPoemChoicesResult =
   | { readonly ok: true; readonly choices: readonly CollectionPoemChoice[] }
   | { readonly ok: false };

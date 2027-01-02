@@ -9,6 +9,7 @@ import {
   COLLECTION_POEMS_ON_PAGE_COPY,
   COLLECTION_POEMS_PAGE_COPY,
   COLLECTION_TRAIL_LABELS,
+  collectionSummary,
   CREATE_COLLECTION_FAILURE_MESSAGES,
   EDIT_COLLECTION_COPY,
   MANAGE_COLLECTION_POEMS_ERRORS,
@@ -68,6 +69,16 @@ describe("collection-management messages", () => {
     expect(COLLECTION_PAGE_COPY.confirmPending).toBe("Удаление…");
     expect(COLLECTION_PAGE_COPY.close).toBe("Закрыть");
     expect(COLLECTION_PAGE_COPY.deleteFailure).toBe("Не удалось удалить сборник. Попробуйте позже.");
+  });
+
+  // implements FR-3, NFR-6 of collapsible-collections-and-polish
+  it.each([
+    [0, "Сборник · 0 произведений"],
+    [1, "Сборник · 1 произведение"],
+    [3, "Сборник · 3 произведения"],
+    [5, "Сборник · 5 произведений"],
+  ])("word the line under the collection page's title for %i poems", (count, text) => {
+    expect(collectionSummary(count)).toBe(text);
   });
 
   // implements NFR-7 of add-poem-collections

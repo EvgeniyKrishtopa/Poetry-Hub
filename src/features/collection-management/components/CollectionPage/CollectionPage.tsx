@@ -8,11 +8,11 @@ import { CollectionPageSkeleton } from "../CollectionPageSkeleton/CollectionPage
 import type { CollectionPageProps } from "./CollectionPage.types";
 
 /** `/account/poems/collections/<id>`: the collection in a Suspense boundary with its skeleton (design D4). */
-export function CollectionPage({ collectionId }: CollectionPageProps) {
+export function CollectionPage({ collectionId, renderPoems }: CollectionPageProps) {
   return (
     <div lang={CONTENT_LANG}>
       <Suspense fallback={<CollectionPageSkeleton />}>
-        <CollectionContent collectionId={collectionId} />
+        <CollectionContent collectionId={collectionId} renderPoems={renderPoems} />
       </Suspense>
     </div>
   );

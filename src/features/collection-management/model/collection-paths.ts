@@ -21,11 +21,3 @@ export function editCollectionPath(collectionId: string): string {
 export function collectionPoemsPath(collectionId: string): string {
   return `${collectionPath(collectionId)}/${COLLECTION_POEMS_SEGMENT}`;
 }
-
-/**
- * The owner's poem page, `/account/poems/<poemId>`. A twin of poem-management's `ownPoemPath`, repeated because
- * the two features never import each other (add-poems-to-collections D12, NFR-3).
- */
-export function ownPoemPagePath(poemId: string): string {
-  return `${POEM_MANAGEMENT_PATH}/${poemId}`;
-}

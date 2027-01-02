@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoardRow } from "../../components/BoardRow/BoardRow";
 
-function renderRow(variant: "collection" | "poem") {
+function renderRow(variant: "collection" | "poem" | "flatPoem") {
   render(
     <BoardRow
       variant={variant}
@@ -30,8 +30,8 @@ function renderRow(variant: "collection" | "poem") {
 
 describe("BoardRow", () => {
   // implements FR-4 of vintage-design-upgrade (visual-identity)
-  it("draws a poem's title link in the display face", () => {
-    const title = renderRow("poem");
+  it.each(["poem", "flatPoem"] as const)("draws a poem's title link in the display face: %s", (variant) => {
+    const title = renderRow(variant);
 
     expect(title).toHaveClass("font-display");
     expect(title).not.toHaveClass("font-bold");
