@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT_LANG } from "@/shared/config/constants";
+import { CONNECTION_NOTICE_MESSAGES } from "@/shared/ui/ui-messages";
 
 import { addHomeAuthorAction } from "../../actions/add-home-author.actions";
 import { addHomePoemAction } from "../../actions/add-home-poem.actions";
@@ -161,7 +162,7 @@ describe("AddToHomeButton", () => {
   });
 
   // implements FR-8 of home-page-sections
-  it("disables the button offline and sends nothing", async () => {
+  it("disables the button offline, says why and sends nothing", async () => {
     connection.status = "offline";
     render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
@@ -169,6 +170,7 @@ describe("AddToHomeButton", () => {
     await userEvent.click(button);
 
     expect(button).toBeDisabled();
+    expect(screen.getByText(CONNECTION_NOTICE_MESSAGES.offline)).toBeInTheDocument();
     expect(addHomePoemAction).not.toHaveBeenCalled();
   });
 
