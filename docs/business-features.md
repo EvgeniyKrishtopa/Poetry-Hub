@@ -202,7 +202,7 @@ uses only the publishable key, never a service-role key.
 
 Spec: `home-curation`.
 
-- Admins see a "show on home page" control on every public poem and author page.
+- Admins see a "show on home page" control on every public poem and author page whose poem or author is not chosen yet.
 - `/admin/home` lists chosen poems and authors (at most 4 each); drag to reorder within a list, remove entries.
 - Limits and uniqueness are enforced in the database. A poem or author that is deleted or stops being public
   disappears from the home page; deleted ones free their slot.

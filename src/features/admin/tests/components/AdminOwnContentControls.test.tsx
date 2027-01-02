@@ -13,6 +13,7 @@ import { ADD_TO_HOME_COPY } from "../../model/admin-messages";
 vi.mock("@/features/auth", () => ({ getSessionState: vi.fn() }));
 vi.mock("../../dal/admin-access", () => ({ readAdminAccess: vi.fn() }));
 vi.mock("../../dal/admin-check", () => ({ checkMayModerateAuthor: vi.fn() }));
+vi.mock("../../dal/home-rpc", () => ({ listHomeEntries: async () => ({ ok: true, poems: [], authors: [] }) }));
 vi.mock("../../actions/add-home-poem.actions", () => ({ addHomePoemAction: vi.fn() }));
 vi.mock("../../actions/add-home-author.actions", () => ({ addHomeAuthorAction: vi.fn() }));
 vi.mock("../../actions/add-violation-case.actions", () => ({

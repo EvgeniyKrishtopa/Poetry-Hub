@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { useConnection } from "@/shared/lib/network/use-connection";
 
@@ -27,15 +27,27 @@ export function useAddToHome(kind: HomeEntryKind, id: string): UseAddToHomeResul
   const [result, setResult] = useState<HomeActionResult<HomeAddStatus> | null>(null);
   // Set synchronously: a second press can arrive before the pending state disables the button.
   const inFlightRef = useRef(false);
+  const wasHiddenSincePressRef = useRef(false);
+
+  // Next keeps a left page mounted but hidden, and a message must not outlive the visit: hiding the page clears the
+  // one shown and gives up the one on its way, also when the admin is back before the answer arrives.
+  useLayoutEffect(
+    () => () => {
+      wasHiddenSincePressRef.current = true;
+      setResult(null);
+    },
+    [],
+  );
 
   async function add(): Promise<void> {
     if (inFlightRef.current) return;
     inFlightRef.current = true;
+    wasHiddenSincePressRef.current = false;
     setIsPending(true);
     setResult(null);
 
     const answer = await callCaseAction(() => runAdd(kind, id));
-    setResult(answer);
+    if (!wasHiddenSincePressRef.current) setResult(answer);
     setIsPending(false);
     inFlightRef.current = false;
   }

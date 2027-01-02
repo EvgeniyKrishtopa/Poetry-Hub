@@ -11,8 +11,9 @@ import { adminActionClient } from "./action-client";
 import { runHomeWrite } from "./run-home-write";
 
 /**
- * Chooses an author for the home page by profile id: validate the id, check the session, call
- * `admin_add_home_author`, and expire `HOME_FEATURED_TAG` and `refresh()` only on `added` (FR-8, FR-13).
+ * Chooses an author for the home page by profile id: validate the id, check the session, call `admin_add_home_author`.
+ * `added` expires `HOME_FEATURED_TAG` and refreshes; `already-in-list` only refreshes, so the page learns that the
+ * author is chosen; the other answers do neither (FR-8, FR-13).
  */
 export const addHomeAuthorAction = adminActionClient
   .inputSchema(addHomeAuthorSchema)

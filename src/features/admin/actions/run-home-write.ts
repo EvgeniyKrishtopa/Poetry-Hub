@@ -23,14 +23,15 @@ import { checkSession } from "./session-check";
 
 /**
  * What an answer does to the caches: `expire` drops the home page's tag and refreshes the router (the list changed),
- * `refresh` only refreshes so `/admin/home` shows the real list (nothing was written), `none` leaves everything alone.
+ * `refresh` only refreshes so the admin's page follows the real list (nothing was written), `none` leaves everything
+ * alone.
  */
 type HomeCacheEffect = "expire" | "refresh" | "none";
 
 const HOME_ADD_EFFECTS: Readonly<Record<HomeAddStatus, HomeCacheEffect>> = {
   [HOME_DB_STATUS.added]: "expire",
   [HOME_DB_STATUS.limitReached]: "none",
-  [HOME_DB_STATUS.alreadyInList]: "none",
+  [HOME_DB_STATUS.alreadyInList]: "refresh",
   [HOME_DB_STATUS.notFound]: "none",
 };
 
