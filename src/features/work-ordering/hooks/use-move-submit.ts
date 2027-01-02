@@ -1,32 +1,35 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { type RefObject, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState, useTransition } from "react";
 
 import { SIGN_IN_PATH } from "@/shared/config/account-paths";
 import { reportRejectedCall } from "@/shared/lib/error-reporting/report-rejected-call";
 import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
-import { moveCollectionAction } from "../../actions/move-collection.actions";
-import { movePoemAction } from "../../actions/move-poem.actions";
-import { arrangeDrop } from "../../model/arrange-drop";
-import { MOVE_FAILURE_REASON } from "../../model/work-ordering.constants";
-import type { Arrangement, Drop, MoveFailureReason, MoveResult } from "../../model/work-ordering.types";
+import { moveCollectionAction } from "../actions/move-collection.actions";
+import { movePoemAction } from "../actions/move-poem.actions";
+import { arrangeDrop } from "../model/arrange-drop";
+import { MOVE_FAILURE_REASON } from "../model/work-ordering.constants";
+import type { Arrangement, Drop, FocusTarget, MoveFailureReason, MoveResult } from "../model/work-ordering.types";
 
-/** A new object per failure, so the same failure twice moves focus to the alert twice. */
-interface MoveAlert {
-  readonly reason: Exclude<MoveFailureReason, typeof MOVE_FAILURE_REASON.unauthenticated>;
+/** Why a refused move keeps the author on the page; an expired session sends them to sign in instead. */
+type MoveAlertReason = Exclude<MoveFailureReason, typeof MOVE_FAILURE_REASON.unauthenticated>;
+
+interface UseMoveSubmitOptions {
+  /** The stored arrangement: the board starts from it and returns to it after a refusal. */
+  readonly arrangement: Arrangement;
+  /** Called once per answer: the drop's own target after a stored move, the alert after a refused one (FR-6, FR-7). */
+  readonly queueFocus: (target: FocusTarget) => void;
 }
 
 interface UseMoveSubmit {
   /** The dropped place while the move is sending, the stored arrangement otherwise (design D4). */
   readonly arrangement: Arrangement;
   readonly isPending: boolean;
-  /** The last drop the server stored, a new object each time: the board puts focus back on its handle (FR-7). */
-  readonly stored: Drop | null;
-  readonly alert: MoveAlert | null;
-  readonly alertRef: RefObject<HTMLDivElement | null>;
-  readonly submitMove: (drop: Drop) => void;
+  readonly alertReason: MoveAlertReason | null;
+  /** Sends one drop; `focusTarget` takes focus once it is stored. */
+  readonly submitMove: (drop: Drop, focusTarget: FocusTarget) => void;
 }
 
 const FAILED: MoveResult = { ok: false, reason: MOVE_FAILURE_REASON.failed };
@@ -52,24 +55,18 @@ async function send(drop: Drop): Promise<MoveResult> {
  * `useOptimistic`; when the transition ends React shows the props again, which a stored or stale move already
  * refreshed and a refused one left unchanged, so the item returns by itself (FR-6). One move is in flight at a time.
  */
-export function useMoveSubmit(arrangement: Arrangement): UseMoveSubmit {
+export function useMoveSubmit({ arrangement, queueFocus }: UseMoveSubmitOptions): UseMoveSubmit {
   const router = useRouter();
   const [optimistic, applyOptimistic] = useOptimistic(arrangement, arrangeDrop);
   const [isPending, startTransition] = useTransition();
-  const [alert, setAlert] = useState<MoveAlert | null>(null);
-  const [stored, setStored] = useState<Drop | null>(null);
-  const alertRef = useRef<HTMLDivElement>(null);
+  const [alertReason, setAlertReason] = useState<MoveAlertReason | null>(null);
   // Set synchronously: a second drop can arrive before the pending state disables the handles.
   const sendingRef = useRef(false);
 
-  useEffect(() => {
-    if (alert !== null) alertRef.current?.focus();
-  }, [alert]);
-
   // State set after an `await` leaves the transition, so each outcome sets its own in a transition (state-management).
-  function handleMoveResult(drop: Drop, result: MoveResult) {
+  function handleMoveResult(result: MoveResult, focusTarget: FocusTarget) {
     if (result.ok) {
-      setStored(drop);
+      queueFocus(focusTarget);
       return;
     }
     if (result.reason === MOVE_FAILURE_REASON.unauthenticated) {
@@ -79,20 +76,21 @@ export function useMoveSubmit(arrangement: Arrangement): UseMoveSubmit {
       router.refresh();
       return;
     }
-    setAlert({ reason: result.reason });
+    setAlertReason(result.reason);
+    queueFocus({ kind: "alert" });
   }
 
-  function submitMove(drop: Drop) {
+  function submitMove(drop: Drop, focusTarget: FocusTarget) {
     if (sendingRef.current) return;
     sendingRef.current = true;
-    setAlert(null);
+    setAlertReason(null);
     startTransition(async () => {
       applyOptimistic(drop);
       const result = await send(drop);
-      startTransition(() => handleMoveResult(drop, result));
+      startTransition(() => handleMoveResult(result, focusTarget));
       sendingRef.current = false;
     });
   }
 
-  return { arrangement: optimistic, isPending, stored, alert, alertRef, submitMove };
+  return { arrangement: optimistic, isPending, alertReason, submitMove };
 }

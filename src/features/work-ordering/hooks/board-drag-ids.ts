@@ -1,10 +1,13 @@
-import type { DragActivator } from "../../model/board-drag-session.types";
-import type { DraggedItem, OverTarget, PoemContainer } from "../../model/work-ordering.types";
+import type { UniqueIdentifier } from "@dnd-kit/core";
+
+import type { DragActivator } from "../model/board-drag-session.types";
+import type { DraggedItem, OverTarget, PoemContainer } from "../model/work-ordering.types";
 
 // The board's drag hook is the only place that translates between the library's ids and data and the model's places,
 // so the two id schemes cannot drift (design D8).
 
 const LIST_ID_PREFIX = "list:";
+const CLOSED_ROW_ID_PREFIX = "closed-row:";
 const FREE_LIST_KEY = "free";
 
 /** What each registered item or list carries in its droppable/draggable `data`. */
@@ -14,6 +17,16 @@ type BoardData =
 
 export function listDroppableId(container: PoemContainer): string {
   return `${LIST_ID_PREFIX}${container.kind === "free" ? FREE_LIST_KEY : container.collectionId}`;
+}
+
+/** The id of a closed collection's row, which takes a held poem in place of the list it hides. */
+export function closedRowDroppableId(collectionId: string): string {
+  return `${CLOSED_ROW_ID_PREFIX}${collectionId}`;
+}
+
+/** Whether a droppable is a closed collection's row. */
+export function isClosedRowDroppable(id: UniqueIdentifier): boolean {
+  return String(id).startsWith(CLOSED_ROW_ID_PREFIX);
 }
 
 function isBoardData(value: unknown): value is BoardData {

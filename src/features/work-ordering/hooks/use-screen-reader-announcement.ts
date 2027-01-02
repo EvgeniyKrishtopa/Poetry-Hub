@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-import { screenReaderAnnouncementFor, type ScreenReaderAnnouncementEvent } from "../../model/screen-reader-announcements";
-import type { Arrangement } from "../../model/work-ordering.types";
+import { screenReaderAnnouncementFor, type ScreenReaderAnnouncementEvent } from "../model/screen-reader-announcements";
+import type { Arrangement } from "../model/work-ordering.types";
 
 interface UseScreenReaderAnnouncement {
   /** The text of the board's own polite live region. */

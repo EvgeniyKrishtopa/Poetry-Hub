@@ -7,7 +7,7 @@ import {
   MOUSE_DRAG_DISTANCE_PX,
   TOUCH_HOLD_MS,
   TOUCH_HOLD_TOLERANCE_PX,
-} from "../../model/work-ordering.constants";
+} from "../model/work-ordering.constants";
 
 /** The three ways to lift a handle: a mouse drag, a touch hold, and Space on the keyboard (FR-7, design D5). */
 export function useBoardSensors(getKeyboardCoordinates: KeyboardCoordinateGetter) {

@@ -6,7 +6,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   SCREEN_READER_ANNOUNCEMENTS,
+  boardPoemsTotal,
   collectionHandleLabel,
+  collectionPoemCount,
+  collectionToggleLabel,
   MOVE_FAILURE_MESSAGES,
   poemHandleLabel,
   WORK_BOARD_COPY,
@@ -49,6 +52,24 @@ describe("work-ordering copy", () => {
     expect(MOVE_FAILURE_MESSAGES.failed).toBe("Не удалось сохранить порядок. Попробуйте ещё раз.");
     expect(MOVE_FAILURE_MESSAGES["rate-limited"]).toBe("Слишком много перестановок за минуту. Подождите немного и повторите.");
     expect(MOVE_FAILURE_MESSAGES.stale).toBe("Список изменился в другой вкладке. Мы обновили его — попробуйте ещё раз.");
+  });
+
+  // implements FR-3, NFR-6 of collapsible-collections-and-polish
+  it.each([
+    [0, "0 произведений"],
+    [1, "1 произведение"],
+    [3, "3 произведения"],
+    [5, "5 произведений"],
+    [11, "11 произведений"],
+    [21, "21 произведение"],
+  ])("words a collection's count of %i", (count, text) => {
+    expect(collectionPoemCount(count)).toBe(text);
+  });
+
+  // implements FR-3, FR-4, NFR-6 of collapsible-collections-and-polish
+  it("words the total and the name of a collection's button", () => {
+    expect(boardPoemsTotal(12)).toBe("Всего произведений: 12");
+    expect(collectionToggleLabel("Осень")).toBe("Произведения сборника «Осень»");
   });
 
   // implements NFR-6 of drag-and-drop-ordering

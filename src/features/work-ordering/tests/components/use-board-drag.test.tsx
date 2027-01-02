@@ -2,9 +2,10 @@ import type { DragEndEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/core"
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useBoardDrag } from "../../components/SortableWorkBoard/use-board-drag";
+import { useBoardDrag } from "../../hooks/use-board-drag";
 import { findPoem } from "../../model/board-lookup";
-import { BOARD, poemIds } from "../model/board-fixtures";
+import type { BoardLayout } from "../../model/work-ordering.types";
+import { ALL_OPEN, BOARD, layoutWithOpen, poemIds } from "../model/board-fixtures";
 
 // jsdom can't drive the mouse sensor (no layout), so the pointer handlers are called with the events the library
 // would pass; the geometry is the library's, the arrangement rules are the model's.
@@ -24,20 +25,30 @@ function overEvent(id: string, over: string | null, activatorEvent: Event = POIN
   } as unknown as DragOverEvent;
 }
 
+function overClosedRowEvent(id: string, collectionId: string): DragOverEvent {
+  const row = { kind: "list", container: { kind: "collection", collectionId } };
+  return {
+    active: { id, data: poemData(id) },
+    over: { id: `closed-row:${collectionId}`, data: { current: row } },
+    activatorEvent: POINTER,
+  } as unknown as DragOverEvent;
+}
+
 function endEvent(id: string, over: string | null, activatorEvent: Event = POINTER): DragEndEvent {
   return overEvent(id, over, activatorEvent) as unknown as DragEndEvent;
 }
 
-function renderDrag() {
+function renderDrag(layout: BoardLayout = ALL_OPEN) {
   const onDrop = vi.fn();
-  const view = renderHook(() => useBoardDrag({ arrangement: BOARD, handlesDisabled: false, onDrop, stored: null }));
-  return { ...view, onDrop };
+  const queueFocus = vi.fn();
+  const view = renderHook(() => useBoardDrag({ arrangement: BOARD, layout, onDrop, queueFocus }));
+  return { ...view, onDrop, queueFocus };
 }
 
 describe("useBoardDrag pointer handlers", () => {
   // implements FR-3 of drag-and-drop-ordering
   it("shows a held poem in the list of the poem it passes over, and drops it there", () => {
-    const { result, onDrop } = renderDrag();
+    const { result, onDrop, queueFocus } = renderDrag();
 
     act(() => result.current.dndProps.onDragStart?.(startEvent("a")));
     act(() => result.current.dndProps.onDragOver?.(overEvent("a", "d")));
@@ -46,19 +57,46 @@ describe("useBoardDrag pointer handlers", () => {
     expect(result.current.screenReaderAnnouncement).toBe("«А» помещено в сборник «Зима», позиция 1 из 2.");
 
     act(() => result.current.dndProps.onDragEnd?.(endEvent("a", "d")));
-    expect(onDrop).toHaveBeenCalledExactlyOnceWith({
-      kind: "poem",
-      poemId: "a",
-      from: { kind: "collection", collectionId: "autumn" },
-      to: { kind: "collection", collectionId: "winter" },
-      toIndex: 0,
-    });
+    expect(onDrop).toHaveBeenCalledExactlyOnceWith(
+      {
+        kind: "poem",
+        poemId: "a",
+        from: { kind: "collection", collectionId: "autumn" },
+        to: { kind: "collection", collectionId: "winter" },
+        toIndex: 0,
+      },
+      { kind: "item", itemId: "a", collectionId: "winter" },
+    );
     expect(result.current.activeItem).toBeNull();
+    // Focus waits for the answer.
+    expect(queueFocus).not.toHaveBeenCalled();
+  });
+
+  // implements FR-4 of collapsible-collections-and-polish
+  it("puts a poem first in a closed collection whose row it passes over, and names that collection's button for focus", () => {
+    const { result, onDrop } = renderDrag(layoutWithOpen());
+
+    act(() => result.current.dndProps.onDragStart?.(startEvent("e")));
+    act(() => result.current.dndProps.onDragOver?.(overClosedRowEvent("e", "autumn")));
+    expect(poemIds(result.current.arrangement, "autumn")).toEqual(["e", "a", "b", "c"]);
+    expect(result.current.hoverContainer).toEqual({ kind: "collection", collectionId: "autumn" });
+
+    act(() => result.current.dndProps.onDragEnd?.(endEvent("e", "a")));
+    expect(onDrop).toHaveBeenCalledExactlyOnceWith(
+      {
+        kind: "poem",
+        poemId: "e",
+        from: { kind: "free" },
+        to: { kind: "collection", collectionId: "autumn" },
+        toIndex: 0,
+      },
+      { kind: "collection", collectionId: "autumn" },
+    );
   });
 
   // implements FR-5 of drag-and-drop-ordering: a pointer drop on nothing cancels
   it("cancels a pointer drop on nothing: the old arrangement, nothing sent, the cancel announced", () => {
-    const { result, onDrop } = renderDrag();
+    const { result, onDrop, queueFocus } = renderDrag();
 
     act(() => result.current.dndProps.onDragStart?.(startEvent("a")));
     act(() => result.current.dndProps.onDragOver?.(overEvent("a", "d")));
@@ -67,6 +105,7 @@ describe("useBoardDrag pointer handlers", () => {
     expect(onDrop).not.toHaveBeenCalled();
     expect(poemIds(result.current.arrangement, "autumn")).toEqual(["a", "b", "c"]);
     expect(result.current.screenReaderAnnouncement).toBe("«А» возвращено на прежнее место.");
+    expect(queueFocus).toHaveBeenCalledExactlyOnceWith({ kind: "item", itemId: "a", collectionId: "autumn" });
   });
 
   // implements FR-7 of drag-and-drop-ordering: the keyboard path applies each place itself

@@ -1,0 +1,29 @@
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  color: var(--color-foreground);
+  transition: background-color 150ms ease;
+}
+
+.toggle:hover {
+  background: var(--color-surface);
+}
+
+.arrow {
+  transition: transform 150ms ease;
+}
+
+.toggle[aria-expanded="true"] .arrow {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .arrow {
+    transition: none;
+  }
+}

@@ -27,4 +27,18 @@ describe("WorkBoardSkeleton", () => {
     expect(container.querySelector('[aria-hidden="true"]')).toContainElement(container.querySelector("[data-skeleton]"));
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
+
+  // implements FR-4 of collapsible-collections-and-polish
+  it("stands for closed collections: each a handle, a title, a count and a round button, and no nested list", () => {
+    const { container } = render(<WorkBoardSkeleton />);
+
+    const rows = [...container.querySelectorAll(".collection > .collection")];
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      expect(row.querySelectorAll("[data-skeleton]")).toHaveLength(4);
+      expect(row.querySelector(".count [data-skeleton]")).toBeInTheDocument();
+      expect(row.lastElementChild).toHaveClass("rounded-full");
+      expect(row.nextElementSibling).toBeNull();
+    }
+  });
 });

@@ -1,3 +1,5 @@
+import { pickRussianPlural } from "@/shared/lib/text/russian-plural";
+
 /**
  * Every user-facing string of the board (NFR-6): the proposal's UI copy table verbatim, plus the section heading
  * the page already had (artboard 40).
@@ -21,6 +23,24 @@ export const MOVE_FAILURE_MESSAGES = {
   restricted: "Ваш аккаунт заблокирован: изменения недоступны.",
   stale: "Список изменился в другой вкладке. Мы обновили его — попробуйте ещё раз.",
 } as const;
+
+const POEM_WORD_FORMS = { one: "произведение", few: "произведения", many: "произведений" } as const;
+
+/** How many poems a collection holds, shown with its title. */
+export function collectionPoemCount(count: number): string {
+  const word = pickRussianPlural(count, POEM_WORD_FORMS);
+  return `${count} ${word}`;
+}
+
+/** The line above the lists: all the author's poems, in collections and free. */
+export function boardPoemsTotal(count: number): string {
+  return `Всего произведений: ${count}`;
+}
+
+/** The accessible name of the button that opens and closes a collection's poems. */
+export function collectionToggleLabel(collectionTitle: string): string {
+  return `Произведения сборника «${collectionTitle}»`;
+}
 
 /** The handles' accessible names (FR-7). */
 export function collectionHandleLabel(title: string): string {

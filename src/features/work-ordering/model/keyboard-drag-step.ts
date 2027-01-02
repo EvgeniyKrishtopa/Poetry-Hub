@@ -1,6 +1,6 @@
 import { stepArrangementByKeyboard } from "./board-drag";
 import type { KeyboardStepDirection } from "./board-places";
-import type { Arrangement, DraggedItem } from "./work-ordering.types";
+import type { Arrangement, BoardLayout, DraggedItem } from "./work-ordering.types";
 
 // The keyboard rules of a lifted item (FR-7, design D8). Space lifts and drops and Escape cancels: those two are the
 // library's (KEYBOARD_CODES). This module owns the arrows: ArrowUp and ArrowDown step the item one place through the
@@ -9,10 +9,11 @@ import type { Arrangement, DraggedItem } from "./work-ordering.types";
 const KEYBOARD_DIRECTION_BY_CODE: Readonly<Record<string, KeyboardStepDirection>> = { ArrowUp: "up", ArrowDown: "down" };
 const SWALLOWED_ARROW_CODES: readonly string[] = ["ArrowLeft", "ArrowRight"];
 
-/** The item held and the board as it looks at this step. */
+/** The item held, the board as it looks at this step, and the lists it can enter. */
 export interface HeldItem {
   readonly item: DraggedItem;
   readonly arrangement: Arrangement;
+  readonly layout: BoardLayout;
 }
 
 /** What a key press means for a lifted item. */
@@ -32,7 +33,7 @@ export function resolveKeyboardDrag(code: string, held: HeldItem | null): Keyboa
   if (direction === undefined) return { kind: "ignored" };
   if (held === null) return { kind: "consumed" };
 
-  const next = stepArrangementByKeyboard(held.arrangement, held.item, direction);
+  const next = stepArrangementByKeyboard(held.arrangement, held.layout, held.item, direction);
   // The board's ends: nothing moves, nothing wraps around.
   if (next === held.arrangement) return { kind: "consumed" };
   return { kind: "moved", arrangement: next };
