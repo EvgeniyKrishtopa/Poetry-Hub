@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import { authorPoemPath } from "@/features/poems";
@@ -57,9 +56,21 @@ export async function PublicCollectionsSection({ authorId }: PublicCollectionsSe
               <details className={styles.poems}>
                 <summary className={styles.toggle}>
                   <span className="sr-only">{getCollectionPoemsLabel(collection.title)}</span>
-                  <ChevronDown aria-hidden="true" className={`${styles.arrow} size-5`} />
+                  {/* lucide's ChevronDown drawn here: its component would send client code to a page that has none. */}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className={`${styles.arrow} size-5`}
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
                 </summary>
-                <ul className="mt-2 flex flex-col gap-2 border-l border-border pl-4">
+                <ul className="mt-2 ml-1 flex flex-col gap-2 border-l border-border pl-4 sm:ml-3.5">
                   {collection.poems.map((poem) => (
                     <li key={poem.id}>
                       <Link href={authorPoemPath(id, poem.id)} className={POEM_TITLE_CLASS}>

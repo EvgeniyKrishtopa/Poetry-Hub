@@ -38,6 +38,11 @@ describe("collections feature boundaries", () => {
     expect(filesMatching(collectionsFiles, /^\s*["']use client["']/m)).toEqual([]);
   });
 
+  // Its icons are client components, so one icon here sends code to the public author page.
+  it("imports no icon from lucide-react", () => {
+    expect(filesMatching(collectionsFiles, /from\s+["']lucide-react["']/)).toEqual([]);
+  });
+
   // implements NFR-3 of public-collections
   // implements NFR-4 of admin-moderation
   it.each(["admin", "auth", "collection-management", "poem-management"])("imports nothing from %s", (feature) => {
