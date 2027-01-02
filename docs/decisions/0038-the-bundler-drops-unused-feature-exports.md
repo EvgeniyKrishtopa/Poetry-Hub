@@ -19,7 +19,7 @@ by reading a module, but for ours it did not.
 1. `package.json` has `"sideEffects": ["*.css"]`: a file of this app does nothing on import, except a stylesheet.
    Turbopack honours the field for the app's own files too.
 2. `src/tests/bundle-side-effects.test.ts` fails when production code imports any other file of the app only for its
-   side effects, because the build would drop that file without a word.
+   side effects and the list does not name it, because the build would drop that file without a word.
 
 ## Consequences
 
@@ -31,7 +31,12 @@ by reading a module, but for ours it did not.
 
 **Negative**
 
-- A file that must run on import (a polyfill, a global setup) has to be added to the list. The test says so.
+- A file that must run on import (a polyfill, a global setup) has to be added to the list by its path from the
+  repository root (`./src/polyfill.ts`). The test says so. Tried on a production build: a listed file ran, an unlisted
+  one did not.
+- Next.js loads `src/instrumentation-client.ts` itself, and the file exports nothing. It is not on the list and the
+  build keeps it: with a test DSN an error in the browser was sent to the tracker (Next.js 16.5.3). No test would notice
+  if a later version dropped it, so check this again on a major upgrade of Next.js.
 - In the account the library can still arrive early: a link to `/account/poems` prefetches that page's scripts.
 
 ## Alternatives Considered
