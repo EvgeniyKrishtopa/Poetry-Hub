@@ -6,7 +6,8 @@ import { dragWithMouse } from "./support/mouse-drag";
 import { expectNarrowCollectionRow, NARROW_VIEWPORT } from "./support/narrow-collection-row";
 import {
   boardToggle,
-  createCollectionWith,
+  choosePoems,
+  createCollection,
   createPoem,
   deleteCollection,
   deletePoem,
@@ -57,7 +58,8 @@ test(
       made.push(inside);
       const free = await createPoem(page, `QA свободное ${runId}`, POEM_TEXT);
       made.push(free);
-      collection = await createCollectionWith(page, title, [inside]);
+      collection = await createCollection(page, title);
+      await choosePoems(page, collection, [inside]);
 
       // The collection is closed: its row with the count and the button, and no poem.
       await page.goto("/account/poems");

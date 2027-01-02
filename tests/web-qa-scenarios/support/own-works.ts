@@ -46,8 +46,8 @@ export async function deletePoem(page: Page, poem: OwnWork): Promise<void> {
   await expect(main.getByRole("status").filter({ hasText: `Произведение «${poem.title}» удалено.` })).toBeVisible();
 }
 
-/** Creates a collection holding `poems` and ends on the page where they were chosen. */
-export async function createCollectionWith(page: Page, title: string, poems: readonly OwnWork[]): Promise<OwnWork> {
+/** Creates an empty collection and ends on its own page. */
+export async function createCollection(page: Page, title: string): Promise<OwnWork> {
   const main = page.getByRole("main");
   await page.goto("/account/poems/collections/new");
   await waitForHydration(page);
@@ -56,16 +56,19 @@ export async function createCollectionWith(page: Page, title: string, poems: rea
   await expect(page).toHaveURL(BOARD_URL);
   await main.getByRole("link", { name: title }).click();
   await expect(page).toHaveURL(OWN_COLLECTION_URL);
-  const id = lastPathSegment(page.url());
+  return { id: lastPathSegment(page.url()), title };
+}
 
-  await page.goto(`/account/poems/collections/${id}/poems`);
+/** Puts `poems` in an empty collection and ends on the page where they were chosen. */
+export async function choosePoems(page: Page, collection: OwnWork, poems: readonly OwnWork[]): Promise<void> {
+  const main = page.getByRole("main");
+  await page.goto(`/account/poems/collections/${collection.id}/poems`);
   await waitForHydration(page);
   for (const poem of poems) {
     await main.getByRole("checkbox", { name: poem.title }).check();
   }
   await main.getByRole("button", { name: "Сохранить выбранное" }).click();
   await expect(main.getByRole("status").filter({ hasText: SAVED_POEMS_NOTICE })).toBeVisible();
-  return { id, title };
 }
 
 /** Deletes a collection from its own page; its poems become free. */

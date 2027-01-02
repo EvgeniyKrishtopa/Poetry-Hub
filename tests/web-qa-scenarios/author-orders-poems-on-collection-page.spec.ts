@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 import { waitForHydration } from "./support/hydration";
 import { dragWithMouse } from "./support/mouse-drag";
 import {
-  createCollectionWith,
+  choosePoems,
+  createCollection,
   createPoem,
   deleteCollection,
   deletePoem,
@@ -46,7 +47,8 @@ test(
       for (const name of POEM_NAMES) {
         made.push(await createPoem(page, `QA ${name} ${runId}`, POEM_TEXT));
       }
-      collection = await createCollectionWith(page, title, made);
+      collection = await createCollection(page, title);
+      await choosePoems(page, collection, made);
       const collectionPath = `/account/poems/collections/${collection.id}`;
 
       await page.goto(collectionPath);
