@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
+import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-expired-notice.store";
 
 import { movePoemAction } from "../../actions/move-poem.actions";
 import { CollectionPoemsOrder } from "../../components/CollectionPoemsOrder/CollectionPoemsOrder";
@@ -20,7 +21,9 @@ import {
   titlesIn,
 } from "./work-board-helpers";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
+const { replace, refresh } = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, refresh }) }));
 vi.mock("../../actions/move-poem.actions", () => ({ movePoemAction: vi.fn() }));
 vi.mock("../../actions/move-collection.actions", () => ({ moveCollectionAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
@@ -76,6 +79,7 @@ beforeEach(() => {
 afterEach(() => {
   letGo();
   vi.clearAllMocks();
+  useSessionExpiredNotice.getState().clearSessionExpired();
 });
 
 describe("CollectionPoemsOrder", () => {
@@ -164,6 +168,21 @@ describe("CollectionPoemsOrder", () => {
     expect(alert.parentElement).toHaveFocus();
     const position = alert.compareDocumentPosition(screen.getByRole("list"));
     expect(position & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // implements FR-6 of collapsible-collections-and-polish
+  it("sends an expired session to /login with the session-expired marker, and shows no alert", async () => {
+    const user = userEvent.setup();
+    const answer = holdNextAnswer();
+    renderOrder(A, B, C);
+
+    await dropLastPoemFirst(user);
+    await act(async () => answer.resolve(poemAnswer({ ok: false, reason: "unauthenticated" })));
+
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/login");
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(useSessionExpiredNotice.getState().expired).toBe(true);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   // implements FR-6 of collapsible-collections-and-polish
