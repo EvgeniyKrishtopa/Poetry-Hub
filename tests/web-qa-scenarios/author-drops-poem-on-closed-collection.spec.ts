@@ -100,6 +100,7 @@ test(
 
       await page.setViewportSize(NARROW_VIEWPORT);
       await expectNarrowCollectionRow(page, {
+        item,
         title: item.getByRole("link", { name: title, exact: true }),
         count: item.getByText("2 произведения", { exact: true }),
         toggle,

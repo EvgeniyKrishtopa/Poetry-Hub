@@ -5,7 +5,7 @@ import { waitForHydration } from "./support/hydration";
 import { expectNarrowCollectionRow, NARROW_VIEWPORT } from "./support/narrow-collection-row";
 import { signIn } from "./support/sign-in";
 
-/** `author2@example.test` in `supabase/seed.sql`: a public author whose page no other scenario reads. */
+/** `author2@example.test` in `supabase/seed.sql`: a public author. Other scenarios add works there too. */
 const EMAIL = "author2@example.test";
 const AUTHOR_PATH = "/authors/10000000-0000-4000-8000-000000000002";
 const POEM_TEXT = "Строка для проверки публичного сборника.";
@@ -18,6 +18,9 @@ const RADIX = 36;
 const TEXT_FACE = /^"?Noto Sans/;
 const DISPLAY_FACE = /^"?Prata/;
 const BOLD = "700";
+/** The arrow is one icon, turned half a circle while the collection is open. */
+const ARROW_DOWN = "none";
+const ARROW_UP = "matrix(-1, 0, 0, -1, 0, 0)";
 
 /** Adds a poem through /account/poems/new. */
 async function createPoem(page: Page, title: string) {
@@ -120,12 +123,14 @@ test(
       const poemLink = guestMain.getByRole("link", { name: poem });
       const item = guestMain.getByRole("listitem").filter({ has: guest.getByRole("link", { name: title }) });
       const toggle = item.locator("summary");
+      const arrow = toggle.locator("svg");
       const count = item.getByText("1 произведение", { exact: true });
 
       // Closed at first: the count and the named button, and the poem nowhere on the page.
       await expect(titleLink).toBeVisible();
       await expect(count).toBeVisible();
       await expect(toggle).toHaveText(`Произведения сборника «${title}»`);
+      await expect(arrow).toHaveCSS("transform", ARROW_DOWN);
       await expect(poemLink).toHaveCount(0);
 
       // The keyboard: from the title to the button, Enter opens, the poem comes next, Space closes.
@@ -134,6 +139,7 @@ test(
       await expect(toggle).toBeFocused();
       await guest.keyboard.press("Enter");
       await expect(poemLink).toBeVisible();
+      await expect(arrow).toHaveCSS("transform", ARROW_UP);
       await guest.keyboard.press("Tab");
       await expect(poemLink).toBeFocused();
       await guest.keyboard.press("Shift+Tab");
@@ -149,7 +155,7 @@ test(
       await expect(poemLink).toHaveCSS("font-family", DISPLAY_FACE);
 
       await guest.setViewportSize(NARROW_VIEWPORT);
-      await expectNarrowCollectionRow(guest, { title: titleLink, count, toggle });
+      await expectNarrowCollectionRow(guest, { item, title: titleLink, count, toggle });
       await guest.setViewportSize(WIDE_VIEWPORT);
 
       // Back from the poem finds the collection as the guest left it; a reload closes it.

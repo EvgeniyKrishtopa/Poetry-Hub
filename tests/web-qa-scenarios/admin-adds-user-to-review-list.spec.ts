@@ -2,6 +2,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
+import { carryWithMouse } from "./support/mouse-drag";
 import { signInAsAdmin } from "./support/sign-in-as-admin";
 
 /** Two seed readers who are active and own no scenario of their own, so the list is theirs for the run. */
@@ -24,16 +25,9 @@ const GROUND_CHANGED_NOTICE = "Основание изменено";
 // A real pointer drag works in viewport coordinates, so the link and every row's grip must be on screen together.
 test.use({ viewport: { width: 1280, height: 1000 } });
 
-/** Holds the grip, carries it past the drag threshold, then over the target, and checks the target lights up. */
+/** Carries the row by its grip over the target, checks the target lights up, and drops it. */
 async function dragOnto(page: Page, grip: Locator, target: Locator): Promise<void> {
-  const from = await grip.boundingBox();
-  const to = await target.boundingBox();
-  if (from === null || to === null) throw new Error("the grip or the drop target is not on screen");
-  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x + 12, start.y + 12, { steps: 4 });
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  await carryWithMouse(page, grip, target);
   await expect(page.getByText(DROP_CAPTION)).toBeVisible();
   await page.mouse.up();
 }

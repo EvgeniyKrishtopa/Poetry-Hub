@@ -1,7 +1,8 @@
-// pages: /, /login, /authors/10000000-0000-4000-8000-000000000005, /authors/10000000-0000-4000-8000-000000000005/poems/30000000-0000-4000-8000-000000000051, /authors/10000000-0000-4000-8000-000000000004/poems/30000000-0000-4000-8000-000000000042, /admin/home
+// pages: /, /login, /authors, /authors/10000000-0000-4000-8000-000000000005, /authors/10000000-0000-4000-8000-000000000005/poems/30000000-0000-4000-8000-000000000051, /authors/10000000-0000-4000-8000-000000000004/poems/30000000-0000-4000-8000-000000000042, /admin/home
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
+import { dragWithMouse } from "./support/mouse-drag";
 import { signInAsAdmin } from "./support/sign-in-as-admin";
 
 /** author5 owns four seeded poems (`supabase/seed.sql`), enough to fill the list of four. */
@@ -33,6 +34,7 @@ const FEATURED_HEADING = "Избранные произведения";
 const PAGE_TITLE = "Главная страница";
 const ADMIN_LINK = "Админка";
 const HOME_LIST_LINK = "Главная на сайте";
+const AUTHORS_LINK = "Наши авторы";
 const POEMS_HEADING = "Произведения";
 const AUTHORS_HEADING = "Авторы";
 const AUTHOR_NAME = "Ольга Северина";
@@ -40,6 +42,8 @@ const FIFTH_POEM_AUTHOR_NAME = "Пётр Ласточкин";
 const REMOVE_BUTTON = /^Убрать/;
 /** How long a lifted row waits before the first arrow key, so the library has measured the list. */
 const KEYBOARD_MEASURE_PAUSE_MS = 300;
+/** The admin controls arrive one by one, and a missing one says nothing: how long the last may come after the first. */
+const CONTROLS_SETTLE_MS = 1_000;
 /** How long one keyboard lift may take to be announced before it is tried again, and how long all tries may take. */
 const LIFT_ATTEMPT_TIMEOUT_MS = 2_000;
 const LIFT_TOTAL_TIMEOUT_MS = 15_000;
@@ -49,19 +53,6 @@ test.use({ viewport: { width: 1280, height: 1000 } });
 
 const handleOf = (list: Locator, title: string) => list.getByRole("button", { name: `Переместить «${title}»` });
 const rowTitles = (list: Locator) => list.getByRole("listitem").locator("span.text-base").allInnerTexts();
-
-/** Holds the grip, carries it past the drag threshold, then over the target row. */
-async function dragOnto(page: Page, grip: Locator, target: Locator): Promise<void> {
-  const from = await grip.boundingBox();
-  const to = await target.boundingBox();
-  if (from === null || to === null) throw new Error("the grip or the target row is not on screen");
-  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  await page.mouse.move(start.x + 12, start.y + 12, { steps: 4 });
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
-  await page.mouse.up();
-}
 
 /** Opens `/admin/home` and removes every entry through the app, so the scenario starts and ends on empty lists. */
 async function clearLists(page: Page): Promise<void> {
@@ -77,7 +68,7 @@ async function clearLists(page: Page): Promise<void> {
   }
 }
 
-/** Presses «Показать на главной» on a public page and waits for the result line. */
+/** Presses «Показать на главной» on a public page: the result line comes with focus, and the button goes. */
 async function addFrom(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await waitForHydration(page);
@@ -85,6 +76,8 @@ async function addFrom(page: Page, path: string): Promise<void> {
   await expect(button).toBeEnabled();
   await button.click();
   await expect(page.getByText(ADDED_NOTICE)).toBeVisible();
+  await expect(page.locator(":focus")).toHaveText(ADDED_NOTICE);
+  await expect(button).toHaveCount(0);
 }
 
 /** Presses the add-to-home button for the fifth poem: cancels the dialog once, then replaces the entry of this title. */
@@ -124,11 +117,9 @@ async function expectFeaturedPoems(page: Page, paths: readonly string[]): Promis
     .toEqual(paths);
 }
 
-/** Adds the poem from its page, removes it on `/admin/home` reached by links, and comes back with Back. */
+/** Adds the poem from its page, removes it on `/admin/home` and comes back, all by links, so the app keeps the page. */
 async function expectButtonBackAfterRemoval(page: Page, poem: { id: string; title: string }): Promise<void> {
   await addFrom(page, poemPath(poem));
-  const button = page.getByRole("button", { name: ADD_BUTTON });
-  await expect(button).toHaveCount(0);
 
   await page.getByRole("link", { name: ADMIN_LINK, exact: true }).click();
   await page.getByRole("main").getByRole("link", { name: HOME_LIST_LINK }).click();
@@ -137,10 +128,11 @@ async function expectButtonBackAfterRemoval(page: Page, poem: { id: string; titl
   await poems.getByRole("button", { name: `Убрать «${poem.title}» с главной` }).click();
   await expect.poll(() => rowTitles(poems)).not.toContain(poem.title);
 
-  await page.goBack();
-  await page.goBack();
+  await page.getByRole("banner").getByRole("link", { name: AUTHORS_LINK }).click();
+  await page.getByRole("main").getByRole("link", { name: AUTHOR_NAME }).click();
+  await page.getByRole("main").getByRole("link", { name: poem.title, exact: true }).click();
   await expect(page).toHaveURL(poemPath(poem));
-  await expect(button).toBeEnabled();
+  await expect(page.getByRole("button", { name: ADD_BUTTON })).toBeEnabled();
   await expect(page.getByText(ADDED_NOTICE)).toBeHidden();
 }
 
@@ -180,7 +172,7 @@ test(
     await expect(poems.getByText(FIFTH_POEM_AUTHOR_NAME)).toHaveCount(1);
 
     // FR-9, FR-13: a mouse drop of the last entry on the first one is saved and survives a reload.
-    await dragOnto(page, handleOf(poems, "Утренний двор"), poems.getByRole("listitem").first());
+    await dragWithMouse(page, handleOf(poems, "Утренний двор"), poems.getByRole("listitem").first());
     await expect.poll(() => rowTitles(poems)).toEqual(["Утренний двор", "Осенний сад", "Ночной вокзал", "Зимний мост"]);
     await page.reload();
     await waitForHydration(page);
@@ -219,6 +211,7 @@ test(
     await waitForHydration(page);
     await expect(page.getByRole("heading", { level: 1, name: WINTER_POEM.title })).toBeVisible();
     await expect(page.getByRole("button", { name: VIOLATION_BUTTON })).toBeVisible();
+    await page.waitForTimeout(CONTROLS_SETTLE_MS);
     await expect(page.getByRole("button", { name: ADD_BUTTON })).toHaveCount(0);
     await expectButtonBackAfterRemoval(page, AUTUMN_POEM);
     await addFrom(page, poemPath(REPLACED_POEM));

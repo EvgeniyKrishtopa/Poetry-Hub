@@ -5,7 +5,7 @@ import { waitForHydration } from "./support/hydration";
 import { openOnBoard } from "./support/own-works";
 import { signIn } from "./support/sign-in";
 
-/** `author3@example.test` in `supabase/seed.sql`: a public author no other scenario signs in as. */
+/** `author3@example.test` in `supabase/seed.sql`: a public author. Other scenarios add works there too. */
 const EMAIL = "author3@example.test";
 const POEM_TEXT = "Строка для проверки сборника.";
 const NO_GENRE_LABEL = "Без жанра";

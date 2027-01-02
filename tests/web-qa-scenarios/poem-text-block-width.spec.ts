@@ -2,6 +2,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
+import { NARROW_VIEWPORT } from "./support/narrow-collection-row";
 import { createPoem, deletePoem, type OwnWork, RETRY_TOTAL_TIMEOUT_MS } from "./support/own-works";
 import { signIn } from "./support/sign-in";
 
@@ -10,7 +11,6 @@ const EMAIL = "author3@example.test";
 const AUTHOR_PATH = "/authors/10000000-0000-4000-8000-000000000003";
 
 const WIDE_VIEWPORT = { width: 1440, height: 900 };
-const NARROW_VIEWPORT = { width: 320, height: 800 };
 /** Browsers place text on fractions of a pixel. */
 const TOLERANCE_PX = 1;
 
