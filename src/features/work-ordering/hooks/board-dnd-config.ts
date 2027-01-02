@@ -1,8 +1,8 @@
-import { closestCenter, type CollisionDetection, type DndContextProps } from "@dnd-kit/core";
+import { closestCenter, type CollisionDetection, type DndContextProps, pointerWithin } from "@dnd-kit/core";
 
-import { WORK_BOARD_COPY } from "../../model/work-ordering-messages";
+import { WORK_BOARD_COPY } from "../model/work-ordering-messages";
 
-import { draggedItemOf, overTargetOf } from "./board-drag-ids";
+import { draggedItemOf, isClosedRowDroppable, overTargetOf } from "./board-drag-ids";
 
 export const BOARD_ID = "work-board";
 
@@ -20,7 +20,10 @@ export const BOARD_ACCESSIBILITY: NonNullable<DndContextProps["accessibility"]> 
   restoreFocus: false,
 };
 
-/** A poem steps among poems and lists, a collection among collections only (design D8). */
+/**
+ * A poem steps among poems and lists, a collection among collections only (design D8). A closed collection takes a poem
+ * anywhere on its row: by the nearest centre alone, the edges of a tall row would belong to its neighbours.
+ */
 export const boardCollisionDetection: CollisionDetection = (args) => {
   const item = draggedItemOf(args.active.data.current);
   const droppableContainers = args.droppableContainers.filter((container) => {
@@ -28,5 +31,8 @@ export const boardCollisionDetection: CollisionDetection = (args) => {
     if (over === null) return false;
     return item?.type === "collection" ? over.kind === "collection" : over.kind !== "collection";
   });
+  const closedRows = droppableContainers.filter((container) => isClosedRowDroppable(container.id));
+  const rowsUnderPointer = pointerWithin({ ...args, droppableContainers: closedRows });
+  if (rowsUnderPointer.length > 0) return rowsUnderPointer;
   return closestCenter({ ...args, droppableContainers });
 };

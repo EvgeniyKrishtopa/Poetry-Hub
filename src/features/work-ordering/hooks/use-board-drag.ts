@@ -9,27 +9,26 @@ import type {
 } from "@dnd-kit/core";
 import { useRef, useState } from "react";
 
-import { enteredContainer } from "../../model/board-drag";
-import { beginDrag, cancelDrag, dragOver, endDrag, moveDrag } from "../../model/board-drag-session";
-import type { DragState, DragTransition } from "../../model/board-drag-session.types";
-import { resolveKeyboardDrag } from "../../model/keyboard-drag-step";
-import type { Arrangement, DraggedItem, Drop, PoemContainer } from "../../model/work-ordering.types";
+import { enteredContainer } from "../model/board-drag";
+import { beginDrag, cancelDrag, dragOver, endDrag, moveDrag } from "../model/board-drag-session";
+import type { DragState, DragTransition } from "../model/board-drag-session.types";
+import { resolveKeyboardDrag } from "../model/keyboard-drag-step";
+import type { Arrangement, BoardLayout, DraggedItem, Drop, FocusTarget, PoemContainer } from "../model/work-ordering.types";
 
 import { BOARD_ACCESSIBILITY, BOARD_ID, boardCollisionDetection } from "./board-dnd-config";
 import { activatorOf, draggedItemOf, overTargetOf } from "./board-drag-ids";
 import { useBoardSensors } from "./use-board-sensors";
-import { useHandleFocusRepair } from "./use-handle-focus-repair";
 import { useScreenReaderAnnouncement } from "./use-screen-reader-announcement";
 
 interface UseBoardDragOptions {
   /** The arrangement the board shows when nothing is held: the optimistic one while a move sends, else the stored one. */
   readonly arrangement: Arrangement;
-  /** True while a handle must not start a drag (a move is sending, or the connection is not normal). */
-  readonly handlesDisabled: boolean;
-  /** Called once with the move to store when a drag ends somewhere new. */
-  readonly onDrop: (drop: Drop) => void;
-  /** The last drop the server stored, a new object each time: its handle takes focus back (FR-7). */
-  readonly stored: Drop | null;
+  /** The lists as the board shows them now. A drag keeps the ones it started with. */
+  readonly layout: BoardLayout;
+  /** Called once when a drag ends somewhere new: the move to store, and what takes focus when it is stored. */
+  readonly onDrop: (drop: Drop, focusTarget: FocusTarget) => void;
+  /** Called when a drag ends where it started or is cancelled: what takes focus at once. */
+  readonly queueFocus: (target: FocusTarget) => void;
 }
 
 interface UseBoardDrag {
@@ -51,13 +50,12 @@ interface UseBoardDrag {
  * (`model/board-drag-session.ts`) what it leads to, and applies the answer; sensors, the keyboard rules, the live
  * region text and focus repair each live in their own module.
  */
-export function useBoardDrag({ arrangement, handlesDisabled, onDrop, stored }: UseBoardDragOptions): UseBoardDrag {
+export function useBoardDrag({ arrangement, layout, onDrop, queueFocus }: UseBoardDragOptions): UseBoardDrag {
   const [drag, setDrag] = useState<DragState | null>(null);
   // The keyboard getter and the handlers read the latest step synchronously, before React re-renders.
   const latestDragRef = useRef<DragState | null>(null);
 
   const { screenReaderAnnouncement, announceToScreenReader } = useScreenReaderAnnouncement();
-  const { queueHandleFocus } = useHandleFocusRepair({ handlesDisabled, stored });
 
   function applyTransition(transition: DragTransition) {
     latestDragRef.current = transition.state;
@@ -65,9 +63,11 @@ export function useBoardDrag({ arrangement, handlesDisabled, onDrop, stored }: U
     if (transition.announcement !== null) {
       announceToScreenReader(transition.announcement.event, transition.announcement.before, transition.announcement.after);
     }
-    if (transition.focusItemId !== null) queueHandleFocus(transition.focusItemId);
-    // After a stored drop focus is repaired once the answer is in; a refusal keeps focus on its alert.
-    if (transition.drop !== null) onDrop(transition.drop);
+    if (transition.outcome === null) return;
+    const { drop, focusTarget } = transition.outcome;
+    // A move to store takes its focus target along: a stored one uses it, a refused one gives focus to its alert.
+    if (drop === null) queueFocus(focusTarget);
+    else onDrop(drop, focusTarget);
   }
 
   // The coordinates never move: each step is applied to the arrangement itself, so the keyboard and the pointer end in
@@ -87,7 +87,7 @@ export function useBoardDrag({ arrangement, handlesDisabled, onDrop, stored }: U
   function onDragStart(event: DragStartEvent) {
     const item = draggedItemOf(event.active.data.current);
     if (item === null) return;
-    applyTransition(beginDrag(arrangement, item));
+    applyTransition(beginDrag(arrangement, layout, item));
   }
 
   function onDragOver(event: DragOverEvent) {

@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,9 +8,24 @@ import { useSessionExpiredNotice } from "@/shared/lib/one-time-notice/session-ex
 
 import { moveCollectionAction } from "../../actions/move-collection.actions";
 import { movePoemAction } from "../../actions/move-poem.actions";
-import { SortableWorkBoard } from "../../components/SortableWorkBoard/SortableWorkBoard";
-import type { Arrangement, MoveResult } from "../../model/work-ordering.types";
+import type { MoveResult } from "../../model/work-ordering.types";
 import { BOARD } from "../model/board-fixtures";
+
+import {
+  collectionHandle,
+  collectionList,
+  deferred,
+  lift,
+  liveRegion,
+  poemAnswer,
+  poemHandle,
+  type PoemResponse,
+  press,
+  renderBoard,
+  renderOpenBoard,
+  tick,
+  titlesIn,
+} from "./work-board-helpers";
 
 const replace = vi.fn();
 const refresh = vi.fn();
@@ -20,7 +35,6 @@ vi.mock("../../actions/move-collection.actions", () => ({ moveCollectionAction: 
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
 vi.mock("@/shared/lib/error-reporting/report-rejected-call", { spy: true });
 
-type PoemResponse = Awaited<ReturnType<typeof movePoemAction>>;
 type CollectionResponse = Awaited<ReturnType<typeof moveCollectionAction>>;
 
 const FAILED_TEXT = "Не удалось сохранить порядок. Попробуйте ещё раз.";
@@ -46,68 +60,14 @@ afterEach(() => {
   useSessionExpiredNotice.getState().clearSessionExpired();
 });
 
-function poemAnswer(result: MoveResult): PoemResponse {
-  return { data: result } as PoemResponse;
-}
-
 function collectionAnswer(result: MoveResult): CollectionResponse {
   return { data: result } as CollectionResponse;
 }
 
-/** A promise the test settles by hand, to look at the board while the move is still sending. */
-function deferred<T>(): { readonly promise: Promise<T>; readonly resolve: (value: T) => void } {
-  let resolve: (value: T) => void = () => undefined;
-  const promise = new Promise<T>((onResolve) => {
-    resolve = onResolve;
-  });
-  return { promise, resolve };
-}
-
-const poemHandle = (title: string) => screen.getByRole("button", { name: `Переместить произведение «${title}»` });
-const collectionHandle = (title: string) => screen.getByRole("button", { name: `Переместить сборник «${title}»` });
-const liveRegion = () => document.querySelector<HTMLElement>('[aria-live="polite"]');
-
-/** The titles of the links inside one list, in order. */
-function titlesIn(list: HTMLElement): string[] {
-  return within(list)
-    .getAllByRole("link")
-    .map((link) => link.textContent ?? "");
-}
-
-function collectionList(title: string): HTMLElement {
-  const item = screen.getByRole("link", { name: title }).closest("li");
-  const list = item?.querySelector("ul");
-  if (!list) throw new Error(`no list under ${title}`);
-  return list;
-}
-
-/** The library attaches its keydown listener one tick after Space, so the first arrow would be lost without this. */
-async function tick() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-}
-
-async function lift(user: UserEvent, handle: HTMLElement) {
-  handle.focus();
-  await user.keyboard(" ");
-  await tick();
-}
-
-async function press(user: UserEvent, key: string, times = 1) {
-  for (let step = 0; step < times; step += 1) {
-    await user.keyboard(`{${key}}`);
-  }
-}
-
-function renderBoard(arrangement: Arrangement = BOARD) {
-  return render(<SortableWorkBoard collections={arrangement.collections} freePoems={arrangement.freePoems} />);
-}
-
 describe("SortableWorkBoard structure", () => {
   // implements NFR-4 of drag-and-drop-ordering
-  it("renders collections as items of one list with their poems in a nested list", () => {
-    renderBoard();
+  it("renders collections as items of one list with their poems in a nested list", async () => {
+    await renderOpenBoard(userEvent.setup());
 
     const items = screen.getAllByRole("listitem").filter((item) => item.closest("ul")?.closest("li") === null);
     expect(within(items[0] as HTMLElement).getByRole("link", { name: "Осень" })).toBeInTheDocument();
@@ -116,8 +76,8 @@ describe("SortableWorkBoard structure", () => {
   });
 
   // implements NFR-4, FR-7 of drag-and-drop-ordering
-  it("gives every item a button handle named for its title, and keeps each title a link", () => {
-    renderBoard();
+  it("gives every item a button handle named for its title, and keeps each title a link", async () => {
+    await renderOpenBoard(userEvent.setup());
 
     expect(collectionHandle("Осень")).toBeInstanceOf(HTMLButtonElement);
     expect(poemHandle("А")).toBeInstanceOf(HTMLButtonElement);
@@ -141,8 +101,8 @@ describe("SortableWorkBoard structure", () => {
   });
 
   // implements FR-7 of drag-and-drop-ordering: handle-only drag props
-  it("starts a drag from the handle only: the title and the row carry no drag listeners", () => {
-    renderBoard();
+  it("starts a drag from the handle only: the title and the row carry no drag listeners", async () => {
+    await renderOpenBoard(userEvent.setup());
 
     expect(poemHandle("А")).toHaveAttribute("aria-describedby");
     expect(screen.getByRole("link", { name: "А" })).not.toHaveAttribute("aria-describedby");
@@ -156,7 +116,7 @@ describe("SortableWorkBoard keyboard", () => {
     const user = userEvent.setup();
     const answer = deferred<PoemResponse>();
     vi.mocked(movePoemAction).mockReturnValue(answer.promise);
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("В"));
     expect(liveRegion()).toHaveTextContent("Взято: «В».");
@@ -187,7 +147,7 @@ describe("SortableWorkBoard keyboard", () => {
   // implements FR-7 of drag-and-drop-ordering
   it("cancels with Escape: the old order, nothing stored, the cancel announced, focus on the handle", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("В"));
     await press(user, "ArrowUp");
@@ -203,7 +163,7 @@ describe("SortableWorkBoard keyboard", () => {
   it("moves a poem into the next collection with the «помещено в» phrase, then drops it there", async () => {
     const user = userEvent.setup();
     vi.mocked(movePoemAction).mockResolvedValue(poemAnswer({ ok: true }));
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("В"));
     await press(user, "ArrowDown");
@@ -224,7 +184,7 @@ describe("SortableWorkBoard keyboard", () => {
   // implements FR-7, FR-3 of drag-and-drop-ordering
   it("reaches an empty collection and then the free poems with the keyboard alone", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("Г"));
     await press(user, "ArrowDown");
@@ -237,7 +197,7 @@ describe("SortableWorkBoard keyboard", () => {
   // implements FR-7 of drag-and-drop-ordering
   it("does nothing, silently, at the first place of the board and for ArrowLeft and ArrowRight", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("А"));
     await press(user, "ArrowUp");
@@ -251,7 +211,7 @@ describe("SortableWorkBoard keyboard", () => {
   // implements FR-7 of drag-and-drop-ordering
   it("does not lift with Enter", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
 
     poemHandle("А").focus();
     await user.keyboard("{Enter}");
@@ -263,7 +223,7 @@ describe("SortableWorkBoard keyboard", () => {
   // implements FR-2 of drag-and-drop-ordering
   it("sends nothing for a drop on the item's own place, and focus stays on the handle", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("Б"));
     await press(user, " ");
@@ -277,7 +237,7 @@ describe("SortableWorkBoard keyboard", () => {
   it("moves a collection among the collections only and stores it", async () => {
     const user = userEvent.setup();
     vi.mocked(moveCollectionAction).mockResolvedValue(collectionAnswer({ ok: true }));
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, collectionHandle("Осень"));
     await press(user, "ArrowDown");
@@ -293,7 +253,7 @@ describe("SortableWorkBoard keyboard", () => {
   // implements NFR-4 of drag-and-drop-ordering: the library's own region stays silent
   it("writes each event once: the library's assertive live region holds no text", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
 
     await lift(user, poemHandle("В"));
     await press(user, "ArrowUp");
@@ -307,7 +267,7 @@ describe("SortableWorkBoard drop areas", () => {
   // implements FR-3, FR-4 of drag-and-drop-ordering
   it("shows an empty collection's drop area only while a poem is held", async () => {
     const user = userEvent.setup();
-    renderBoard();
+    await renderOpenBoard(user);
     expect(screen.queryByText(EMPTY_COLLECTION_AREA)).not.toBeInTheDocument();
 
     await lift(user, collectionHandle("Осень"));
@@ -321,7 +281,7 @@ describe("SortableWorkBoard drop areas", () => {
   // implements FR-4 of drag-and-drop-ordering
   it("shows the free poems' drop area while a poem is held and none exists, never for a collection", async () => {
     const user = userEvent.setup();
-    renderBoard({ collections: BOARD.collections, freePoems: [] });
+    await renderOpenBoard(user, { collections: BOARD.collections, freePoems: [] });
     expect(screen.queryByText(EMPTY_FREE_AREA)).not.toBeInTheDocument();
 
     await lift(user, collectionHandle("Осень"));
@@ -351,7 +311,7 @@ describe("SortableWorkBoard answers", () => {
     const user = userEvent.setup();
     const answer = deferred<PoemResponse>();
     vi.mocked(movePoemAction).mockReturnValue(answer.promise);
-    renderBoard();
+    await renderOpenBoard(user);
 
     await dropOnce(user);
     expect(titlesIn(collectionList("Осень"))).toEqual(["А", "В", "Б"]);
@@ -368,7 +328,7 @@ describe("SortableWorkBoard answers", () => {
   it("shows the failed alert when the call throws", async () => {
     const user = userEvent.setup();
     vi.mocked(movePoemAction).mockRejectedValue(new TypeError("Failed to fetch"));
-    renderBoard();
+    await renderOpenBoard(user);
 
     await dropOnce(user);
 
@@ -384,7 +344,7 @@ describe("SortableWorkBoard answers", () => {
   it("shows the failed alert when the action answers with no data", async () => {
     const user = userEvent.setup();
     vi.mocked(movePoemAction).mockResolvedValue({} as PoemResponse);
-    renderBoard();
+    await renderOpenBoard(user);
 
     await dropOnce(user);
 
@@ -395,7 +355,7 @@ describe("SortableWorkBoard answers", () => {
   it("sends an expired session to /login with the session-expired marker", async () => {
     const user = userEvent.setup();
     vi.mocked(movePoemAction).mockResolvedValue(poemAnswer({ ok: false, reason: "unauthenticated" }));
-    renderBoard();
+    await renderOpenBoard(user);
 
     await dropOnce(user);
 
@@ -410,7 +370,7 @@ describe("SortableWorkBoard answers", () => {
   it("hides the previous alert when the next move starts", async () => {
     const user = userEvent.setup();
     vi.mocked(movePoemAction).mockResolvedValueOnce(poemAnswer({ ok: false, reason: "failed" }));
-    renderBoard();
+    await renderOpenBoard(user);
     await dropOnce(user);
     expect(await screen.findByRole("alert")).toBeInTheDocument();
 
@@ -429,9 +389,9 @@ describe("SortableWorkBoard connection", () => {
     ["offline", true],
     ["slow", true],
     ["online", false],
-  ] as const)("while %s, handles are disabled: %s", (status, disabled) => {
+  ] as const)("while %s, handles are disabled: %s", async (status, disabled) => {
     setConnection(status);
-    renderBoard();
+    await renderOpenBoard(userEvent.setup());
 
     if (disabled) expect(poemHandle("А")).toBeDisabled();
     else expect(poemHandle("А")).toBeEnabled();
@@ -449,12 +409,12 @@ describe("SortableWorkBoard connection", () => {
   it("lets a drag that started online be dropped after the connection drops", async () => {
     const user = userEvent.setup();
     vi.mocked(movePoemAction).mockResolvedValue(poemAnswer({ ok: true }));
-    const view = renderBoard();
+    const view = await renderOpenBoard(user);
 
     await lift(user, poemHandle("В"));
     await press(user, "ArrowUp");
     setConnection("offline");
-    view.rerender(<SortableWorkBoard collections={BOARD.collections} freePoems={BOARD.freePoems} />);
+    view.refreshWith(BOARD);
     expect(poemHandle("В")).toBeDisabled();
 
     await press(user, " ");

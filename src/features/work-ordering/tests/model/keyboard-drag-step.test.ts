@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveKeyboardDrag } from "../../model/keyboard-drag-step";
-import { BOARD, poemIds } from "./board-fixtures";
+import { ALL_OPEN, BOARD, layoutWithOpen, poemIds } from "./board-fixtures";
 
-const FIRST_POEM = { item: { type: "poem", id: "a" }, arrangement: BOARD } as const;
-const LAST_POEM = { item: { type: "poem", id: "f" }, arrangement: BOARD } as const;
-const FIRST_COLLECTION = { item: { type: "collection", id: "autumn" }, arrangement: BOARD } as const;
+const FIRST_POEM = { item: { type: "poem", id: "a" }, arrangement: BOARD, layout: ALL_OPEN } as const;
+const LAST_POEM = { item: { type: "poem", id: "f" }, arrangement: BOARD, layout: ALL_OPEN } as const;
+const FIRST_COLLECTION = { item: { type: "collection", id: "autumn" }, arrangement: BOARD, layout: ALL_OPEN } as const;
 
 describe("resolveKeyboardDrag", () => {
   // implements FR-7 of drag-and-drop-ordering
@@ -14,6 +14,17 @@ describe("resolveKeyboardDrag", () => {
 
     expect(outcome.kind).toBe("moved");
     if (outcome.kind === "moved") expect(poemIds(outcome.arrangement, "autumn")).toEqual(["b", "a", "c"]);
+  });
+
+  // implements FR-4 of collapsible-collections-and-polish
+  it("steps a held poem by the layout it was lifted with", () => {
+    const belowClosed = { item: { type: "poem", id: "d" }, arrangement: BOARD, layout: layoutWithOpen("winter") } as const;
+
+    const outcome = resolveKeyboardDrag("ArrowUp", belowClosed);
+
+    // The closed collection takes it first; an open one would take it last.
+    expect(outcome.kind).toBe("moved");
+    if (outcome.kind === "moved") expect(poemIds(outcome.arrangement, "autumn")).toEqual(["d", "a", "b", "c"]);
   });
 
   // implements FR-7 of drag-and-drop-ordering

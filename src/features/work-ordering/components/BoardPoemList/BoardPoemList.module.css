@@ -13,7 +13,8 @@
   flex-direction: column;
   gap: 0.75rem;
   margin: 0;
-  padding: 0;
+  /* With a row's 1 px border, a collection's side padding: all handles and titles of the board start on one line. */
+  padding: 0 0.1875rem;
   list-style: none;
 }
 

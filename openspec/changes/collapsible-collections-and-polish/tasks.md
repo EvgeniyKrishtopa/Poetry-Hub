@@ -16,13 +16,13 @@
 
 ## 3. Closed collections and counts on the author's board <!-- judgement-heavy -->
 
-- [ ] 3.1 NFR-2: before any change to the board, run the check of 6.3 once and record which routes load the drag-and-drop library today; a public route already does → stop and ask the owner, it is a fault of its own
-- [ ] 3.2 FR-6, NFR-3: move the board's hooks, `board-dnd-config.ts` and `board-drag-ids.ts` to `work-ordering/hooks/` with no change in behaviour; only import paths change in the tests
-- [ ] 3.3 FR-4: `BoardLayout` in the model: places of a closed collection, no free list when the layout has none, a pointer drop on a closed row goes first; unit tests, existing ones extended
-- [ ] 3.4 FR-3, NFR-6: the board's count, total and button texts in its messages module, with the copy test
-- [ ] 3.5 FR-3, FR-4, FR-5, NFR-4, NFR-5: the collection row with the count (under the title below 640 px), the bold title, the button, and the lines of FR-5; the open ids in `SortableWorkBoard`; the total above the lists; the skeleton shows closed rows
-- [ ] 3.6 FR-4: a closed row accepts a held poem and shows it alone under the title; the buttons do nothing while an item is held; focus goes to the collection's button after a stored drop, looked up inside the board and once per stored drop
-- [ ] 3.7 FR-3, FR-4, FR-5, NFR-4: component tests: the bold title, the count under the title and the lines by their classes, the button while a poem is held, a board hidden and shown again keeps its open collections and does not move focus, with a stored drop and with an alert, closed at first, an empty collection without a button, a drop on a closed collection, a refused drop, a step through a closed collection with the keyboard, focus after the drop, also with the collection opened while the move is sending, and no focus jump when it is opened later, an opened collection emptied and filled again, counts during and after a move
+- [x] 3.1 NFR-2: before any change to the board, run the check of 6.3 once and record which routes load the drag-and-drop library today; a public route already does → stop and ask the owner, it is a fault of its own
+- [x] 3.2 FR-6, NFR-3: move the board's hooks, `board-dnd-config.ts` and `board-drag-ids.ts` to `work-ordering/hooks/` with no change in behaviour; only import paths change in the tests
+- [x] 3.3 FR-4: `BoardLayout` in the model: places of a closed collection, no free list when the layout has none, a pointer drop on a closed row goes first; unit tests, existing ones extended
+- [x] 3.4 FR-3, NFR-6: the board's count, total and button texts in its messages module, with the copy test
+- [x] 3.5 FR-3, FR-4, FR-5, NFR-4, NFR-5: the collection row with the count (under the title below 640 px), the bold title, the button, and the lines of FR-5; the open ids in `SortableWorkBoard`; the total above the lists; the skeleton shows closed rows
+- [x] 3.6 FR-4: a closed row accepts a held poem and shows it alone under the title; the buttons do nothing while an item is held; focus goes to the collection's button after a stored drop, looked up inside the board and once per stored drop
+- [x] 3.7 FR-3, FR-4, FR-5, NFR-4: component tests: the bold title, the count under the title and the lines by their classes, the button while a poem is held, a board hidden and shown again keeps its open collections and does not move focus, with a stored drop and with an alert, closed at first, an empty collection without a button, a drop on a closed collection, a refused drop, a step through a closed collection with the keyboard, focus after the drop, also with the collection opened while the move is sending, and no focus jump when it is opened later, an opened collection emptied and filled again, counts during and after a move
 
 ## 4. Ordering on the collection's own page <!-- judgement-heavy -->
 

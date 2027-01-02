@@ -10,6 +10,12 @@ export interface PoemSpot {
   readonly total: number;
 }
 
+/** All the author's poems on the board, those in collections and the free ones together. */
+export function countPoems(arrangement: Arrangement): number {
+  const collected = arrangement.collections.reduce((sum, collection) => sum + collection.poems.length, 0);
+  return collected + arrangement.freePoems.length;
+}
+
 /** The poem's spot, or `undefined` when no list holds it (a stale event). */
 export function findPoem(arrangement: Arrangement, poemId: string): PoemSpot | undefined {
   for (const collection of arrangement.collections) {
