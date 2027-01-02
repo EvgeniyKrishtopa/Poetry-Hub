@@ -1,29 +1,46 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
+import type { ComponentProps, ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { requireSession } from "@/features/auth";
-import { CollectionPoemsOrder } from "@/features/work-ordering";
+import { CollectionPage } from "@/features/collection-management";
 import { type ConnectionStatus, useConnectionStatus } from "@/shared/lib/network/use-connection-status";
 
-import { CollectionContent } from "../../components/CollectionContent/CollectionContent";
-import { getCollectionPoemChoices, listCollectedPoems } from "../../dal/collection-poems";
-import { getOwnCollection } from "../../dal/own-collections";
-import type { CollectedPoem } from "../../model/collection-management.types";
+import CollectionRoutePage from "../(authorized)/account/poems/collections/[collectionId]/page";
 
-// The page with the real list in its slot, as the route composes them. The stored poems of the next render stand for
-// what another tab left in the database.
+// The collection's page with the ordering list in its slot, as the route composes them: neither feature may know the
+// other, so the two are tested together here. Only their reads and actions are replaced. The stored poems of the next
+// render stand for what another tab left in the database.
 
-const { movePoemAction } = vi.hoisted(() => ({ movePoemAction: vi.fn() }));
+interface StoredPoem {
+  readonly collectionId: string;
+  readonly id: string;
+  readonly title: string;
+}
+
+/** What `CollectionPage` renders: its root, the boundary inside, and the async content inside that. */
+type ContentElement = ReactElement<object, (props: object) => Promise<ReactElement>>;
+type PageElement = ReactElement<{ readonly children: ReactElement<{ readonly children: ContentElement }> }>;
+
+const { getOwnCollection, getCollectionPoemChoices, listCollectedPoems, movePoemAction } = vi.hoisted(() => ({
+  getOwnCollection: vi.fn(),
+  getCollectionPoemChoices: vi.fn(),
+  listCollectedPoems: vi.fn(),
+  movePoemAction: vi.fn(),
+}));
 
 vi.mock("@/features/auth", () => ({ requireSession: vi.fn() }));
+vi.mock("@/features/collection-management/dal/own-collections", () => ({
+  getOwnCollection,
+  getOwnCollectionTitle: vi.fn(),
+}));
+vi.mock("@/features/collection-management/dal/collection-poems", () => ({
+  getCollectionPoemChoices,
+  listCollectedPoems,
+}));
 vi.mock("@/features/work-ordering/actions/move-poem.actions", () => ({ movePoemAction }));
-vi.mock("@/features/work-ordering/actions/move-collection.actions", () => ({ moveCollectionAction: vi.fn() }));
 vi.mock("@/shared/lib/network/use-connection-status", () => ({ useConnectionStatus: vi.fn() }));
-vi.mock("../../dal/own-collections", () => ({ getOwnCollection: vi.fn() }));
-vi.mock("../../dal/collection-poems", () => ({ getCollectionPoemChoices: vi.fn(), listCollectedPoems: vi.fn() }));
-vi.mock("../../actions/delete-collection.actions", () => ({ deleteCollectionAction: vi.fn() }));
-vi.mock("../../actions/check-collection-poems.actions", () => ({ checkCollectionPoemsAction: vi.fn() }));
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
@@ -35,7 +52,7 @@ const COLLECTION_ID = "40000000-0000-4000-8000-000000000031";
 const OFFLINE_TEXT = "Нет подключения к интернету. Сохранение станет доступно, когда связь восстановится.";
 const STALE_TEXT = "Список изменился в другой вкладке. Мы обновили его — попробуйте ещё раз.";
 
-const POEMS: readonly CollectedPoem[] = ["А", "Б", "В"].map((title) => ({
+const POEMS: readonly StoredPoem[] = ["А", "Б", "В"].map((title) => ({
   collectionId: COLLECTION_ID,
   id: `poem-${title}`,
   title,
@@ -45,24 +62,30 @@ function setConnection(status: ConnectionStatus) {
   vi.mocked(useConnectionStatus).mockReturnValue(status);
 }
 
-function setStoredPoems(poems: readonly CollectedPoem[]) {
-  vi.mocked(listCollectedPoems).mockResolvedValue({ ok: true, poems });
+function setStoredPoems(poems: readonly StoredPoem[]) {
+  listCollectedPoems.mockResolvedValue({ ok: true, poems });
 }
 
-function content() {
-  return CollectionContent({
-    collectionId: Promise.resolve(COLLECTION_ID),
-    renderPoems: (collection) => <CollectionPoemsOrder collection={collection} />,
-  });
+/** The route's page, down to the content its boundary streams: a test can't render an async component itself. */
+async function routeContent(): Promise<ReactElement> {
+  const route = CollectionRoutePage({
+    params: Promise.resolve({ collectionId: COLLECTION_ID }),
+    searchParams: Promise.resolve({}),
+  }) as ReactElement<{ readonly children: ReactElement<ComponentProps<typeof CollectionPage>> }>;
+  const { props } = route.props.children;
+  const page = CollectionPage(props) as PageElement;
+  const boundary = page.props.children;
+  const content = boundary.props.children;
+  return content.type(content.props);
 }
 
-async function renderContent() {
-  const element = await content();
-  const view = render(element);
+async function renderPage() {
+  const content = await routeContent();
+  const view = render(content);
 
   /** What the server's refresh does after an answer. */
   async function refresh() {
-    const refreshed = await content();
+    const refreshed = await routeContent();
     view.rerender(refreshed);
   }
 
@@ -92,18 +115,31 @@ beforeEach(() => {
     aal: "aal1",
     amr: [],
   });
-  vi.mocked(getOwnCollection).mockResolvedValue({
+  getOwnCollection.mockResolvedValue({
     ok: true,
     collection: { id: COLLECTION_ID, title: "Осень", description: null },
   });
-  vi.mocked(getCollectionPoemChoices).mockResolvedValue({ ok: true, choices: [] });
+  getCollectionPoemChoices.mockResolvedValue({ ok: true, choices: [] });
 });
 
-describe("CollectionContent with the ordering list", () => {
+describe("/account/poems/collections/[collectionId] page", () => {
+  // implements FR-6, NFR-3 of collapsible-collections-and-polish
+  it("sends a move with this collection as both ends", async () => {
+    const user = userEvent.setup();
+    movePoemAction.mockResolvedValue({ data: { ok: true } });
+    await renderPage();
+
+    await moveLastPoemUp(user);
+
+    const collection = { kind: "collection", collectionId: COLLECTION_ID };
+    const move = { poemId: "poem-В", from: collection, to: collection, toIndex: 1 };
+    expect(movePoemAction).toHaveBeenCalledExactlyOnceWith(move);
+  });
+
   // implements FR-6 of collapsible-collections-and-polish
   it("disables every handle while offline and shows exactly one notice", async () => {
     setConnection("offline");
-    await renderContent();
+    await renderPage();
 
     for (const title of ["А", "Б", "В"]) expect(handle(title)).toBeDisabled();
     // The closed delete dialog holds a notice of its own, seen only while the dialog is open (FR-14).
@@ -119,12 +155,9 @@ describe("CollectionContent with the ordering list", () => {
       answerMove = resolve;
     });
     movePoemAction.mockReturnValue(answer);
-    const page = await renderContent();
+    const page = await renderPage();
 
     await moveLastPoemUp(user);
-    const collection = { kind: "collection", collectionId: COLLECTION_ID };
-    const move = { poemId: "poem-В", from: collection, to: collection, toIndex: 1 };
-    expect(movePoemAction).toHaveBeenCalledExactlyOnceWith(move);
     setStoredPoems([]);
     await page.refresh();
     await act(async () => answerMove({ data: { ok: false, reason: "stale" } }));
@@ -139,8 +172,8 @@ describe("CollectionContent with the ordering list", () => {
 
   // implements FR-6 of collapsible-collections-and-polish
   it("ends in the 404 page when the refresh finds the collection deleted in another tab", async () => {
-    const page = await renderContent();
-    vi.mocked(getOwnCollection).mockResolvedValue({ ok: false, reason: "not-found" });
+    const page = await renderPage();
+    getOwnCollection.mockResolvedValue({ ok: false, reason: "not-found" });
 
     await expect(page.refresh()).rejects.toThrow("NEXT_NOT_FOUND");
   });
@@ -148,7 +181,7 @@ describe("CollectionContent with the ordering list", () => {
   // implements FR-6 of collapsible-collections-and-polish
   it("leaves no element with content between the title and the buttons of an empty collection", async () => {
     setStoredPoems([]);
-    await renderContent();
+    await renderPage();
 
     const title = screen.getByRole("heading", { level: 1 }).parentElement;
     const wrapper = title?.nextElementSibling;
