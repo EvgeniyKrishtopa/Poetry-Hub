@@ -104,6 +104,20 @@ describe("AddToHomeButton for a chosen entry", () => {
   });
 
   // implements FR-7 of collapsible-collections-and-polish
+  it("shows the message with focus when the refreshed page comes before the answer", async () => {
+    const answer = holdAnswer();
+    const control = renderControl("poem");
+    await press();
+
+    control.refresh(true);
+    expect(control.container).toBeEmptyDOMElement();
+    await answer({ ok: true, status: "added" });
+
+    expectFocusOnMessage(ADD_TO_HOME_COPY.added);
+    expect(button()).not.toBeInTheDocument();
+  });
+
+  // implements FR-7 of collapsible-collections-and-polish
   it("renders nothing, not even an empty box, without a message", () => {
     const { container } = renderControl("poem", true);
 
