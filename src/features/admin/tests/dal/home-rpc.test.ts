@@ -4,7 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createSupabaseServerClient } from "@/shared/lib/supabase/server";
 
-import { addHomeAuthor, addHomePoem, listHomeEntries, moveHomeEntry, removeHomeEntry } from "../../dal/home-rpc";
+import {
+  addHomeAuthor,
+  addHomePoem,
+  listHomeEntries,
+  moveHomeEntry,
+  removeHomeEntry,
+  replaceHomeEntry,
+} from "../../dal/home-rpc";
 import {
   AUTHOR_PROFILE_ID,
   expectNothingSecretLogged,
@@ -138,6 +145,36 @@ describe("home-rpc", () => {
       rpc.mockResolvedValue(ok({ status: "stale" }));
 
       await expect(removeHomeEntry({ kind: "poem", id: POEM_ID })).resolves.toEqual({ ok: false, failure: "unknown" });
+    });
+  });
+
+  describe("replaceHomeEntry", () => {
+    const input = { kind: "poem", id: POEM_ID, replacedId: AUTHOR_PROFILE_ID } as const;
+
+    // implements FR-8 of collapsible-collections-and-polish
+    it("sends the kind, the new id and the id to replace", async () => {
+      rpc.mockResolvedValue(ok({ status: "replaced" }));
+
+      await expect(replaceHomeEntry(input)).resolves.toEqual({ ok: true, status: "replaced" });
+      expect(rpc).toHaveBeenCalledExactlyOnceWith("admin_replace_home_entry", {
+        kind: "poem",
+        id: POEM_ID,
+        replaced_id: AUTHOR_PROFILE_ID,
+      });
+    });
+
+    // implements FR-8 of collapsible-collections-and-polish
+    it.each(["replaced", "already-in-list", "stale", "not-found"])("returns the answer %s", async (status) => {
+      rpc.mockResolvedValue(ok({ status }));
+
+      await expect(replaceHomeEntry(input)).resolves.toEqual({ ok: true, status });
+    });
+
+    // implements FR-8 of collapsible-collections-and-polish
+    it.each(["added", "limit-reached", "removed"])("refuses %s, which is not a replace status", async (status) => {
+      rpc.mockResolvedValue(ok({ status }));
+
+      await expect(replaceHomeEntry(input)).resolves.toEqual({ ok: false, failure: "unknown" });
     });
   });
 

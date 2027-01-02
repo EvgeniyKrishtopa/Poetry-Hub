@@ -159,6 +159,9 @@ Push every migration **before** the app ships. On an empty project one command a
       `SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key; the run refuses any other key). Then run the workflow by
       hand (Actions → Keep-alive → Run workflow): its log shows `keep-alive: status 200`, not the "not configured"
       notice (`docs/environment.md`, Keep-alive).
+- [ ] `collapsible-collections-and-polish`, **before its merge into `main`** (the merge deploys the app): back up first
+      (`npm run db:backup`), then `npx supabase db push --remote=<ref>` applies
+      `20270102160000_replace_home_entry.sql` (`docs/environment.md`, Replace home entry migration).
 - [x] Both buckets (`author-photos`, `poem-illustrations`) are public, 5 MiB, `image/png` and `image/jpeg`.
 - [x] **[hardening]** The push created these (SQL editor queries are in `docs/environment.md`):
   - [x] trigger `only_admins_get_a_factor` on `auth.mfa_factors`;

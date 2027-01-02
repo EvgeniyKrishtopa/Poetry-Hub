@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
+import { Activity, createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Dialog } from "../Dialog/Dialog";
@@ -181,6 +181,43 @@ describe("Dialog", () => {
         act(() => vi.runAllTimers());
 
         expect(dialog).not.toHaveAttribute("open");
+        expect(onClose).toHaveBeenCalledOnce();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    // implements FR-8 of collapsible-collections-and-polish: a page left in the middle of a call
+    it("stays closed when its page is hidden, and holds itself open again once the page is back", () => {
+      vi.useFakeTimers();
+      try {
+        const ref = createRef<HTMLDialogElement>();
+        const onClose = vi.fn();
+        const page = (mode: "visible" | "hidden") => (
+          <Activity mode={mode}>
+            <Dialog ref={ref} title={TITLE} closeLabel={CLOSE_LABEL} onClose={onClose} closable={false}>
+              {CONTENT_LABEL}
+            </Dialog>
+          </Activity>
+        );
+        const { rerender } = render(page("visible"));
+        ref.current?.showModal();
+        const dialog = screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
+
+        rerender(page("hidden"));
+        // The page's ref is empty by now, so the caller closes the element it opened.
+        dialog.close();
+        act(() => vi.runAllTimers());
+
+        expect(dialog).not.toHaveAttribute("open");
+        expect(onClose).toHaveBeenCalledOnce();
+
+        rerender(page("visible"));
+        dialog.showModal();
+        dialog.close();
+        act(() => vi.runAllTimers());
+
+        expect(dialog).toHaveAttribute("open");
         expect(onClose).toHaveBeenCalledOnce();
       } finally {
         vi.useRealTimers();

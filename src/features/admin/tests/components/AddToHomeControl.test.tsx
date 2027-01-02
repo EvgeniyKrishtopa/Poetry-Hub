@@ -16,6 +16,7 @@ vi.mock("../../dal/admin-check", () => ({ checkMayModerateAuthor: vi.fn() }));
 vi.mock("../../dal/home-rpc", () => ({ listHomeEntries: vi.fn() }));
 vi.mock("../../actions/add-home-poem.actions", () => ({ addHomePoemAction: vi.fn() }));
 vi.mock("../../actions/add-home-author.actions", () => ({ addHomeAuthorAction: vi.fn() }));
+vi.mock("../../actions/replace-home-entry.actions", () => ({ replaceHomeEntryAction: vi.fn() }));
 
 const SIGNED_IN = { state: "signed-in", userId: "8f14e45f-ceea-4e67-a1b2-3c4d5e6f7a8b", aal: "aal1", amr: [] } as const;
 const POEM_ID = "30000000-0000-4000-8000-000000000051";

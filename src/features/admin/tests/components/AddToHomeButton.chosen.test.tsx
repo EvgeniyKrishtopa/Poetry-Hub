@@ -9,10 +9,11 @@ import { addHomeAuthorAction } from "../../actions/add-home-author.actions";
 import { addHomePoemAction } from "../../actions/add-home-poem.actions";
 import { AddToHomeButton } from "../../components/AddToHomeButton/AddToHomeButton";
 import { ADD_TO_HOME_COPY } from "../../model/admin-messages";
-import type { HomeActionResult, HomeAddStatus, HomeEntryKind } from "../../model/home-entry.types";
+import type { HomeAddResult, HomeEntryKind } from "../../model/home-entry.types";
 
 vi.mock("../../actions/add-home-poem.actions", () => ({ addHomePoemAction: vi.fn() }));
 vi.mock("../../actions/add-home-author.actions", () => ({ addHomeAuthorAction: vi.fn() }));
+vi.mock("../../actions/replace-home-entry.actions", () => ({ replaceHomeEntryAction: vi.fn() }));
 const connection = vi.hoisted(() => ({ status: "online" as "online" | "offline" }));
 vi.mock("@/shared/lib/network/use-connection", () => ({
   useConnection: () => ({ status: connection.status, isOnline: connection.status === "online" }),
@@ -25,7 +26,7 @@ afterEach(() => {
 
 const ENTRY_ID = "30000000-0000-4000-8000-000000000051";
 
-type Answer = HomeActionResult<HomeAddStatus>;
+type Answer = HomeAddResult;
 type PoemResponse = Awaited<ReturnType<typeof addHomePoemAction>>;
 type AuthorResponse = Awaited<ReturnType<typeof addHomeAuthorAction>>;
 
@@ -139,7 +140,11 @@ describe("AddToHomeButton for a chosen entry", () => {
 
   // implements FR-7 of collapsible-collections-and-polish
   it.each([
-    ["a full list", { ok: true, status: "limit-reached" }, ADD_TO_HOME_COPY.limitReached.poem],
+    [
+      "a full list that can't be read",
+      { ok: true, status: "limit-reached", entries: null },
+      ADD_TO_HOME_COPY.limitReached.poem,
+    ],
     ["a poem that is gone", { ok: true, status: "not-found" }, ADD_TO_HOME_COPY.notFound.poem],
     ["a failed call", { ok: false, reason: "unavailable" }, ADD_TO_HOME_COPY.failed],
   ] as const)("keeps the button after %s, with focus on the message", async (_case, answer, text) => {
@@ -191,7 +196,7 @@ describe("AddToHomeButton on a page the app keeps", () => {
     await press();
 
     page.leave(false);
-    await answer({ ok: true, status: "limit-reached" });
+    await answer({ ok: true, status: "limit-reached", entries: null });
     page.comeBack(false);
 
     expect(screen.queryByText(ADD_TO_HOME_COPY.limitReached.poem)).not.toBeInTheDocument();

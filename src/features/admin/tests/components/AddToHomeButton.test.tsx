@@ -9,11 +9,12 @@ import { addHomeAuthorAction } from "../../actions/add-home-author.actions";
 import { addHomePoemAction } from "../../actions/add-home-poem.actions";
 import { AddToHomeButton } from "../../components/AddToHomeButton/AddToHomeButton";
 import { ADD_TO_HOME_COPY } from "../../model/admin-messages";
-import type { HomeActionResult, HomeAddStatus } from "../../model/home-entry.types";
+import type { HomeAddResult } from "../../model/home-entry.types";
 
 vi.mock("../../actions/add-home-poem.actions", () => ({ addHomePoemAction: vi.fn() }));
 vi.mock("../../actions/add-home-author.actions", () => ({ addHomeAuthorAction: vi.fn() }));
-const connection = vi.hoisted(() => ({ status: "online" as "online" | "offline" }));
+vi.mock("../../actions/replace-home-entry.actions", () => ({ replaceHomeEntryAction: vi.fn() }));
+const connection = vi.hoisted(() => ({ status: "online" as "online" | "slow" | "offline" }));
 vi.mock("@/shared/lib/network/use-connection", () => ({
   useConnection: () => ({ status: connection.status, isOnline: connection.status === "online" }),
 }));
@@ -29,7 +30,7 @@ const PROFILE_ID = "11111111-2222-4333-8444-555555555555";
 
 type PoemResponse = Awaited<ReturnType<typeof addHomePoemAction>>;
 /** The safe-action response around a result; the type comes from the mock it is handed to (poem or author action). */
-function respond<Response>(result: HomeActionResult<HomeAddStatus>): Response {
+function respond<Response>(result: HomeAddResult): Response {
   return { data: result } as Response;
 }
 
@@ -80,10 +81,24 @@ describe("AddToHomeButton", () => {
     expect(screen.getByText(ADD_TO_HOME_COPY.added)).toBeInTheDocument();
   });
 
+  // implements FR-8 of home-page-sections, FR-8 of collapsible-collections-and-polish
+  it.each([
+    ["poem", ADD_TO_HOME_COPY.limitReached.poem],
+    ["author", ADD_TO_HOME_COPY.limitReached.author],
+  ] as const)("names the limit for a full %s list that can't be read, and opens no dialog", async (kind, text) => {
+    const answer = { ok: true, status: "limit-reached", entries: null } as const;
+    vi.mocked(addHomePoemAction).mockResolvedValue(respond(answer));
+    vi.mocked(addHomeAuthorAction).mockResolvedValue(respond(answer));
+    render(<AddToHomeButton kind={kind} id={PROFILE_ID} isChosen={false} />);
+
+    await press();
+
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { hidden: true })).not.toBeInTheDocument();
+  });
+
   // implements FR-8 of home-page-sections
   it.each([
-    ["poem", "limit-reached", ADD_TO_HOME_COPY.limitReached.poem],
-    ["author", "limit-reached", ADD_TO_HOME_COPY.limitReached.author],
     ["poem", "already-in-list", ADD_TO_HOME_COPY.alreadyInList],
     ["poem", "not-found", ADD_TO_HOME_COPY.notFound.poem],
     ["author", "not-found", ADD_TO_HOME_COPY.notFound.author],
@@ -161,17 +176,28 @@ describe("AddToHomeButton", () => {
     expect(screen.getByText(ADD_TO_HOME_COPY.alreadyInList)).toBeInTheDocument();
   });
 
-  // implements FR-8 of home-page-sections
-  it("disables the button offline, says why and sends nothing", async () => {
-    connection.status = "offline";
+  // implements FR-8 of home-page-sections, FR-8 of collapsible-collections-and-polish
+  it.each(["offline", "slow"] as const)(
+    "on a connection that is %s marks the button as disabled but focusable, says why and sends nothing",
+    async (status) => {
+      connection.status = status;
+      render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
+
+      const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
+      await userEvent.click(button);
+
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(button).toHaveFocus();
+      expect(screen.getByText(CONNECTION_NOTICE_MESSAGES[status])).toBeInTheDocument();
+      expect(addHomePoemAction).not.toHaveBeenCalled();
+    },
+  );
+
+  // implements FR-8 of collapsible-collections-and-polish
+  it("does not mark the button as disabled on a normal connection", () => {
     render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
-    const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
-    await userEvent.click(button);
-
-    expect(button).toBeDisabled();
-    expect(screen.getByText(CONNECTION_NOTICE_MESSAGES.offline)).toBeInTheDocument();
-    expect(addHomePoemAction).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: ADD_TO_HOME_COPY.button })).not.toHaveAttribute("aria-disabled");
   });
 
   // implements FR-8 of home-page-sections

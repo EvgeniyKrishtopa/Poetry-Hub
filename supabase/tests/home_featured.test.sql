@@ -1,11 +1,12 @@
 -- The admin's choice for the home page: two closed tables, the guarded functions, the admin's list and the public
--- read of the chosen ids (home-page-sections, design D1 to D3; migration 20261121140000_home_featured.sql).
+-- read of the chosen ids (home-page-sections, design D1 to D3; migration 20261121140000_home_featured.sql), and the
+-- replacement of a chosen entry (20270102160000_replace_home_entry.sql).
 -- Run against the local stack: npx supabase test db
 begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(121);
+select plan(155);
 
 -- Start from empty content tables, so the checks below see only these fixtures and not the local seed. The whole
 -- file runs in one transaction that is rolled back, so the seed survives.
@@ -99,25 +100,25 @@ select is_empty(
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public'
       and p.proname in ('admin_add_home_poem', 'admin_add_home_author', 'admin_move_home_entry',
-        'admin_remove_home_entry', 'admin_list_home_entries')
+        'admin_remove_home_entry', 'admin_list_home_entries', 'admin_replace_home_entry')
       and (
         not p.prosecdef
         or p.proconfig is null
         or not ('search_path=""' = any (p.proconfig))
         or p.prosrc !~ 'perform\s+public\.assert_admin\s*\('
       )$$,
-  'every new admin function is security definer, has an empty search_path and calls assert_admin()');
+  'every home admin function is security definer, has an empty search_path and calls assert_admin()');
 
 select is(
   (select count(*)::int from unnest(array[
       'public.admin_add_home_poem(uuid)', 'public.admin_add_home_author(uuid)',
       'public.admin_move_home_entry(text, uuid, integer, integer)', 'public.admin_remove_home_entry(text, uuid)',
-      'public.admin_list_home_entries()'
+      'public.admin_list_home_entries()', 'public.admin_replace_home_entry(text, uuid, uuid)'
     ]) f
     where has_function_privilege('authenticated', f, 'execute')
       and not has_function_privilege('anon', f, 'execute')
       and not has_function_privilege('public', f, 'execute')),
-  5, 'the new admin functions are executable by authenticated only');
+  6, 'the home admin functions are executable by authenticated only');
 
 select is(
   (select count(*)::int from unnest(array[
@@ -155,6 +156,9 @@ select throws_ok($$select public.admin_move_home_entry('poem', 'b0000000-0000-40
   '42501', null, 'anon cannot move an entry');
 select throws_ok($$select public.admin_remove_home_entry('poem', 'b0000000-0000-4000-8000-000000000001')$$,
   '42501', null, 'anon cannot remove an entry');
+select throws_ok($$select public.admin_replace_home_entry('poem', 'b0000000-0000-4000-8000-000000000001',
+    'b0000000-0000-4000-8000-000000000002')$$,
+  '42501', null, 'anon cannot replace an entry');
 select throws_ok($$select * from public.admin_list_home_entries()$$, '42501', null, 'anon cannot list the entries');
 select throws_ok($$select * from public.home_featured_poems$$, '42501', null, 'anon cannot read the poem table');
 select throws_ok($$select * from public.home_featured_authors$$, '42501', null, 'anon cannot read the author table');
@@ -172,6 +176,9 @@ select throws_ok($$select public.admin_move_home_entry('poem', 'b0000000-0000-40
   '42501', 'not an admin', 'a non-admin cannot move an entry');
 select throws_ok($$select public.admin_remove_home_entry('poem', 'b0000000-0000-4000-8000-000000000001')$$,
   '42501', 'not an admin', 'a non-admin cannot remove an entry');
+select throws_ok($$select public.admin_replace_home_entry('poem', 'b0000000-0000-4000-8000-000000000001',
+    'b0000000-0000-4000-8000-000000000002')$$,
+  '42501', 'not an admin', 'a non-admin cannot replace an entry');
 select throws_ok($$select * from public.admin_list_home_entries()$$, '42501', 'not an admin',
   'a non-admin cannot list the entries');
 select throws_ok($$select public.compact_home_featured_poems()$$, '42501', null,
@@ -493,6 +500,148 @@ reset role;
 select is(
   (select array_agg(position order by position) from public.home_featured_poems), array[1, 2, 3]::smallint[],
   'the add closed the gaps both deletes left');
+
+-- ---------- Replacing an entry in place (20270102160000_replace_home_entry.sql) ----------
+-- implements FR-8 of collapsible-collections-and-polish
+-- Both lists start again from fixtures of their own. Poems R1 to R6 are Boris's, and R1 to R4 are chosen; Clara is
+-- not public since the section above, and holds the second of the four author places.
+delete from public.home_featured_poems;
+delete from public.home_featured_authors;
+insert into public.poems (id, author_id, title, text) values
+  ('e0000000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'R1', 'Text'),
+  ('e0000000-0000-4000-8000-000000000002', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'R2', 'Text'),
+  ('e0000000-0000-4000-8000-000000000003', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'R3', 'Text'),
+  ('e0000000-0000-4000-8000-000000000004', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'R4', 'Text'),
+  ('e0000000-0000-4000-8000-000000000005', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'R5', 'Text'),
+  ('e0000000-0000-4000-8000-000000000006', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'R6', 'Text');
+insert into public.author_profiles (id, user_id, first_name, last_name) values
+  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1', '44444444-4444-4444-8444-444444444444', 'Dina', 'Again'),
+  ('a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1', '77777777-7777-4777-8777-777777777777', 'Nina', 'Named');
+insert into public.home_featured_poems (poem_id, position, created_at) values
+  ('e0000000-0000-4000-8000-000000000001', 1, '2020-01-01 00:00:00+00'),
+  ('e0000000-0000-4000-8000-000000000002', 2, '2020-01-01 00:00:00+00'),
+  ('e0000000-0000-4000-8000-000000000003', 3, '2020-01-01 00:00:00+00'),
+  ('e0000000-0000-4000-8000-000000000004', 4, '2020-01-01 00:00:00+00');
+insert into public.home_featured_authors (author_id, position) values
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 1),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 2),
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 3),
+  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1', 4);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","aal":"aal1"}', true);
+select throws_ok($$select public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000005',
+    'e0000000-0000-4000-8000-000000000002')$$,
+  '42501', 'not an admin', 'an admin without the second factor cannot replace an entry');
+
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated","aal":"aal2"}', true);
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'poem' order by entry_position),
+  array['R1', 'R2', 'R3', 'R4'], 'the refused call replaced nothing');
+
+select throws_ok($$select public.admin_replace_home_entry('collection', 'e0000000-0000-4000-8000-000000000005',
+    'e0000000-0000-4000-8000-000000000002')$$,
+  '22023', null, 'a replacement of an unknown kind is refused');
+select throws_ok($$select public.admin_replace_home_entry(null, 'e0000000-0000-4000-8000-000000000005',
+    'e0000000-0000-4000-8000-000000000002')$$,
+  '22023', null, 'a replacement with no kind is refused');
+select throws_ok($$select public.admin_replace_home_entry('poem', null, 'e0000000-0000-4000-8000-000000000002')$$,
+  '22023', null, 'a replacement with no new entry is refused');
+select throws_ok($$select public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000005', null)$$,
+  '22023', null, 'a replacement with no entry to replace is refused');
+
+-- The answers that write nothing, on the full list R1 to R4.
+select is(public.admin_replace_home_entry('poem', 'ffffffff-0000-4000-8000-000000000000',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'not-found',
+  'a poem that does not exist answers not-found');
+select is(public.admin_replace_home_entry('poem', 'c0000000-0000-4000-8000-000000000006',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'not-found',
+  'a poem of an author who is not public answers not-found');
+select is(public.admin_replace_home_entry('poem', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'not-found',
+  'an author does not take a poem''s place');
+select is(public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000003',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'already-in-list',
+  'a chosen poem answers already-in-list');
+select is(public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000002',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'already-in-list',
+  'a poem in its own place answers already-in-list');
+select is(public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000005',
+    'b0000000-0000-4000-8000-000000000003') ->> 'status', 'stale',
+  'an entry that is not in the list answers stale');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'poem' order by entry_position),
+  array['R1', 'R2', 'R3', 'R4'], 'none of these answers changed the list');
+
+select is(public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000005',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'replaced',
+  'an admin replaces the second poem');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'poem' order by entry_position),
+  array['R1', 'R5', 'R3', 'R4'], 'the new poem stands in its place and the others did not move');
+-- Two admins who picked the same entry: the list's lock puts the second call after the first.
+select is(public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000006',
+    'e0000000-0000-4000-8000-000000000002') ->> 'status', 'stale',
+  'replacing the same entry again with another poem answers stale');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'poem' order by entry_position),
+  array['R1', 'R5', 'R3', 'R4'], 'the first replacement stands and the list still holds 4 poems');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'author' order by entry_position),
+  array['Egor Fourth', 'Clara', 'Fedor Fifth', 'Dina Again'], 'the chosen authors are unchanged');
+
+reset role;
+select is(
+  (select array_agg(position order by position) from public.home_featured_poems), array[1, 2, 3, 4]::smallint[],
+  'the stored positions are still 1 to 4');
+select is(
+  array(select fp.poem_id from public.home_featured_poems fp where fp.created_at = now()),
+  array['e0000000-0000-4000-8000-000000000005']::uuid[], 'only the new entry has a new creation time');
+
+-- A deleted poem leaves a gap in the positions, and a replacement keeps to the old entry's own one.
+delete from public.poems where id = 'e0000000-0000-4000-8000-000000000005';
+set local role authenticated;
+select is(public.admin_replace_home_entry('poem', 'e0000000-0000-4000-8000-000000000006',
+    'e0000000-0000-4000-8000-000000000003') ->> 'status', 'replaced',
+  'an entry is replaced in a list with a gap');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'poem' order by entry_position),
+  array['R1', 'R6', 'R4'], 'the new poem stands between the same neighbours');
+reset role;
+select is(
+  (select array_agg(position order by position) from public.home_featured_poems), array[1, 3, 4]::smallint[],
+  'and no stored position moved');
+
+set local role authenticated;
+select is(public.admin_replace_home_entry('author', '99999999-0000-4000-8000-000000000000',
+    'ffffffff-ffff-4fff-8fff-ffffffffffff') ->> 'status', 'not-found',
+  'an author who does not exist answers not-found');
+select is(public.admin_replace_home_entry('author', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    'ffffffff-ffff-4fff-8fff-ffffffffffff') ->> 'status', 'not-found',
+  'an author who is not public answers not-found');
+select is(public.admin_replace_home_entry('author', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    'ffffffff-ffff-4fff-8fff-ffffffffffff') ->> 'status', 'already-in-list',
+  'a chosen author answers already-in-list');
+select is(public.admin_replace_home_entry('author', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1') ->> 'status', 'stale',
+  'an author who is not in the list answers stale');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'author' order by entry_position),
+  array['Egor Fourth', 'Clara', 'Fedor Fifth', 'Dina Again'], 'none of these answers changed the author list');
+
+select is(public.admin_replace_home_entry('author', 'a1a1a1a1-a1a1-41a1-81a1-a1a1a1a1a1a1',
+    'ffffffff-ffff-4fff-8fff-ffffffffffff') ->> 'status', 'replaced',
+  'an admin replaces the third author');
+select is(public.admin_replace_home_entry('author', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    'cccccccc-cccc-4ccc-8ccc-cccccccccccc') ->> 'status', 'replaced',
+  'and an author the home page does not show');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'author' order by entry_position),
+  array['Egor Fourth', 'Boris Active', 'Nina Named', 'Dina Again'], 'each new author stands in the old one''s place');
+select is(
+  array(select label from public.admin_list_home_entries() where kind = 'poem' order by entry_position),
+  array['R1', 'R6', 'R4'], 'the chosen poems are unchanged');
+reset role;
 
 -- The unique position is deferred; `set constraints all immediate` near the top made every statement above check
 -- it at the end of the statement, which is at least as strict as the check at commit. This one proves nothing

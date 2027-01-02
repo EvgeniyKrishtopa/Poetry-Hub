@@ -1,4 +1,4 @@
-// pages: /login, /authors/10000000-0000-4000-8000-000000000005, /authors/10000000-0000-4000-8000-000000000005/poems/30000000-0000-4000-8000-000000000051, /authors/10000000-0000-4000-8000-000000000004/poems/30000000-0000-4000-8000-000000000041, /admin/home
+// pages: /, /login, /authors/10000000-0000-4000-8000-000000000005, /authors/10000000-0000-4000-8000-000000000005/poems/30000000-0000-4000-8000-000000000051, /authors/10000000-0000-4000-8000-000000000004/poems/30000000-0000-4000-8000-000000000042, /admin/home
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
@@ -6,8 +6,11 @@ import { signInAsAdmin } from "./support/sign-in-as-admin";
 
 /** author5 owns four seeded poems (`supabase/seed.sql`), enough to fill the list of four. */
 const FULL_LIST_AUTHOR_ID = "10000000-0000-4000-8000-000000000005";
-/** author4's first seeded poem: the fifth one, which the full list refuses. */
-const FIFTH_POEM_PATH = "/authors/10000000-0000-4000-8000-000000000004/poems/30000000-0000-4000-8000-000000000041";
+/**
+ * author4's second seeded poem: the fifth one, which takes a place in the full list only by replacing another. It has the
+ * title of the poem it replaces, so the titles below stay the same and the home page is checked by the cards' links.
+ */
+const FIFTH_POEM_PATH = "/authors/10000000-0000-4000-8000-000000000004/poems/30000000-0000-4000-8000-000000000042";
 
 /** author5's four poems in the order they are added: the seed's own ids and titles. */
 const POEMS = [
@@ -16,14 +19,22 @@ const POEMS = [
   { id: "30000000-0000-4000-8000-000000000053", title: "Зимний мост" },
   { id: "30000000-0000-4000-8000-000000000054", title: "Утренний двор" },
 ] as const;
+const poemPath = (poem: { id: string }) => `/authors/${FULL_LIST_AUTHOR_ID}/poems/${poem.id}`;
+const [AUTUMN_POEM, REPLACED_POEM, WINTER_POEM, MORNING_POEM] = POEMS;
 
 const ADD_BUTTON = "Показать на главной";
 const ADDED_NOTICE = "Показано на главной.";
-const LIMIT_NOTICE = "На главной уже 4 произведения. Уберите одно на странице /admin/home.";
+const REPLACE_DIALOG = "Заменить произведение на главной";
+const CONFIRM_BUTTON = "Заменить";
+const CANCEL_BUTTON = "Отмена";
+const FEATURED_HEADING = "Избранные произведения";
+/** How long the cached home page may take to show an admin's change; the change expires it at once. */
+const HOME_REFRESH_TIMEOUT_MS = 15_000;
 const PAGE_TITLE = "Главная страница";
 const POEMS_HEADING = "Произведения";
 const AUTHORS_HEADING = "Авторы";
 const AUTHOR_NAME = "Ольга Северина";
+const FIFTH_POEM_AUTHOR_NAME = "Пётр Ласточкин";
 const REMOVE_BUTTON = /^Убрать/;
 /** How long a lifted row waits before the first arrow key, so the library has measured the list. */
 const KEYBOARD_MEASURE_PAUSE_MS = 300;
@@ -65,30 +76,79 @@ async function clearLists(page: Page): Promise<void> {
 }
 
 /** Presses «Показать на главной» on a public page and waits for the result line. */
-async function addFrom(page: Page, path: string, notice: string): Promise<void> {
+async function addFrom(page: Page, path: string): Promise<void> {
   await page.goto(path);
   await waitForHydration(page);
   const button = page.getByRole("button", { name: ADD_BUTTON });
   await expect(button).toBeEnabled();
   await button.click();
-  await expect(page.getByText(notice)).toBeVisible();
+  await expect(page.getByText(ADDED_NOTICE)).toBeVisible();
+}
+
+/** Presses the add-to-home button for the fifth poem: cancels the dialog once, then replaces the entry of this title. */
+async function replaceWithFifthPoem(page: Page, replacedTitle: string): Promise<void> {
+  await page.goto(FIFTH_POEM_PATH);
+  await waitForHydration(page);
+  const button = page.getByRole("button", { name: ADD_BUTTON });
+  const dialog = page.getByRole("dialog", { name: REPLACE_DIALOG });
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(dialog.getByRole("radio")).toHaveCount(POEMS.length);
+  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: CONFIRM_BUTTON })).toBeDisabled();
+
+  await dialog.getByRole("button", { name: CANCEL_BUTTON }).click();
+  await expect(dialog).toBeHidden();
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await dialog.getByRole("radio", { name: replacedTitle }).check();
+  await dialog.getByRole("button", { name: CONFIRM_BUTTON }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(ADDED_NOTICE)).toBeVisible();
+  await expect(button).toHaveCount(0);
+}
+
+/** Reloads the home page until its featured poems link to exactly `paths`, in that order. */
+async function expectFeaturedPoems(page: Page, paths: readonly string[]): Promise<void> {
+  const section = page
+    .getByRole("main")
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { level: 2, name: FEATURED_HEADING, exact: true }) });
+  const links = section.getByRole("listitem").getByRole("link");
+  await expect
+    .poll(
+      async () => {
+        await page.goto("/");
+        return links.evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
+      },
+      { timeout: HOME_REFRESH_TIMEOUT_MS },
+    )
+    .toEqual(paths);
 }
 
 // The shared lists of the home page change, so this runs in the project that runs after the rest; it removes everything it
 // added through the app before it ends.
-// implements FR-8, FR-9, FR-13 of home-page-sections: add, the limit message, reorder by mouse and keyboard, remove.
+// implements FR-8, FR-9, FR-13 of home-page-sections: add, reorder by mouse and keyboard, remove.
+// implements FR-8 of collapsible-collections-and-polish: a fifth poem replaces a chosen one in its place.
 test(
-  "an admin fills the home page's poem list, is refused a fifth, reorders by mouse and keyboard, and removes entries",
+  "an admin fills the home page's poem list, replaces one with a fifth, reorders by mouse and keyboard, and removes entries",
   { tag: ["@home-page-sections"] },
   async ({ page }) => {
     await signInAsAdmin(page);
     await clearLists(page);
 
-    // FR-8: four poems go in, each one a success line; the fifth is refused with the limit text and writes nothing.
+    // FR-8: four poems go in, each one a success line; the fifth takes the place of the second one.
     for (const poem of POEMS) {
-      await addFrom(page, `/authors/${FULL_LIST_AUTHOR_ID}/poems/${poem.id}`, ADDED_NOTICE);
+      await addFrom(page, poemPath(poem));
     }
-    await addFrom(page, FIFTH_POEM_PATH, LIMIT_NOTICE);
+    await replaceWithFifthPoem(page, REPLACED_POEM.title);
+    await expectFeaturedPoems(page, [
+      poemPath(AUTUMN_POEM),
+      FIFTH_POEM_PATH,
+      poemPath(WINTER_POEM),
+      poemPath(MORNING_POEM),
+    ]);
 
     // FR-9: the page lists the four in the order added, each under the poem's author.
     await page.goto("/admin/home");
@@ -96,7 +156,8 @@ test(
     const main = page.getByRole("main");
     const poems = main.getByRole("region", { name: POEMS_HEADING });
     await expect.poll(() => rowTitles(poems)).toEqual(POEMS.map((poem) => poem.title));
-    await expect(poems.getByText(AUTHOR_NAME)).toHaveCount(POEMS.length);
+    await expect(poems.getByText(AUTHOR_NAME)).toHaveCount(POEMS.length - 1);
+    await expect(poems.getByText(FIFTH_POEM_AUTHOR_NAME)).toHaveCount(1);
 
     // FR-9, FR-13: a mouse drop of the last entry on the first one is saved and survives a reload.
     await dragOnto(page, handleOf(poems, "Утренний двор"), poems.getByRole("listitem").first());
@@ -129,13 +190,13 @@ test(
     await waitForHydration(page);
     await expect.poll(() => rowTitles(poems)).toEqual(["Утренний двор", "Осенний сад", "Зимний мост", "Ночной вокзал"]);
 
-    // FR-9: remove one entry; the others keep their order and the freed slot takes the fifth poem.
+    // FR-9: remove one entry; the others keep their order and the freed slot takes the poem that was replaced.
     await poems.getByRole("button", { name: "Убрать «Осенний сад» с главной" }).click();
     await expect.poll(() => rowTitles(poems)).toEqual(["Утренний двор", "Зимний мост", "Ночной вокзал"]);
-    await addFrom(page, FIFTH_POEM_PATH, ADDED_NOTICE);
+    await addFrom(page, poemPath(REPLACED_POEM));
 
     // FR-8, FR-9: an author goes into the other list, and leaves it again.
-    await addFrom(page, `/authors/${FULL_LIST_AUTHOR_ID}`, ADDED_NOTICE);
+    await addFrom(page, `/authors/${FULL_LIST_AUTHOR_ID}`);
     await page.goto("/admin/home");
     await waitForHydration(page);
     const authors = main.getByRole("region", { name: AUTHORS_HEADING });
