@@ -28,8 +28,6 @@ const REPLACE_DIALOG = "Заменить произведение на глав�
 const CONFIRM_BUTTON = "Заменить";
 const CANCEL_BUTTON = "Отмена";
 const FEATURED_HEADING = "Избранные произведения";
-/** How long the cached home page may take to show an admin's change; the change expires it at once. */
-const HOME_REFRESH_TIMEOUT_MS = 15_000;
 const PAGE_TITLE = "Главная страница";
 const POEMS_HEADING = "Произведения";
 const AUTHORS_HEADING = "Авторы";
@@ -109,21 +107,16 @@ async function replaceWithFifthPoem(page: Page, replacedTitle: string): Promise<
   await expect(button).toHaveCount(0);
 }
 
-/** Reloads the home page until its featured poems link to exactly `paths`, in that order. */
+/** Opens the home page once: its featured poems link to exactly `paths`, in that order, with no second request. */
 async function expectFeaturedPoems(page: Page, paths: readonly string[]): Promise<void> {
   const section = page
     .getByRole("main")
     .locator("section")
     .filter({ has: page.getByRole("heading", { level: 2, name: FEATURED_HEADING, exact: true }) });
   const links = section.getByRole("listitem").getByRole("link");
+  await page.goto("/");
   await expect
-    .poll(
-      async () => {
-        await page.goto("/");
-        return links.evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
-      },
-      { timeout: HOME_REFRESH_TIMEOUT_MS },
-    )
+    .poll(() => links.evaluateAll((cards) => cards.map((card) => card.getAttribute("href"))))
     .toEqual(paths);
 }
 
@@ -138,10 +131,12 @@ test(
     await signInAsAdmin(page);
     await clearLists(page);
 
-    // FR-8: four poems go in, each one a success line; the fifth takes the place of the second one.
+    // FR-8: four poems go in, each one a success line; the fifth takes the place of the second one. The home page is
+    // opened before the replacement too, so its old list is in the cache when the next request must show the new one.
     for (const poem of POEMS) {
       await addFrom(page, poemPath(poem));
     }
+    await expectFeaturedPoems(page, POEMS.map(poemPath));
     await replaceWithFifthPoem(page, REPLACED_POEM.title);
     await expectFeaturedPoems(page, [
       poemPath(AUTUMN_POEM),
