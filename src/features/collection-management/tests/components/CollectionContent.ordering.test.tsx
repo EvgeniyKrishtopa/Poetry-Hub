@@ -122,6 +122,9 @@ describe("CollectionContent with the ordering list", () => {
     const page = await renderContent();
 
     await moveLastPoemUp(user);
+    const collection = { kind: "collection", collectionId: COLLECTION_ID };
+    const move = { poemId: "poem-В", from: collection, to: collection, toIndex: 1 };
+    expect(movePoemAction).toHaveBeenCalledExactlyOnceWith(move);
     setStoredPoems([]);
     await page.refresh();
     await act(async () => answerMove({ data: { ok: false, reason: "stale" } }));
