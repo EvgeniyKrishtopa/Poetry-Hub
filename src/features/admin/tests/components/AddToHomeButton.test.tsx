@@ -39,14 +39,14 @@ async function press() {
 describe("AddToHomeButton", () => {
   // implements FR-6 of responsive-header-and-layout-polish
   it("starts its own line on the author page, aligned by its label", () => {
-    render(<AddToHomeButton kind="author" id={PROFILE_ID} />);
+    render(<AddToHomeButton kind="author" id={PROFILE_ID} isChosen={false} />);
 
     expect(screen.getByRole("button", { name: ADD_TO_HOME_COPY.button })).toHaveClass("edgeStart");
   });
 
   // implements FR-6 of responsive-header-and-layout-polish
   it("on the poem page aligns its label with the edge only when it is first in the row", () => {
-    const { container } = render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    const { container } = render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
     const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
     expect(button).not.toHaveClass("edgeStart");
@@ -58,7 +58,7 @@ describe("AddToHomeButton", () => {
   // implements FR-8 of home-page-sections
   it("sends the poem id for a poem and shows the success line", async () => {
     vi.mocked(addHomePoemAction).mockResolvedValue(respond({ ok: true, status: "added" }));
-    render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
     await press();
 
@@ -70,7 +70,7 @@ describe("AddToHomeButton", () => {
   // implements FR-8 of home-page-sections
   it("sends the profile id for an author", async () => {
     vi.mocked(addHomeAuthorAction).mockResolvedValue(respond({ ok: true, status: "added" }));
-    render(<AddToHomeButton kind="author" id={PROFILE_ID} />);
+    render(<AddToHomeButton kind="author" id={PROFILE_ID} isChosen={false} />);
 
     await press();
 
@@ -89,7 +89,7 @@ describe("AddToHomeButton", () => {
   ] as const)("shows the line for %s and the status %s", async (kind, status, text) => {
     vi.mocked(addHomePoemAction).mockResolvedValue(respond({ ok: true, status }));
     vi.mocked(addHomeAuthorAction).mockResolvedValue(respond({ ok: true, status }));
-    render(<AddToHomeButton kind={kind} id={PROFILE_ID} />);
+    render(<AddToHomeButton kind={kind} id={PROFILE_ID} isChosen={false} />);
 
     await press();
 
@@ -103,7 +103,7 @@ describe("AddToHomeButton", () => {
     ["unavailable", ADD_TO_HOME_COPY.failed],
   ] as const)("shows a failure with the reason %s", async (reason, text) => {
     vi.mocked(addHomePoemAction).mockResolvedValue(respond({ ok: false, reason }));
-    render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
     await press();
 
@@ -114,7 +114,7 @@ describe("AddToHomeButton", () => {
   it("shows the failure line when the action gives no answer or throws", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(addHomePoemAction).mockResolvedValueOnce({} as PoemResponse);
-    render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
     await press();
     expect(screen.getByText(ADD_TO_HOME_COPY.failed)).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe("AddToHomeButton", () => {
   it("disables the button and marks it busy while the call runs, and joins a second press into the first call", async () => {
     let finish: (response: PoemResponse) => void = () => {};
     vi.mocked(addHomePoemAction).mockReturnValue(new Promise<PoemResponse>((resolve) => (finish = resolve)));
-    render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
     const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
 
     await userEvent.click(button);
@@ -147,7 +147,7 @@ describe("AddToHomeButton", () => {
   // implements FR-8 of home-page-sections
   it("clears the last line while the next call runs", async () => {
     vi.mocked(addHomePoemAction).mockResolvedValueOnce(respond({ ok: true, status: "added" }));
-    render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
     await press();
     expect(screen.getByText(ADD_TO_HOME_COPY.added)).toBeInTheDocument();
 
@@ -163,7 +163,7 @@ describe("AddToHomeButton", () => {
   // implements FR-8 of home-page-sections
   it("disables the button offline and sends nothing", async () => {
     connection.status = "offline";
-    render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
     const button = screen.getByRole("button", { name: ADD_TO_HOME_COPY.button });
     await userEvent.click(button);
@@ -174,7 +174,7 @@ describe("AddToHomeButton", () => {
 
   // implements FR-8 of home-page-sections
   it("marks the content as Russian, like the other admin controls", () => {
-    const { container } = render(<AddToHomeButton kind="poem" id={POEM_ID} />);
+    const { container } = render(<AddToHomeButton kind="poem" id={POEM_ID} isChosen={false} />);
 
     expect(container.firstElementChild).toHaveAttribute("lang", CONTENT_LANG);
   });

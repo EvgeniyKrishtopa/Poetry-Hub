@@ -214,7 +214,7 @@ describe("the success log line", () => {
 
 describe("the add actions, answers that change nothing", () => {
   // implements FR-8, FR-13 of home-page-sections
-  it.each(["limit-reached", "already-in-list", "not-found"] as const)(
+  it.each(["limit-reached", "not-found"] as const)(
     "returns %s as a status and expires nothing and refreshes nothing",
     async (status) => {
       vi.mocked(addHomePoem).mockResolvedValue({ ok: true, status });
@@ -226,6 +226,23 @@ describe("the add actions, answers that change nothing", () => {
       expect(poem.data).toEqual({ ok: true, status });
       expect(author.data).toEqual({ ok: true, status });
       expectCachesUntouched();
+    },
+  );
+
+  // implements FR-7 of collapsible-collections-and-polish; FR-13 of home-page-sections
+  it.each([
+    ["poem", addHomePoem, () => addHomePoemAction({ poemId: POEM_ID })],
+    ["author", addHomeAuthor, () => addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID })],
+  ] as const)(
+    "refreshes the page without expiring the tag when the %s is already in the list, so its button goes away",
+    async (_kind, dal, run) => {
+      vi.mocked(dal).mockResolvedValue({ ok: true, status: "already-in-list" });
+
+      const result = await run();
+
+      expect(result.data).toEqual({ ok: true, status: "already-in-list" });
+      expect(updateTag).not.toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 });

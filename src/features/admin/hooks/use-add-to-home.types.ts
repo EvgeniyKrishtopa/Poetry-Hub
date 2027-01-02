@@ -4,7 +4,7 @@ import type { HomeActionResult, HomeAddStatus } from "../model/home-entry.types"
 
 export interface UseAddToHomeResult {
   readonly isPending: boolean;
-  /** The last answer, shown above the button; null before the first press. */
+  /** The last answer of this visit, shown above the button; null before the first press and after the page was left. */
   readonly result: HomeActionResult<HomeAddStatus> | null;
   /** A second press while one call runs does nothing: the first call's answer is the one shown. */
   readonly add: () => Promise<void>;

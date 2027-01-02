@@ -35,9 +35,9 @@
 
 ## 5. The home page control <!-- judgement-heavy -->
 
-- [ ] 5.1 FR-7: `AddToHomeControlContent` finds out whether the entry is chosen; a failed read counts as not chosen
-- [ ] 5.2 FR-7: the button component hides the button for a chosen entry, keeps the message and moves focus to it, and clears it when the page is hidden; `already-in-list` refreshes the page without expiring the home tag, and the comments of the two add actions and the line on the home functions in `docs/architecture.md` say so
-- [ ] 5.3 FR-7: tests: chosen poem and chosen author, not chosen, list unreadable, added and already in the list with focus on the message, the button back after the entry was removed, an answer that arrives while the page is hidden or after the return (no message, and the button works), limit reached keeps the button, a page hidden and shown again has no old message, nothing rendered for a chosen entry with no message, a guest and a non-admin cause no read of the list
+- [x] 5.1 FR-7: `AddToHomeControlContent` finds out whether the entry is chosen; a failed read counts as not chosen
+- [x] 5.2 FR-7: the button component hides the button for a chosen entry, keeps the message and moves focus to it, and clears it when the page is hidden; `already-in-list` refreshes the page without expiring the home tag, and the comments of the two add actions and the line on the home functions in `docs/architecture.md` say so
+- [x] 5.3 FR-7: tests: chosen poem and chosen author, not chosen, list unreadable, added and already in the list with focus on the message, the button back after the entry was removed, an answer that arrives while the page is hidden or after the return (no message, and the button works), limit reached keeps the button, a page hidden and shown again has no old message, nothing rendered for a chosen entry with no message, a guest and a non-admin cause no read of the list
 
 <!-- Group 7 comes before group 6, which checks all groups; the written numbers stay. -->
 
