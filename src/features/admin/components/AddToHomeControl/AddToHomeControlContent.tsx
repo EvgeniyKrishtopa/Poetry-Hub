@@ -24,8 +24,9 @@ export async function AddToHomeControlContent({ id, kind }: AddToHomeControlProp
   if (access !== "admin") return null;
 
   const homeList = await listHomeEntries();
-  const entries = homeList.ok ? [...homeList.poems, ...homeList.authors] : [];
-  const isChosen = entries.some((entry) => entry.kind === kind && entry.id === id);
+  if (!homeList.ok) return <AddToHomeButton id={id} kind={kind} isChosen={false} />;
 
+  const entries = kind === "poem" ? homeList.poems : homeList.authors;
+  const isChosen = entries.some((entry) => entry.id === id);
   return <AddToHomeButton id={id} kind={kind} isChosen={isChosen} />;
 }
