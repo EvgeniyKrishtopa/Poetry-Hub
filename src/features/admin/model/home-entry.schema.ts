@@ -20,3 +20,10 @@ export const moveHomeEntrySchema = z.object({
 });
 
 export const removeHomeEntrySchema = z.object({ kind: entryKindSchema, id: targetIdSchema });
+
+/** The replace action's input: the new poem or author, and the chosen entry of the same kind that gives up its place. */
+export const replaceHomeEntrySchema = z.object({
+  kind: entryKindSchema,
+  id: targetIdSchema,
+  replacedId: targetIdSchema,
+});

@@ -9,8 +9,17 @@ import { addHomeAuthorAction } from "../../actions/add-home-author.actions";
 import { addHomePoemAction } from "../../actions/add-home-poem.actions";
 import { moveHomeEntryAction } from "../../actions/move-home-entry.actions";
 import { removeHomeEntryAction } from "../../actions/remove-home-entry.actions";
-import { addHomeAuthor, addHomePoem, moveHomeEntry, removeHomeEntry } from "../../dal/home-rpc";
+import { replaceHomeEntryAction } from "../../actions/replace-home-entry.actions";
+import {
+  addHomeAuthor,
+  addHomePoem,
+  listHomeEntries,
+  moveHomeEntry,
+  removeHomeEntry,
+  replaceHomeEntry,
+} from "../../dal/home-rpc";
 import { MODERATION_FAILURE_MESSAGES } from "../../model/admin-messages";
+import type { HomeEntry } from "../../model/home-entry.types";
 import { ADMIN_USER_ID, AUTHOR_PROFILE_ID, expectNothingSecretLogged, POEM_ID, TARGET_EMAIL } from "../support/rpc-mock";
 
 vi.mock("next/cache", () => ({ updateTag: vi.fn(), refresh: vi.fn() }));
@@ -20,10 +29,14 @@ vi.mock("../../dal/home-rpc", () => ({
   addHomeAuthor: vi.fn(),
   moveHomeEntry: vi.fn(),
   removeHomeEntry: vi.fn(),
+  replaceHomeEntry: vi.fn(),
+  listHomeEntries: vi.fn(),
 }));
 
 type DalMock = Mock<(input: unknown) => Promise<unknown>>;
 type ActionAnswer = { data?: unknown; validationErrors?: unknown; serverError?: string };
+
+const REPLACED_ID = "11111111-2222-4333-8444-555555555555";
 
 /** Each action with its one DAL function, a valid input, and the inputs its schema must refuse. */
 const ACTIONS = [
@@ -66,6 +79,20 @@ const ACTIONS = [
     badInputs: [{ kind: "author", id: "" }, { kind: "other", id: AUTHOR_PROFILE_ID }, { id: AUTHOR_PROFILE_ID }],
     successStatus: "removed",
   },
+  {
+    name: "replaceHomeEntryAction",
+    action: replaceHomeEntryAction as (input: unknown) => Promise<ActionAnswer>,
+    dal: replaceHomeEntry as unknown as DalMock,
+    input: { kind: "poem", id: POEM_ID, replacedId: REPLACED_ID },
+    badInputs: [
+      { kind: "collection", id: POEM_ID, replacedId: REPLACED_ID },
+      { kind: "poem", id: "42", replacedId: REPLACED_ID },
+      { kind: "poem", id: POEM_ID, replacedId: "" },
+      { kind: "poem", id: POEM_ID },
+      { id: POEM_ID, replacedId: REPLACED_ID },
+    ],
+    successStatus: "replaced",
+  },
 ] as const;
 
 const ALL_DAL_CALLS = ACTIONS.map(({ dal }) => dal);
@@ -100,6 +127,7 @@ describe.each(ACTIONS)("$name", ({ action, dal, input, badInputs, successStatus 
     expect(result.data).toEqual({ ok: true, status: successStatus });
     expect(dal).toHaveBeenCalledExactlyOnceWith(input);
     for (const other of ALL_DAL_CALLS.filter((call) => call !== dal)) expect(other).not.toHaveBeenCalled();
+    expect(listHomeEntries).not.toHaveBeenCalled();
     expect(updateTag).toHaveBeenCalledExactlyOnceWith(HOME_FEATURED_TAG);
     expect(refresh).toHaveBeenCalledOnce();
   });
@@ -182,7 +210,7 @@ describe("the success log line", () => {
   // implements NFR-6 of home-page-sections
   it.each([
     ["add home poem", () => addHomePoemAction({ poemId: POEM_ID }), addHomePoem, "added"],
-    ["add home author", () => addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID }), addHomeAuthor, "limit-reached"],
+    ["add home author", () => addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID }), addHomeAuthor, "not-found"],
     [
       "move home entry",
       () => moveHomeEntryAction({ kind: "poem", id: POEM_ID, fromPosition: 2, toPosition: 1 }),
@@ -190,6 +218,12 @@ describe("the success log line", () => {
       "stale",
     ],
     ["remove home entry", () => removeHomeEntryAction({ kind: "author", id: AUTHOR_PROFILE_ID }), removeHomeEntry, "removed"],
+    [
+      "replace home entry",
+      () => replaceHomeEntryAction({ kind: "poem", id: POEM_ID, replacedId: REPLACED_ID }),
+      replaceHomeEntry,
+      "replaced",
+    ],
   ] as const)("leaves one line with the operation and the status only for %s", async (operation, run, dal, status) => {
     (dal as unknown as DalMock).mockResolvedValue({ ok: true, status });
 
@@ -214,18 +248,70 @@ describe("the success log line", () => {
 
 describe("the add actions, answers that change nothing", () => {
   // implements FR-8, FR-13 of home-page-sections
-  it.each(["limit-reached", "already-in-list", "not-found"] as const)(
-    "returns %s as a status and expires nothing and refreshes nothing",
-    async (status) => {
-      vi.mocked(addHomePoem).mockResolvedValue({ ok: true, status });
-      vi.mocked(addHomeAuthor).mockResolvedValue({ ok: true, status });
+  it("returns not-found as a status and expires nothing, refreshes nothing and reads no list", async () => {
+    vi.mocked(addHomePoem).mockResolvedValue({ ok: true, status: "not-found" });
+    vi.mocked(addHomeAuthor).mockResolvedValue({ ok: true, status: "not-found" });
 
-      const poem = await addHomePoemAction({ poemId: POEM_ID });
-      const author = await addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID });
+    const poem = await addHomePoemAction({ poemId: POEM_ID });
+    const author = await addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID });
 
-      expect(poem.data).toEqual({ ok: true, status });
-      expect(author.data).toEqual({ ok: true, status });
-      expectCachesUntouched();
+    expect(poem.data).toEqual({ ok: true, status: "not-found" });
+    expect(author.data).toEqual({ ok: true, status: "not-found" });
+    expect(listHomeEntries).not.toHaveBeenCalled();
+    expectCachesUntouched();
+  });
+
+  // implements FR-8 of collapsible-collections-and-polish; FR-13 of home-page-sections
+  it("answers a full list with the chosen entries of its own kind, and expires and refreshes nothing", async () => {
+    vi.mocked(addHomePoem).mockResolvedValue({ ok: true, status: "limit-reached" });
+    vi.mocked(addHomeAuthor).mockResolvedValue({ ok: true, status: "limit-reached" });
+    const chosenPoem: HomeEntry = {
+      kind: "poem",
+      id: REPLACED_ID,
+      position: 1,
+      shown: true,
+      label: "Осенний сад",
+      authorName: "Ольга Северина",
+    };
+    const chosenAuthor: HomeEntry = { ...chosenPoem, kind: "author", label: "Ольга Северина", authorName: null };
+    vi.mocked(listHomeEntries).mockResolvedValue({ ok: true, poems: [chosenPoem], authors: [chosenAuthor] });
+
+    const poem = await addHomePoemAction({ poemId: POEM_ID });
+    const author = await addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID });
+
+    expect(poem.data).toEqual({ ok: true, status: "limit-reached", entries: [chosenPoem] });
+    expect(author.data).toEqual({ ok: true, status: "limit-reached", entries: [chosenAuthor] });
+    expectCachesUntouched();
+  });
+
+  // implements FR-8 of collapsible-collections-and-polish
+  it("answers a full list that can't be read with no entries", async () => {
+    vi.mocked(addHomePoem).mockResolvedValue({ ok: true, status: "limit-reached" });
+    vi.mocked(addHomeAuthor).mockResolvedValue({ ok: true, status: "limit-reached" });
+    vi.mocked(listHomeEntries).mockResolvedValue({ ok: false, failure: "unavailable" });
+
+    const poem = await addHomePoemAction({ poemId: POEM_ID });
+    const author = await addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID });
+
+    expect(poem.data).toEqual({ ok: true, status: "limit-reached", entries: null });
+    expect(author.data).toEqual({ ok: true, status: "limit-reached", entries: null });
+    expectCachesUntouched();
+  });
+
+  // implements FR-7 of collapsible-collections-and-polish; FR-13 of home-page-sections
+  it.each([
+    ["poem", addHomePoem, () => addHomePoemAction({ poemId: POEM_ID })],
+    ["author", addHomeAuthor, () => addHomeAuthorAction({ authorProfileId: AUTHOR_PROFILE_ID })],
+  ] as const)(
+    "refreshes the page without expiring the tag when the %s is already in the list, so its button goes away",
+    async (_kind, dal, run) => {
+      vi.mocked(dal).mockResolvedValue({ ok: true, status: "already-in-list" });
+
+      const result = await run();
+
+      expect(result.data).toEqual({ ok: true, status: "already-in-list" });
+      expect(updateTag).not.toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalledOnce();
     },
   );
 });
@@ -244,6 +330,34 @@ describe("the move action, answers that change nothing", () => {
       expect(refresh).toHaveBeenCalledOnce();
     },
   );
+});
+
+describe("the replace action, answers that change nothing", () => {
+  const input = { kind: "author", id: AUTHOR_PROFILE_ID, replacedId: REPLACED_ID } as const;
+
+  // implements FR-8 of collapsible-collections-and-polish; FR-13 of home-page-sections
+  it.each(["already-in-list", "stale"] as const)(
+    "returns %s as a status and refreshes without expiring the tag",
+    async (status) => {
+      vi.mocked(replaceHomeEntry).mockResolvedValue({ ok: true, status });
+
+      const result = await replaceHomeEntryAction(input);
+
+      expect(result.data).toEqual({ ok: true, status });
+      expect(updateTag).not.toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalledOnce();
+    },
+  );
+
+  // implements FR-8 of collapsible-collections-and-polish; FR-13 of home-page-sections
+  it("returns not-found as a status and expires nothing and refreshes nothing", async () => {
+    vi.mocked(replaceHomeEntry).mockResolvedValue({ ok: true, status: "not-found" });
+
+    const result = await replaceHomeEntryAction(input);
+
+    expect(result.data).toEqual({ ok: true, status: "not-found" });
+    expectCachesUntouched();
+  });
 });
 
 describe("the remove action, a repeat", () => {

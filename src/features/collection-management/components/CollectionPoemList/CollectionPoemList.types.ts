@@ -1,6 +1,8 @@
-import type { CollectedPoem } from "../../model/collection-management.types";
+import type { ReactNode } from "react";
 
 export interface CollectionPoemListProps {
-  /** The collection's own poems in the author's order; empty renders nothing. */
-  readonly poems: readonly Pick<CollectedPoem, "id" | "title">[];
+  /** False for an empty collection: no heading, and no section for a screen reader. */
+  readonly hasPoems: boolean;
+  /** The list itself; it may render nothing. */
+  readonly children: ReactNode;
 }

@@ -46,6 +46,18 @@ describe("describeAddToHomeResult", () => {
     });
   });
 
+  // implements FR-8 of collapsible-collections-and-polish
+  it("words a replacement like an add, and a replaced entry that is gone as a changed list", () => {
+    expect(describeAddToHomeResult({ ok: true, status: "replaced" }, "author")).toEqual({
+      tone: "success",
+      text: ADD_TO_HOME_COPY.added,
+    });
+    expect(describeAddToHomeResult({ ok: true, status: "stale" }, "author")).toEqual({
+      tone: "neutral",
+      text: ADMIN_HOME_PAGE_COPY.stale,
+    });
+  });
+
   // implements FR-8, FR-13 of home-page-sections
   it("keeps a refused admin check, an ended session and an outage apart", () => {
     const forbidden = describeAddToHomeResult({ ok: false, reason: "forbidden" }, "poem");

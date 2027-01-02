@@ -11,6 +11,7 @@ import {
   homeEntryRowSchema,
   homeMoveAnswerSchema,
   homeRemoveAnswerSchema,
+  homeReplaceAnswerSchema,
   type HomeEntryRow,
 } from "../model/home-entry-rpc.schema";
 import type {
@@ -21,9 +22,11 @@ import type {
   HomeEntry,
   HomeMoveStatus,
   HomeRemoveStatus,
+  HomeReplaceStatus,
   HomeWriteResult,
   MoveHomeEntryInput,
   RemoveHomeEntryInput,
+  ReplaceHomeEntryInput,
 } from "../model/home-entry.types";
 
 import { toAdminFailure, withStatus } from "./rpc-failure";
@@ -101,6 +104,16 @@ export async function removeHomeEntry(input: RemoveHomeEntryInput): Promise<Home
     "admin_remove_home_entry",
     { kind: input.kind, id: input.id },
     homeRemoveAnswerSchema,
+  );
+}
+
+/** Calls `admin_replace_home_entry`. */
+export async function replaceHomeEntry(input: ReplaceHomeEntryInput): Promise<HomeWriteResult<HomeReplaceStatus>> {
+  return callWrite(
+    HOME_ENTRY_OPERATION.replace,
+    "admin_replace_home_entry",
+    { kind: input.kind, id: input.id, replaced_id: input.replacedId },
+    homeReplaceAnswerSchema,
   );
 }
 

@@ -275,7 +275,7 @@ describe("CollectionPoemsForm: saving", () => {
     // The poem was taken by another collection meanwhile: gone from the refreshed list.
     refreshWith([IN_COLLECTION, OTHER_FREE]);
 
-    const alert = screen.getByRole("alert");
+    const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(COLLECTION_POEMS_PAGE_COPY.stale);
     // Focus moves in an effect, which may run after the alert is already on screen.
     await waitFor(() => expect(alert.parentElement).toHaveFocus());
@@ -294,7 +294,7 @@ describe("CollectionPoemsForm: saving", () => {
     await user.click(saveButton());
     refreshWith([]);
 
-    const alert = screen.getByRole("alert");
+    const alert = await screen.findByRole("alert");
     const empty = screen.getByText(COLLECTION_POEMS_PAGE_COPY.empty);
     expect(alert).toHaveTextContent(COLLECTION_POEMS_PAGE_COPY.stale);
     expect(alert.compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -337,7 +337,7 @@ describe("CollectionPoemsForm: saving", () => {
       await user.click(box("Осенний сад"));
       await user.click(saveButton());
 
-      const alert = screen.getByRole("alert");
+      const alert = await screen.findByRole("alert");
       expect(alert).toHaveTextContent(SAVE_COLLECTION_POEMS_FAILURE_MESSAGES[failure]);
       await waitFor(() => expect(alert.parentElement).toHaveFocus());
       expect(box("Осенний сад")).toBeChecked();
@@ -353,7 +353,7 @@ describe("CollectionPoemsForm: saving", () => {
     await user.click(box("Осенний сад"));
     await user.click(saveButton());
 
-    expect(screen.getByRole("alert")).toHaveTextContent(SAVE_COLLECTION_POEMS_FAILURE_MESSAGES.unknown);
+    expect(await screen.findByRole("alert")).toHaveTextContent(SAVE_COLLECTION_POEMS_FAILURE_MESSAGES.unknown);
   });
 
   // implements FR-8 of add-poems-to-collections
@@ -365,7 +365,7 @@ describe("CollectionPoemsForm: saving", () => {
 
     await user.click(box("Осенний сад"));
     await user.click(saveButton());
-    expect(screen.getByRole("alert")).toHaveTextContent(SAVE_COLLECTION_POEMS_FAILURE_MESSAGES.unknown);
+    expect(await screen.findByRole("alert")).toHaveTextContent(SAVE_COLLECTION_POEMS_FAILURE_MESSAGES.unknown);
     expect(box("Осенний сад")).toBeChecked();
     // implements FR-19 of pre-deploy-security-hardening
     expect(reportRejectedCall).toHaveBeenCalledExactlyOnceWith(

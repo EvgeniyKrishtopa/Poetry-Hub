@@ -1,0 +1,4 @@
+{"ts":"2027-01-01T21:24:11Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"look of the poem list on the collection page: nested board style or today's flat list","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-01T21:24:11Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"an opened collection that loses its last poem and gets one again: open or closed","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-01T21:24:11Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"a stale move that leaves the collection page empty: alert shown or gone","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-01T21:24:11Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"spec-clarify","finding":"focus when the target collection is opened while the move is sending","outcome":"fixed","ruleNumber":""}

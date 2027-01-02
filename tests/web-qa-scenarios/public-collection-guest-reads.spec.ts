@@ -2,15 +2,25 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
+import { expectNarrowCollectionRow, NARROW_VIEWPORT } from "./support/narrow-collection-row";
 import { signIn } from "./support/sign-in";
 
-/** `author2@example.test` in `supabase/seed.sql`: a public author whose page no other scenario reads. */
+/** `author2@example.test` in `supabase/seed.sql`: a public author. Other scenarios add works there too. */
 const EMAIL = "author2@example.test";
 const AUTHOR_PATH = "/authors/10000000-0000-4000-8000-000000000002";
 const POEM_TEXT = "Строка для проверки публичного сборника.";
 const NO_GENRE_LABEL = "Без жанра";
 const TRAIL_NAME = "Навигационная цепочка";
 const NOT_FOUND_HEADING = "Страница не найдена";
+const WIDE_VIEWPORT = { width: 1280, height: 900 };
+const RADIX = 36;
+/** The two type roles: a collection's title is bold text, a poem's title keeps the display face. */
+const TEXT_FACE = /^"?Noto Sans/;
+const DISPLAY_FACE = /^"?Prata/;
+const BOLD = "700";
+/** The arrow is one icon, turned half a circle while the collection is open. */
+const ARROW_DOWN = "none";
+const ARROW_UP = "matrix(-1, 0, 0, -1, 0, 0)";
 
 /** Adds a poem through /account/poems/new. */
 async function createPoem(page: Page, title: string) {
@@ -82,12 +92,14 @@ async function deleteOpenCollection(page: Page, title: string) {
 // implements FR-1, FR-2, FR-5, FR-6, FR-7 of public-collections: a guest sees an author's collection with its poem on
 // the author page, opens the collection page by its link, reads the title, description and poem, sees the trail, and
 // after the owner deletes the collection the guest's next load shows it gone and its address a 404.
+// implements FR-2, FR-3, FR-5, NFR-4 of collapsible-collections-and-polish: the collection is closed with its count,
+// opens by mouse and keyboard, stays open after Back and is closed again after a reload.
 test(
   "a guest sees an author's collection and opens its page",
-  { tag: ["@public-collections"] },
+  { tag: ["@public-collections", "@collapsible-collections-and-polish"] },
   async ({ page, browser }) => {
-    // Unique per run, so parallel repeats never find each other's rows.
-    const runId = `${Date.now()}-${test.info().repeatEachIndex}`;
+    // Unique per run, so parallel repeats never find each other's rows; short, so a title fits a 320 px row.
+    const runId = `${Date.now().toString(RADIX)}${test.info().repeatEachIndex}`;
     const poem = `QA стих сборника ${runId}`;
     const title = `QA публичный сборник ${runId}`;
     const description = `Описание сборника ${runId}`;
@@ -103,13 +115,60 @@ test(
     const guest = await guestContext.newPage();
     const guestMain = guest.getByRole("main");
     try {
+      await guest.setViewportSize(WIDE_VIEWPORT);
       await guest.goto(AUTHOR_PATH);
+      await waitForHydration(guest);
       await expect(guestMain.getByRole("heading", { level: 2, name: "Сборники произведений" })).toBeVisible();
-      await expect(guestMain.getByRole("link", { name: title })).toBeVisible();
-      // The collected poem is listed once, under its collection, and not in the free-poem list.
-      await expect(guestMain.getByRole("link", { name: poem })).toHaveCount(1);
+      const titleLink = guestMain.getByRole("link", { name: title });
+      const poemLink = guestMain.getByRole("link", { name: poem });
+      const item = guestMain.getByRole("listitem").filter({ has: guest.getByRole("link", { name: title }) });
+      const toggle = item.locator("summary");
+      const arrow = toggle.locator("svg");
+      const count = item.getByText("1 произведение", { exact: true });
 
-      await guestMain.getByRole("link", { name: title }).click();
+      // Closed at first: the count and the named button, and the poem nowhere on the page.
+      await expect(titleLink).toBeVisible();
+      await expect(count).toBeVisible();
+      await expect(toggle).toHaveText(`Произведения сборника «${title}»`);
+      await expect(arrow).toHaveCSS("transform", ARROW_DOWN);
+      await expect(poemLink).toHaveCount(0);
+
+      // The keyboard: from the title to the button, Enter opens, the poem comes next, Space closes.
+      await titleLink.focus();
+      await guest.keyboard.press("Tab");
+      await expect(toggle).toBeFocused();
+      await guest.keyboard.press("Enter");
+      await expect(poemLink).toBeVisible();
+      await expect(arrow).toHaveCSS("transform", ARROW_UP);
+      await guest.keyboard.press("Tab");
+      await expect(poemLink).toBeFocused();
+      await guest.keyboard.press("Shift+Tab");
+      await guest.keyboard.press("Space");
+      await expect(poemLink).toHaveCount(0);
+
+      // The collected poem is listed once, under its collection, and not in the free-poem list.
+      await toggle.click();
+      await expect(poemLink).toHaveCount(1);
+      await expect(item.getByRole("link", { name: poem })).toBeVisible();
+      await expect(titleLink).toHaveCSS("font-family", TEXT_FACE);
+      await expect(titleLink).toHaveCSS("font-weight", BOLD);
+      await expect(poemLink).toHaveCSS("font-family", DISPLAY_FACE);
+
+      await guest.setViewportSize(NARROW_VIEWPORT);
+      await expectNarrowCollectionRow(guest, { item, title: titleLink, count, toggle });
+      await guest.setViewportSize(WIDE_VIEWPORT);
+
+      // Back from the poem finds the collection as the guest left it; a reload closes it.
+      await poemLink.click();
+      await expect(guestMain.getByRole("heading", { level: 1, name: poem })).toBeVisible();
+      await guest.goBack();
+      await expect(guest).toHaveURL(AUTHOR_PATH);
+      await expect(poemLink).toBeVisible();
+      await guest.reload();
+      await expect(titleLink).toBeVisible();
+      await expect(poemLink).toHaveCount(0);
+
+      await titleLink.click();
       await expect(guest).toHaveURL(`${AUTHOR_PATH}/collections/${collectionId}`);
       await expect(guestMain.getByRole("heading", { level: 1, name: title })).toBeVisible();
       await expect(guestMain.getByText(description)).toBeVisible();

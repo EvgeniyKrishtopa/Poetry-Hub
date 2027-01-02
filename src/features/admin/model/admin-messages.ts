@@ -142,6 +142,23 @@ export const ADD_TO_HOME_COPY = {
   unauthenticated: MODERATION_FAILURE_MESSAGES.unauthenticated,
 } as const;
 
+/** The dialog that replaces a chosen entry when the home list is full; its texts per kind of entry. */
+export const REPLACE_HOME_ENTRY_COPY = {
+  title: {
+    poem: "Заменить произведение на главной",
+    author: "Заменить автора на главной",
+  },
+  description: {
+    poem: "На главной уже 4 произведения. Выберите, какое убрать: новое встанет на его место.",
+    author: "На главной уже 4 автора. Выберите, кого убрать: новый автор встанет на его место.",
+  },
+  groupLabel: { poem: "Произведения на главной", author: "Авторы на главной" },
+  noName: "Автор без имени",
+  close: "Закрыть",
+  cancel: "Отмена",
+  confirm: "Заменить",
+} as const;
+
 /**
  * The one-time line on the author page after an admin delete whose email did not go out (artboard 53), per kind of
  * what was deleted. `noAddress` follows it, for an author whose account holds no address.

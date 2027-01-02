@@ -11,12 +11,10 @@ import { hasWarningStep } from "../../model/early-block-note";
 import { VIOLATION_GROUND } from "../../model/violation.constants";
 import type { ViolationGround } from "../../model/violation.types";
 
+import { CHOICE_CARD_CLASS } from "./choice-card-class";
 import type { GroundChoiceDialogProps } from "./GroundChoiceDialog.types";
 
 const GROUNDS: readonly ViolationGround[] = Object.values(VIOLATION_GROUND);
-
-const CARD_CLASS =
-  "grid grid-cols-[auto_1fr] items-start gap-x-3 rounded-md border border-border p-3 has-checked:border-accent has-checked:bg-accent/8 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:opacity-50";
 
 /** The ground choice before a user is added to the review list, `harmful-content` preselected (FR-1). */
 export function GroundChoiceDialog({
@@ -72,7 +70,7 @@ export function GroundChoiceDialog({
           const hasStep = hasWarningStep(option, isEmailDeliveryEnabled);
           const fullDescription = hasStep ? `${description} ${WARNING_STEP_DESCRIPTION}` : description;
           return (
-            <label key={option} className={CARD_CLASS}>
+            <label key={option} className={CHOICE_CARD_CLASS}>
               <input
                 type="radio"
                 name={groupName}

@@ -9,6 +9,11 @@ export const NO_POEMS_TEXT = "У автора пока ещё нет публи�
 /** Shown in the author page's poems section when the poems can't be read (add-poem-creation FR-11). */
 export const POEMS_UNAVAILABLE_TEXT = "Произведения сейчас недоступны.";
 
+/** The line above the author page's lists: the number of all the author's poems, in collections and free. */
+export function formatAuthorPoemsTotal(count: number): string {
+  return `Всего произведений: ${count}`;
+}
+
 /**
  * Announced to screen readers while a poem page's skeleton shows; the same text as the root
  * `loading.tsx`. Not in the copy table: added with the poem pages (user decision, 2026-10-24).

@@ -1,13 +1,22 @@
 import { arrangeDrop, isSameContainer } from "./arrange-drop";
 import { findPoem } from "./board-lookup";
-import { nextKeyboardCollectionIndex, nextKeyboardPlace, type KeyboardStepDirection } from "./board-places";
-import type { Arrangement, DraggedItem, Drop, OverTarget, PoemContainer } from "./work-ordering.types";
+import { isOpenList, nextKeyboardCollectionIndex, nextKeyboardPlace, type KeyboardStepDirection } from "./board-places";
+import type { Arrangement, BoardLayout, DraggedItem, Drop, OverTarget, PoemContainer } from "./work-ordering.types";
+
+const FIRST_PLACE = 0;
+/** Past the end of any list: `arrangeDrop` puts the poem last. */
+const LAST_PLACE = Number.MAX_SAFE_INTEGER;
 
 // The in-drag arrangement is what the board shows while an item is held (design D4): a poem visibly enters another
 // list, a collection visibly takes its place. These functions only compute it; nothing is sent before the drop.
 
 /** The arrangement after a pointer drag moved `item` over `over`; the arrangement itself when nothing changes. */
-export function arrangeOverByPointer(arrangement: Arrangement, item: DraggedItem, over: OverTarget): Arrangement {
+export function arrangeOverByPointer(
+  arrangement: Arrangement,
+  layout: BoardLayout,
+  item: DraggedItem,
+  over: OverTarget,
+): Arrangement {
   if (item.type === "collection") {
     // A collection never nests: it only follows the collections it passes over (FR-5).
     if (over.kind !== "collection") return arrangement;
@@ -31,14 +40,15 @@ export function arrangeOverByPointer(arrangement: Arrangement, item: DraggedItem
   }
 
   if (over.kind === "list") {
-    // Over a list's own area (empty, or below its last row) a poem already in it stays; from another list it goes last.
+    // A poem already in the list stays. From another one it goes last over a list's own area (empty, or below its last
+    // row), and first over a closed collection's row.
     if (isSameContainer(from.container, over.container)) return arrangement;
     return arrangeDrop(arrangement, {
       kind: "poem",
       poemId: item.id,
       from: from.container,
       to: over.container,
-      toIndex: Number.MAX_SAFE_INTEGER,
+      toIndex: isOpenList(layout, over.container) ? LAST_PLACE : FIRST_PLACE,
     });
   }
 
@@ -46,7 +56,12 @@ export function arrangeOverByPointer(arrangement: Arrangement, item: DraggedItem
 }
 
 /** The arrangement after one ArrowUp or ArrowDown on a lifted item; the arrangement itself at the board's ends. */
-export function stepArrangementByKeyboard(arrangement: Arrangement, item: DraggedItem, direction: KeyboardStepDirection): Arrangement {
+export function stepArrangementByKeyboard(
+  arrangement: Arrangement,
+  layout: BoardLayout,
+  item: DraggedItem,
+  direction: KeyboardStepDirection,
+): Arrangement {
   if (item.type === "collection") {
     const current = arrangement.collections.findIndex((collection) => collection.id === item.id);
     if (current === -1) return arrangement;
@@ -57,7 +72,8 @@ export function stepArrangementByKeyboard(arrangement: Arrangement, item: Dragge
 
   const from = findPoem(arrangement, item.id);
   if (from === undefined) return arrangement;
-  const next = nextKeyboardPlace(arrangement, item.id, { container: from.container, index: from.index }, direction);
+  const current = { container: from.container, index: from.index };
+  const next = nextKeyboardPlace(arrangement, layout, item.id, current, direction);
   if (next === null) return arrangement;
   return arrangeDrop(arrangement, {
     kind: "poem",

@@ -53,8 +53,13 @@
   margin-bottom: 0;
 }
 
-/* A poem (add-poem-creation design D6, Claude Design artboard 14): upright stanzas 24 px apart. */
+/*
+ * A poem (add-poem-creation design D6, Claude Design artboard 14): upright stanzas 24 px apart. The block is as wide
+ * as its widest line, so the epigraph's right edge and the separator's centre follow the poem, not the column.
+ */
 .poem {
+  width: fit-content;
+  max-width: 100%;
   font-size: 1rem;
   line-height: 1.7;
 }

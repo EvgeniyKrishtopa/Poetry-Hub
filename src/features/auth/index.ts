@@ -1,6 +1,6 @@
 // Public API of the auth feature, imported only by Server Components and route handlers:
-// `confirmSignUp` and `HeaderAuthLinks` reach server-only code, so a client import fails the build. The
-// feature's own Client Components import their siblings by relative path (design D1).
+// `confirmSignUp` and `HeaderAuthLinks` reach server-only code, so a client import of either fails the build.
+// The feature's own Client Components import their siblings by relative path (design D1).
 export { HeaderAuthLinks } from "./components/HeaderAuthLinks/HeaderAuthLinks";
 export { SignedOutOnly } from "./components/SignedOutOnly/SignedOutOnly";
 export { AuthNotice } from "./components/AuthNotice/AuthNotice";

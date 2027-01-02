@@ -1,9 +1,12 @@
 import type { DraggableAttributes, DraggableSyntheticListeners } from "@dnd-kit/core";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 
 export interface BoardRowProps {
-  /** A collection's title is 18 px, a poem's 16 px (artboard 40). */
-  readonly variant: "collection" | "poem";
+  /**
+   * A collection's title is 18 px, bold, in the text face; a poem's is 16 px in the display face, or 18 px in the flat
+   * list of a collection's own page.
+   */
+  readonly variant: "collection" | "poem" | "flatPoem";
   /** The item's id; the handle carries it so focus can be put back on the handle after a drop. */
   readonly itemId: string;
   readonly title: string;
@@ -17,4 +20,8 @@ export interface BoardRowProps {
   readonly activatorRef: Ref<HTMLButtonElement>;
   readonly attributes: DraggableAttributes;
   readonly listeners: DraggableSyntheticListeners;
+  /** A collection's number of poems, in words. */
+  readonly countText?: string;
+  /** The button that opens a collection; without one its place stays free, so the counts of all rows line up. */
+  readonly toggle?: ReactNode;
 }

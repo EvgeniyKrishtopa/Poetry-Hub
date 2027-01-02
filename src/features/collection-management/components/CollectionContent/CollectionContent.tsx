@@ -7,6 +7,7 @@ import { SessionUnavailableAlert } from "@/shared/ui";
 
 import { getCollectionPoemChoices, listCollectedPoems } from "../../dal/collection-poems";
 import { getOwnCollection } from "../../dal/own-collections";
+import { collectionSummary } from "../../model/collection-management-messages";
 import { CollectionActions } from "../CollectionActions/CollectionActions";
 import { CollectionPoemList } from "../CollectionPoemList/CollectionPoemList";
 import { DeleteCollectionButton } from "../DeleteCollectionButton/DeleteCollectionButton";
@@ -19,7 +20,7 @@ import type { CollectionContentProps } from "./CollectionContent.types";
  * Session, `getOwnCollection`, its poem choices, then the notice, title, description, poems, and actions;
  * `notFound()`; or a throw (design D4).
  */
-export async function CollectionContent({ collectionId }: CollectionContentProps) {
+export async function CollectionContent({ collectionId, renderPoems }: CollectionContentProps) {
   // Redirects a signed-out reader to /login before any read (FR-16).
   const session = await requireSession();
   if (session.state === SESSION_STATE.unknown) return <SessionUnavailableAlert />;
@@ -48,7 +49,10 @@ export async function CollectionContent({ collectionId }: CollectionContentProps
     <div className="flex flex-col gap-block">
       {/* Above the heading (artboard 32). */}
       <SavedCollectionNotice collectionId={id} />
-      <h1 className="text-page-title font-bold tracking-tight text-balance">{title}</h1>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-page-title font-bold tracking-tight text-balance">{title}</h1>
+        <p className="text-sm text-muted">{collectionSummary(poems.length)}</p>
+      </div>
       {description !== null && (
         <div className="flex flex-col gap-3">
           {splitParagraphs(description).map((paragraph, index) => (
@@ -59,7 +63,7 @@ export async function CollectionContent({ collectionId }: CollectionContentProps
           ))}
         </div>
       )}
-      <CollectionPoemList poems={poems} />
+      <CollectionPoemList hasPoems={poems.length > 0}>{renderPoems({ id, title, poems })}</CollectionPoemList>
       <CollectionActions
         editButton={<EditCollectionButton collectionId={id} />}
         manageCollectionId={canManage ? id : undefined}

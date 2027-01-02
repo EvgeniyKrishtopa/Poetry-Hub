@@ -2,10 +2,17 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin: 0.25rem 0 0;
+  /* The side line stands by the collection's title, not at the row's edge; a narrow screen gives the titles more room. */
+  margin: 0.25rem 0 0 1.875rem;
   padding: 0 0 0 1rem;
   border-left: 1px solid var(--color-border);
   list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .nested {
+    margin-left: 3.125rem;
+  }
 }
 
 .free {
@@ -13,7 +20,19 @@
   flex-direction: column;
   gap: 0.75rem;
   margin: 0;
-  padding: 0;
+  /* With a row's 1 px border, a collection's side padding: all handles and titles of the board start on one line. */
+  padding: 0 0.1875rem;
+  list-style: none;
+}
+
+.flat {
+  display: flex;
+  flex-direction: column;
+  /* A row is 34 px high, so the titles stand 40 px apart, as they did before the handles. */
+  gap: 0.375rem;
+  margin: 0;
+  /* The same as the free poems': the handle's focus ring fits inside the clipped edge of the list. */
+  padding: 0 0.1875rem;
   list-style: none;
 }
 

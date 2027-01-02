@@ -7,7 +7,11 @@ import { describe, expect, it } from "vitest";
 const FEATURE_DIR = "src/features/work-ordering";
 const SRC_DIR = "src";
 const INDEX_FILE = "src/features/work-ordering/index.ts";
-const ROUTE_FILE = "src/app/(authorized)/account/poems/page.tsx";
+/** The only importers: the board's page and the page of one collection. */
+const ROUTE_FILES = [
+  "src/app/(authorized)/account/poems/collections/[collectionId]/page.tsx",
+  "src/app/(authorized)/account/poems/page.tsx",
+];
 
 /** The features and modules that must not import work-ordering, nor be imported by it. */
 const SIBLING_FEATURES = ["collection-management", "poem-management"];
@@ -51,22 +55,22 @@ describe("work-ordering boundaries", () => {
     expect(imports.filter((specifier) => !allowed.has(specifier ?? ""))).toEqual([]);
   });
 
-  // implements NFR-3 of drag-and-drop-ordering: group 7 adds the route as the one importer
-  it("is imported by nothing but the route file, outside its own folder", () => {
+  // implements NFR-3 of collapsible-collections-and-polish
+  it("is imported by exactly the two route files, outside its own folder", () => {
     const importers = filesMatching(
       sourceFiles(SRC_DIR).filter((file) => !file.startsWith(`${FEATURE_DIR}/`)),
       IMPORT_OF_WORK_ORDERING,
     );
 
-    expect(importers.filter((file) => file !== ROUTE_FILE)).toEqual([]);
+    expect(importers.sort()).toEqual(ROUTE_FILES);
   });
 
-  // implements NFR-3 of drag-and-drop-ordering: the public API holds only what the route consumes
-  it("exports only the board from its public API", () => {
+  // implements NFR-3 of collapsible-collections-and-polish: the public API holds only what the two routes consume
+  it("exports only the board and the collection's list from its public API", () => {
     const exported = [...readFileSync(INDEX_FILE, "utf8").matchAll(/^export\s+\{([^}]+)\}/gm)].flatMap((match) =>
       (match[1] ?? "").split(",").map((name) => name.trim()),
     );
 
-    expect(exported).toEqual(["WorkBoard"]);
+    expect(exported).toEqual(["CollectionPoemsOrder", "WorkBoard"]);
   });
 });

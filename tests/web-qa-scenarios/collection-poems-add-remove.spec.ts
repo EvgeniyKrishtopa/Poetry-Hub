@@ -2,9 +2,10 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { waitForHydration } from "./support/hydration";
+import { openOnBoard } from "./support/own-works";
 import { signIn } from "./support/sign-in";
 
-/** `author3@example.test` in `supabase/seed.sql`: a public author no other scenario signs in as. */
+/** `author3@example.test` in `supabase/seed.sql`: a public author. Other scenarios add works there too. */
 const EMAIL = "author3@example.test";
 const POEM_TEXT = "Строка для проверки сборника.";
 const NO_GENRE_LABEL = "Без жанра";
@@ -84,7 +85,7 @@ async function saveSelection(page: Page) {
 // is not in the free-poem list, a poem taken out of the collection is.
 test(
   "an author adds and removes collection poems, and deleting the collection frees them",
-  { tag: ["@add-poems-to-collections", "@show-only-free-poems"] },
+  { tag: ["@add-poems-to-collections", "@show-only-free-poems", "@collapsible-collections-and-polish"] },
   async ({ page }) => {
     // Unique per run, so parallel repeats never find each other's rows.
     const runId = `${Date.now()}-${test.info().repeatEachIndex}`;
@@ -120,10 +121,13 @@ test(
     await expect(main.getByRole("link", { name: kept })).toBeVisible();
     await expect(main.getByRole("link", { name: removed })).toHaveCount(0);
 
-    // /account/poems: the kept poem only under the collection, the removed one only in the free-poem list
-    // (show-only-free-poems FR-1, FR-4).
+    // /account/poems: the kept poem only under the collection, once it is opened, the removed one only in the
+    // free-poem list (show-only-free-poems FR-1, FR-4).
     await page.goto("/account/poems");
+    await waitForHydration(page);
     const section = main.getByRole("region", { name: "Сборники произведений" });
+    await expect(main.getByRole("link", { name: kept })).toHaveCount(0);
+    await openOnBoard(page, title);
     await expect(section.getByRole("link", { name: kept })).toBeVisible();
     await expect(main.getByRole("link", { name: kept })).toHaveCount(1);
     await expect(section.getByRole("link", { name: removed })).toHaveCount(0);

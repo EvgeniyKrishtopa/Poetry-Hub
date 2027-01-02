@@ -1,0 +1,4 @@
+{"ts":"2027-01-02T14:18:28Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"architecture-review","finding":"D9: a late close event can move focus from the message to the button","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:18:28Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"architecture-review","finding":"D9: stale must come from the row count of the update","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:18:28Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"architecture-review","finding":"D9: refresh for a page the admin has left is unproven, checked in 7.8","outcome":"fixed","ruleNumber":""}
+{"ts":"2027-01-02T14:18:28Z","change":"collapsible-collections-and-polish","kind":"finding","gate":"architecture-review","finding":"documents that go out of date with FR-8","outcome":"fixed","ruleNumber":""}

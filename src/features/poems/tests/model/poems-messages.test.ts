@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatAuthorPoemsTotal,
   formatGenreLine,
   getIllustrationAlt,
   NO_POEMS_TEXT,
@@ -16,6 +17,11 @@ describe("poems messages", () => {
     expect(NO_POEMS_TEXT).toBe("У автора пока ещё нет публикаций.");
     expect(POEMS_PAGE_TITLE).toBe("Произведения");
     expect(POEMS_UNAVAILABLE_TEXT).toBe("Произведения сейчас недоступны.");
+  });
+
+  // implements FR-3, NFR-6 of collapsible-collections-and-polish
+  it("build the line with the author's total", () => {
+    expect(formatAuthorPoemsTotal(12)).toBe("Всего произведений: 12");
   });
 
   it("announce loading with the root loading screen's text", () => {

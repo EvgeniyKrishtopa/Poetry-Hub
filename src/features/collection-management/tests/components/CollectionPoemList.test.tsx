@@ -2,38 +2,48 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CollectionPoemList } from "../../components/CollectionPoemList/CollectionPoemList";
-import type { CollectionPoemChoice } from "../../model/collection-management.types";
-
-const NEWER: CollectionPoemChoice = { id: "50000000-0000-4000-8000-000000000002", title: "Ночной вокзал", selected: true };
-const OLDER: CollectionPoemChoice = { id: "50000000-0000-4000-8000-000000000001", title: "Осенний сад", selected: true };
 
 describe("CollectionPoemList", () => {
   // implements FR-2 of add-poems-to-collections
-  it("shows the «Произведения» heading and the titles in the given order, each linking to the owner's poem page", () => {
-    render(<CollectionPoemList poems={[NEWER, OLDER]} />);
+  it("shows the «Произведения» heading and under it the list it is given", () => {
+    render(
+      <CollectionPoemList hasPoems>
+        <p>list</p>
+      </CollectionPoemList>,
+    );
 
-    expect(screen.getByRole("region", { name: "Произведения" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Произведения" })).toBeInTheDocument();
-    const links = screen.getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["Ночной вокзал", "Осенний сад"]);
-    expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      `/account/poems/${NEWER.id}`,
-      `/account/poems/${OLDER.id}`,
-    ]);
+    const section = screen.getByRole("region", { name: "Произведения" });
+    const heading = screen.getByRole("heading", { level: 2, name: "Произведения" });
+    expect([...section.children]).toEqual([heading, screen.getByText("list")]);
   });
 
-  // implements FR-5, NFR-1 of long-title-overflow
-  it("caps each title link at two lines while its name holds the whole title", () => {
-    const longTitle = "Очень длинное название стихотворения ".repeat(3).trim();
-    render(<CollectionPoemList poems={[{ ...NEWER, title: longTitle }]} />);
+  // implements FR-6 of collapsible-collections-and-polish: the page's gap must not open around an empty wrapper
+  it("has no heading, no section role and no content for a collection with no poems, and hides its empty wrapper", () => {
+    const { container } = render(<CollectionPoemList hasPoems={false}>{null}</CollectionPoemList>);
 
-    expect(screen.getByRole("link", { name: longTitle })).toHaveClass("line-clamp-2");
+    expect(screen.queryByRole("region")).toBeNull();
+    const wrapper = container.firstElementChild;
+    expect(wrapper).toBeEmptyDOMElement();
+    expect(wrapper).toHaveClass("empty:hidden");
+    expect(wrapper).not.toHaveAttribute("aria-labelledby");
   });
 
-  // implements FR-2 of add-poems-to-collections
-  it("renders nothing for a collection with no poems", () => {
-    const { container } = render(<CollectionPoemList poems={[]} />);
+  // implements FR-6 of collapsible-collections-and-polish: the list keeps its state, so its alert can still come up
+  it("keeps the given list mounted when the last poem goes", () => {
+    const { rerender } = render(
+      <CollectionPoemList hasPoems>
+        <p>list</p>
+      </CollectionPoemList>,
+    );
+    const list = screen.getByText("list");
 
-    expect(container).toBeEmptyDOMElement();
+    rerender(
+      <CollectionPoemList hasPoems={false}>
+        <p>list</p>
+      </CollectionPoemList>,
+    );
+
+    expect(screen.getByText("list")).toBe(list);
+    expect(screen.queryByRole("heading")).toBeNull();
   });
 });

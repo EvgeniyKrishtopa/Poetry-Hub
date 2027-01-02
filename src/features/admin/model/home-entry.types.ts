@@ -1,7 +1,13 @@
 import type { z } from "zod";
 
 import type { AdminFailure } from "./admin.types";
-import type { homeAddAnswerSchema, homeMoveAnswerSchema, homeRemoveAnswerSchema } from "./home-entry-rpc.schema";
+import type { HOME_DB_STATUS } from "./home-entry.constants";
+import type {
+  homeAddAnswerSchema,
+  homeMoveAnswerSchema,
+  homeRemoveAnswerSchema,
+  homeReplaceAnswerSchema,
+} from "./home-entry-rpc.schema";
 
 /** Which of the two lists an entry belongs to; an entry never moves between them (FR-9). */
 export type HomeEntryKind = "poem" | "author";
@@ -42,12 +48,22 @@ export interface RemoveHomeEntryInput {
   readonly id: string;
 }
 
+export interface ReplaceHomeEntryInput {
+  readonly kind: HomeEntryKind;
+  /** The new poem or author. */
+  readonly id: string;
+  /** The chosen entry whose place it takes. */
+  readonly replacedId: string;
+}
+
 // Each status union is what its function's answer schema admits, so the two cannot drift apart.
 export type HomeAddStatus = z.infer<typeof homeAddAnswerSchema>["status"];
 
 export type HomeMoveStatus = z.infer<typeof homeMoveAnswerSchema>["status"];
 
 export type HomeRemoveStatus = z.infer<typeof homeRemoveAnswerSchema>["status"];
+
+export type HomeReplaceStatus = z.infer<typeof homeReplaceAnswerSchema>["status"];
 
 /** A write's answer: the database's status, or why the call failed. A failure is a value, never a throw. */
 export type HomeWriteResult<Status extends string> =
@@ -63,6 +79,19 @@ export type HomeFailureReason = "forbidden" | "unauthenticated" | "unavailable";
 /** What an action returns to the client: the database's status, or the reason it stopped (never a throw). */
 export type HomeActionResult<Status extends string> =
   | { readonly ok: true; readonly status: Status }
+  | { readonly ok: false; readonly reason: HomeFailureReason };
+
+/**
+ * What an add returns. A full list comes with its entries, so the admin can pick the one to replace at once; they are
+ * null when that second read failed, and only the limit can be named then.
+ */
+export type HomeAddResult =
+  | { readonly ok: true; readonly status: Exclude<HomeAddStatus, typeof HOME_DB_STATUS.limitReached> }
+  | {
+      readonly ok: true;
+      readonly status: typeof HOME_DB_STATUS.limitReached;
+      readonly entries: readonly HomeEntry[] | null;
+    }
   | { readonly ok: false; readonly reason: HomeFailureReason };
 
 /** Both lists in position order, or why they could not be read (FR-9). */
