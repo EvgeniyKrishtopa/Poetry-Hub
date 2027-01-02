@@ -2,9 +2,9 @@
 
 ## 1. The poem's text block <!-- isolated -->
 
-- [ ] 1.1 FR-1: make the poem variant of `MarkdownText` as wide as its content and never wider than its container
-- [ ] 1.2 FR-1, NFR-5: style test for the block's width, the epigraph's right edge and the separator's centring
-- [ ] 1.3 FR-1: check in a browser at 320 px and 1440 px: short lines, an epigraph wider than the lines, a line longer than the column, and «Просмотр» in the editor
+- [x] 1.1 FR-1: make the poem variant of `MarkdownText` as wide as its content and never wider than its container
+- [x] 1.2 FR-1, NFR-5: style test for the block's width, the epigraph's right edge and the separator's centring
+- [x] 1.3 FR-1: check in a browser at 320 px and 1440 px: short lines, an epigraph wider than the lines, a line longer than the column, and «Просмотр» in the editor
 
 ## 2. Closed collections, counts and bold titles on the author page <!-- isolated -->
 
