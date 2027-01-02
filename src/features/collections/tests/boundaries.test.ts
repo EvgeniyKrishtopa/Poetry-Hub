@@ -33,6 +33,7 @@ describe("collections feature boundaries", () => {
   });
 
   // implements NFR-4 of public-collections
+  // implements NFR-1 of collapsible-collections-and-polish
   it("contains no client module", () => {
     expect(filesMatching(collectionsFiles, /^\s*["']use client["']/m)).toEqual([]);
   });
@@ -61,6 +62,7 @@ describe("collections feature boundaries", () => {
   });
 
   // implements NFR-7 of public-collections
+  // implements NFR-5 of collapsible-collections-and-polish
   it("adds no raw colour: no hex, rgb(, or arbitrary Tailwind colour value", () => {
     const rawColour = /#[0-9a-fA-F]{3,8}\b|rgba?\(|\b(?:bg|text|border|outline|fill|stroke)-\[#?[\w(]/;
     expect(filesMatching(collectionsFiles, rawColour)).toEqual([]);

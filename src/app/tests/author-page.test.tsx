@@ -13,15 +13,18 @@ vi.mock("@/features/collections", () => ({
 }));
 vi.mock("@/features/poems", () => ({
   AuthorPoemsEntry: () => <section>poems section</section>,
+  AuthorPoemsTotal: () => <p>total line</p>,
 }));
 
 describe("author route page", () => {
   // implements FR-2, FR-3 of public-collections
-  it("puts the collections section before the poems section inside the author page's slot", () => {
+  // implements FR-3 of collapsible-collections-and-polish
+  it("puts the total line, the collections section and the poems section, in that order, into the author page's slot", () => {
     render(<AuthorRoutePage {...({ params: Promise.resolve({ id: "author-id" }) } as PageProps<"/authors/[id]">)} />);
 
     const slot = screen.getByTestId("author-page");
     expect(Array.from(slot.children).map((child) => child.textContent)).toEqual([
+      "total line",
       "collections section",
       "poems section",
     ]);

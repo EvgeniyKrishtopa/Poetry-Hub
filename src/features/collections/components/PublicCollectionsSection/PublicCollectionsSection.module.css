@@ -1,0 +1,81 @@
+/* A line above the first collection and below each one, its open list included; the board on /account/poems matches. */
+.list {
+  border-top: 1px solid var(--color-border);
+}
+
+/* The button's positioning box: the button is inside `details`, after the row it stands in. */
+.collection {
+  position: relative;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* The count under the title: beside it, a 320 px row would break short titles inside a word. */
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  /* Room for the button at the right end. */
+  padding-right: 2.625rem;
+}
+
+/* The first line is centred on the button. Margins, not padding: padding would show a clamped title's third line. */
+.title {
+  margin-block: calc((2rem - 1lh) / 2);
+}
+
+.count {
+  white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+  .row {
+    flex-direction: row;
+    gap: 0.625rem;
+  }
+
+  .count {
+    flex: none;
+    margin-block: calc((2rem - 1lh) / 2);
+    margin-left: auto;
+  }
+}
+
+.toggle {
+  position: absolute;
+  top: 0.625rem;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  color: var(--color-foreground);
+  /* No browser marker: the arrow is the icon. */
+  list-style: none;
+  transition: background-color 150ms ease;
+}
+
+.toggle::-webkit-details-marker {
+  display: none;
+}
+
+.toggle:hover {
+  background: var(--color-surface);
+}
+
+.arrow {
+  transition: transform 150ms ease;
+}
+
+.poems[open] .arrow {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .arrow {
+    transition: none;
+  }
+}

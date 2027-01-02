@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 
 import { authorPoemPath } from "@/features/poems";
@@ -5,16 +6,26 @@ import { CONTENT_LANG } from "@/shared/config/constants";
 
 import { listAuthorCollections } from "../../dal/public-collections";
 import { publicCollectionPath } from "../../model/public-collection-paths";
-import { PUBLIC_COLLECTIONS_COPY } from "../../model/public-collections-messages";
+import {
+  formatCollectionPoemCount,
+  getCollectionPoemsLabel,
+  PUBLIC_COLLECTIONS_COPY,
+} from "../../model/public-collections-messages";
 
+import styles from "./PublicCollectionsSection.module.css";
 import type { PublicCollectionsSectionProps } from "./PublicCollectionsSection.types";
 
 const LINK_INTERACTION_CLASS =
-  "line-clamp-2 w-fit font-display text-foreground transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "line-clamp-2 w-fit text-foreground transition-colors duration-150 hover:text-title-hover focus-visible:text-title-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+// The text face, because Prata has no bold weight; the poems under it keep Prata.
+const COLLECTION_TITLE_CLASS = `${styles.title} text-lg font-bold ${LINK_INTERACTION_CLASS}`;
+const POEM_TITLE_CLASS = `font-display text-base leading-6 ${LINK_INTERACTION_CLASS}`;
 
 /**
- * The author page's collections section: each visible collection with its poems nested under it, the unavailable
- * text, or nothing (public-collections D6). It reads no session, so every visitor sees the same section.
+ * The author page's collections section: each visible collection as a closed row that opens its poems, the
+ * unavailable text, or nothing (public-collections D6). Opening is the browser's own `details`, so the page needs no
+ * client code for it. It reads no session, so every visitor sees the same section.
  */
 export async function PublicCollectionsSection({ authorId }: PublicCollectionsSectionProps) {
   const id = await authorId;
@@ -31,21 +42,33 @@ export async function PublicCollectionsSection({ authorId }: PublicCollectionsSe
     <section lang={CONTENT_LANG} className="flex flex-col gap-4">
       <h2 className="text-2xl font-semibold tracking-[-0.01em]">{PUBLIC_COLLECTIONS_COPY.sectionHeading}</h2>
       {result.ok ? (
-        <ul className="flex flex-col gap-3">
+        <ul className={styles.list}>
           {result.collections.map((collection) => (
-            <li key={collection.id}>
-              <Link href={publicCollectionPath(id, collection.id)} className={`text-lg ${LINK_INTERACTION_CLASS}`}>
-                {collection.title}
-              </Link>
-              <ul className="mt-2 flex flex-col gap-2 border-l border-border pl-4">
-                {collection.poems.map((poem) => (
-                  <li key={poem.id}>
-                    <Link href={authorPoemPath(id, poem.id)} className={`text-base leading-6 ${LINK_INTERACTION_CLASS}`}>
-                      {poem.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <li key={collection.id} className={styles.collection}>
+              <div className={styles.row}>
+                <Link href={publicCollectionPath(id, collection.id)} className={COLLECTION_TITLE_CLASS}>
+                  {collection.title}
+                </Link>
+                <span className={`${styles.count} text-sm text-muted`}>
+                  {formatCollectionPoemCount(collection.poems.length)}
+                </span>
+              </div>
+              {/* The title link stays outside `summary`: a link inside a button is unreliable for screen readers. */}
+              <details className={styles.poems}>
+                <summary className={styles.toggle}>
+                  <span className="sr-only">{getCollectionPoemsLabel(collection.title)}</span>
+                  <ChevronDown aria-hidden="true" className={`${styles.arrow} size-5`} />
+                </summary>
+                <ul className="mt-2 flex flex-col gap-2 border-l border-border pl-4">
+                  {collection.poems.map((poem) => (
+                    <li key={poem.id}>
+                      <Link href={authorPoemPath(id, poem.id)} className={POEM_TITLE_CLASS}>
+                        {poem.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </li>
           ))}
         </ul>

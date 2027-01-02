@@ -8,11 +8,11 @@
 
 ## 2. Closed collections, counts and bold titles on the author page <!-- isolated -->
 
-- [ ] 2.1 FR-3: the shared function that picks a Russian plural form, with unit tests for 0, 1, 3, 5, 11, 21 and 112
-- [ ] 2.2 FR-3, NFR-6: the count and button texts in the `collections` messages module, the total's text in the `poems` one, with copy tests
-- [ ] 2.3 FR-2, FR-3, FR-5, NFR-1, NFR-4: `PublicCollectionsSection` shows each collection as a closed row with the bold title, the count (under the title below 640 px), the lines of FR-5, and the native open-and-close button
-- [ ] 2.4 FR-3: `AuthorPoemsTotal` in `poems`, placed by the author route above the two sections; absent with no poems or a failed read
-- [ ] 2.5 FR-2, FR-3, FR-5, NFR-1, NFR-4: component tests: closed at first, opens and closes on its own, accessible name, title link outside the button, counts, the count under the title and the lines by their classes, total with free poems and with failed collections, no client module in the feature
+- [x] 2.1 FR-3: the shared function that picks a Russian plural form, with unit tests for 0, 1, 3, 5, 11, 21 and 112
+- [x] 2.2 FR-3, NFR-6: the count and button texts in the `collections` messages module, the total's text in the `poems` one, with copy tests
+- [x] 2.3 FR-2, FR-3, FR-5, NFR-1, NFR-4: `PublicCollectionsSection` shows each collection as a closed row with the bold title, the count (under the title below 640 px), the lines of FR-5, and the native open-and-close button
+- [x] 2.4 FR-3: `AuthorPoemsTotal` in `poems`, placed by the author route above the two sections; absent with no poems or a failed read
+- [x] 2.5 FR-2, FR-3, FR-5, NFR-1, NFR-4: component tests: closed at first, opens and closes on its own, accessible name, title link outside the button, counts, the count under the title and the lines by their classes, total with free poems and with failed collections, no client module in the feature
 
 ## 3. Closed collections and counts on the author's board <!-- judgement-heavy -->
 

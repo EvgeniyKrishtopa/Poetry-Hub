@@ -14,7 +14,8 @@ afterEach(() => {
 
 describe("PublicCollectionsSection", () => {
   // implements FR-4 of vintage-design-upgrade (visual-identity)
-  it("draws collection titles and the poem titles under them in the display face", async () => {
+  // implements FR-5 of collapsible-collections-and-polish
+  it("draws collection titles bold in the text face and the poem titles under them in the display face", async () => {
     vi.mocked(listAuthorCollections).mockResolvedValue({
       ok: true,
       collections: [
@@ -29,7 +30,12 @@ describe("PublicCollectionsSection", () => {
 
     render(await PublicCollectionsSection({ authorId: Promise.resolve(AUTHOR_ID) }));
 
-    expect(screen.getByRole("link", { name: "Весна" })).toHaveClass("font-display");
-    expect(screen.getByRole("link", { name: "Первый снег" })).toHaveClass("font-display");
+    const collectionTitle = screen.getByRole("link", { name: "Весна" });
+    expect(collectionTitle).toHaveClass("font-bold", "text-lg");
+    // No face class: the title inherits the text face from the page.
+    expect(collectionTitle).not.toHaveClass("font-display");
+    const poemTitle = screen.getByRole("link", { name: "Первый снег" });
+    expect(poemTitle).toHaveClass("font-display");
+    expect(poemTitle).not.toHaveClass("font-bold");
   });
 });

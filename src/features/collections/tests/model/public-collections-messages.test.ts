@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { PUBLIC_COLLECTIONS_COPY, PUBLIC_COLLECTIONS_LOADING_LABEL } from "../../model/public-collections-messages";
+import {
+  formatCollectionPoemCount,
+  getCollectionPoemsLabel,
+  PUBLIC_COLLECTIONS_COPY,
+  PUBLIC_COLLECTIONS_LOADING_LABEL,
+} from "../../model/public-collections-messages";
 
 describe("public collections messages", () => {
   // implements NFR-8 of public-collections
@@ -10,6 +15,22 @@ describe("public collections messages", () => {
       sectionUnavailable: "Сборники сейчас недоступны.",
       poemsHeading: "Произведения",
     });
+  });
+
+  // implements FR-3, NFR-6 of collapsible-collections-and-polish
+  it.each([
+    [1, "1 произведение"],
+    [3, "3 произведения"],
+    [5, "5 произведений"],
+    [11, "11 произведений"],
+    [21, "21 произведение"],
+  ])("counts %i poems in the right word form", (count, text) => {
+    expect(formatCollectionPoemCount(count)).toBe(text);
+  });
+
+  // implements NFR-4, NFR-6 of collapsible-collections-and-polish
+  it("names the button after its collection", () => {
+    expect(getCollectionPoemsLabel("Весна")).toBe("Произведения сборника «Весна»");
   });
 
   // implements NFR-8 of public-collections
