@@ -16,7 +16,8 @@ See `proposal.md` for the why. What matters here:
 
 ## Goals / Non-Goals
 
-Goals: no new package, no migration, no new server action; the public pages gain no client JavaScript.
+Goals: no new package; one migration and one server action, both for FR-8 only (D9); the public pages gain no client
+JavaScript for a guest.
 
 Non-goals: a shared "collapsible" component for both lists (D3), animation of the list itself, a remembered open state.
 
@@ -87,13 +88,12 @@ interface BoardLayout {
 - After a stored drop into a closed collection no handle exists. The target is decided at the drop: a collection closed
   then gives focus to its button, also when the author opened it while the move was sending (owner, 2027-01-01). If the
   handle is gone when the answer arrives, because the author closed the collection meanwhile, the button takes focus
-  too. `useHandleFocusRepair` clears its pending id on the first pass with the handles enabled; leaving it pending would
-  steal focus when the collection is opened later. This replaces today's "keeps waiting when the handle does not exist
-  yet", and its test changes on purpose.
+  too. A request for focus is answered or dropped on the first pass with the handles enabled; leaving it pending would
+  steal focus when the collection is opened later.
 - The repair looks for the handle or the button inside its own list's root, not in the whole document: a hidden kept page
-  can hold the same poem's handle. It handles each stored drop once, and `useMoveSubmit` gives each alert
-  focus once (as `use-collection-poems-form.ts` does), so a kept page that comes back does not pull focus. The alert
-  itself stays, as FR-6 of `work-ordering` asks.
+  can hold the same poem's handle. One queue, `useFocusRepair`, serves the handle, the button and the alert: each
+  request is used once, and hiding the page drops it, so a kept page that comes back does not pull focus. The alert
+  itself stays, as FR-6 of `work-ordering` asks. (As built in group 3, 2027-01-02.)
 
 Rejected: opening a collection when a poem hovers over it (timers, a page that jumps, and the owner chose "stays
 closed"); showing a drop area under every closed collection while a poem is held (with ten collections the page would
@@ -130,12 +130,12 @@ The wrapper is labelled by the heading only while the heading exists. The route 
 keeps its own reads and its failure rules, and no read is added. The heading «Произведения» stays in
 `collection-management`.
 
-`CollectionPoemsOrder` is a client component that reuses `useMoveSubmit`, `useBoardDrag`, `BoardPoemList`, the alert and
-the live region with an arrangement of one open collection, no free poems, and `hasFreeList: false`. The list
-keeps the page's present look: `BoardPoemList` gets a flat variant with the `text-lg` titles of today's
-`CollectionPoemList`, no indent and no side line (owner, 2027-01-01). It renders no collection row and no
-`ConnectionNotice`; `useConnection` only disables its handles. `movePoemAction` is used as is: `from` and `to` are the
-same collection, which the database function already supports.
+`CollectionPoemsOrder` is a client component that reuses `useMoveSubmit`, `useFocusRepair`, `useBoardDrag`,
+`BoardPoemList`, the alert and the live region with an arrangement of one open collection, no free poems, and
+`hasFreeList: false`. The list keeps the page's present look: `BoardPoemList` gets a flat variant with the `text-lg`
+titles of today's `CollectionPoemList`, no indent and no side line (owner, 2027-01-01). It renders no collection row and
+no `ConnectionNotice`; `useConnection` only disables its handles. `movePoemAction` is used as is: `from` and `to` are
+the same collection, which the database function already supports.
 
 The hooks now have two users, so by `docs/architecture.md` they move first, in a step with no change in behaviour: the
 `use-*` hooks, `board-dnd-config.ts` and `board-drag-ids.ts` go from `SortableWorkBoard/` to `work-ordering/hooks/`.
@@ -227,9 +227,10 @@ message, if there is one, and no button; with neither it renders `null`, not an 
 `already-in-list` now also refreshes the page (it changed nothing, so no cache tag expires), which makes the server the
 only source of `isChosen`. When an answer arrives the message takes focus, because the button that had it may be gone.
 The message is cleared when the page is hidden, the way `useSaveNotice` does it, so a kept page does not come back with
-an old one. An answer that arrives while the page is hidden sets no message, because a message does not outlive the
-visit (home-curation FR-8): on return the server says whether the entry is chosen, and after a refusal the button is
-there to press again; the pending state is reset all the same, or the button would stay disabled on return.
+an old one. An answer to a press made before the page was hidden sets no message, even if it arrives after the return
+(D9), because a message does not outlive the visit (home-curation FR-8): on return the server says whether the entry is
+chosen, and after a refusal the button is there to press again; the pending state is reset all the same, or the button
+would stay disabled on return.
 
 Rejected: hiding the button from the last answer in the browser (a second source of the same fact); returning `null`
 from the server component when chosen (the success message would vanish with the button); reading the public
@@ -261,11 +262,105 @@ sequenceDiagram
         S->>S: refresh only
         S-->>B: already-in-list, isChosen = true
         B->>A: «Уже показано на главной.» with focus, no button
-    else limit-reached, not-found, refused or failed
+    else limit-reached
+        S->>D: admin_list_home_entries
+        S-->>B: limit-reached with the entries, or null
+        B->>A: the replacement dialog, or the limit message (D9)
+    else not-found, refused or failed
         S-->>B: the reason
         B->>A: message with focus, the button stays
     end
     Note over B,S: A call that never answers is caught in the browser and shown as failed, the button stays
+```
+
+### D9. A replacement is one database function behind a choice dialog
+
+**Database.** A new migration adds `admin_replace_home_entry(kind text, id uuid, replaced_id uuid)`, guarded like its
+neighbours: security definer, empty `search_path`, `assert_admin()` first, executable by `authenticated` only, the
+list's advisory lock before any read, 22023 for a bad `kind` or a missing id. It answers, in this order: `not-found`
+(the new poem or author does not exist or is not public), `already-in-list`, then `replaced` or `stale`. The write is
+one `update` that puts the new id, and a new `created_at`, in the old entry's row, so its position stays and the list
+never has 3 or 5 entries. `stale` is that update's row count of 0, not a check before it: deleting a poem or a profile
+takes its entry out without the lock. The function does not ask for a full list: the admin picked an entry, and it is
+still there.
+
+**Server.** On `limit-reached` the add action calls `listHomeEntries()` and answers with the entries of the control's
+kind, or with `null` when that read failed. The decision and the data arrive together, nothing was written, so nothing
+is refreshed, and `AddToHomeControlContent` passes only `isChosen`. The read stands once, beside the add in
+`runHomeWrite`, and the add gets a result type of its own, in which only `limit-reached` carries entries.
+`replaceHomeEntryAction` takes `kind`, `id` and `replacedId` and runs through `runHomeWrite`: `replaced` expires the
+home tag and refreshes, `already-in-list` and `stale` only refresh, `not-found` does nothing.
+
+**Browser.** The press always calls the add first: the database alone knows whether the list is full. On `limit-reached`
+with entries the new `ReplaceHomeEntryDialog` opens, built on the shared `Dialog` with the radio cards of
+`GroundChoiceDialog`; without entries today's limit message shows. An answer of the database closes the dialog and goes
+through the message and the focus of D8. Every close ends in the same `close` event, which comes later than the answer,
+so the close carries its reason, as in `use-leave-prompt.ts`: only a cancel gives focus to the button, by an explicit
+call, and after an answer the message keeps it. A call that failed (unreachable, session ended, right refused) shows its
+text in the dialog, which stays open, and the text takes focus. While the call runs the dialog can't be closed.
+
+Hiding the page closes the dialog and gives up the call, of an add and of a replacement alike: its answer resets the
+pending state and nothing else, also when the admin is back before it arrives (owner, 2027-01-02). The page shows the
+outcome anyway, because the server's refresh decides whether the button exists.
+
+The shared `Dialog` needs one correction for this. While closing is not allowed it opens itself again after any close,
+and a hidden page keeps the last value of that rule, so a page left in the middle of a call would get an invisible modal
+dialog that blocks the next page. The layout effect that stores `closable` gets a cleanup that stores `true`, so a close
+on a hidden page stands. The page closes the dialog in a layout effect's cleanup, through a ref to the element it
+opened, because the ref of a hidden page is already empty later. Hiding is a reason of its own, not a cancel: it moves no
+focus.
+
+Offline or on a slow connection «Заменить» is disabled and the dialog shows the connection notice. The button on the
+page then uses `aria-disabled` and ignores a press, as «Удалить сборник» does, so focus can return to it.
+
+An entry with an empty label, or a poem with no author name, shows «Автор без имени» in that place; the text lives in
+the dialog, and the list function stays as it is.
+
+Rejected: remove and then add from the app (two writes: a failure between them leaves 3 entries, and the new one lands
+last); replacing the last or the oldest entry without asking (the admin would lose a choice unseen); taking the dialog's
+entries from the page, with a refresh on `limit-reached` (the answer is painted before the refreshed page, so the dialog
+would open with the old list or not at all).
+
+```mermaid
+sequenceDiagram
+    actor A as Admin
+    participant B as AddToHomeButton (browser)
+    participant S as Server
+    participant D as Database
+    A->>B: presses «Показать на главной»
+    B->>S: addHomePoemAction
+    S->>D: admin_add_home_poem
+    D-->>S: limit-reached
+    S->>D: admin_list_home_entries
+    alt the list can't be read
+        S-->>B: limit-reached, entries = null
+        B->>A: today's limit message with focus
+    else the list is read
+        S-->>B: limit-reached, the 4 entries
+        B->>A: the dialog
+    end
+    A->>B: picks an entry, presses «Заменить»
+    B->>S: replaceHomeEntryAction
+    S->>D: admin_replace_home_entry
+    alt replaced
+        S->>S: expire the home tag, refresh
+        S-->>B: replaced, isChosen = true
+        B->>A: dialog closes, success message with focus, no button
+    else already-in-list
+        S->>S: refresh only
+        S-->>B: already-in-list, isChosen = true
+        B->>A: dialog closes, «Уже показано на главной.» with focus, no button
+    else stale
+        S->>S: refresh only
+        S-->>B: stale
+        B->>A: dialog closes, message with focus, the button stays
+    else not-found
+        S-->>B: not-found
+        B->>A: dialog closes, message with focus, the button stays
+    else refused, or the call failed
+        S-->>B: the reason
+        B->>A: the dialog stays open, the reason with focus
+    end
 ```
 
 ## Risks / Trade-offs
@@ -281,3 +376,17 @@ sequenceDiagram
 - The collection page's client bundle grows by the drag-and-drop library → only for signed-in authors, and NFR-2 checks
   that no public route and no other account route gets it (two admin pages already use the library).
 - An epigraph longer than every line of the poem sets the block's width → correct by FR-1; its own limit of 28em stays.
+- A full list costs the admin one request before the dialog opens → rare, and it is the only answer that is never old.
+- An entry removed between the two reads of a `limit-reached` answer gives a dialog with 3 entries → harmless: a picked
+  one is still replaced in its place.
+- A refresh that belongs to a page the admin has left may not reach its kept copy (not provable without a browser) →
+  task 7.8 leaves the page during a slow replacement. If the button is still there on return, the run stops and asks the
+  owner: the requirement or the code has to change.
+- The app calls a function the database does not have yet → the migration goes first (below); until then only the
+  replacement fails, with «Не удалось сохранить. Попробуйте ещё раз.».
+
+## Migration Plan
+
+1. The owner makes a backup and pushes the migration to the hosted database before the PR into `main` is merged: a merge
+   deploys the app. The old app keeps working, because nothing in it calls the new function.
+2. Rollback: revert the app, then drop `admin_replace_home_entry(text, uuid, uuid)`. No data changes.

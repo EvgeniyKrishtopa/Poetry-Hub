@@ -19,11 +19,18 @@ for something that is already there.
 - On `/account/poems` a poem can be dropped on a closed collection without opening it.
 - The author can drag poems into order on the collection's own page `/account/poems/collections/<id>`.
 - An admin no longer sees «Показать на главной» for a poem or an author already chosen for the home page.
+- When 4 poems (or 4 authors) are chosen already, an admin can put a new one in place of a chosen one right from its
+  page, without `/admin/home`.
 
 Owner's decisions, 2027-01-01, the first two made on a live comparison page: the epigraph and the separator follow the
 poem's width (not the left edge); bold titles use Noto Sans, because Prata has no bold weight; collections are closed
 in both lists; the total counts all of the author's poems, free ones included; dragging goes on the collection's page,
 not on «Редактирование сборника».
+
+Owner's decisions, 2027-01-02, for FR-8: the replacement works for poems and for authors; the admin picks which entry
+goes, and the new one takes its place; the dialog is built from the site's own choice dialog, with no mockup; a failure
+message in the dialog takes focus; focus returns to the button offline too; an answer that comes after the admin left
+the page shows nothing, even if they are back; an author with no name reads «Автор без имени».
 
 ## Mockups
 
@@ -149,6 +156,43 @@ successful press the button goes away and the success message stays.
   **Then** the button is shown and the old message is not.
 - **Given** the home list can't be read, **When** an admin opens a poem page, **Then** the button is shown and works.
 
+### FR-8: Replace a chosen entry from the page
+
+When the admin presses «Показать на главной» and the list already holds 4 entries, a dialog lists the chosen poems (or
+authors) in their order, a poem with its author's name, an author with no name as «Автор без имени», and an entry the
+home page does not show with the mark «не показывается на главной». Nothing is selected at first and «Заменить» is disabled until an entry is picked.
+«Заменить» puts the new entry exactly in the place of the picked one, which leaves the home page; the other three keep
+their places. Then the dialog closes and the page looks as after an add (FR-7). «Отмена», the corner button, Escape or
+a press outside the dialog write nothing and return focus to «Показать на главной», which stays focusable while it is
+disabled offline or on a slow connection.
+
+- **Given** the chosen poems «А», «Б», «В», «Г», **When** the admin presses the button on the page of «Д», picks «Б» and
+  presses «Заменить», **Then** the home page shows «А», «Д», «В», «Г» on the next request, «Показано на главной.» is
+  shown with focus, and the button is gone.
+- **Given** 4 chosen authors, **When** the admin does the same on the page of a fifth author, **Then** that author takes
+  the picked one's place, and the chosen poems do not change.
+- **Given** 3 chosen poems, **When** the admin presses the button, **Then** the poem is added at the end, with no dialog.
+- **Given** the open dialog, **When** the admin presses «Отмена», **Then** nothing is written, the dialog closes, and
+  focus is on «Показать на главной».
+- **Given** the picked entry was removed meanwhile in another tab, **When** the admin presses «Заменить», **Then**
+  nothing is written, the dialog closes, «Список изменился в другой вкладке. Мы обновили его — попробуйте ещё раз.» is
+  shown with focus, and the button stays.
+- **Given** the new poem was chosen meanwhile in another tab, **When** the admin presses «Заменить», **Then** nothing is
+  written, the dialog closes, «Уже показано на главной.» is shown with focus, and the button is gone.
+- **Given** the server can't be reached, **When** the admin presses «Заменить», **Then** the dialog stays open with the
+  same entry picked, and «Не удалось сохранить. Попробуйте ещё раз.» is shown in it and has focus.
+- **Given** a full list that can't be read, **When** the admin presses the button, **Then** no dialog opens and the
+  message of today is shown: the limit is reached, remove one on `/admin/home`.
+- **Given** the open dialog and a lost connection, **When** the admin presses «Отмена», **Then** focus is on
+  «Показать на главной», and pressing it does nothing until the connection is back.
+- **Given** the open dialog, **When** the admin leaves the page with Back and returns, **Then** the dialog is closed.
+- **Given** a replacement still being sent, **When** the admin leaves the page, returns, and only then the answer
+  arrives, **Then** no message and no dialog is shown, and the button is there only if the poem isn't chosen.
+- **Given** a chosen author who has erased both names, **When** the dialog opens, **Then** they are listed as
+  «Автор без имени» with the mark «не показывается на главной».
+- **Given** a signed-in reader who is not an admin, **When** the browser calls the replacement directly, **Then** it is
+  refused and nothing changes.
+
 ### NFR-1: The public lists need no client code
 
 Opening and closing on the author page is the browser's own, and the public collections feature still holds no client
@@ -197,6 +241,13 @@ the arrow respects reduced motion.
 | total line | «Всего произведений: <n>» |
 | button's accessible name | «Произведения сборника «<title>»» |
 | line under the title on the collection's own page in the account | «Сборник · <count>» |
+| replacement dialog, title, poem | «Заменить произведение на главной» |
+| replacement dialog, title, author | «Заменить автора на главной» |
+| replacement dialog, description, poem | «На главной уже 4 произведения. Выберите, какое убрать: новое встанет на его место.» |
+| replacement dialog, description, author | «На главной уже 4 автора. Выберите, кого убрать: новый автор встанет на его место.» |
+| replacement dialog, name of the choice | «Произведения на главной», «Авторы на главной» |
+| replacement dialog, an author with no name | «Автор без имени» |
+| replacement dialog, buttons | «Заменить», «Отмена», the corner button «Закрыть» |
 
 - **Given** the features' messages modules, **When** they are compared with this table, **Then** every text matches
   character for character.
@@ -207,7 +258,8 @@ the arrow respects reduced motion.
 - Counts on the public collection page and on the home page.
 - «Открыть все» and «Закрыть все».
 - Dragging on «Редактирование сборника» and on «Произведения сборника» (the checklist stays newest first).
-- Any database change.
+- Any database change but the one function of FR-8.
+- Replacing while the list still has a free place, and choosing another place for the new entry: `/admin/home` orders.
 
 ## Capabilities
 
@@ -222,13 +274,16 @@ None.
 - `work-ordering`: closed collections on the board, counts, and ordering on the collection's page
 - `poem-management`: the contents of `/account/poems`: closed collections, counts, the total line
 - `collection-management`: the collection page shows its number of poems, and its poem list can be reordered
-- `home-curation`: the control is hidden for what is already chosen
+- `home-curation`: the control is hidden for what is already chosen; a full list offers a replacement
 - `visual-identity`: collection titles in lists are bold Noto Sans
 
 ## Impact
 
-- Code: `src/shared/ui/MarkdownText`, a plural-form helper in `src/shared/lib`, `src/features/poems`,
+- Code: `src/shared/ui/MarkdownText`, `src/shared/ui/Dialog` (shared by every dialog of the site; only a dialog on a
+  hidden page behaves differently), a plural-form helper in `src/shared/lib`, `src/features/poems`,
   `src/features/collections`, `src/features/work-ordering`, `src/features/collection-management`, `src/features/admin`,
   and the route files `/authors/[id]` and `/account/poems/collections/[collectionId]`.
-- Recorded browser scenarios that read poems under a collection must open it first.
-- No new package, no migration, no environment variable.
+- Recorded browser scenarios that read poems under a collection must open it first, and the one that fills the home list
+  (`admin-chooses-reorders-removes-home-entries`) meets the dialog of FR-8 where it expects the limit message.
+- One migration with one new function for FR-8. It reaches the hosted database before the change reaches `main`.
+- No new package, no environment variable.

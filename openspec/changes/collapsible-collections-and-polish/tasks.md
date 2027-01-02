@@ -36,8 +36,22 @@
 ## 5. The home page control <!-- judgement-heavy -->
 
 - [ ] 5.1 FR-7: `AddToHomeControlContent` finds out whether the entry is chosen; a failed read counts as not chosen
-- [ ] 5.2 FR-7: the button component hides the button for a chosen entry, keeps the message and moves focus to it, and clears it when the page is hidden; `already-in-list` refreshes the page without expiring the home tag
-- [ ] 5.3 FR-7: tests: chosen poem and chosen author, not chosen, list unreadable, added and already in the list with focus on the message, the button back after the entry was removed, an answer that arrives while the page is hidden (no message on return, and the button works), limit reached keeps the button, a page hidden and shown again has no old message, nothing rendered for a chosen entry with no message, a guest and a non-admin cause no read of the list
+- [ ] 5.2 FR-7: the button component hides the button for a chosen entry, keeps the message and moves focus to it, and clears it when the page is hidden; `already-in-list` refreshes the page without expiring the home tag, and the comments of the two add actions and the line on the home functions in `docs/architecture.md` say so
+- [ ] 5.3 FR-7: tests: chosen poem and chosen author, not chosen, list unreadable, added and already in the list with focus on the message, the button back after the entry was removed, an answer that arrives while the page is hidden or after the return (no message, and the button works), limit reached keeps the button, a page hidden and shown again has no old message, nothing rendered for a chosen entry with no message, a guest and a non-admin cause no read of the list
+
+<!-- Group 7 comes before group 6, which checks all groups; the written numbers stay. -->
+
+## 7. Replace a chosen home entry <!-- judgement-heavy -->
+
+- [ ] 7.1 FR-8: the migration with `admin_replace_home_entry`, its grants, and its documented down migration
+- [ ] 7.2 FR-8: database tests: a poem and an author replaced in place with the others unmoved, `already-in-list`, `stale`, `not-found` for a missing and for a non-public target, bad arguments, a non-admin and an admin without the second factor refused, a list with a gap in its positions, the same entry replaced twice with two different poems (the second answers `stale`, 4 entries stay); the lists of admin functions in `admin_functions.test.sql` (20 becomes 21), `admin_foundation.test.sql` and `home_featured.test.sql` name the new one; `npx supabase test db` is run by hand, because CI does not run it
+- [ ] 7.3 FR-8: the answer schema, `replaceHomeEntryAction` through `runHomeWrite`; the two add actions answer `limit-reached` with the entries of their kind, or null when the read failed; unit tests for every answer and its effect on the caches
+- [ ] 7.4 FR-8: the shared `Dialog` stays closed when its page is hidden while closing is not allowed; a test with a hidden `Activity` that runs the timers after the hide
+- [ ] 7.5 FR-8, NFR-5, NFR-6: `ReplaceHomeEntryDialog` and its place in the button's flow, the button on the page focusable while disabled by the connection, the texts in the admin messages module with the copy test
+- [ ] 7.6 FR-8: component tests: 3 entries open no dialog, 4 do; nothing picked at first; replaced, already in the list, stale, not found, a failed call that keeps the pick and gives its message focus; cancel with focus back on the button, offline too, and no focus moved to it after an answer; an entry not shown and an author with no name; the limit message when the list can't be read; the page hidden with the dialog open, also in the middle of a call, and an answer that arrives while it is hidden or after the return
+- [ ] 7.7 FR-8: show the owner the dialog in a browser, for a poem and an author, in both themes at 320 px and 1440 px, before the PR
+- [ ] 7.8 FR-8: the recorded scenario `admin-chooses-reorders-removes-home-entries`, which expects the limit message on a fifth poem today: the dialog opens there, the admin replaces the second poem, and the home page shows the new one in its place; by hand, a slowed replacement left with Back, once answered before the return and once after it: no dialog blocks the other page, and the button is gone on return (if it is not, stop and ask the owner)
+- [ ] 7.9 FR-8: `docs/pre-deploy-checklist.md`, section 3, gets an unticked step: a backup, then this migration, before the merge into `main`; `docs/environment.md` describes the migration and its rollback next to the others; `docs/architecture.md` names the new action, function and dialog; `docs/design-system.md` says that a `Dialog` on a hidden page stays closed
 
 ## 6. Checks across the groups <!-- judgement-heavy -->
 

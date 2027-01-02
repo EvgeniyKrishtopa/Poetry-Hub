@@ -1,3 +1,3 @@
 no
 # New module folder? no: every file goes into an existing feature or shared/
-# New boundary crossing? no: no route handler, server action or external client is added
+# New boundary crossing? no: no route handler or external client; FR-8 adds one server action beside its four siblings in admin/actions, through the same runHomeWrite
