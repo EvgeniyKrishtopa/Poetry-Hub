@@ -2,17 +2,17 @@
 
 ## 1. The poem's text block <!-- isolated -->
 
-- [ ] 1.1 FR-1: make the poem variant of `MarkdownText` as wide as its content and never wider than its container
-- [ ] 1.2 FR-1, NFR-5: style test for the block's width, the epigraph's right edge and the separator's centring
-- [ ] 1.3 FR-1: check in a browser at 320 px and 1440 px: short lines, an epigraph wider than the lines, a line longer than the column, and «Просмотр» in the editor
+- [x] 1.1 FR-1: make the poem variant of `MarkdownText` as wide as its content and never wider than its container
+- [x] 1.2 FR-1, NFR-5: style test for the block's width, the epigraph's right edge and the separator's centring
+- [x] 1.3 FR-1: check in a browser at 320 px and 1440 px: short lines, an epigraph wider than the lines, a line longer than the column, and «Просмотр» in the editor
 
 ## 2. Closed collections, counts and bold titles on the author page <!-- isolated -->
 
-- [ ] 2.1 FR-3: the shared function that picks a Russian plural form, with unit tests for 0, 1, 3, 5, 11, 21 and 112
-- [ ] 2.2 FR-3, NFR-6: the count and button texts in the `collections` messages module, the total's text in the `poems` one, with copy tests
-- [ ] 2.3 FR-2, FR-3, FR-5, NFR-1, NFR-4: `PublicCollectionsSection` shows each collection as a closed row with the bold title, the count (under the title below 640 px), the lines of FR-5, and the native open-and-close button
-- [ ] 2.4 FR-3: `AuthorPoemsTotal` in `poems`, placed by the author route above the two sections; absent with no poems or a failed read
-- [ ] 2.5 FR-2, FR-3, FR-5, NFR-1, NFR-4: component tests: closed at first, opens and closes on its own, accessible name, title link outside the button, counts, the count under the title and the lines by their classes, total with free poems and with failed collections, no client module in the feature
+- [x] 2.1 FR-3: the shared function that picks a Russian plural form, with unit tests for 0, 1, 3, 5, 11, 21 and 112
+- [x] 2.2 FR-3, NFR-6: the count and button texts in the `collections` messages module, the total's text in the `poems` one, with copy tests
+- [x] 2.3 FR-2, FR-3, FR-5, NFR-1, NFR-4: `PublicCollectionsSection` shows each collection as a closed row with the bold title, the count (under the title below 640 px), the lines of FR-5, and the native open-and-close button
+- [x] 2.4 FR-3: `AuthorPoemsTotal` in `poems`, placed by the author route above the two sections; absent with no poems or a failed read
+- [x] 2.5 FR-2, FR-3, FR-5, NFR-1, NFR-4: component tests: closed at first, opens and closes on its own, accessible name, title link outside the button, counts, the count under the title and the lines by their classes, total with free poems and with failed collections, no client module in the feature
 
 ## 3. Closed collections and counts on the author's board <!-- judgement-heavy -->
 

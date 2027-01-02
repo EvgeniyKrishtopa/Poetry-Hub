@@ -5,6 +5,7 @@
 // the components and the poem read reach the DAL, which imports "server-only", so a client import fails
 // the build.
 export { AuthorPoemsEntry } from "./components/AuthorPoemsEntry/AuthorPoemsEntry";
+export { AuthorPoemsTotal } from "./components/AuthorPoemsTotal/AuthorPoemsTotal";
 export { PoemArticle } from "./components/PoemArticle/PoemArticle";
 export { PoemPage } from "./components/PoemPage/PoemPage";
 export { PoemPageSkeleton } from "./components/PoemPageSkeleton/PoemPageSkeleton";
