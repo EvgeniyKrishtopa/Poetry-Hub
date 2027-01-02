@@ -292,6 +292,12 @@ git-ignored `PROGRESS.md`, so every clone sees them. The order of work for the f
   No new variable. Rollback: revert the app first, then the down migration in the file's header (the chosen lists
   are lost). After the first deploy, an admin picks the poems and authors on `/admin/home`; until then those two
   sections are not shown.
+- **Replace home entry migration** (`collapsible-collections-and-polish`, design D9): after a backup
+  (`npm run db:backup`), `npx supabase db push --remote=<ref>` applies `20270102160000_replace_home_entry.sql` (the
+  guarded `admin_replace_home_entry`, which puts a new poem or author in the place of a chosen one). Apply it after the
+  home featured migration and **before the app**: without it only the replacement fails, with the "could not save"
+  text in its dialog. It adds one function and changes nothing that exists, so an older app keeps working against it.
+  No new variable. Rollback: revert the app first, then the down migration in the file's header (no data is lost).
 - **Illustration size migration** (`web-vitals-and-search-visibility`, design D3 and D7): `npx supabase db push --remote=<ref>`
   applies `20261212180000_poem_illustration_size.sql` (`illustration_width`, `illustration_height` and `updated_at`
   on `poems`, a check on the size pair, and `create_my_poem` / `update_my_poem` recreated with two optional size

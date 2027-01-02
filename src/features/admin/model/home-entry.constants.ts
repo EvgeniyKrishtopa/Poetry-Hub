@@ -10,6 +10,7 @@ export const HOME_DB_STATUS = {
   moved: "moved",
   stale: "stale",
   removed: "removed",
+  replaced: "replaced",
 } as const;
 
 /** The operation names of the home-choice writes and read, the only thing a failure log line carries about them (NFR-6). */
@@ -18,6 +19,7 @@ export const HOME_ENTRY_OPERATION = {
   addAuthor: "add home author",
   move: "move home entry",
   remove: "remove home entry",
+  replace: "replace home entry",
   list: "list home entries",
 } as const;
 

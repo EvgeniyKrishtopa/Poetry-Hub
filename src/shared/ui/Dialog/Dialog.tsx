@@ -25,8 +25,13 @@ export function Dialog({ ref, title, description, closeLabel, onClose, closable 
   const closableRef = useRef(closable);
   const titleId = useId();
 
+  // Next keeps a left page mounted but hidden. A dialog closed there must stay closed, whatever `closable` was: opened
+  // again it would be an invisible modal that blocks the next page.
   useLayoutEffect(() => {
     closableRef.current = closable;
+    return () => {
+      closableRef.current = true;
+    };
   }, [closable]);
 
   // Shared by the corner button and the backdrop.
